@@ -1,0 +1,849 @@
+{
+  "CARDS": {
+    "events": [
+      {
+        "id": "ev-cage",
+        "title": "CAGE",
+        "meta": "Event Guide",
+        "bar": "#f3c46b",
+        "top": "#3a2d1c",
+        "glow": "rgba(243,196,107,.28)",
+        "link": "/server-hub#events",
+        "linkTxt": "Events Calendar",
+        "summary": "Coordinate timing, buffs, and participation around your alliance schedule. Upload your Cage cover image and add Server 248’s exact instructions below.",
+        "tips": [
+          "F2P: Join every active rally/defense wave and save stamina/boosts for reward thresholds.",
+          "Average Spender: Stack pass/event pickups only when Cage lines up with spending milestones.",
+          "Whale: Lead main waves with buffs active; log key outcomes in the Report Analyzer."
+        ]
+      },
+      {
+        "id": "ev-turmoil",
+        "title": "TURMOIL SURGE",
+        "meta": "Event Guide",
+        "bar": "#ff5a36",
+        "top": "#431a12",
+        "glow": "rgba(255,90,54,.30)",
+        "link": "/war-room#warroom",
+        "linkTxt": "War Room",
+        "summary": "High-intensity clash event. Focus on rally timing, troop readiness, and minimizing unnecessary hospital overflow.",
+        "tips": [
+          "F2P: Keep hospital cleared and fill lead rallies with clean troop ratios rather than soloing stronger targets.",
+          "Average Spender: Use targeted ATK/DEF buffs before peak waves and heal in steady batches.",
+          "Whale: Coordinate synchronized rallies via War Room UTC clock and track K/D ratios afterward."
+        ]
+      },
+      {
+        "id": "ev-svs-prep",
+        "title": "SVS PREP",
+        "meta": "Event Guide",
+        "bar": "#f3c46b",
+        "top": "#322818",
+        "glow": "rgba(243,196,107,.24)",
+        "link": "/planner",
+        "linkTxt": "Growth Planner",
+        "summary": "Preparation phase decides war leverage. Save upgrades, cores, shards, and speed-ups to match each scoring day instead of spending early.",
+        "tips": [
+          "F2P: Hoard Forticlad Cores, Hero Shards, and Speed-ups between SvS cycles and spend on matching days.",
+          "Average Spender: Time weekly/event pack openings during Prep Week for double rewards.",
+          "Whale: Pre-calculate FC 6–10 Advanced Cores, T11 Lab pushes, and VIP bursts in My Plan before day 1."
+        ]
+      },
+      {
+        "id": "ev-svs-war",
+        "title": "SVS WAR",
+        "meta": "Event Guide",
+        "bar": "#e53935",
+        "top": "#3a1216",
+        "glow": "rgba(229,57,53,.30)",
+        "link": "/war-room#warroom",
+        "linkTxt": "SvS War Room",
+        "summary": "Cross-server battle day. Discipline, bubble checks, and synchronized rallies beat raw chaotic power every time.",
+        "tips": [
+          "F2P: Protect unshielded gatherers, keep peace shields ready when offline, and reinforce garrison anchors.",
+          "Average Spender: Run clean filler ratios and help clear enemy secondary rallies/outposts.",
+          "Whale: Anchor Citadel/Gate rallies, monitor Reports K/D live, and adjust Hero Formations fast."
+        ]
+      },
+      {
+        "id": "ev-crystal",
+        "title": "CRYSTAL CLASH",
+        "meta": "Event Guide",
+        "bar": "#3ddc6e",
+        "top": "#10301b",
+        "glow": "rgba(61,220,110,.28)",
+        "link": "/war-room#formations",
+        "linkTxt": "Hero Formations",
+        "summary": "Alliance-vs-alliance tactical objective match. Map awareness, fast rotations, and crystal control win tight games.",
+        "tips": [
+          "F2P: Grab unguarded nodes, reinforce contested points, and communicate timers clearly.",
+          "Average Spender: Contest mid-priority objectives and pivot lanes quickly when leads move.",
+          "Whale: Hold major choke points and anchor key crystal rallies with maxed troop buffs."
+        ]
+      },
+      {
+        "id": "ev-sandsea",
+        "title": "SANDSEA CONQUEST",
+        "meta": "Event Guide",
+        "bar": "#f3c46b",
+        "top": "#332516",
+        "glow": "rgba(243,196,107,.24)",
+        "link": "/war-room#sandsea",
+        "linkTxt": "Sandsea Practice",
+        "summary": "Practice lane control, AP efficiency, Citadel timing, and Fort captures using our built-in interactive Sandsea simulator.",
+        "tips": [
+          "F2P: Prioritize Oases and Outposts to keep points ticking without burning AP on losing duels.",
+          "Average Spender: Help capture Forts to open lanes for your alliance’s Citadel push.",
+          "Whale: Break high-garrison Forts & Citadel early, then hold defensive reinforcements."
+        ]
+      },
+      {
+        "id": "ev-gorilla",
+        "title": "GORILLA LEGION",
+        "meta": "Event Guide",
+        "bar": "#5ee05e",
+        "top": "#15331a",
+        "glow": "rgba(94,224,94,.22)",
+        "link": "/server-hub#events",
+        "linkTxt": "Events Calendar",
+        "summary": "Dedicated Server 248 guide slot for Gorilla Legion. Add your own cover artwork and alliance boss/wave strategy notes below.",
+        "tips": [
+          "F2P: Show up on time to hit every alliance participation reward threshold.",
+          "Average Spender: Use DPS-focused formations (like Boss preset 10/20/70 in War Room) for higher score ranks.",
+          "Whale: Coordinate rally order & optimal hero setups so the whole alliance maximizes chest rewards."
+        ]
+      },
+      {
+        "id": "ev-duel",
+        "title": "ALLIANCE DUEL",
+        "meta": "Event Guide",
+        "bar": "#4aa3ff",
+        "top": "#12263d",
+        "glow": "rgba(74,163,255,.26)",
+        "link": "/reports#alliance",
+        "linkTxt": "Alliance Events CSV",
+        "summary": "Daily/weekly matchup event rewarding synchronized spending and full alliance participation. Track scores in Reports → Alliance Events.",
+        "tips": [
+          "F2P: Push strictly on matching daily themes to hit personal chests without wasting resources.",
+          "Average Spender: Coordinate pushes on close duel days where your alliance is within striking distance.",
+          "Whale: Hold peak bursts for decisive final-hour swings instead of overkilling blowout days."
+        ]
+      },
+      {
+        "id": "ev-prestige",
+        "title": "PRESTIGE WARDEN",
+        "meta": "Event Guide",
+        "bar": "#b17bff",
+        "top": "#26193b",
+        "glow": "rgba(177,123,255,.26)",
+        "link": "/planner",
+        "linkTxt": "VIP & Planner",
+        "summary": "Dedicated guide card for Prestige Warden milestones and server rules. Upload your cover artwork and customize Server 248 policies below.",
+        "tips": [
+          "F2P: Focus on steady daily tasks and long-term prestige growth.",
+          "Average Spender: Target clean milestone brackets rather than chasing oversaturated top spots.",
+          "Whale: Coordinate prestige timing and buffs with your server’s leadership rotation."
+        ]
+      },
+      {
+        "id": "ev-moving",
+        "title": "MOVING SERVERS",
+        "meta": "Transfer Guide",
+        "bar": "#cfd8e3",
+        "top": "#242932",
+        "glow": "rgba(207,216,227,.20)",
+        "link": "/server-hub#server",
+        "linkTxt": "Server 248 Rules",
+        "summary": "Server transfer checklist, power caps, pass planning, and recruitment tips for welcoming new players to Server 248 or preparing a move.",
+        "tips": [
+          "Review NAP rules, timezone alignment, and alliance activity before committing.",
+          "Check your Recruiting card in Server 248 Hub to copy ready-made invites.",
+          "Take a Bag Scanner & Power Tracker snapshot before transferring to preserve your history."
+        ]
+      }
+    ],
+    "f2p": [
+      {
+        "id": "f2p-early",
+        "title": "EARLY LV 1–30",
+        "meta": "F2P · Phase 1",
+        "bar": "#51cf66",
+        "top": "#122d1a",
+        "glow": "rgba(81,207,102,.25)",
+        "link": "/planner",
+        "linkTxt": "VIP & Planner",
+        "summary": "Build momentum fast without wasting scarce Diamonds or builders.",
+        "tips": [
+          "Rush Warden Office and Barracks prerequisites straight to Lv 30.",
+          "Push VIP 3 (Max Upgrade) and VIP 4 (+12% Construction Speed) early.",
+          "Keep builders, research, and gathering running 24/7.",
+          "Join an active top alliance for daily chests, help, and rallies."
+        ]
+      },
+      {
+        "id": "f2p-mid",
+        "title": "FC 1–5 PUSH",
+        "meta": "F2P · Phase 2",
+        "bar": "#51cf66",
+        "top": "#143322",
+        "glow": "rgba(81,207,102,.22)",
+        "link": "/planner",
+        "linkTxt": "Forticlad Calc",
+        "summary": "Concentrate cores and shards into one lane — never split thin.",
+        "tips": [
+          "Push VIP 6 for March Queue +1 and permanent Steel Torrent skin (+6% March Speed vs Field).",
+          "FC 1–5 use Forticlad Cores only (Advanced Cores start at FC 6). Focus Warden Office + 1 main Barracks.",
+          "Commit to 1 core hero trio: a single 5★ hero takes 1,075 shards (4★→5★ alone is 600).",
+          "Start FC Lab Tiers 1–2 for your 1 main troop type."
+        ]
+      },
+      {
+        "id": "f2p-late",
+        "title": "FC 6+ & T11 PREP",
+        "meta": "F2P · Phase 3",
+        "bar": "#3ddc6e",
+        "top": "#0f2818",
+        "glow": "rgba(61,220,110,.24)",
+        "link": "/planner",
+        "linkTxt": "FC Lab Calc",
+        "summary": "Long-term efficiency toward T11 Bastion and full 6-tome bonuses.",
+        "tips": [
+          "Hoard Forticlad & Advanced Cores strictly for scoring events (SvS Prep, Alliance Duel).",
+          "Plan FC Lab Lv 5 → Tier 4 (T11 Bastion unlock) carefully in My Plan & Bag Scanner.",
+          "Do NOT burn Forticlad Cores on Hyperalloy exchange (2,500 Cores = 3,000 Hyperalloy) while buildings need them.",
+          "Level all 6 tomes of your main troop type together to hit Lv 3 (+12%) & Lv 6 (+23%)."
+        ]
+      },
+      {
+        "id": "f2p-traps",
+        "title": "TRAPS TO AVOID",
+        "meta": "F2P · Discipline",
+        "bar": "#ffd43b",
+        "top": "#30250f",
+        "glow": "rgba(255,212,59,.22)",
+        "link": "/bag-scan#gaps",
+        "linkTxt": "Bag Gap Check",
+        "summary": "The biggest mistakes that stall F2P accounts for months.",
+        "tips": [
+          "Spreading Hero Shards across 5+ heroes instead of maxing 1 core trio.",
+          "Spending speed-ups outside milestone/ranking events.",
+          "Stalling on SSR Satellites when Planet Coins are pack-gated (build R & SR steadily).",
+          "Burning Gold Cards blindly in Hyperalloy exchange (265,000 Gold Cards = 50 Hyperalloy)."
+        ]
+      }
+    ],
+    "average": [
+      {
+        "id": "avg-early",
+        "title": "EARLY VALUE",
+        "meta": "Avg Spender · Phase 1",
+        "bar": "#4aa3ff",
+        "top": "#12263d",
+        "glow": "rgba(74,163,255,.26)",
+        "link": "/planner",
+        "linkTxt": "VIP Calculator",
+        "summary": "Get permanent compounding value per dollar right from day 1.",
+        "tips": [
+          "Hit VIP 4 (+12% Const.) and VIP 6 (+1 March Queue + Steel Torrent skin) early via recurring passes.",
+          "Concentrate on 1 main troop type and 1 core hero trio — mid-spend shines when focused.",
+          "Always stack pack purchases with active spending/milestone events."
+        ]
+      },
+      {
+        "id": "avg-mid",
+        "title": "MID-GAME PASSES",
+        "meta": "Avg Spender · Phase 2",
+        "bar": "#38d9e8",
+        "top": "#102a38",
+        "glow": "rgba(56,217,232,.24)",
+        "link": "/planner",
+        "linkTxt": "Hero Star Calc",
+        "summary": "Cross FC 5 → FC 6 smoothly and build a killer primary march.",
+        "tips": [
+          "Build a reserve of Advanced Cores before hitting FC 6 on Warden Office & Barracks.",
+          "Max 1 core hero to 5★ (1,075 shards) and supporting trio heroes to 4★ (475 each).",
+          "Use Satellite Weekly Pass only if committing to 1 SSR satellite long-term."
+        ]
+      },
+      {
+        "id": "avg-late",
+        "title": "T11 & VIP 9–10",
+        "meta": "Avg Spender · Phase 3",
+        "bar": "#4aa3ff",
+        "top": "#11233a",
+        "glow": "rgba(74,163,255,.25)",
+        "link": "/planner",
+        "linkTxt": "FC Lab Calc",
+        "summary": "Become an elite joiner and secondary rally lead for Server 248.",
+        "tips": [
+          "Target VIP 9 (+11% DEF, +22% Const.) and work steadily toward VIP 10 (+13% ATK, −40h Avatar CD).",
+          "Unlock FC Lab Lv 5 → T11 Bastion on your primary troop type first.",
+          "Hit Tome Trove 6-set bonuses Lv 6 (+23%) → Lv 9 (+34%) and Equipment Lv 11–15."
+        ]
+      },
+      {
+        "id": "avg-value",
+        "title": "BUY / SKIP LIST",
+        "meta": "Avg Spender · ROI",
+        "bar": "#ffd43b",
+        "top": "#30250f",
+        "glow": "rgba(255,212,59,.22)",
+        "link": "/bag-scan#gaps",
+        "linkTxt": "Bag Gap Check",
+        "summary": "Where low–mid spend beats whale-trap packs.",
+        "tips": [
+          "BEST BUY: VIP 6–9/10 passes, Hyperalloy/T11 prep, Main Trio Hero Shards.",
+          "SELECTIVE: Advanced Cores (FC 6+), 1 SSR Satellite Weekly Pass, Tome Lv 6/9 pushes.",
+          "SKIP: Panic full-price instant speed-ups, rushing VIP 12 (19.2M Diamonds total), spreading across all 3 troop types."
+        ]
+      }
+    ],
+    "whale": [
+      {
+        "id": "whl-launch",
+        "title": "LAUNCH & RUSH",
+        "meta": "Whale · Phase 1",
+        "bar": "#b17bff",
+        "top": "#26193b",
+        "glow": "rgba(177,123,255,.28)",
+        "link": "/planner",
+        "linkTxt": "Growth Planner",
+        "summary": "Establish rally leadership with permanent multipliers from day 1.",
+        "tips": [
+          "Rush Warden Office Lv 30 and VIP 6 → VIP 9 immediately (+22% Const. Speed, +11% DEF).",
+          "Max primary rally hero trio to 5★ (3,225 total shards).",
+          "Stack construction/research buffs BEFORE burning large speed-up banks."
+        ]
+      },
+      {
+        "id": "whl-mid",
+        "title": "VIP 12 & T11 LEAD",
+        "meta": "Whale · Phase 2",
+        "bar": "#b17bff",
+        "top": "#2d1942",
+        "glow": "rgba(177,123,255,.30)",
+        "link": "/planner",
+        "linkTxt": "VIP 1–12 Calc",
+        "summary": "Multiply your entire alliance’s rally troops with permanent stats.",
+        "tips": [
+          "Hit VIP 12 (9.6M EXP / 19.2M Diamonds) for +17% ATK/DEF/HP/Lethality + 5 permanent skins.",
+          "Rush FC Lab Lv 5 → T11 Bastion + max Tier 2 combat stats.",
+          "Push Warden Office & Barracks to FC 6–10 (Advanced Cores bottleneck).",
+          "Watch shared Magnets across Equipment (11–20) and Hero Equip (100–200)."
+        ]
+      },
+      {
+        "id": "whl-end",
+        "title": "ENDGAME MIN-MAX",
+        "meta": "Whale · Phase 3",
+        "bar": "#d0a6ff",
+        "top": "#241638",
+        "glow": "rgba(208,166,255,.24)",
+        "link": "/reports#feed",
+        "linkTxt": "Report Analyzer",
+        "summary": "Finish the rare endgame edges that separate top rally leads.",
+        "tips": [
+          "Max SSR Satellites to Lv 90 (collect Planet Coins via Promo/Weekly Pass/Space Project/Cosmic Exploration).",
+          "Push Collection Exotic → Exotic T4 (Legendary trove coins) across all 6 pieces.",
+          "Take Tome Trove to Lv 12 across all 18 tomes (+45% 6-tome bonus) & Prisoner Armor Lv 100.",
+          "Log rally reports to tune counter lineups and K/D ratios."
+        ]
+      },
+      {
+        "id": "whl-roi",
+        "title": "S / A / B TIERS",
+        "meta": "Whale · Priority",
+        "bar": "#ff5a36",
+        "top": "#38161a",
+        "glow": "rgba(255,90,54,.24)",
+        "link": "/war-room#formations",
+        "linkTxt": "Formations",
+        "summary": "Clean spending priority order from highest permanent ROI down.",
+        "tips": [
+          "S-TIER: VIP 12 + 5 permanent skins, FC Lab T11 + Tier 2 stats, Core Rally Trio 5★.",
+          "A-TIER: Forticlad FC 10, Hero Equip 100–200 & Equipment 11–20 (shared Magnets), Tome Lv 12.",
+          "B-TIER: SSR Satellites Lv 90, Collection Exotic T4, Prisoner Armor Lv 100."
+        ]
+      }
+    ]
+  },
+  "CHECKLISTS": {
+    "f2p": {
+      "key": "f2pDone",
+      "cls": "f2p",
+      "title": "F2P Milestone Checklist",
+      "items": [
+        "Join an active top alliance",
+        "Reach Warden Office Lv 30",
+        "Hit VIP 3 (Max Upgrade) & VIP 4 (+12% Const.)",
+        "Hit VIP 6 (March Queue +1 & Steel Torrent)",
+        "Commit FC Lab to 1 main troop type",
+        "First core hero to 4★ (475) / 5★ (1,075)",
+        "Push Warden + main Barracks to FC 5",
+        "Hit 6-tome bonus Lv 3 (+12%) & Lv 6 (+23%)",
+        "Plan FC Lab Lv 5 → T11 Bastion",
+        "Spend cores/shards/speed-ups only on events"
+      ]
+    },
+    "average": {
+      "key": "avgDone",
+      "cls": "avg",
+      "title": "Average Spender Checklist",
+      "items": [
+        "Hit VIP 6 early (March Queue +1 & skin)",
+        "Reach VIP 9 (+11% DEF, +22% Const.)",
+        "Commit to 1 main troop type first",
+        "Lead hero 5★ (1,075) & trio 4★ (475 each)",
+        "Push Warden + Barracks to FC 6–8",
+        "Unlock T11 Bastion on main troop type",
+        "Hit 6-tome bonus Lv 6 (+23%) → Lv 9 (+34%)",
+        "Track shared Magnets (Equip 11–15 + Hero Equip)",
+        "Stack packs with active spending events",
+        "Work toward VIP 10 (+13% ATK) long-term"
+      ]
+    },
+    "whale": {
+      "key": "whlDone",
+      "cls": "whl",
+      "title": "Whale Milestone Checklist",
+      "items": [
+        "Hit VIP 9 early (+11% DEF, +22% Const.)",
+        "Hit VIP 12 (9.6M EXP / 19.2M Diamonds + 5 skins)",
+        "Max core rally trio to 5★ (3,225 shards)",
+        "Unlock T11 Bastion & max Tier 2 stats",
+        "Push Warden + Barracks to FC 10",
+        "Balance shared Magnets (Equip 20 + Hero Equip 200)",
+        "Complete Tome Trove Lv 12 (+45% bonus)",
+        "Max SSR Satellites to Lv 90",
+        "Finish Collection Exotic T4 (6 pieces)",
+        "Track rally K/D in Report Analyzer"
+      ]
+    }
+  },
+  "CMP": [
+    [
+      "Main goal",
+      "Steady compounding growth",
+      "Best value per dollar",
+      "Rally lead & max multipliers"
+    ],
+    [
+      "VIP target",
+      "VIP 3 → 4 → 6",
+      "VIP 6 → 9 → 10",
+      "VIP 9 → 12 (+5 skins)"
+    ],
+    [
+      "Forticlad",
+      "FC 5 (then FC 6+ slowly)",
+      "FC 6–8 (plan Adv. Cores)",
+      "FC 10 core buildings"
+    ],
+    [
+      "FC Lab / T11",
+      "1 main troop → T11",
+      "1–2 troops → T11 + T2",
+      "Main troops → T11 + T2/T5"
+    ],
+    [
+      "Hero Stars",
+      "1 core trio (1,075 each)",
+      "Lead 5★ + trio 4★ (475)",
+      "Core trio 5★ early"
+    ],
+    [
+      "Gear & Magnets",
+      "Selective (avoid drought)",
+      "Equip 11–15 + targeted",
+      "Equip 20 + Hero Equip 200"
+    ],
+    [
+      "Satellites",
+      "R & SR smoothly",
+      "R/SR + 1 committed SSR",
+      "SSR Lv 90 (Planet Coins)"
+    ],
+    [
+      "Tome Trove",
+      "6-set Lv 3 → Lv 6",
+      "6-set Lv 6 → Lv 9",
+      "Full 18-tome Lv 12 (+45%)"
+    ],
+    [
+      "Collection",
+      "Rare → Legendary",
+      "Legendary → early Exotic",
+      "Exotic → Exotic T4"
+    ]
+  ],
+  "GORILLA_RATIOS": [
+    [
+      "MON",
+      18,
+      82
+    ],
+    [
+      "TUE",
+      11,
+      89
+    ],
+    [
+      "WED",
+      0,
+      100
+    ],
+    [
+      "THU",
+      6,
+      94
+    ],
+    [
+      "FRI",
+      8,
+      92
+    ],
+    [
+      "SAT",
+      21,
+      79
+    ],
+    [
+      "SUN",
+      23,
+      77
+    ]
+  ],
+  "PLAYBOOKS": {
+    "ev-cage": {
+      "lead": [
+        "Set your strongest PvE rally lead (e.g. Flameborne, Tyronn, Rex) with buffs popped before opening.",
+        "Call Cage 1 / Cage 2 launch time in alliance chat 5 minutes early so fillers line up cleanly.",
+        "Use War Room clocks to stay synced across timezones."
+      ],
+      "join": [
+        "Bring your assigned rally joiner skill (e.g. Boogie, Tyronn, Lofili) — never fill blindly with random gathers.",
+        "Fill marches to cap without over-sending Shields past your lead’s recommended split."
+      ],
+      "avoid": [
+        {
+          "id": "mia",
+          "name": "Mia",
+          "img": "/images/heroes/mia.png"
+        },
+        {
+          "id": "flora",
+          "name": "Flora",
+          "img": "/images/heroes/flora.png"
+        }
+      ],
+      "sched": {
+        "when": "Every other day",
+        "slots": [
+          [
+            "Cage 1",
+            "12:00"
+          ],
+          [
+            "Cage 2",
+            "18:00"
+          ]
+        ],
+        "extra": "30 min",
+        "steps": [
+          "Pick Cage 1 or Cage 2.",
+          "Build your troops for the rally.",
+          "Join the rally — not at random."
+        ]
+      },
+      "cta": {
+        "label": "Open Hero Teams · Cage Preset",
+        "href": "/teams"
+      }
+    },
+    "ev-sandsea": {
+      "marches": [
+        [
+          "⚔️",
+          "Strongest",
+          "Attacks contested objectives & breaks garrisons."
+        ],
+        [
+          "🛡",
+          "2nd",
+          "Defends your Vessel Station & key choke points."
+        ],
+        [
+          "📍",
+          "Weakest",
+          "Holds nearby uncontested support buildings."
+        ]
+      ],
+      "objectives": [
+        [
+          "🏰",
+          "A1–A31",
+          "Hold lane buildings for steady point ticks."
+        ],
+        [
+          "🚢",
+          "8 Vessel Stations",
+          "Protect all — these are your entry points."
+        ],
+        [
+          "🗼",
+          "Lighthouse",
+          "Capture & pressure the enemy side."
+        ],
+        [
+          "🛢️",
+          "Drilling Platform",
+          "Take it together — Squads C + D priority."
+        ]
+      ],
+      "roster": [
+        "Confirm Legion 1 vs Legion 2 attendance 30 min prior to lock.",
+        "Assign clear roles: Rally Leads, Garrison Anchors, Support Fillers."
+      ],
+      "tactician": [
+        "Call rotations 60–90s before Lighthouse & Drilling Platform unlock.",
+        "Shift weak marches onto open back-lane nodes instead of feeding rallies."
+      ],
+      "lead": [
+        "Rally leaders teleport next to key Forts & Citadel objectives and call timings in chat.",
+        "Prioritize opening lanes early before holding defensive reinforcements."
+      ],
+      "join": [
+        "Warriors + Engineers join rallies, then stay near captured buildings and mines to garrison.",
+        "Keep reading alliance chat for sudden lane swaps or counter-rallies."
+      ],
+      "roles": [
+        [
+          "⛏️",
+          "Mine",
+          "Nonstop, all match."
+        ],
+        [
+          "📍",
+          "Teleport",
+          "Next to the mines."
+        ],
+        [
+          "🚩",
+          "Targeted?",
+          "Ask for help in chat."
+        ]
+      ],
+      "rules": [
+        [
+          "do",
+          "Only rally leaders teleport next to contested buildings."
+        ],
+        [
+          "do",
+          "Warriors: garrison and attack from base or a hidden spot."
+        ],
+        [
+          "do",
+          "Keep enough teleports saved to relocate instantly."
+        ],
+        [
+          "dont",
+          "Warriors sitting next to buildings without reinforcements."
+        ],
+        [
+          "dont",
+          "Bankrupting yourself on emergency diamond teleports."
+        ]
+      ],
+      "sched": {
+        "when": "Every other Sun",
+        "slots": [
+          [
+            "Legion 1",
+            "14:00"
+          ],
+          [
+            "Legion 2",
+            "19:00"
+          ]
+        ],
+        "extra": "S · +25 seats",
+        "steps": [
+          "Pick your legion.",
+          "Take your lane assignment.",
+          "Follow rally calls live."
+        ]
+      },
+      "cta": {
+        "label": "Open Sandsea Route Planner",
+        "href": "/war-room#maps"
+      }
+    },
+    "ev-gorilla": {
+      "lead": [
+        "Coordinate alliance boss order and share your highest-tier daily march ratios from Hero Teams."
+      ],
+      "join": [
+        "5 attacks a day — 3 unlock the daily reward chest. System troops match your highest tier, so your own soldiers stay home."
+      ],
+      "gorilla": true,
+      "cta": {
+        "label": "Open Gorilla Daily Hero Teams",
+        "href": "/teams"
+      }
+    },
+    "ev-svs-war": {
+      "rules": [
+        [
+          "do",
+          "Bubble up before leaving offline — zero unshielded cities."
+        ],
+        [
+          "do",
+          "Recall gatherers from contested tiles before war phase opens."
+        ],
+        [
+          "do",
+          "Fill synchronized Citadel & Gate rallies on lead’s countdown."
+        ],
+        [
+          "dont",
+          "Solo-attacking stronger enemy garrison anchors."
+        ],
+        [
+          "dont",
+          "Leaving hospital full during peak wave pushes."
+        ]
+      ],
+      "sched": {
+        "when": "SvS Saturday",
+        "slots": [
+          [
+            "War Start",
+            "10:00"
+          ],
+          [
+            "Prison",
+            "12:00"
+          ]
+        ],
+        "extra": "Full Day",
+        "steps": [
+          "Check bubbles & hospital.",
+          "Pick rally or garrison role.",
+          "Track K/D in Report Analyzer."
+        ]
+      },
+      "cta": {
+        "label": "Open SvS War Room",
+        "href": "/war-room#warroom"
+      }
+    },
+    "ev-svs-prep": {
+      "rules": [
+        [
+          "do",
+          "Match Forticlad Cores, Shards, and Speed-ups strictly to their scoring day."
+        ],
+        [
+          "do",
+          "Check Event Points before spending to hit clean chest thresholds."
+        ],
+        [
+          "dont",
+          "Spending universal speed-ups outside prep scoring windows."
+        ],
+        [
+          "dont",
+          "Overkilling blowout days after already locking top rank."
+        ]
+      ],
+      "cta": {
+        "label": "Open Event Points Converter",
+        "href": "/points#points"
+      }
+    },
+    "ev-duel": {
+      "rules": [
+        [
+          "do",
+          "Push on matching daily themes to unlock personal chests efficiently."
+        ],
+        [
+          "do",
+          "Save bursts for close final-hour matchups when your alliance can win."
+        ],
+        [
+          "dont",
+          "Burning cores or shards on off-day themes for low points."
+        ]
+      ],
+      "cta": {
+        "label": "Open Event Points Converter",
+        "href": "/points#points"
+      }
+    },
+    "ev-prestige": {
+      "rules": [
+        [
+          "do",
+          "Combine Forticlad upgrades with Prestige Warden scoring windows."
+        ],
+        [
+          "do",
+          "Pre-calculate FC 1–10 steps in Growth Planner → Forticlad."
+        ],
+        [
+          "dont",
+          "Upgrading random secondary buildings before your main Barracks."
+        ]
+      ],
+      "cta": {
+        "label": "Open Forticlad Planner",
+        "href": "/planner"
+      }
+    },
+    "ev-crystal": {
+      "roles": [
+        [
+          "🛡️",
+          "Hold",
+          "Anchor key crystal nodes."
+        ],
+        [
+          "⚡",
+          "Rotate",
+          "Pivot lanes fast with leads."
+        ],
+        [
+          "📡",
+          "Call",
+          "Share timers in chat."
+        ]
+      ],
+      "sched": {
+        "when": "Every other week",
+        "slots": [
+          [
+            "Legion 1",
+            "14:00"
+          ],
+          [
+            "Legion 2",
+            "19:00"
+          ]
+        ],
+        "extra": "Crystal Map",
+        "steps": [
+          "Confirm assigned lane.",
+          "Capture unguarded nodes first.",
+          "Reinforce contested crystals."
+        ]
+      },
+      "cta": {
+        "label": "Open Hero Formations",
+        "href": "/war-room#formations"
+      }
+    }
+  }
+}

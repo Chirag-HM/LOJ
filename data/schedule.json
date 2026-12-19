@@ -1,0 +1,203 @@
+{
+  "startDate": "2026-12-17",
+  "events": [
+    {
+      "id": "g1",
+      "group": "Gator Stash",
+      "name": "Gator Stash",
+      "start": 0,
+      "span": 3,
+      "color": "green",
+      "guide": ""
+    },
+    {
+      "id": "g2",
+      "group": "Gator Stash",
+      "name": "Gator Trove",
+      "start": 0,
+      "span": 3,
+      "color": "green",
+      "guide": ""
+    },
+    {
+      "id": "s1",
+      "group": "Special Offers",
+      "name": "Hero Training Program",
+      "start": 0,
+      "span": 7,
+      "color": "red",
+      "guide": "/planner"
+    },
+    {
+      "id": "s2",
+      "group": "Special Offers",
+      "name": "Deluxe Safe",
+      "start": 0,
+      "span": 4,
+      "color": "gold",
+      "guide": ""
+    },
+    {
+      "id": "s3",
+      "group": "Special Offers",
+      "name": "Dispatch Order",
+      "start": 0,
+      "span": 4,
+      "color": "blue",
+      "guide": ""
+    },
+    {
+      "id": "s4",
+      "group": "Special Offers",
+      "name": "Dispatch Order",
+      "start": 4,
+      "span": 3,
+      "color": "blue",
+      "guide": ""
+    },
+    {
+      "id": "r1",
+      "group": "Regular Events",
+      "name": "Migration Operation",
+      "start": 0,
+      "span": 3,
+      "color": "gold",
+      "guide": "/guides#events"
+    },
+    {
+      "id": "r2",
+      "group": "Regular Events",
+      "name": "Pioneer Race",
+      "start": 0,
+      "span": 4,
+      "color": "gold",
+      "guide": ""
+    },
+    {
+      "id": "r3",
+      "group": "Regular Events",
+      "name": "Pioneer Race",
+      "start": 4,
+      "span": 3,
+      "color": "gold",
+      "guide": ""
+    },
+    {
+      "id": "r4",
+      "group": "Regular Events",
+      "name": "Prestige Warden",
+      "start": 4,
+      "span": 3,
+      "color": "green",
+      "guide": "/guides#events"
+    },
+    {
+      "id": "r5",
+      "group": "Regular Events",
+      "name": "Alliance Duel",
+      "start": 0,
+      "span": 4,
+      "color": "gold",
+      "guide": "/guides#events"
+    },
+    {
+      "id": "r6",
+      "group": "Regular Events",
+      "name": "Reinforcement*",
+      "start": 5,
+      "span": 2,
+      "color": "gold",
+      "guide": ""
+    },
+    {
+      "id": "r7",
+      "group": "Regular Events",
+      "name": "Threat Event*",
+      "start": 5,
+      "span": 2,
+      "color": "blue",
+      "guide": ""
+    },
+    {
+      "id": "r8",
+      "group": "Regular Events",
+      "name": "Warden Upgrade*",
+      "start": 1,
+      "span": 2,
+      "color": "blue",
+      "guide": ""
+    },
+    {
+      "id": "r9",
+      "group": "Regular Events",
+      "name": "Prime / Officer*",
+      "start": 3,
+      "span": 2,
+      "color": "blue",
+      "guide": ""
+    },
+    {
+      "id": "r10",
+      "group": "Regular Events",
+      "name": "Gold Bounty*",
+      "start": 5,
+      "span": 1,
+      "color": "gold",
+      "guide": ""
+    },
+    {
+      "id": "r11",
+      "group": "Regular Events",
+      "name": "Crystal Clash",
+      "start": 0,
+      "span": 4,
+      "color": "red",
+      "guide": "/guides#events"
+    },
+    {
+      "id": "r12",
+      "group": "Regular Events",
+      "name": "Mech Event*",
+      "start": 4,
+      "span": 2,
+      "color": "blue",
+      "guide": ""
+    },
+    {
+      "id": "r13",
+      "group": "Regular Events",
+      "name": "Alliance Brawl",
+      "start": 0,
+      "span": 3,
+      "color": "gold",
+      "guide": ""
+    },
+    {
+      "id": "r14",
+      "group": "Regular Events",
+      "name": "Gorilla Legion",
+      "start": 4,
+      "span": 3,
+      "color": "red",
+      "guide": "/guides#events"
+    },
+    {
+      "id": "r15",
+      "group": "Regular Events",
+      "name": "Guard / Robot*",
+      "start": 6,
+      "span": 1,
+      "color": "red",
+      "guide": ""
+    },
+    {
+      "id": "r16",
+      "group": "Regular Events",
+      "name": "Target Event*",
+      "start": 6,
+      "span": 1,
+      "color": "green",
+      "guide": ""
+    }
+  ]
+}
