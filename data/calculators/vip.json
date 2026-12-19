@@ -1,0 +1,24 @@
+{
+  "levels": [
+    { "lv": 1, "exp": 0, "neu": "Inventory +200K · Factory Profits +2%", "buffs": "Starting level" },
+    { "lv": 2, "exp": 4980, "neu": "", "buffs": "Inventory +300K · Factory Profits +4%" },
+    { "lv": 3, "exp": 9980, "neu": "Max Upgrade (room facilities)", "buffs": "Inventory +400K · Factory Profits +6%" },
+    { "lv": 4, "exp": 24000, "neu": "Construction Speed +12%", "buffs": "Inventory +600K · Factory Profits +8%" },
+    { "lv": 5, "exp": 59000, "neu": "Troop Formation +1", "buffs": "Construction Speed +12% · Inventory +800K · Factory Profits +10%" },
+    { "lv": 6, "exp": 82000, "neu": "March Queue +1 · Skin (Steel Torrent)", "buffs": "Troop Formation +2 · Construction Speed +12% · Inventory +1M · Factory Profits +12%" },
+    { "lv": 7, "exp": 119000, "neu": "", "buffs": "Inventory +1.2M · Factory Profits +14% · March Queue +1 · Troop Formation +2 · Construction Speed +12%" },
+    { "lv": 8, "exp": 201000, "neu": "Formations +1", "buffs": "Inventory +1.4M · Factory Profits +16% · Construction Speed +12% · March Queue +1 · Troop Formation +2" },
+    { "lv": 9, "exp": 698000, "neu": "Troops DEF +11%", "buffs": "Construction Speed +22% · Inventory +1.6M · Factory Profits +18% · March Queue +1 · Troop Formation +2" },
+    { "lv": 10, "exp": 1202000, "neu": "Troops ATK +13% · Avatar Cooldown −40h", "buffs": "Troops DEF +13% · Formations +2 · Construction Speed +22% · Inventory +1.8M · Factory Profits +20%" },
+    { "lv": 11, "exp": 2380000, "neu": "Troops HP +15%", "buffs": "Troops ATK / DEF +15% · Construction Speed +22% · March Queue +1 · Inventory +2M · Factory Profits +22%" },
+    { "lv": 12, "exp": 4820000, "neu": "Troops Lethality +17% · 5 Skins", "buffs": "Troops ATK / DEF / HP +17% · Construction Speed +22% · Inventory +2.2M · Factory Profits +24%" }
+  ],
+  "skins": [
+    { "name": "Steel Torrent", "unlock": "VIP 6", "slot": "March", "buff": "March Speed vs Field +6%" },
+    { "name": "Honored VIP", "unlock": "VIP 12", "slot": "Avatar Frame", "buff": "Troops DEF +3%" },
+    { "name": "Honor Goblet", "unlock": "VIP 12", "slot": "Prison", "buff": "Troops Lethality +3%" },
+    { "name": "Future Racer", "unlock": "VIP 12", "slot": "March", "buff": "March Speed vs Field +6%" },
+    { "name": "Victory Signal", "unlock": "VIP 12", "slot": "Relocation", "buff": "Troops HP +3%" },
+    { "name": "Golden Medal", "unlock": "VIP 12", "slot": "Nameplate", "buff": "Cosmetic" }
+  ]
+}
