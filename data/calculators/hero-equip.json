@@ -1,0 +1,11 @@
+{
+  "tiers": ["Legendary T1", "Legendary T2", "Exotic", "Exotic T1", "Exotic T2", "Exotic T3"],
+  "names": ["Bolts", "Magnets", "Potential Coils"],
+  "ranges": [
+    [117000, 600, 20],
+    [157000, 1000, 40],
+    [197000, 1000, 60],
+    [258000, 2000, 80],
+    [338200, 2000, 100]
+  ]
+}

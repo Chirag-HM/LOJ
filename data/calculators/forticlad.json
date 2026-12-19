@@ -1,0 +1,60 @@
+{
+  "buildings": [
+    {
+      "id": "office",
+      "name": "Warden Office",
+      "short": "Office",
+      "maxLevel": 10,
+      "icon": "/assets/icons/office.jpeg",
+      "steps": [[250,0],[320,0],[490,0],[600,0],[720,0],[360,24],[400,36],[460,48],[510,72],[630,168]]
+    },
+    {
+      "id": "shield",
+      "name": "Shieldbearer Barracks",
+      "short": "Shield",
+      "maxLevel": 10,
+      "icon": "/assets/icons/Shield.jpeg",
+      "steps": [[130,0],[150,0],[230,0],[250,0],[300,0],[160,10],[180,15],[210,22],[230,32],[290,75]]
+    },
+    {
+      "id": "bomber",
+      "name": "Bomber Barracks",
+      "short": "Bomber",
+      "maxLevel": 10,
+      "icon": "/assets/icons/bomber.jpeg",
+      "steps": [[130,0],[150,0],[230,0],[250,0],[300,0],[160,10],[180,15],[210,22],[230,32],[290,75]]
+    },
+    {
+      "id": "shooter",
+      "name": "Shooter Barracks",
+      "short": "Shooter",
+      "maxLevel": 10,
+      "icon": "/assets/icons/shooter.jpeg",
+      "steps": [[130,0],[150,0],[230,0],[250,0],[300,0],[160,10],[180,15],[210,22],[230,32],[290,75]]
+    },
+    {
+      "id": "comm",
+      "name": "Communication Center",
+      "short": "Comm",
+      "maxLevel": 10,
+      "icon": null,
+      "steps": [[50,0],[60,0],[80,0],[110,0],[130,0],[90,5],[100,8],[110,12],[130,17],[160,41]]
+    },
+    {
+      "id": "command",
+      "name": "Command Center",
+      "short": "Command",
+      "maxLevel": 10,
+      "icon": null,
+      "steps": [[50,0],[60,0],[80,0],[110,0],[130,0],[70,5],[80,8],[90,12],[100,14],[130,34]]
+    },
+    {
+      "id": "medical",
+      "name": "Medical Station",
+      "short": "Medical",
+      "maxLevel": 8,
+      "icon": "/assets/icons/medical.jpeg",
+      "steps": [[50,0],[60,0],[80,0],[110,0],[130,0],[70,5],[80,8],[90,12]]
+    }
+  ]
+}
