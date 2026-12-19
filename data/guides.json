@@ -528,12 +528,12 @@
         {
           "id": "mia",
           "name": "Mia",
-          "img": "/images/heroes/mia.png"
+          "img": "/images/heroes/mia.webp"
         },
         {
           "id": "flora",
           "name": "Flora",
-          "img": "/images/heroes/flora.png"
+          "img": "/images/heroes/flora.webp"
         }
       ],
       "sched": {

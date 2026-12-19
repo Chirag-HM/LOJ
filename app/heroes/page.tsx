@@ -1,8 +1,7 @@
-export default function Page() {
-  return (
-    <main className="stub-wrap">
-      <h1>Heroes</h1>
-      <p style={{ color: "var(--muted)" }}>Ready to port next on branch <code>feat/page-heroes</code>.</p>
-    </main>
-  );
+import heroesData from "@/data/heroes.json";
+import type { Hero } from "@/lib/types";
+import { HeroesClient } from "@/components/HeroesClient";
+
+export default function HeroesPage() {
+  return <HeroesClient heroes={heroesData.heroes as Hero[]} />;
 }

@@ -1,24 +1,90 @@
 "use client";
 
+import Image from "next/image";
 import type { Hero } from "@/lib/types";
+
+export function isHeroDataIncomplete(h: Hero): boolean {
+  return (
+    !h.stats ||
+    !h.skills?.war?.length ||
+    !h.skills?.arrest?.length ||
+    !h.image
+  );
+}
 
 interface HeroCardProps {
   hero: Hero;
   owned?: boolean;
-  onClick?: () => void;
-  subtitle?: string;
+  comparing?: boolean;
+  onOpen: () => void;
+  onToggleOwned: () => void;
 }
 
-export function HeroCard({ hero, owned = false, onClick, subtitle }: HeroCardProps) {
+export function HeroCard({ hero, owned = false, comparing = false, onOpen, onToggleOwned }: HeroCardProps) {
+  const hasPassive = hero.skills?.war?.some((s) => /passive/i.test(s.tag || ""));
+  const hasJoiner = hero.skills?.war?.some((s) => /joiner/i.test(s.tag || ""));
+  const incomplete = isHeroDataIncomplete(hero);
+
   return (
-    <button type="button" className="hcard" onClick={onClick} title={`Open ${hero.name}`}>
-      <div className="hcard-pic">
-        <img src={hero.image} alt={hero.name} loading="lazy" />
-        <span className="hcard-sn">{hero.season}</span>
-        {owned && <span className="hcard-own">OWN</span>}
+    <div
+      className={`hr-card ${owned ? "owned" : ""} ${comparing ? "comparing" : ""}`}
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      aria-label={`Open hero file for ${hero.name}`}
+    >
+      <button
+        type="button"
+        className="hr-star-btn"
+        aria-label={owned ? `Remove ${hero.name} from My Heroes` : `Add ${hero.name} to My Heroes`}
+        aria-pressed={owned}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleOwned();
+        }}
+      >
+        {owned ? "★" : "☆"}
+      </button>
+
+      <div className="hr-img-wrap">
+        {hero.image ? (
+          <Image
+            src={hero.image}
+            alt={hero.name}
+            width={256}
+            height={256}
+            loading="lazy"
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center", display: "block" }}
+          />
+        ) : (
+          <div className="hr-img-fallback" aria-hidden="true">
+            {(hero.name || "?").slice(0, 1).toUpperCase()}
+          </div>
+        )}
       </div>
-      <span className="hcard-name">{hero.name}</span>
-      <span className="hcard-sub">{subtitle || hero.troopType}</span>
-    </button>
+
+      <div className="hr-name">{hero.name}</div>
+      <div className="hr-meta">
+        {hero.season}
+        {hero.tier ? ` · ${hero.tier}` : ""} · {hero.troopType || "Unknown"}
+      </div>
+
+      <div className="hr-tags">
+        {hero.roles.map((r) => (
+          <span key={r} className={`htag ${r === "Rally" ? "gold" : r === "Defense" ? "cyan" : ""}`}>
+            {r}
+          </span>
+        ))}
+        {hasPassive && <span className="htag ok">Passive</span>}
+        {hasJoiner && <span className="htag gold">Joiner</span>}
+        {incomplete && <span className="htag warn">Partial</span>}
+      </div>
+    </div>
   );
 }
