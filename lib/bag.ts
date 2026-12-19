@@ -80,7 +80,7 @@ export function extractBagMatches(text: string): Record<string, number> {
   const found: Record<string, number> = {};
   for (const key of ALL_BAG_KEYS) {
     const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
-    const pat = new RegExp(`${escaped}[^0-9]{0,16}([0-9][0-9.,]*\\s*[kmbKMB]?)`, "i");
+    const pat = new RegExp(`${escaped}[^0-9]{0,16}([0-9][0-9.,]*[ \\t]*[kmbKMB]?)(?![a-zA-Z])`, "i");
     const m = text.match(pat);
     if (m) {
       const val = parseAmt(m[1]);

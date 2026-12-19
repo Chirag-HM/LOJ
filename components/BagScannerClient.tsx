@@ -146,7 +146,9 @@ export function BagScannerClient() {
       const { createWorker } = await import("tesseract.js");
       worker = await createWorker("eng", 1, {
         workerPath: "/tesseract/worker.min.js",
-        corePath: "/tesseract/tesseract-core-lstm.wasm.js",
+        corePath: "/tesseract",
+        langPath: "/tesseract",
+        gzip: true,
         workerBlobURL: false,
         logger: (m: { status?: string; progress?: number }) => {
           if (typeof m.progress === "number") {

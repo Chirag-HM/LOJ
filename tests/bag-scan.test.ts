@@ -59,18 +59,24 @@ describe("Bag Scanner helpers", () => {
     expect(parseAmt("abc")).toBe(0);
   });
 
-  it("extractBagMatches reads exact resource labels from OCR text", () => {
+  it("extractBagMatches reads exact resource labels from OCR text including 1.2M, 5K, and 1,000", () => {
     const sample = `
       Forticlad Cores: 3,450
-      Data Disks 12.5K
-      Food 450M
+      Data Disks 5K
+      Food 1.2M
+      Diamonds: 1,000
+      Seal of Wisdom  2,500
+      Bolts\n45.5K
       Steel 120M
       Unknown Thing 999
     `;
     expect(extractBagMatches(sample)).toEqual({
       "Forticlad Cores": 3450,
-      "Data Disks": 12500,
-      Food: 450000000,
+      "Data Disks": 5000,
+      Food: 1200000,
+      Diamonds: 1000,
+      "Seal of Wisdom": 2500,
+      Bolts: 45500,
       Steel: 120000000
     });
   });
