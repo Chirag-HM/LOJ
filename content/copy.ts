@@ -152,3 +152,77 @@ export const TEAMS_COPY = {
     { key: "SUN", label: "SUN", sub: "Warlord", note: "Gorilla Warlord · All bonuses count, none boosted" }
   ] satisfies GorillaDayCopy[]
 };
+
+export const POINTS_COPY = {
+  kicker: "Server 248 · Planning & Performance",
+  headingPrefix: "EVENT ",
+  headingAccent: "POINTS",
+  headingSuffix: " & MY SCORES.",
+  tabs: {
+    points: "Event Points",
+    scores: "My Scores"
+  },
+  noticePrefix:
+    "Point values per item vary slightly across event rotations & patches. Defaults below are editable estimates — click ",
+  noticeStrong: "Edit Rates",
+  noticeMiddle: " to match your in-game scoring chart. Stock syncs directly with ",
+  noticeLink: "Bag Scanner",
+  stockBarLabel: "Your stock in",
+  estPointsSuffix: "est. points",
+  buttons: {
+    syncBag: "↻ Sync From Bag",
+    editRates: "Edit Rates",
+    showActiveOnly: "Show Active Only",
+    clear: "Clear",
+    save: "Save",
+    exportJson: "Export Backup JSON",
+    importJson: "Import JSON",
+    clearMode: "Clear This Mode"
+  },
+  bagLinked: "Bag Linked",
+  emptyStock: "No stocked items yet. Turn off Show Active Only or sync from Bag Scanner.",
+  speedupHint:
+    "SPEED-UPS: type minutes (e.g. 120), hours (2h), or days (3d). Universal speed-ups score whenever spent on building, research, or training. Other inputs accept K / M / B.",
+  scores: {
+    todayTag: "TODAY",
+    entryTag: "ENTRY",
+    hint: "Type 1.2M or 1200000",
+    placeholder: "POINTS",
+    tapBarHint: "Tap any chart bar below to edit that day's score.",
+    dayLabel: "DAY",
+    kpiBest: "Best",
+    kpiLast: "Last",
+    kpiDays: "Days Logged",
+    kpiAvg: "Average",
+    chartHeading: "Last 14 entries · tap a bar to edit",
+    allianceMin: "Alliance Min",
+    emptyChart: "Save your first score above ↑",
+    noScoresYet: "NO SCORES YET",
+    colDate: "Date",
+    colPoints: "Points",
+    colVsMin: "vs Min",
+    met: "✓ Met",
+    below: "Below",
+    localNote:
+      "Scores live locally in this browser (loj-s248-scores-v1). Use Export Backup JSON before clearing browser data."
+  },
+  toasts: {
+    syncedCount: (n: number) => `Synced ${n} stocked item(s) from Bag Scanner`,
+    bagEmpty: "Bag Scanner empty — enter numbers manually",
+    clearedStock: "Cleared",
+    invalidScore: "Enter a valid score (e.g. 1.2M)",
+    savedScore: (amt: string, date: string) => `Saved ${amt} for ${date}`,
+    editingDate: (date: string) => `Editing ${date} — click Save to update`,
+    deletedEntry: "Entry deleted",
+    restored: "Scores restored!",
+    invalidBackup: "Invalid backup file",
+    readError: "Could not read JSON file"
+  },
+  confirms: {
+    clearStock: "Clear all quantities in Event Points? (Does not erase Bag Scanner)",
+    clearMode: "Clear all saved scores for this mode?"
+  },
+  disclaimer:
+    "Server 248 Command Suite · Unofficial fan utility · Event Points & My Scores stay 100% local in your browser."
+};
+
