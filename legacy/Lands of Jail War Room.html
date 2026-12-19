@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Server 248 War Room · Lands of Jail</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--panel:#11141d;--panel2:#181d2a;--ink:#f2eee6;--muted:#939cb0;--line:#232a3b;
+  --acc:#ff7a29;--acc-ink:#0b0e14;--gold:#f3c46b;--cyan:#38d9e8;--ok:#51cf66;--warn:#ffd43b;--bad:#ff6b6b;--violet:#b17bff;
+  --ok-bg:#132a1b;--warn-bg:#2d250f;--bad-bg:#31161c;--info-bg:#112636;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(243,196,107,.08) 0,transparent 38%),radial-gradient(circle at 88% 12%,rgba(255,122,41,.06) 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font:900 1.45rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.gn{display:flex;gap:14px;overflow-x:auto;margin-left:auto;align-items:center;scrollbar-width:none}
+.gn::-webkit-scrollbar{display:none}
+.gn a{text-decoration:none;font:600 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.gn a:hover{color:var(--gold)}
+.gn a.cur{color:var(--gold);border-bottom-color:var(--gold)}
+.prof-pill{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;font:700 .7rem "JetBrains Mono",monospace;cursor:pointer;white-space:nowrap}
+.prof-pill:hover{border-color:var(--cyan);color:var(--cyan)}
+
+main,header.hero,footer{max-width:1120px;margin:0 auto;padding:0 16px}
+header.hero{padding-top:26px;padding-bottom:8px}
+h1{font:900 clamp(2.8rem,7vw,4.6rem)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 8px;letter-spacing:.01em;text-transform:uppercase;background:linear-gradient(180deg,#fce7a2 0%,#e0a444 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:800 1.5rem/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+h3{font:700 1.12rem/1.2 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+.sub{color:var(--muted);margin:0 0 16px;max-width:72ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px;padding-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 .82rem "IBM Plex Sans",sans-serif;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--gold);color:#090b10;border-color:var(--gold);font-weight:700}
+[hidden]{display:none !important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card.glow{border-color:rgba(255,122,41,.4);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:10px;padding:12px 14px}
+.kpi.cyan{border-top-color:var(--cyan)}.kpi.ok{border-top-color:var(--ok)}.kpi.bad{border-top-color:var(--bad)}.kpi.violet{border-top-color:var(--violet)}
+.kpi .lbl{font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kpi .val{font:800 1.85rem/1.1 "Big Shoulders Display",sans-serif;margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .hint{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+textarea{min-height:70px;resize:vertical}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:7px;font:700 .88rem "IBM Plex Sans",sans-serif;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.sm{padding:5px 10px;font-size:.8rem}
+.btn.danger{background:none;color:var(--bad);border:1px solid rgba(255,107,107,.5)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.note{font-size:.83rem;color:var(--muted)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.info{background:var(--info-bg);color:var(--cyan)}
+.badge.violet{background:#231b3d;color:var(--violet)}
+
+/* Sandsea Conquest Tactical Grid */
+.ss-board{display:grid;grid-template-columns:repeat(7,minmax(58px,1fr));gap:6px;padding:12px;background:radial-gradient(circle at 50% 50%,#2b2116 0%,#14110f 100%);border:2px solid #4a3a26;border-radius:12px;overflow-x:auto}
+.ss-tile{
+  aspect-ratio:1/0.92;min-width:58px;border-radius:8px;border:2px solid #3c3329;padding:4px;cursor:pointer;
+  background:#221c16;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;font-size:.7rem;transition:transform .12s,border-color .12s;position:relative;
+}
+.ss-tile:hover{transform:translateY(-2px);border-color:var(--warn)}
+.ss-tile.sel{outline:2px solid var(--warn);outline-offset:1px;border-color:var(--warn)}
+.ss-tile.blue{background:linear-gradient(155deg,#113247,#122036);border-color:#38d9e8}
+.ss-tile.red{background:linear-gradient(155deg,#471923,#27111a);border-color:#ff6b6b}
+.ss-tile.citadel{border-width:3px;box-shadow:0 0 18px rgba(255,212,59,.22)}
+.ss-tile .ticon{font-size:1.25rem;line-height:1}
+.ss-tile .tname{font:700 .66rem "IBM Plex Sans",sans-serif;line-height:1.1;margin-top:2px;opacity:.92}
+.ss-tile .tpts{font-size:.62rem;color:var(--warn);font-weight:700}
+
+/* Ratio bars */
+.ratio-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;border:1px solid var(--line);background:var(--bg);margin:8px 0 4px}
+.r-sh{background:var(--cyan)}.r-bo{background:var(--acc)}.r-st{background:var(--ok)}
+.ratio-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+
+/* Clocks & Rally Table */
+.clock-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.clock-box{background:linear-gradient(140deg,#121a2b,#191429);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.clock-box .cval{font:600 1.55rem/1.15 "JetBrains Mono",monospace;color:var(--cyan);margin-top:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.checklist{list-style:none;padding:0;margin:6px 0 0}
+.checklist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 auto}
+.checklist li.done span{text-decoration:line-through;color:var(--muted)}
+.memorial{background:linear-gradient(150deg,#18141c,#111622);border:1px solid #3c2b36;border-left:4px solid var(--bad);border-radius:10px;padding:14px;margin-bottom:12px}
+/* Tactical Maps (Supreme Prison Split & Sandsea Route Planner) */
+.mp-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mp-tab{background:#121722;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 15px;font:700 .74rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.mp-tab.active{background:var(--warn);color:#090b10;border-color:var(--warn)}
+.mp-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+@media (max-width:960px){.mp-grid{grid-template-columns:1fr}}
+.sp-canvas-wrap{background:#0b0e14;border:1px solid #2b3242;border-radius:12px;overflow:hidden;padding:8px}
+.sp-canvas-wrap canvas{width:100%;height:auto;display:block;border-radius:8px}
+.mp-panel{background:#0e121a;border:1px solid #252d3e;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.mp-lbl{font:600 .64rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px;display:block}
+.mp-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mp-seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mp-btn{background:#131823;border:1px solid #2a3346;color:var(--muted);border-radius:7px;padding:7px 10px;font:700 .7rem "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.mp-btn:hover{border-color:rgba(243,196,107,.5);color:var(--ink)}
+.mp-btn.active{background:rgba(243,196,107,.16);color:var(--warn);border-color:var(--warn)}
+.mp-rule{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.mp-rule span.rn{font:700 .74rem "JetBrains Mono",monospace;color:var(--warn);padding-top:7px;width:16px;flex:0 0 auto}
+.mp-rule textarea{min-height:46px;font-size:.82rem;padding:6px 8px}
+.mp-rule button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.1rem;padding-top:4px}.mp-rule button:hover{color:var(--bad)}
+.sc-map-wrap{background:radial-gradient(circle at 50% 48%,#2b2015,#120e0b);border:1px solid #4a3a26;border-radius:12px;overflow:hidden;padding:6px}
+.sc-map-wrap svg{width:100%;height:auto;display:block}
+.sc-node{cursor:pointer}
+.sc-node:hover .nring{stroke:#f3c46b;stroke-width:3}
+.sq-card{background:#0b0e14;border:1px solid #252d3e;border-radius:9px;padding:8px 10px;cursor:pointer;transition:border-color .12s;margin-bottom:6px}
+.sq-card.active{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(56,217,232,.25)}
+.sq-top{display:flex;align-items:center;gap:8px}
+.sq-badge{width:24px;height:24px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font:900 .8rem/1 "JetBrains Mono",monospace;color:#090b10;flex:0 0 auto}
+.sq-route{flex:1;min-width:0;font:700 .72rem "JetBrains Mono",monospace;color:#f2eee6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq-note{width:100%;margin-top:6px;font-size:.76rem;padding:4px 7px;background:#080a0f;border:1px solid #242c3c;border-radius:5px;color:var(--ink)}
+/* Crystal Clash Tactical Map & Squad Roster (sc_004) */
+.cc-topstrip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 12px;border:1px solid #262e3f;border-radius:10px;background:#0d1016;margin-bottom:10px}
+.cc-sqbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (max-width:860px){.cc-sqbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cc-sqbtn{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;background:#0d1016;border:1px solid #283042;color:var(--ink);cursor:pointer;text-align:left;font:inherit;transition:all .12s}
+.cc-sqbtn:hover{border-color:rgba(243,196,107,.5)}
+.cc-sqbtn.active{border-color:var(--sc,var(--warn));background:linear-gradient(155deg,#1d1912,#0d1016);box-shadow:0 0 0 1px var(--sc,var(--warn))}
+.cc-sqnum{width:28px;height:28px;border-radius:50%;background:var(--sc,var(--warn));color:#090b10;font:900 .88rem/1 "JetBrains Mono",monospace;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cc-sqbtn strong{display:block;font:800 1.05rem/1 "Big Shoulders Display",sans-serif;letter-spacing:.035em;text-transform:uppercase;color:#f6f0e4}
+.cc-sqbtn small{display:block;font:600 .62rem "JetBrains Mono",monospace;color:var(--muted)}
+.cc-arena{background:radial-gradient(circle at 50% 48%,#2d3138,#111419);border:1px solid #2e3646;border-radius:12px;padding:8px;overflow:hidden}
+.cc-arena svg{width:100%;height:auto;display:block}
+.cc-node{cursor:pointer}
+.cc-node:hover .cc-ring{stroke:#f3c46b;stroke-width:3}
+.cc-roster{margin-top:12px;background:#0c0f15;border:1px solid #242b3b;border-radius:12px;padding:14px}
+.cc-rgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+@media (max-width:1080px){.cc-rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.cc-rgrid{grid-template-columns:1fr}}
+.cc-rcard{background:#10141d;border:1px solid #252d3e;border-top:3px solid var(--sc,#888);border-radius:9px;padding:9px;min-height:110px;display:flex;flex-direction:column;gap:6px}
+.cc-rcard-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cc-rcard-h strong{font:800 1rem/1 "Big Shoulders Display",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f3ecdf}
+.cc-rcard-h span{font:700 .64rem "JetBrains Mono",monospace;color:var(--muted)}
+.cc-rcard small.objs{font:600 .62rem "JetBrains Mono",monospace;color:var(--warn)}
+.cc-pchip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:5px;background:#1a2130;border:1px solid #2e374a;font:600 .7rem "IBM Plex Sans",sans-serif;color:#efe9dc;margin:2px 2px 0 0}
+.cc-pchip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.82rem;padding:0;line-height:1}.cc-pchip button:hover{color:var(--bad)}
+.cc-pool{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cc-pool button{background:#141925;border:1px solid #2c3547;color:#efe9dc;border-radius:6px;padding:4px 9px;font:600 .74rem "IBM Plex Sans",sans-serif;cursor:pointer}
+.cc-pool button:hover{border-color:var(--warn);color:var(--warn)}
+/* Sandsea Academy (7 Interactive Drills, sc_003) */
+.acad-box{background:linear-gradient(160deg,#14130f,#0b0d12);border:1px solid rgba(243,196,107,.35);border-radius:14px;padding:16px;margin-bottom:16px}
+.acad-top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.acad-top h2{font:900 clamp(1.6rem,3.4vw,2.2rem)/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:2px 0 0;color:#f6f0e4}
+.acad-top h2 em{font-style:normal;color:#f3c46b}
+.acad-stars{font:800 .95rem "JetBrains Mono",monospace;color:#f3c46b;background:#1a160e;border:1px solid rgba(243,196,107,.45);padding:6px 12px;border-radius:8px}
+.acad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}
+.ac-card{background:#0e121a;border:1px solid #262e3f;border-radius:10px;padding:11px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:4px;transition:all .12s}
+.ac-card:hover{border-color:rgba(243,196,107,.55);transform:translateY(-2px)}
+.ac-card.active{border-color:#f3c46b;background:linear-gradient(165deg,#211c12,#0f1116);box-shadow:0 0 0 1px rgba(243,196,107,.25)}
+.ac-card .ac-n{font:700 .58rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ac-card strong{font:800 1.05rem/1.05 "Big Shoulders Display",sans-serif;text-transform:uppercase;color:#f6f0e4;letter-spacing:.025em}
+.ac-card small{font-size:.73rem;color:var(--muted);line-height:1.3}
+.ac-card .ac-st{font-size:.88rem;letter-spacing:2px;margin-top:auto;padding-top:4px;color:#2d3444}
+.ac-card .ac-st b{color:#f3c46b;font-weight:400}
+.acad-play{margin-top:12px;padding:14px;border-radius:10px;background:#0a0d12;border:1px solid #262e3f}
+.ac-mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+@media (max-width:740px){.ac-mgrid{grid-template-columns:1fr}}
+.ac-mslot{background:#11151e;border:1px solid #262e3f;border-radius:8px;padding:10px}
+.ac-mslot label{margin:0 0 5px;color:#f3c46b;font:700 .66rem "JetBrains Mono",monospace}
+.ac-res{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.86rem;line-height:1.45}
+.ac-res.ok{background:rgba(81,207,102,.1);border:1px solid rgba(81,207,102,.4);color:#d7f2dc}
+.ac-res.mid{background:rgba(243,196,107,.1);border:1px solid rgba(243,196,107,.4);color:#f3e4be}
+.ac-res.bad{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.4);color:#f5d0d0}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:8px;font-weight:700;font-size:.86rem;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.empty{padding:24px 12px;text-align:center;color:var(--muted)}
+footer{padding:16px 16px 36px;color:var(--muted);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./index.html#hub">S248<small>COMMAND<br>SERVER 248</small></a>
+    <nav class="gn" aria-label="Main navigation">
+      <a href="./index.html#hub">TODAY</a>
+      <a href="./Lands%20of%20Jail%20Heroes.html">HEROES</a>
+      <a href="./Lands%20of%20Jail%20Hero%20Teams.html">TEAMS</a>
+      <a href="./Lands%20of%20Jail%20Growth%20Planner.html">TOOLS</a>
+      <a href="./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html">POINTS</a>
+      <a href="./Lands%20of%20Jail%20Guide.html#events">GUIDES</a>
+      <a href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed">REPORTS</a>
+      <a class="cur" href="./Lands%20of%20Jail%20War%20Room.html">WAR ROOM</a>
+      <a href="./Lands%20of%20Jail%20Server%20Hub.html">SERVER 248</a>
+      <a href="./Lands%20of%20Jail%20Bag%20Scanner.html">BAG SCAN</a>
+    </nav>
+    <button class="prof-pill" id="profBtn" type="button">@<span id="profLbl">S248 Player</span></button>
+  </div>
+</div>
+
+<header class="hero">
+  <h1>WAR ROOM.</h1>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="maps" aria-selected="false">🗺 Tactical Maps</button>
+    <button role="tab" data-t="sandsea" aria-selected="true">🏜 Sandsea Practice</button>
+    <button role="tab" data-t="formations" aria-selected="false">🛡 Hero Formations</button>
+    <button role="tab" data-t="warroom" aria-selected="false">⚔ SvS War Room</button>
+    <button role="tab" data-t="graveyard" aria-selected="false">🪦 Graveyard</button>
+  </div>
+</header>
+
+<main>
+  <!-- TACTICAL MAPS (SUPREME PRISON SPLIT & SANDSEA ROUTE PLANNER) -->
+  <section id="maps" hidden>
+    <div class="mp-subtabs">
+      <button class="mp-tab active" type="button" data-mp="prison">🏰 Supreme Prison Split</button>
+      <button class="mp-tab" type="button" data-mp="crystal">💎 Crystal Clash</button>
+      <button class="mp-tab" type="button" data-mp="routes">🏜 Sandsea Route Planner</button>
+    </div>
+
+    <!-- Supreme Prison Split Map -->
+    <div id="mpPrison">
+      <div class="mp-grid">
+        <div class="sp-canvas-wrap">
+          <canvas id="spCanvas" width="860" height="560"></canvas>
+        </div>
+        <div class="mp-panel">
+          <div>
+            <span class="mp-lbl">Split Orientation</span>
+            <div class="mp-seg">
+              <button type="button" class="mp-btn" data-spaxis="v">Line A (Vertical)</button>
+              <button type="button" class="mp-btn active" data-spaxis="h">Line B (Horizontal)</button>
+            </div>
+          </div>
+          <div>
+            <span class="mp-lbl">Your Side</span>
+            <div class="mp-seg">
+              <button type="button" class="mp-btn" data-spside="a" id="spSideA">Top</button>
+              <button type="button" class="mp-btn active" data-spside="b" id="spSideB">Bottom</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label class="mp-lbl" for="spOurs">Your Server</label><input id="spOurs" type="text" value="248"></div>
+            <div><label class="mp-lbl" for="spThem">Rival Server</label><input id="spThem" type="text" value="280"></div>
+          </div>
+          <div>
+            <span class="mp-lbl">No-Attack Rule (Red &amp; Gray Zone)</span>
+            <div class="mp-seg">
+              <button type="button" class="mp-btn active" data-spna="1">On</button>
+              <button type="button" class="mp-btn" data-spna="0">Off</button>
+            </div>
+          </div>
+          <div>
+            <span class="mp-lbl">Rules (Rule 1 updates automatically)</span>
+            <div id="spRulesList"></div>
+            <div class="row" style="margin-top:6px">
+              <button class="btn alt sm" type="button" id="spAddRule">+ Add Rule</button>
+              <button class="btn alt sm" type="button" id="spResetRules">Reset</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:4px">
+            <button class="btn" type="button" id="spCopyRules" style="flex:1">Copy Rules</button>
+            <button class="btn alt" type="button" id="spExportPng" style="flex:1">Export PNG</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="note" style="font:600 .68rem 'JetBrains Mono',monospace;text-transform:uppercase;color:var(--warn);margin-bottom:6px" id="spPreviewHdr">Rules · S248 vs S280</div>
+        <ol id="spRulesPreview" style="margin:0;padding-left:20px;font-size:.9rem;line-height:1.6"></ol>
+      </div>
+    </div>
+
+    <!-- Crystal Clash Tactical Map & Squad Roster -->
+    <div id="mpCrystal" hidden>
+      <div class="cc-topstrip">
+        <div class="row" style="gap:6px">
+          <button type="button" class="mp-btn active" data-ccleg="1">Legion 1</button>
+          <button type="button" class="mp-btn" data-ccleg="2">Legion 2</button>
+          <span style="width:1px;height:20px;background:#262e3f;margin:0 4px"></span>
+          <button type="button" class="mp-btn active" data-ccside="left">Left Base</button>
+          <button type="button" class="mp-btn" data-ccside="right">Right Base</button>
+          <span style="width:1px;height:20px;background:#262e3f;margin:0 4px"></span>
+          <button type="button" class="mp-btn active" data-ccph="early">Early (00–45m)</button>
+          <button type="button" class="mp-btn" data-ccph="late">Late (45–00m)</button>
+        </div>
+        <div class="row" style="gap:6px">
+          <button class="btn alt sm" type="button" id="ccCopyTxt">Copy Plan</button>
+          <button class="btn alt sm" type="button" id="ccClrAssign">Clear Marks</button>
+        </div>
+      </div>
+
+      <div class="cc-sqbar" id="ccSqBar"></div>
+
+      <div class="cc-arena">
+        <svg id="ccSvg" viewBox="0 0 920 500" role="img" aria-label="Crystal Clash diamond map"></svg>
+      </div>
+
+      <div class="cc-roster">
+        <div class="row-between" style="gap:10px;margin-bottom:8px">
+          <div>
+            <h2 style="margin:0;font-size:1.3rem">Legion Roster &amp; Squad Fill</h2>
+            <div class="note" id="ccRosterStat">Add alliance players below, then click names to place into the active squad.</div>
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="btn sm" type="button" id="ccAutoFill">Auto-Fill Squads</button>
+            <button class="btn alt sm" type="button" id="ccClearRoster">Clear Roster</button>
+          </div>
+        </div>
+        <div class="row" style="gap:8px;margin-bottom:8px">
+          <input id="ccAddPlayers" type="text" placeholder="Add players (comma-separated, e.g. Alex, Sarah, Mike, Jin)" style="flex:1;min-width:220px">
+          <button class="btn alt sm" type="button" id="ccAddBtn">+ Add Players</button>
+        </div>
+        <div id="ccUnassignedWrap"></div>
+        <div class="cc-rgrid" id="ccRosterGrid"></div>
+      </div>
+    </div>
+
+    <!-- Sandsea Conquest Route Planner -->
+    <div id="mpRoutes" hidden>
+      <div class="mp-grid">
+        <div class="sc-map-wrap">
+          <svg id="srSvg" viewBox="0 0 820 520" role="img" aria-label="Sandsea Conquest tactical route map"></svg>
+        </div>
+        <div class="mp-panel">
+          <div>
+            <span class="mp-lbl">Your Starting Side</span>
+            <div class="mp-seg3">
+              <button type="button" class="mp-btn" data-srside="A">A · Left</button>
+              <button type="button" class="mp-btn" data-srside="B">B · Top</button>
+              <button type="button" class="mp-btn active" data-srside="C">C · Right</button>
+            </div>
+          </div>
+          <div>
+            <span class="mp-lbl">Active Squad · Click Map Nodes To Plot Route</span>
+            <div id="srSquadList"></div>
+            <div class="row" style="margin-top:6px">
+              <button class="btn alt sm" type="button" id="srAddSq">+ Squad</button>
+              <button class="btn alt sm" type="button" id="srUndoSq">Undo Node</button>
+              <button class="btn alt sm" type="button" id="srClrSq">Clear Squad</button>
+            </div>
+          </div>
+          <div>
+            <label class="mp-lbl" for="srGlobalNote">Match Note (e.g. Lighthouse timing)</label>
+            <textarea id="srGlobalNote" style="min-height:54px;font-size:.82rem" placeholder="e.g. Squad E moves to C6 2 min before Lighthouse opens."></textarea>
+          </div>
+          <div class="row">
+            <button class="btn" type="button" id="srCopyTxt" style="flex:1">Copy Routes</button>
+            <button class="btn alt" type="button" id="srLoadSample">Sample</button>
+            <button class="btn danger sm" type="button" id="srClrAll">Clear All</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SANDSEA CONQUEST PRACTICE -->
+  <section id="sandsea">
+    <!-- Sandsea Academy: 7 Guided 3-March Drills (sc_003) -->
+    <div class="acad-box">
+      <div class="acad-top">
+        <div>
+          <div class="note" style="font:600 .64rem 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:#f3c46b">Sandsea Academy · 7 Short Tactical Drills</div>
+          <h2>WHERE TO SEND YOUR <em>3 MARCHES.</em></h2>
+        </div>
+        <div class="acad-stars" id="acadStars">0 / 21 ★</div>
+      </div>
+      <div class="acad-grid" id="acadGrid"></div>
+      <div class="acad-play" id="acadPlay"></div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi cyan"><div class="lbl">S248 Score (Blue)</div><div class="val" id="ssBluePts">0</div><div class="hint" id="ssBlueRate">+0 pts / tick</div></div>
+      <div class="kpi bad"><div class="lbl">Rival Score (Red)</div><div class="val" id="ssRedPts">0</div><div class="hint" id="ssRedRate">+0 pts / tick</div></div>
+      <div class="kpi"><div class="lbl">Action Points (AP)</div><div class="val" id="ssAp">12</div><div class="hint">Costs 2 AP per rally/capture</div></div>
+      <div class="kpi ok"><div class="lbl">Round / Turn</div><div class="val" id="ssTurn">1 / 12</div><div class="hint">Practice simulation</div></div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr)">
+      <div class="card glow">
+        <div class="row-between" style="margin-bottom:10px">
+          <div>
+            <h2>Sandsea Tactical Board</h2>
+            <span class="note">Click any tile to inspect, rally, capture, or reinforce it.</span>
+          </div>
+          <div class="row">
+            <button class="btn alt sm" id="ssNextTurnBtn" type="button">Next Tick (+Pts &amp; AP)</button>
+            <button class="btn alt sm" id="ssResetBtn" type="button">Reset Map</button>
+          </div>
+        </div>
+        <div class="ss-board" id="ssBoard"></div>
+        <div class="row" style="margin-top:10px;font-size:.8rem;color:var(--muted)">
+          <span>🟦 S248 Owned</span><span>🟥 Rival Owned</span><span>⬛ Neutral</span><span>🏛 Citadel (10 pts)</span><span>🏰 Fort (5 pts)</span><span>💧 Oasis (3 pts)</span><span>⛺ Outpost (2 pts)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Selected Tile</h2>
+        <div id="ssInspector"><p class="note">Select a tile on the map to launch a practice action.</p></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+        <h3>Practice Log</h3>
+        <div id="ssLog" style="max-height:210px;overflow-y:auto;font-size:.82rem;color:var(--muted)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HERO FORMATIONS BUILDER -->
+  <section id="formations" hidden>
+    <div class="card glow">
+      <div class="row-between">
+        <h2 id="fmFormTitle">Build &amp; save hero formation</h2>
+        <div class="row">
+          <button class="btn alt sm" type="button" data-fpreset="rally">Preset: Rally 50/20/30</button>
+          <button class="btn alt sm" type="button" data-fpreset="garrison">Preset: Garrison 60/25/15</button>
+          <button class="btn alt sm" type="button" data-fpreset="bear">Preset: Boss DPS 10/20/70</button>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div><label for="fmName">Formation name</label><input id="fmName" type="text" placeholder="e.g. SvS Main Rally"></div>
+        <div><label for="fmRole">Role / Mode</label><select id="fmRole"><option>Rally Lead</option><option>Garrison</option><option>Open Field</option><option>Sandsea</option><option>Expedition</option><option>Event Boss</option></select></div>
+        <div><label for="fmHero1">Hero 1 (Lead / Tank)</label><input id="fmHero1" type="text" placeholder="Hero name + stars"></div>
+        <div><label for="fmHero2">Hero 2 (Support / DPS)</label><input id="fmHero2" type="text" placeholder="Hero name + stars"></div>
+        <div><label for="fmHero3">Hero 3 (DPS / Control)</label><input id="fmHero3" type="text" placeholder="Hero name + stars"></div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div><label for="fmShield">Shield % (<span id="fmShLbl">50</span>%)</label><input id="fmShield" type="range" min="0" max="100" value="50"></div>
+        <div><label for="fmBomber">Bomber % (<span id="fmBoLbl">20</span>%)</label><input id="fmBomber" type="range" min="0" max="100" value="20"></div>
+        <div><label for="fmShooter">Shooter % (<span id="fmStLbl">30</span>%)</label><input id="fmShooter" type="range" min="0" max="100" value="30"></div>
+      </div>
+      <div class="ratio-bar" id="fmRatioPreview"><div class="r-sh" style="width:50%"></div><div class="r-bo" style="width:20%"></div><div class="r-st" style="width:30%"></div></div>
+      <div class="ratio-leg"><span><i class="dot" style="background:var(--cyan)"></i>Shield: <b id="fmShPct">50%</b></span><span><i class="dot" style="background:var(--acc)"></i>Bomber: <b id="fmBoPct">20%</b></span><span><i class="dot" style="background:var(--ok)"></i>Shooter: <b id="fmStPct">30%</b></span><span id="fmSumNote" class="note"></span></div>
+      <div style="margin-top:10px"><label for="fmNotes">Tactical notes (gears, satellite, buffs, timing)</label><textarea id="fmNotes" placeholder="Enter your hero lineup details, counter notes, or rally joiner instructions…"></textarea></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="fmSaveBtn" type="button">Save Formation</button>
+        <button class="btn alt sm" id="fmResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <h2>Saved formations</h2>
+        <div class="row">
+          <select id="fmFilter" style="width:auto"><option value="all">All roles</option><option>Rally Lead</option><option>Garrison</option><option>Open Field</option><option>Sandsea</option><option>Expedition</option><option>Event Boss</option></select>
+          <input id="fmSearch" type="text" placeholder="Search hero or title…" style="width:190px">
+        </div>
+      </div>
+      <div class="grid-2" id="fmList"></div>
+    </div>
+  </section>
+
+  <!-- SVS WAR ROOM -->
+  <section id="warroom" hidden>
+    <div class="clock-strip">
+      <div class="clock-box"><label style="margin:0">UTC Game Clock</label><div class="cval" id="wrUtc">--:--:--</div><div class="note" id="wrUtcDate">---</div></div>
+      <div class="clock-box"><label style="margin:0">Your Local Time</label><div class="cval" id="wrLocal">--:--:--</div><div class="note" id="wrLocalDate">---</div></div>
+      <div class="clock-box"><label style="margin:0">Next Scheduled Operation</label><div class="cval" id="wrCountdown">No timer set</div><div class="note" id="wrNextName">Add a rally/op below</div></div>
+    </div>
+
+    <div class="card glow">
+      <h2>Schedule rally / war operation</h2>
+      <div class="grid">
+        <div><label for="wrOpName">Operation / Target</label><input id="wrOpName" type="text" placeholder="e.g. Citadel Wave 1"></div>
+        <div><label for="wrOpLead">Rally leader</label><input id="wrOpLead" type="text" placeholder="@LeadName"></div>
+        <div><label for="wrOpTime">Launch time (local)</label><input id="wrOpTime" type="datetime-local"></div>
+        <div><label for="wrOpCoords">Coords / Tile (optional)</label><input id="wrOpCoords" type="text" placeholder="X:512 Y:498"></div>
+        <div><label for="wrOpPri">Priority</label><select id="wrOpPri"><option>High</option><option>Medium</option><option>Backup</option></select></div>
+      </div>
+      <div style="margin-top:10px"><label for="wrOpNote">Orders (troop ratio, joiner hero, bubble rule)</label><input id="wrOpNote" type="text" placeholder="e.g. Send 50/20/30 · Shield up 5m prior"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="wrAddBtn" type="button">Add Operation</button>
+        <button class="btn alt sm" id="wrCopyAllBtn" type="button">Copy Full War Callout</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Operation queue</h2>
+        <div class="scroll" id="wrTable"></div>
+      </div>
+      <div class="card">
+        <div class="row-between">
+          <h2>Pre-war checklist</h2>
+          <button class="btn alt sm" id="wrChkReset" type="button">Untick all</button>
+        </div>
+        <ul class="checklist" id="wrChk"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRAVEYARD / HALL OF FALLEN -->
+  <section id="graveyard" hidden>
+    <div class="kpis" id="gvKpis"></div>
+
+    <div class="card glow">
+      <h2>Log a fallen battle / SvS memorial</h2>
+      <div class="grid">
+        <div><label for="gvTitle">Battle / Moment</label><input id="gvTitle" type="text" placeholder="e.g. Last Stand at North Gate"></div>
+        <div><label for="gvDate">Date</label><input id="gvDate" type="date"></div>
+        <div><label for="gvPlayer">Player / Squad</label><input id="gvPlayer" type="text" placeholder="e.g. S248 First Wall"></div>
+        <div><label for="gvLost">Troops lost</label><input id="gvLost" type="text" inputmode="decimal" placeholder="e.g. 240K"></div>
+        <div><label for="gvKills">Enemy taken down</label><input id="gvKills" type="text" inputmode="decimal" placeholder="e.g. 510K"></div>
+      </div>
+      <div style="margin-top:10px"><label for="gvStory">Story / Tribute</label><textarea id="gvStory" placeholder="What made this battle legendary?"></textarea></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="gvAddBtn" type="button">Add to Graveyard</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Hall of the Fallen</h2>
+      <div id="gvList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Server 248 War Room · Unofficial fan toolkit · All data stored locally in your browser.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const parseAmt=s=>{const m=String(s??'').trim().replace(/,/g,'').match(/^(-?\d*\.?\d+)\s*([kmb])?$/i);return m?parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1):0};
+const fmtC=n=>{const a=Math.abs(n||0),t=(x,d)=>String(+x.toFixed(d));return a>=1e9?t(n/1e9,2)+'B':a>=1e6?t(n/1e6,2)+'M':a>=1e3?t(n/1e3,1)+'K':String(Math.round(n||0))};
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2100)}
+
+/* Shared Profile */
+const PK='loj-s248-profile';
+let PROF={name:'S248 Player',tag:'',style:'F2P'};
+try{const p=JSON.parse(localStorage.getItem(PK)||'null');if(p&&p.name)PROF={name:String(p.name).trim().slice(0,24)||'S248 Player',tag:String(p.tag||'').trim().slice(0,6),style:p.style||'F2P'}}catch(e){}
+const profLbl=()=>PROF.tag?`[${PROF.tag}] ${PROF.name}`:PROF.name;
+$('profLbl').textContent=profLbl();
+$('profBtn').onclick=()=>{
+  const n=prompt('In-game name (shared across Server 248):',PROF.name==='S248 Player'?'':PROF.name);if(n===null)return;
+  const t=prompt('Alliance tag (optional):',PROF.tag||'');if(t===null)return;
+  PROF={name:n.trim().slice(0,24)||'S248 Player',tag:t.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase(),style:PROF.style};
+  try{localStorage.setItem(PK,JSON.stringify({...PROF,server:'248'}))}catch(e){}
+  $('profLbl').textContent=profLbl();toast('Profile updated');
+};
+
+/* Storage */
+const LS='loj-s248-warroom-v1';
+let ST={formations:[],ops:[],chk:{},graveyard:[]};
+try{
+  const r=JSON.parse(localStorage.getItem(LS)||'null');
+  if(r&&typeof r==='object')ST={
+    formations:Array.isArray(r.formations)?r.formations:[],
+    ops:Array.isArray(r.ops)?r.ops:[],
+    chk:r.chk&&typeof r.chk==='object'?r.chk:{},
+    graveyard:Array.isArray(r.graveyard)?r.graveyard:[]
+  };
+}catch(e){}
+const save=()=>localStorage.setItem(LS,JSON.stringify(ST));
+
+/* Tabs */
+const TABS=['maps','sandsea','formations','warroom','graveyard'];
+function showTab(t){
+  if(!TABS.includes(t))t='sandsea';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  TABS.forEach(id=>$(id).hidden=id!==t);
+  if(t==='maps'){showMapSub(MP.sub||'prison');}
+  if(t==='formations')renderFormations();
+  if(t==='warroom')renderOps();
+  if(t==='graveyard')renderGraveyard();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+window.addEventListener('hashchange',()=>showTab(location.hash.replace(/^#/,'')));
+
+/* ==================== SANDSEA PRACTICE SIMULATOR ==================== */
+let SS=null,ssSel=null;
+function initSandsea(){
+  const layout=[
+    ['outpost','blue',10],['dune','neutral',0],['oasis','neutral',0],['fort','neutral',20],['oasis','neutral',0],['dune','neutral',0],['outpost','red',10],
+    ['dune','blue',0],['oasis','blue',8],['dune','neutral',0],['dune','neutral',0],['dune','neutral',0],['oasis','red',8],['dune','red',0],
+    ['fort','neutral',22],['dune','neutral',0],['oasis','neutral',10],['citadel','neutral',45],['oasis','neutral',10],['dune','neutral',0],['fort','neutral',22],
+    ['dune','blue',0],['oasis','blue',8],['dune','neutral',0],['dune','neutral',0],['dune','neutral',0],['oasis','red',8],['dune','red',0],
+    ['outpost','blue',10],['dune','neutral',0],['oasis','neutral',0],['fort','neutral',20],['oasis','neutral',0],['dune','neutral',0],['outpost','red',10]
+  ];
+  const meta={citadel:{i:'🏛',n:'Citadel',p:10},fort:{i:'🏰',n:'Fort',p:5},oasis:{i:'💧',n:'Oasis',p:3},outpost:{i:'⛺',n:'Outpost',p:2},dune:{i:'🏜',n:'Dunes',p:1}};
+  SS={
+    turn:1,maxTurn:12,ap:12,bluePts:0,redPts:0,
+    tiles:layout.map((t,idx)=>({id:idx,kind:t[0],owner:t[1],gar:t[2],...meta[t[0]]})),
+    log:['Practice match initialized. Capture Forts (5 pts) and the Citadel (10 pts) to outscore Red!']
+  };
+  ssSel=17;renderSandsea();
+}
+function ssRates(){
+  let b=0,r=0;SS.tiles.forEach(t=>{if(t.owner==='blue')b+=t.p;if(t.owner==='red')r+=t.p});
+  return {b,r};
+}
+function renderSandsea(){
+  const rt=ssRates();
+  $('ssBluePts').textContent=SS.bluePts;$('ssRedPts').textContent=SS.redPts;
+  $('ssBlueRate').textContent=`+${rt.b} pts / tick`;$('ssRedRate').textContent=`+${rt.r} pts / tick`;
+  $('ssAp').textContent=SS.ap;$('ssTurn').textContent=`${SS.turn} / ${SS.maxTurn}`;
+  $('ssBoard').innerHTML=SS.tiles.map(t=>`<button type="button" class="ss-tile ${t.owner} ${t.kind==='citadel'?'citadel':''} ${ssSel===t.id?'sel':''}" data-tid="${t.id}">
+    <span class="ticon">${t.i}</span><span class="tname">${t.n}</span><span class="tpts">+${t.p} · 🛡${t.gar}</span>
+  </button>`).join('');
+  $('ssBoard').querySelectorAll('.ss-tile').forEach(btn=>btn.onclick=()=>{ssSel=+btn.dataset.tid;renderSandsea()});
+  const tile=SS.tiles[ssSel];
+  if(tile){
+    const ownBadge=tile.owner==='blue'?'<span class="badge info">S248 Owned</span>':(tile.owner==='red'?'<span class="badge bad">Rival Owned</span>':'<span class="badge warn">Neutral</span>');
+    $('ssInspector').innerHTML=`
+      <div class="row-between"><h3>${tile.i} ${tile.n} #${tile.id+1}</h3>${ownBadge}</div>
+      <p class="note" style="margin:6px 0 10px">Value: <strong>+${tile.p} pts/tick</strong> · Garrison strength: <strong>${tile.gar}</strong></p>
+      <div class="row">
+        ${tile.owner!=='blue'?`<button class="btn sm" id="ssRallyBtn" type="button" ${SS.ap<2?'disabled':''}>⚔ Rally &amp; Capture (2 AP)</button>`:`<button class="btn sm" id="ssReinfBtn" type="button" ${SS.ap<1?'disabled':''}>🛡 Reinforce +12 (1 AP)</button>`}
+      </div>
+      <p class="note" style="margin:10px 0 0">${tile.kind==='citadel'?'Control the Citadel for massive lead ticks!':tile.kind==='fort'?'Forts anchor lanes around the Citadel.':tile.kind==='oasis'?'Oases give steady value with lower garrison.':'Low-cost tiles help connect flanking paths.'}</p>`;
+    const rBtn=$('ssRallyBtn'),rfBtn=$('ssReinfBtn');
+    if(rBtn)rBtn.onclick=()=>{
+      if(SS.ap<2)return;SS.ap-=2;
+      const atk=28+Math.floor(Math.random()*18);
+      if(atk>=tile.gar){
+        const old=tile.owner;tile.owner='blue';tile.gar=Math.max(8,atk-tile.gar+10);
+        SS.log.unshift(`T${SS.turn}: S248 captured ${tile.n} #${tile.id+1} (${atk} vs ${old==='red'?'Red':'Neutral'}!).`);
+        toast(`Captured ${tile.n}!`);
+      }else{
+        tile.gar=Math.max(1,tile.gar-Math.floor(atk*0.65));
+        SS.log.unshift(`T${SS.turn}: Rally weakened ${tile.n} #${tile.id+1} (remaining garrison ${tile.gar}).`);
+        toast('Garrison weakened — rally again!');
+      }
+      renderSandsea();
+    };
+    if(rfBtn)rfBtn.onclick=()=>{
+      if(SS.ap<1)return;SS.ap-=1;tile.gar+=12;
+      SS.log.unshift(`T${SS.turn}: Reinforced ${tile.n} #${tile.id+1} (+12 garrison).`);
+      renderSandsea();
+    };
+  }
+  $('ssLog').innerHTML=SS.log.slice(0,12).map(l=>`<div style="padding:4px 0;border-bottom:1px solid var(--line)">${esc(l)}</div>`).join('');
+}
+$('ssNextTurnBtn').onclick=()=>{
+  if(SS.turn>=SS.maxTurn){toast('Practice match finished — press Reset Map!');return}
+  const rt=ssRates();SS.bluePts+=rt.b;SS.redPts+=rt.r;SS.turn++;SS.ap=Math.min(16,SS.ap+4);
+  // Simple AI move for Red rival
+  const cands=SS.tiles.filter(t=>t.owner!=='red');
+  if(cands.length){
+    cands.sort((a,b)=>(b.p*2-b.gar/10)-(a.p*2-a.gar/10));
+    const pick=cands[Math.floor(Math.random()*Math.min(3,cands.length))];
+    if(Math.random()<0.65&&pick.gar<=24){
+      pick.owner='red';pick.gar=16+Math.floor(Math.random()*12);
+      SS.log.unshift(`T${SS.turn}: Rival Red seized ${pick.n} #${pick.id+1}!`);
+    }
+  }
+  SS.log.unshift(`T${SS.turn}: Tick awarded (+${rt.b} Blue / +${rt.r} Red). +4 AP.`);
+  if(SS.turn===SS.maxTurn){
+    const res=SS.bluePts>SS.redPts?'S248 VICTORY!':(SS.bluePts<SS.redPts?'Rival Red Wins':'DRAW!');
+    SS.log.unshift(`MATCH END: ${res} (${SS.bluePts}–${SS.redPts})`);toast(res);
+  }
+  renderSandsea();
+};
+$('ssResetBtn').onclick=initSandsea;
+initSandsea();
+
+/* ==================== HERO FORMATIONS BUILDER ==================== */
+let fmEditId=null;
+function syncRatio(){
+  const s=+$('fmShield').value,b=+$('fmBomber').value,t=+$('fmShooter').value;
+  $('fmShLbl').textContent=s;$('fmBoLbl').textContent=b;$('fmStLbl').textContent=t;
+  const sum=s+b+t||1;
+  const ps=Math.round(s/sum*100),pb=Math.round(b/sum*100),pt=Math.max(0,100-ps-pb);
+  $('fmShPct').textContent=ps+'%';$('fmBoPct').textContent=pb+'%';$('fmStPct').textContent=pt+'%';
+  $('fmRatioPreview').innerHTML=`<div class="r-sh" style="width:${ps}%"></div><div class="r-bo" style="width:${pb}%"></div><div class="r-st" style="width:${pt}%"></div>`;
+  $('fmSumNote').textContent=(s+b+t===100)?'Exact 100%':`Auto-normalized from ${s+b+t}%`;
+}
+['fmShield','fmBomber','fmShooter'].forEach(i=>$(i).oninput=syncRatio);
+document.querySelectorAll('[data-fpreset]').forEach(btn=>btn.onclick=()=>{
+  const p=btn.dataset.fpreset;
+  if(p==='rally'){$('fmRole').value='Rally Lead';$('fmShield').value=50;$('fmBomber').value=20;$('fmShooter').value=30}
+  if(p==='garrison'){$('fmRole').value='Garrison';$('fmShield').value=60;$('fmBomber').value=25;$('fmShooter').value=15}
+  if(p==='bear'){$('fmRole').value='Event Boss';$('fmShield').value=10;$('fmBomber').value=20;$('fmShooter').value=70}
+  syncRatio();
+});
+function resetFm(){
+  fmEditId=null;$('fmFormTitle').textContent='Build & save hero formation';$('fmSaveBtn').textContent='Save Formation';
+  ['fmName','fmHero1','fmHero2','fmHero3','fmNotes'].forEach(i=>$(i).value='');
+  $('fmRole').value='Rally Lead';$('fmShield').value=50;$('fmBomber').value=20;$('fmShooter').value=30;syncRatio();
+}
+$('fmResetBtn').onclick=resetFm;
+$('fmSaveBtn').onclick=()=>{
+  const name=$('fmName').value.trim();if(!name){toast('Enter a formation name.');return}
+  const s=+$('fmShield').value,b=+$('fmBomber').value,t=+$('fmShooter').value,sum=s+b+t||1;
+  const ps=Math.round(s/sum*100),pb=Math.round(b/sum*100),pt=Math.max(0,100-ps-pb);
+  const rec={id:fmEditId||uid(),name,role:$('fmRole').value,h1:$('fmHero1').value.trim(),h2:$('fmHero2').value.trim(),h3:$('fmHero3').value.trim(),sh:ps,bo:pb,st:pt,notes:$('fmNotes').value.trim(),author:profLbl()};
+  if(fmEditId){const idx=ST.formations.findIndex(x=>x.id===fmEditId);if(idx>=0)ST.formations[idx]=rec}
+  else ST.formations.unshift(rec);
+  save();resetFm();renderFormations();toast('Formation saved!');
+};
+function renderFormations(){
+  const rf=$('fmFilter').value,q=$('fmSearch').value.trim().toLowerCase();
+  const list=ST.formations.filter(f=>(rf==='all'||f.role===rf)&&(!q||`${f.name} ${f.h1} ${f.h2} ${f.h3} ${f.notes}`.toLowerCase().includes(q)));
+  if(!list.length){$('fmList').innerHTML='<div class="empty" style="grid-column:1/-1">No formations saved yet. Pick a preset and save your first lineup!</div>';return}
+  $('fmList').innerHTML=list.map(f=>`<div class="card" style="margin:0;background:var(--panel2)">
+    <div class="row-between"><h3>${esc(f.name)}</h3><span class="badge info">${esc(f.role)}</span></div>
+    <div class="note" style="margin-bottom:8px">${[f.h1,f.h2,f.h3].filter(Boolean).map(esc).join(' · ')||'Custom hero slots'}</div>
+    <div class="ratio-bar"><div class="r-sh" style="width:${f.sh}%"></div><div class="r-bo" style="width:${f.bo}%"></div><div class="r-st" style="width:${f.st}%"></div></div>
+    <div class="ratio-leg" style="margin-bottom:8px"><span>Shield ${f.sh}%</span><span>Bomber ${f.bo}%</span><span>Shooter ${f.st}%</span></div>
+    ${f.notes?`<p class="note" style="margin:0 0 10px">${esc(f.notes)}</p>`:''}
+    <div class="row">
+      <button class="btn alt sm" type="button" data-fmcopy="${esc(f.id)}">Copy text</button>
+      <button class="btn alt sm" type="button" data-fmedit="${esc(f.id)}">Edit</button>
+      <button class="btn danger sm" type="button" data-fmdel="${esc(f.id)}">Del</button>
+    </div>
+  </div>`).join('');
+  $('fmList').querySelectorAll('[data-fmcopy]').forEach(btn=>btn.onclick=async()=>{
+    const f=ST.formations.find(x=>x.id===btn.dataset.fmcopy);if(!f)return;
+    const txt=`[${f.role}] ${f.name} | Heroes: ${[f.h1,f.h2,f.h3].filter(Boolean).join(', ')||'TBD'} | Ratio: ${f.sh}/${f.bo}/${f.st} (Shield/Bomber/Shooter)${f.notes?' | '+f.notes:''}`;
+    try{await navigator.clipboard.writeText(txt);toast('Formation copied!')}catch(e){toast('Copy ready')}
+  });
+  $('fmList').querySelectorAll('[data-fmedit]').forEach(btn=>btn.onclick=()=>{
+    const f=ST.formations.find(x=>x.id===btn.dataset.fmedit);if(!f)return;
+    fmEditId=f.id;$('fmFormTitle').textContent='Edit formation';$('fmSaveBtn').textContent='Update Formation';
+    $('fmName').value=f.name;$('fmRole').value=f.role;$('fmHero1').value=f.h1;$('fmHero2').value=f.h2;$('fmHero3').value=f.h3;
+    $('fmShield').value=f.sh;$('fmBomber').value=f.bo;$('fmShooter').value=f.st;$('fmNotes').value=f.notes;syncRatio();window.scrollTo({top:0,behavior:'smooth'});
+  });
+  $('fmList').querySelectorAll('[data-fmdel]').forEach(btn=>btn.onclick=()=>{
+    if(!confirm('Delete this formation?'))return;ST.formations=ST.formations.filter(x=>x.id!==btn.dataset.fmdel);save();renderFormations();
+  });
+}
+$('fmFilter').onchange=renderFormations;$('fmSearch').oninput=renderFormations;syncRatio();
+
+/* ==================== SVS WAR ROOM ==================== */
+const WR_CHK=['Shield / peace bubble check','Heal wounded before rally starts','Recall idle gathering marches','Check buffs (ATK / DEF / March Cap)','Confirm rally lead & joiner ratio','Stock speed-ups for emergency heals','Sync voice / Discord timer with UTC'];
+function tickClocks(){
+  const now=new Date();
+  $('wrUtc').textContent=now.toISOString().slice(11,19);
+  $('wrUtcDate').textContent=now.toISOString().slice(0,10)+' UTC';
+  $('wrLocal').textContent=now.toLocaleTimeString([], {hour12:false});
+  $('wrLocalDate').textContent=now.toLocaleDateString();
+  const up=ST.ops.filter(o=>o.time&&new Date(o.time).getTime()>now.getTime()).sort((a,b)=>new Date(a.time)-new Date(b.time))[0];
+  if(up){
+    const s=Math.floor((new Date(up.time).getTime()-now.getTime())/1000);
+    const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+    $('wrCountdown').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    $('wrNextName').textContent=`${up.name}${up.lead?' · Lead: '+up.lead:''}`;
+  }else{$('wrCountdown').textContent='No timer set';$('wrNextName').textContent='Add an upcoming operation below'}
+}
+setInterval(tickClocks,1000);tickClocks();
+
+$('wrAddBtn').onclick=()=>{
+  const name=$('wrOpName').value.trim();if(!name){toast('Enter an operation name.');return}
+  ST.ops.push({id:uid(),name,lead:$('wrOpLead').value.trim(),time:$('wrOpTime').value,coords:$('wrOpCoords').value.trim(),pri:$('wrOpPri').value,note:$('wrOpNote').value.trim()});
+  ['wrOpName','wrOpLead','wrOpCoords','wrOpNote'].forEach(i=>$(i).value='');
+  save();renderOps();toast('Operation scheduled');
+};
+$('wrCopyAllBtn').onclick=async()=>{
+  if(!ST.ops.length){toast('No operations to copy.');return}
+  const lines=ST.ops.map(o=>`• [${o.pri}] ${o.name} | Lead: ${o.lead||'TBD'} | ${o.time?o.time.replace('T',' '):'TBD'}${o.coords?' | '+o.coords:''}${o.note?' — '+o.note:''}`);
+  try{await navigator.clipboard.writeText('=== SERVER 248 WAR ORDERS ===\n'+lines.join('\n'));toast('War callout copied!')}catch(e){toast('Could not copy')}
+};
+function renderOps(){
+  const sorted=[...ST.ops].sort((a,b)=>String(a.time||'z').localeCompare(String(b.time||'z')));
+  $('wrTable').innerHTML=sorted.length?`<table><tr><th>Pri</th><th>Operation</th><th>Lead</th><th>Time</th><th></th></tr>`+
+    sorted.map(o=>`<tr><td><span class="badge ${o.pri==='High'?'bad':(o.pri==='Medium'?'warn':'info')}">${esc(o.pri)}</span></td>
+      <td><strong>${esc(o.name)}</strong>${o.coords?`<div class="note">${esc(o.coords)}</div>`:''}${o.note?`<div class="note">${esc(o.note)}</div>`:''}</td>
+      <td>${esc(o.lead||'–')}</td><td class="mono">${o.time?esc(o.time.replace('T',' ')):'–'}</td>
+      <td><button class="btn danger sm" type="button" data-opdel="${esc(o.id)}">Del</button></td></tr>`).join('')+`</table>`:'<div class="empty">No scheduled rallies yet.</div>';
+  $('wrTable').querySelectorAll('[data-opdel]').forEach(btn=>btn.onclick=()=>{ST.ops=ST.ops.filter(x=>x.id!==btn.dataset.opdel);save();renderOps()});
+  $('wrChk').innerHTML=WR_CHK.map((t,i)=>{const ck=!!ST.chk['c'+i];return `<li class="${ck?'done':''}"><input type="checkbox" ${ck?'checked':''} data-wck="c${i}"><span>${esc(t)}</span></li>`}).join('');
+  $('wrChk').querySelectorAll('[data-wck]').forEach(cb=>cb.onchange=()=>{ST.chk[cb.dataset.wck]=cb.checked;save();renderOps()});
+}
+$('wrChkReset').onclick=()=>{ST.chk={};save();renderOps()};
+
+/* ==================== GRAVEYARD / HALL OF FALLEN ==================== */
+$('gvDate').value=today();
+$('gvAddBtn').onclick=()=>{
+  const title=$('gvTitle').value.trim();if(!title){toast('Enter a battle or moment title.');return}
+  ST.graveyard.unshift({id:uid(),title,date:$('gvDate').value||today(),player:$('gvPlayer').value.trim()||profLbl(),lost:parseAmt($('gvLost').value),kills:parseAmt($('gvKills').value),story:$('gvStory').value.trim()});
+  ['gvTitle','gvPlayer','gvLost','gvKills','gvStory'].forEach(i=>$(i).value='');
+  save();renderGraveyard();toast('Added to Hall of Fallen');
+};
+function readReportBattles(){
+  try{const d=JSON.parse(localStorage.getItem('loj-report-analyzer-v1')||'null');return (d&&Array.isArray(d.battles))?d.battles:[]}catch(e){return[]}
+}
+function renderGraveyard(){
+  const repBt=readReportBattles();
+  const rLost=repBt.reduce((a,x)=>a+(x.myLoss||0),0),rKills=repBt.reduce((a,x)=>a+(x.enLoss||0),0);
+  const gLost=ST.graveyard.reduce((a,x)=>a+(x.lost||0),0),gKills=ST.graveyard.reduce((a,x)=>a+(x.kills||0),0);
+  $('gvKpis').innerHTML=`
+    <div class="kpi bad"><div class="lbl">Memorial Troops Lost</div><div class="val">${fmtC(rLost+gLost)}</div><div class="hint">${fmtC(rLost)} from Reports + ${fmtC(gLost)} logged</div></div>
+    <div class="kpi ok"><div class="lbl">Enemies Taken Down</div><div class="val">${fmtC(rKills+gKills)}</div><div class="hint">${fmtC(rKills)} from Reports + ${fmtC(gKills)} logged</div></div>
+    <div class="kpi violet"><div class="lbl">Memorial Entries</div><div class="val">${ST.graveyard.length}</div><div class="hint">${repBt.length} battle reports synced</div></div>`;
+  $('gvList').innerHTML=ST.graveyard.length?ST.graveyard.map(g=>`<div class="memorial">
+    <div class="row-between"><div><h3>🪦 ${esc(g.title)}</h3><div class="note">${esc(g.date)} · ${esc(g.player)}</div></div><button class="btn danger sm" type="button" data-gvdel="${esc(g.id)}">Del</button></div>
+    <div class="row" style="margin:8px 0 6px"><span class="badge bad">Lost: ${fmtC(g.lost)}</span><span class="badge ok">Kills: ${fmtC(g.kills)}</span></div>
+    ${g.story?`<p style="margin:0;font-size:.92rem">${esc(g.story)}</p>`:''}
+  </div>`).join(''):'<div class="empty">No memorials logged yet. Honor Server 248’s biggest stands above!</div>';
+  $('gvList').querySelectorAll('[data-gvdel]').forEach(btn=>btn.onclick=()=>{if(!confirm('Remove memorial?'))return;ST.graveyard=ST.graveyard.filter(x=>x.id!==btn.dataset.gvdel);save();renderGraveyard()});
+}
+
+/* ==================== TACTICAL MAPS (SUPREME PRISON SPLIT & SANDSEA ROUTES) ==================== */
+const MP_KEY='loj-s248-maps-v1';
+const DEF_RULES=[
+  'Stay on your side of the split line.',
+  'No attacks on prisons in the red and gray zones from 30 minutes before, during, and until 30 minutes after Supreme Prison (UTC server time).'
+];
+let MP={
+  sub:'prison',
+  sp:{axis:'h',side:'b',ours:'248',them:'280',noAtk:true,rules:[...DEF_RULES]},
+  cc:{legion:'1',side:'left',phase:'early',active:'1',assign:{'ironhold-w':['1'],'prison-w':['1'],'refinement':['E']},players:['Alex','Sarah','Mike','Jin','Kira','Leo','Nova','Vex'],squads:{'1':[],'2':[],'3':[],'4':[],'E':[],'R':[]}},
+  sr:{side:'C',active:0,note:'Squad E: hold C6 and push S100 2 minutes before Lighthouse opens.',squads:[
+    {id:'A',color:'#ff5c5c',nodes:['C1','C4','C7','S100'],note:'Main lane push'},
+    {id:'B',color:'#4dabf7',nodes:['C1','C3','B6','S100'],note:'Top flank'},
+    {id:'C',color:'#51cf66',nodes:['C1','C5','C8'],note:'Mid support'},
+    {id:'D',color:'#b17bff',nodes:['C1','C6','LH'],note:'Lighthouse capture'}
+  ]}
+};
+try{
+  const r=JSON.parse(localStorage.getItem(MP_KEY)||'null');
+  if(r&&r.sp&&r.sr)MP={...MP,...r,sp:{...MP.sp,...r.sp},cc:{...MP.cc,...(r.cc||{}),assign:(r.cc&&r.cc.assign)||MP.cc.assign,squads:{...MP.cc.squads,...((r.cc&&r.cc.squads)||{})}},sr:{...MP.sr,...r.sr}};
+}catch(e){}
+const saveMp=()=>{try{localStorage.setItem(MP_KEY,JSON.stringify(MP))}catch(e){}};
+
+function showMapSub(sub){
+  MP.sub=sub;saveMp();
+  document.querySelectorAll('.mp-tab').forEach(x=>x.classList.toggle('active',x.dataset.mp===MP.sub));
+  $('mpPrison').hidden=MP.sub!=='prison';
+  if($('mpCrystal'))$('mpCrystal').hidden=MP.sub!=='crystal';
+  $('mpRoutes').hidden=MP.sub!=='routes';
+  if(MP.sub==='prison')drawPrisonMap();
+  else if(MP.sub==='crystal')renderCrystalClash();
+  else renderSandseaRoutes();
+}
+document.querySelectorAll('.mp-tab').forEach(b=>b.onclick=()=>showMapSub(b.dataset.mp));
+
+function spRule1(){
+  const a=MP.sp.axis==='h'?['top','bottom']:['left','right'];
+  const mySide=MP.sp.side==='a'?a[0]:a[1];
+  const thSide=MP.sp.side==='a'?a[1]:a[0];
+  return `S${MP.sp.ours||'248'} holds the ${mySide} side. S${MP.sp.them||'280'} holds the ${thSide} side.`;
+}
+function spAllRules(){
+  const r=[spRule1(),...MP.sp.rules.filter(Boolean)];
+  return r;
+}
+function drawPrisonMap(){
+  const cv=$('spCanvas');if(!cv||!cv.getContext)return;
+  const ctx=cv.getContext('2d'),w=cv.width,h=cv.height;
+  // Terrain base
+  const bg=ctx.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#4f5a33');bg.addColorStop(0.5,'#5e643a');bg.addColorStop(1,'#3f4a2b');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  // Subtle isometric grid
+  ctx.strokeStyle='rgba(0,0,0,.14)';ctx.lineWidth=1;
+  for(let i=-h;i<w+h;i+=42){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+h*0.9,h);ctx.stroke();ctx.beginPath();ctx.moveTo(i,h);ctx.lineTo(i+h*0.9,0);ctx.stroke()}
+  const cx=w/2,cy=h/2;
+  // Gray outer zone diamond
+  ctx.save();ctx.translate(cx,cy);
+  ctx.beginPath();ctx.moveTo(0,-255);ctx.lineTo(355,0);ctx.lineTo(0,255);ctx.lineTo(-355,0);ctx.closePath();
+  ctx.fillStyle='#43474d';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=MP.sp.noAtk?'rgba(255,90,90,.55)':'#2d3138';ctx.stroke();
+  // Red inner danger dome
+  if(MP.sp.noAtk){
+    const dome=ctx.createRadialGradient(0,0,40,0,0,175);
+    dome.addColorStop(0,'rgba(229,57,53,.16)');dome.addColorStop(0.8,'rgba(229,57,53,.28)');dome.addColorStop(1,'rgba(229,57,53,.55)');
+    ctx.beginPath();ctx.ellipse(0,0,176,142,0,0,Math.PI*2);ctx.fillStyle=dome;ctx.fill();
+    ctx.strokeStyle='#ff5252';ctx.lineWidth=3.5;ctx.stroke();
+  }
+  // 4 Guard Turrets
+  const turrets=[[0,-188],[-225,0],[225,0],[0,188]];
+  turrets.forEach(([tx,ty])=>{
+    if(MP.sp.noAtk){ctx.beginPath();ctx.ellipse(tx,ty,44,35,0,0,Math.PI*2);ctx.fillStyle='rgba(229,57,53,.22)';ctx.fill();ctx.strokeStyle='rgba(255,82,82,.7)';ctx.lineWidth=2;ctx.stroke()}
+    ctx.fillStyle='#1f242c';ctx.strokeStyle='#a8b0bd';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(tx,ty-22);ctx.lineTo(tx+24,ty);ctx.lineTo(tx,ty+22);ctx.lineTo(tx-24,ty);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#e53935';ctx.fillRect(tx-8,ty-14,16,18);
+    ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.arc(tx,ty-15,5,0,Math.PI*2);ctx.fill();
+  });
+  // Central Supreme Prison fortress
+  ctx.fillStyle='#1c2028';ctx.strokeStyle='#d6dbe3';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,-82);ctx.lineTo(106,0);ctx.lineTo(0,82);ctx.lineTo(-106,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2a303c';
+  ctx.beginPath();ctx.moveTo(0,-54);ctx.lineTo(68,0);ctx.lineTo(0,54);ctx.lineTo(-68,0);ctx.closePath();ctx.fill();ctx.strokeStyle='#ff6b6b';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#d32f2f';ctx.fillRect(-16,-44,32,56);
+  ctx.fillStyle='#f3c46b';ctx.beginPath();ctx.moveTo(0,-66);ctx.lineTo(12,-46);ctx.lineTo(-12,-46);ctx.closePath();ctx.fill();
+  // Label pill
+  ctx.fillStyle='rgba(8,10,14,.86)';ctx.fillRect(-62,8,124,22);
+  ctx.fillStyle='#f6f0e4';ctx.font='700 12px "IBM Plex Sans", sans-serif';ctx.textAlign='center';ctx.fillText('SUPREME PRISON',0,23);
+  ctx.restore();
+  // Split dashed line
+  ctx.save();ctx.setLineDash([16,10]);ctx.lineWidth=4.5;ctx.strokeStyle='#ffffff';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=6;
+  ctx.beginPath();
+  if(MP.sp.axis==='h'){ctx.moveTo(22,cy);ctx.lineTo(w-22,cy)}
+  else{ctx.moveTo(cx,22);ctx.lineTo(cx,h-22)}
+  ctx.stroke();ctx.restore();
+  // Server tags
+  const ours='S'+(MP.sp.ours||'248'), them='S'+(MP.sp.them||'280');
+  const tA=MP.sp.side==='a'?ours:them, tB=MP.sp.side==='a'?them:ours;
+  const drawSrv=(txt,x,y,col)=>{
+    ctx.save();ctx.font='900 54px "Big Shoulders Display", "Arial Narrow", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineWidth=8;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.strokeText(txt,x,y);
+    ctx.fillStyle=col;ctx.fillText(txt,x,y);ctx.restore();
+  };
+  if(MP.sp.axis==='h'){
+    drawSrv(tA,cx-140,cy-125,MP.sp.side==='a'?'#f3c46b':'#f6f0e4');
+    drawSrv(tB,cx+140,cy+125,MP.sp.side==='b'?'#f3c46b':'#f6f0e4');
+  }else{
+    drawSrv(tA,cx-175,cy-110,MP.sp.side==='a'?'#f3c46b':'#f6f0e4');
+    drawSrv(tB,cx+175,cy+110,MP.sp.side==='b'?'#f3c46b':'#f6f0e4');
+  }
+  // Header watermark
+  ctx.save();ctx.textAlign='left';ctx.font='900 32px "Big Shoulders Display", sans-serif';ctx.strokeStyle='rgba(0,0,0,.85)';ctx.lineWidth=5;
+  ctx.strokeText('SUPREME PRISON',24,42);ctx.fillStyle='#f3c46b';ctx.fillText('SUPREME PRISON',24,42);
+  ctx.font='600 12px "JetBrains Mono", monospace';ctx.fillStyle='#d8d2c7';
+  ctx.fillText(`${ours} VS ${them} · ${MP.sp.noAtk?'NO-ATTACK ZONE ON':'OPEN FIGHT'}`,24,62);
+  ctx.restore();
+  // Sync controls & rules panel
+  document.querySelectorAll('[data-spaxis]').forEach(b=>b.classList.toggle('active',b.dataset.spaxis===MP.sp.axis));
+  $('spSideA').textContent=MP.sp.axis==='h'?'Top':'Left';
+  $('spSideB').textContent=MP.sp.axis==='h'?'Bottom':'Right';
+  document.querySelectorAll('[data-spside]').forEach(b=>b.classList.toggle('active',b.dataset.spside===MP.sp.side));
+  document.querySelectorAll('[data-spna]').forEach(b=>b.classList.toggle('active',(+b.dataset.spna===1)===MP.sp.noAtk));
+  if(document.activeElement!==$('spOurs'))$('spOurs').value=MP.sp.ours;
+  if(document.activeElement!==$('spThem'))$('spThem').value=MP.sp.them;
+  renderPrisonRules();
+}
+function renderPrisonRules(){
+  $('spRulesList').innerHTML=MP.sp.rules.map((r,i)=>`<div class="mp-rule"><span class="rn">${i+2}</span><textarea data-ridx="${i}">${esc(r)}</textarea><button type="button" data-rdel="${i}" title="Remove">×</button></div>`).join('');
+  $('spRulesList').querySelectorAll('[data-ridx]').forEach(ta=>ta.oninput=()=>{MP.sp.rules[+ta.dataset.ridx]=ta.value;saveMp();renderPrisonPreview()});
+  $('spRulesList').querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{MP.sp.rules.splice(+b.dataset.rdel,1);saveMp();renderPrisonRules()});
+  renderPrisonPreview();
+}
+function renderPrisonPreview(){
+  $('spPreviewHdr').textContent=`Rules · S${MP.sp.ours||'248'} vs S${MP.sp.them||'280'}`;
+  $('spRulesPreview').innerHTML=spAllRules().map(r=>`<li>${esc(r)}</li>`).join('');
+}
+document.querySelectorAll('[data-spaxis]').forEach(b=>b.onclick=()=>{MP.sp.axis=b.dataset.spaxis;saveMp();drawPrisonMap()});
+document.querySelectorAll('[data-spside]').forEach(b=>b.onclick=()=>{MP.sp.side=b.dataset.spside;saveMp();drawPrisonMap()});
+document.querySelectorAll('[data-spna]').forEach(b=>b.onclick=()=>{MP.sp.noAtk=b.dataset.spna==='1';saveMp();drawPrisonMap()});
+$('spOurs').oninput=()=>{MP.sp.ours=$('spOurs').value.replace(/[^0-9A-Za-z]/g,'').slice(0,6);saveMp();drawPrisonMap()};
+$('spThem').oninput=()=>{MP.sp.them=$('spThem').value.replace(/[^0-9A-Za-z]/g,'').slice(0,6);saveMp();drawPrisonMap()};
+$('spAddRule').onclick=()=>{MP.sp.rules.push('New agreement rule...');saveMp();renderPrisonRules()};
+$('spResetRules').onclick=()=>{MP.sp.rules=[...DEF_RULES];saveMp();renderPrisonRules()};
+$('spCopyRules').onclick=()=>{
+  const txt=`SUPREME PRISON RULES · S${MP.sp.ours||'248'} vs S${MP.sp.them||'280'}\n`+spAllRules().map((r,i)=>`${i+1}. ${r}`).join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast('Rules copied!'),()=>toast('Copy unavailable'));
+  else toast('Copy unavailable');
+};
+$('spExportPng').onclick=()=>{
+  const cv=$('spCanvas');
+  const a=document.createElement('a');a.download=`s${MP.sp.ours||'248'}-vs-s${MP.sp.them||'280'}-supreme-prison.png`;
+  a.href=cv.toDataURL('image/png');a.click();toast('Map PNG exported!');
+};
+
+/* Crystal Clash Tactical Diamond Map & Squad Roster (matches sc_004) */
+const CC_SQ=[
+  {id:'1',name:'Squad 1',sub:'Primary push',col:'#f3c46b'},
+  {id:'2',name:'Squad 2',sub:'Flank / assist',col:'#ff6b6b'},
+  {id:'3',name:'Squad 3',sub:'Mid lane',col:'#4dabf7'},
+  {id:'4',name:'Squad 4',sub:'Hold / rotate',col:'#51cf66'},
+  {id:'E',name:'Engineers',sub:'Crystal mines',col:'#b17bff'}
+];
+const CC_SQMAP=Object.fromEntries(CC_SQ.map(s=>[s.id,s]));
+const CC_NODES=[
+  {id:'prison-nw',name:'Crystal Prison NW',short:'PRISON NW',x:385,y:108,lock:false,ico:'💎'},
+  {id:'refinement',name:'Refinement',short:'REFINEMENT',x:535,y:108,lock:false,ico:'⛏️'},
+  {id:'prison-w',name:'Crystal Prison W',short:'PRISON W',x:305,y:186,lock:false,ico:'💎'},
+  {id:'ironhold-w',name:'Ironhold W',short:'IRONHOLD W',x:240,y:255,lock:false,ico:'🏰'},
+  {id:'energy',name:'Energy Hub',short:'ENERGY HUB',x:365,y:388,lock:false,ico:'⚡'},
+  {id:'pillbox',name:'Pillbox',short:'PILLBOX',x:460,y:175,lock:true,ico:'🛡'},
+  {id:'ironprison',name:'Ironprison',short:'IRONPRISON',x:460,y:255,lock:true,ico:'⛓'},
+  {id:'bomber-cmd',name:'Bomber Cmd',short:'BOMBER CMD',x:460,y:335,lock:true,ico:'💣'},
+  {id:'ironhold-e',name:'Ironhold E',short:'IRONHOLD E',x:680,y:235,lock:false,ico:'🏰'},
+  {id:'prison-e',name:'Crystal Prison E',short:'PRISON E',x:625,y:308,lock:false,ico:'💎'},
+  {id:'prison-se',name:'Crystal Prison SE',short:'PRISON SE',x:555,y:388,lock:false,ico:'💎'}
+];
+function renderCrystalClash(){
+  const cc=MP.cc;if(!$('ccSvg'))return;
+  document.querySelectorAll('[data-ccleg]').forEach(b=>b.classList.toggle('active',b.dataset.ccleg===cc.legion));
+  document.querySelectorAll('[data-ccside]').forEach(b=>b.classList.toggle('active',b.dataset.ccside===cc.side));
+  document.querySelectorAll('[data-ccph]').forEach(b=>b.classList.toggle('active',b.dataset.ccph===cc.phase));
+
+  // Squad bar
+  $('ccSqBar').innerHTML=CC_SQ.map(s=>{
+    const cnt=(cc.squads[s.id]||[]).length;
+    return `<button type="button" class="cc-sqbtn ${cc.active===s.id?'active':''}" style="--sc:${s.col}" data-ccsq="${s.id}">
+      <span class="cc-sqnum">${s.id}</span>
+      <div><strong>${s.name}</strong><small>${cnt?cnt+' player'+(cnt===1?'':'s'):s.sub}</small></div>
+    </button>`;
+  }).join('');
+  $('ccSqBar').querySelectorAll('[data-ccsq]').forEach(b=>b.onclick=()=>{cc.active=b.dataset.ccsq;saveMp();renderCrystalClash()});
+
+  // SVG diamond arena
+  const leftIsUs=cc.side==='left';
+  const basePanel=(x,isUs)=>`<g>
+    <rect x="${x}" y="170" width="112" height="160" rx="12" fill="${isUs?'rgba(32,78,130,.38)':'rgba(130,32,42,.38)'}" stroke="${isUs?'#4dabf7':'#ff6b6b'}" stroke-width="2"/>
+    <text x="${x+56}" y="222" text-anchor="middle" font-size="30">${isUs?'🛡':'⚔'}</text>
+    <text x="${x+56}" y="255" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" font-size="20" font-weight="900" fill="${isUs?'#74c0fc':'#ff8787'}">${isUs?'OUR BASE':'ENEMY BASE'}</text>
+    <text x="${x+56}" y="274" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#c9d0dc">prisons here</text>
+    <text x="${x+56}" y="286" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#c9d0dc">safe zone</text>
+  </g>`;
+
+  const nodesSvg=CC_NODES.map(n=>{
+    const locked=n.lock&&cc.phase==='early';
+    const assigned=cc.assign[n.id]||[];
+    const hasActive=assigned.includes(cc.active);
+    const pills=assigned.map((sid,i)=>{
+      const sq=CC_SQMAP[sid]||{col:'#f3c46b'};
+      const px=n.x-((assigned.length-1)*11)+i*22;
+      return `<circle cx="${px}" cy="${n.y+28}" r="9.5" fill="${sq.col}" stroke="#090b10" stroke-width="1.8"/><text x="${px}" y="${n.y+31.5}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="900" fill="#090b10">${sid}</text>`;
+    }).join('');
+    return `<g class="cc-node" data-ccn="${n.id}" style="${locked?'opacity:.72;cursor:not-allowed':''}">
+      ${hasActive?`<ellipse cx="${n.x}" cy="${n.y}" rx="42" ry="34" fill="none" stroke="${CC_SQMAP[cc.active].col}" stroke-width="2.5" stroke-dasharray="8 6"/>`:''}
+      <circle class="cc-ring" cx="${n.x}" cy="${n.y}" r="${n.lock?27:25}" fill="${locked?'#221c14':'#1b222c'}" stroke="${locked?'#f3c46b':'#8391a8'}" stroke-width="2"/>
+      <text x="${n.x}" y="${n.y+6}" text-anchor="middle" font-size="18">${locked?'🔒':n.ico}</text>
+      ${locked?`<rect x="${n.x-22}" y="${n.y+12}" width="44" height="14" rx="3" fill="#14110b" stroke="#f3c46b"/><text x="${n.x}" y="${n.y+22.5}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="800" fill="#f3c46b">45:00</text>`:''}
+      <text x="${n.x}" y="${n.y+(locked?38:45)}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="800" fill="#f2eee6" stroke="#090b10" stroke-width="3" paint-order="stroke">${n.short}</text>
+      ${locked?'':pills}
+    </g>`;
+  }).join('');
+
+  $('ccSvg').innerHTML=`
+    <polygon points="460,34 780,250 460,466 140,250" fill="#5b5954" fill-opacity=".35" stroke="#c7ccd6" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="128" y1="250" x2="140" y2="250" stroke="#74c0fc" stroke-width="2" stroke-dasharray="3 3"/>
+    <line x1="780" y1="250" x2="792" y2="250" stroke="#ff8787" stroke-width="2" stroke-dasharray="3 3"/>
+    ${basePanel(16,leftIsUs)}${basePanel(792,!leftIsUs)}
+    <text x="16" y="28" fill="#f3c46b" font-family="Big Shoulders Display,sans-serif" font-size="24" font-weight="900">CRYSTAL CLASH · LEGION ${cc.legion}</text>
+    <text x="16" y="45" fill="#9fb0c8" font-family="JetBrains Mono,monospace" font-size="10">ASSIGNING ${CC_SQMAP[cc.active].name.toUpperCase()} · ${cc.phase==='early'?'CENTER UNLOCKS AT 45:00':'ALL OBJECTIVES UNLOCKED'}</text>
+    ${nodesSvg}
+  `;
+  $('ccSvg').querySelectorAll('[data-ccn]').forEach(g=>g.onclick=()=>{
+    const nid=g.dataset.ccn,node=CC_NODES.find(x=>x.id===nid);
+    if(node&&node.lock&&cc.phase==='early'){toast('Center buildings unlock at 45:00 — switch to Late phase');return}
+    const arr=cc.assign[nid]||(cc.assign[nid]=[]);
+    const idx=arr.indexOf(cc.active);
+    if(idx>=0)arr.splice(idx,1);else arr.push(cc.active);
+    saveMp();renderCrystalClash();
+  });
+
+  // Roster & unassigned pool
+  const assignedAll=new Set(Object.values(cc.squads).flat());
+  const unassigned=(cc.players||[]).filter(p=>!assignedAll.has(p));
+  $('ccRosterStat').textContent=`Legion ${cc.legion}: ${assignedAll.size} assigned · ${unassigned.length} unassigned · click a name to send to ${CC_SQMAP[cc.active].name}`;
+  $('ccUnassignedWrap').innerHTML=unassigned.length?`<div style="margin-bottom:8px"><span class="mp-lbl">Unassigned Players (tap to assign to ${CC_SQMAP[cc.active].name})</span><div class="cc-pool">${unassigned.map(p=>`<button type="button" data-ccput="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div></div>`:'';
+  $('ccUnassignedWrap').querySelectorAll('[data-ccput]').forEach(b=>b.onclick=()=>{
+    (cc.squads[cc.active]||(cc.squads[cc.active]=[])).push(b.dataset.ccput);
+    saveMp();renderCrystalClash();
+  });
+
+  const groups=[...CC_SQ,{id:'R',name:'Reserves',sub:'Standby',col:'#8f98ab'}];
+  $('ccRosterGrid').innerHTML=groups.map(s=>{
+    const plist=cc.squads[s.id]||[];
+    const objs=CC_NODES.filter(n=>(cc.assign[n.id]||[]).includes(s.id)).map(n=>n.short);
+    return `<div class="cc-rcard" style="--sc:${s.col}">
+      <div class="cc-rcard-h"><strong>${s.id} · ${s.name}</strong><span>${plist.length}</span></div>
+      ${objs.length?`<small class="objs">→ ${objs.join(', ')}</small>`:''}
+      <div>${plist.length?plist.map(p=>`<span class="cc-pchip">${esc(p)}<button type="button" data-ccrm="${s.id}" data-pn="${esc(p)}" title="Unassign">×</button></span>`).join(''):`<span class="note" style="font-size:.72rem">Empty</span>`}</div>
+    </div>`;
+  }).join('');
+  $('ccRosterGrid').querySelectorAll('[data-ccrm]').forEach(b=>b.onclick=()=>{
+    cc.squads[b.dataset.ccrm]=(cc.squads[b.dataset.ccrm]||[]).filter(p=>p!==b.dataset.pn);
+    saveMp();renderCrystalClash();
+  });
+}
+document.querySelectorAll('[data-ccleg]').forEach(b=>b.onclick=()=>{MP.cc.legion=b.dataset.ccleg;saveMp();renderCrystalClash()});
+document.querySelectorAll('[data-ccside]').forEach(b=>b.onclick=()=>{MP.cc.side=b.dataset.ccside;saveMp();renderCrystalClash()});
+document.querySelectorAll('[data-ccph]').forEach(b=>b.onclick=()=>{MP.cc.phase=b.dataset.ccph;saveMp();renderCrystalClash()});
+$('ccAddBtn').onclick=()=>{
+  const raw=$('ccAddPlayers').value.trim();if(!raw)return;
+  const names=raw.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean);
+  const existing=new Set(MP.cc.players);
+  names.forEach(n=>{if(!existing.has(n)){MP.cc.players.push(n);existing.add(n)}});
+  $('ccAddPlayers').value='';saveMp();renderCrystalClash();toast(`Added ${names.length} player(s)`);
+};
+$('ccAddPlayers').onkeydown=e=>{if(e.key==='Enter')$('ccAddBtn').click()};
+$('ccAutoFill').onclick=()=>{
+  const assigned=new Set(Object.values(MP.cc.squads).flat());
+  const pool=(MP.cc.players||[]).filter(p=>!assigned.has(p));
+  if(!pool.length){toast('No unassigned players');return}
+  const order=['1','2','3','4','E'];
+  pool.forEach((p,i)=>{const sid=order[i%order.length];(MP.cc.squads[sid]||(MP.cc.squads[sid]=[])).push(p)});
+  saveMp();renderCrystalClash();toast(`Auto-filled ${pool.length} player(s)`);
+};
+$('ccClearRoster').onclick=()=>{
+  if(!confirm('Clear Crystal Clash roster?'))return;
+  MP.cc.players=[];MP.cc.squads={'1':[],'2':[],'3':[],'4':[],'E':[],'R':[]};saveMp();renderCrystalClash();
+};
+$('ccClrAssign').onclick=()=>{MP.cc.assign={};saveMp();renderCrystalClash();toast('Map marks cleared')};
+$('ccCopyTxt').onclick=()=>{
+  const cc=MP.cc;
+  const lines=[`CRYSTAL CLASH · LEGION ${cc.legion} (${cc.side.toUpperCase()} · ${cc.phase.toUpperCase()})`];
+  [...CC_SQ,{id:'R',name:'Reserves'}].forEach(s=>{
+    const objs=CC_NODES.filter(n=>(cc.assign[n.id]||[]).includes(s.id)).map(n=>n.short);
+    const pls=cc.squads[s.id]||[];
+    if(objs.length||pls.length)lines.push(`${s.name}${objs.length?' ['+objs.join(', ')+']':''}: ${pls.join(', ')||'—'}`);
+  });
+  const txt=lines.join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast('Crystal Clash plan copied!'),()=>toast('Copy unavailable'));
+  else toast('Copy unavailable');
+};
+
+/* Sandsea Conquest Tactical Route Planner (SVG) */
+const SR_NODES=[
+  // Side A (Left - Blue)
+  {id:'A1',x:78,y:345,t:'base',side:'A'},{id:'A2',x:148,y:285,t:'out'},{id:'A3',x:165,y:385,t:'out'},
+  {id:'A4',x:225,y:235,t:'fort'},{id:'A5',x:240,y:335,t:'out'},{id:'A6',x:268,y:428,t:'out'},
+  {id:'A7',x:318,y:290,t:'fort'},{id:'A8',x:332,y:380,t:'out'},
+  // Side B (Top - Red)
+  {id:'B1',x:410,y:58,t:'base',side:'B'},{id:'B2',x:315,y:108,t:'out'},{id:'B3',x:505,y:108,t:'out'},
+  {id:'B4',x:245,y:165,t:'out'},{id:'B5',x:410,y:148,t:'fort'},{id:'B6',x:575,y:165,t:'out'},
+  {id:'B7',x:345,y:208,t:'out'},{id:'B8',x:475,y:208,t:'out'},
+  // Side C (Right - Gold)
+  {id:'C1',x:742,y:345,t:'base',side:'C'},{id:'C2',x:672,y:285,t:'out'},{id:'C3',x:655,y:385,t:'out'},
+  {id:'C4',x:595,y:235,t:'fort'},{id:'C5',x:580,y:335,t:'out'},{id:'C6',x:552,y:428,t:'out'},
+  {id:'C7',x:502,y:290,t:'fort'},{id:'C8',x:488,y:380,t:'out'},
+  // Center Objectives
+  {id:'S100',x:410,y:305,t:'cit'},{id:'LH',x:410,y:445,t:'lh'}
+];
+const SR_NMAP=Object.fromEntries(SR_NODES.map(n=>[n.id,n]));
+const SR_EDGES=[
+  ['A1','A2'],['A1','A3'],['A2','A4'],['A2','A5'],['A3','A5'],['A3','A6'],['A4','A7'],['A5','A7'],['A5','A8'],['A6','A8'],['A7','S100'],['A8','S100'],['A8','LH'],
+  ['B1','B2'],['B1','B3'],['B2','B4'],['B2','B5'],['B3','B5'],['B3','B6'],['B4','B7'],['B5','B7'],['B5','B8'],['B6','B8'],['B7','S100'],['B8','S100'],['B4','A4'],['B6','C4'],
+  ['C1','C2'],['C1','C3'],['C2','C4'],['C2','C5'],['C3','C5'],['C3','C6'],['C4','C7'],['C5','C7'],['C5','C8'],['C6','C8'],['C7','S100'],['C8','S100'],['C8','LH'],
+  ['S100','LH']
+];
+const SQ_COLS=['#ff5c5c','#4dabf7','#51cf66','#b17bff','#ffa94d','#38d9e8'];
+const SQ_IDS=['A','B','C','D','E','F'];
+
+function renderSandseaRoutes(){
+  document.querySelectorAll('[data-srside]').forEach(b=>b.classList.toggle('active',b.dataset.srside===MP.sr.side));
+  if(document.activeElement!==$('srGlobalNote'))$('srGlobalNote').value=MP.sr.note||'';
+  if(MP.sr.active>=MP.sr.squads.length)MP.sr.active=0;
+  // SVG edges
+  const edgesSvg=SR_EDGES.map(([u,v])=>{
+    const a=SR_NMAP[u],b=SR_NMAP[v];
+    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="rgba(243,196,107,.24)" stroke-width="2.5"/>`;
+  }).join('');
+  // Route arrows
+  const defs=`<defs>${SQ_COLS.map((c,i)=>`<marker id="arr${i}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${c}"/></marker>`).join('')}</defs>`;
+  const routesSvg=MP.sr.squads.map((sq,si)=>{
+    const c=sq.color||SQ_COLS[si%SQ_COLS.length];
+    const mi=SQ_COLS.indexOf(c)>=0?SQ_COLS.indexOf(c):0;
+    const off=(si-1.5)*3;
+    let d='';
+    for(let i=0;i<sq.nodes.length-1;i++){
+      const a=SR_NMAP[sq.nodes[i]],b=SR_NMAP[sq.nodes[i+1]];
+      if(!a||!b)continue;
+      const mx=(a.x+b.x)/2+off,my=(a.y+b.y)/2-off;
+      d+=`<path d="M${a.x+off},${a.y+off} Q${mx},${my} ${b.x+off},${b.y+off}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".92" marker-end="url(#arr${mi})"/>`;
+    }
+    return d;
+  }).join('');
+  // Nodes
+  const nodesSvg=SR_NODES.map(n=>{
+    const r=n.t==='cit'?26:(n.t==='base'?22:(n.t==='lh'?19:(n.t==='fort'?15:12)));
+    const fill=n.t==='cit'?'#8b1f24':(n.side==='A'?'#155e8a':(n.side==='B'?'#8f2432':(n.side==='C'?'#966817':(n.t==='lh'?'#1d6352':(n.t==='fort'?'#42331f':'#25211b')))));
+    const stroke=n.t==='cit'?'#ffd43b':(n.side==='A'?'#38d9e8':(n.side==='B'?'#ff6b6b':(n.side==='C'?'#f3c46b':(n.t==='lh'?'#51cf66':'#8f7858'))));
+    const lbl=n.t==='cit'?'S100':(n.t==='lh'?'LH':n.id);
+    const activeSq=MP.sr.squads[MP.sr.active];
+    const badges=MP.sr.squads.filter(s=>s.nodes[s.nodes.length-1]===n.id).map((s,bi)=>`<circle cx="${n.x-10+bi*14}" cy="${n.y-r-9}" r="8" fill="${s.color}" stroke="#090b10" stroke-width="1.5"/><text x="${n.x-10+bi*14}" y="${n.y-r-5.5}" text-anchor="middle" font-size="9" font-weight="900" fill="#090b10" font-family="JetBrains Mono,monospace">${s.id}</text>`).join('');
+    return `<g class="sc-node" data-nid="${n.id}">
+      <circle class="nring" cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${activeSq&&activeSq.nodes.includes(n.id)?3.5:2}"/>
+      <text x="${n.x}" y="${n.y+4}" text-anchor="middle" font-size="${n.t==='cit'?12:10}" font-weight="800" fill="#f6f0e4" font-family="JetBrains Mono,monospace">${lbl}</text>
+      ${badges}
+    </g>`;
+  }).join('');
+  $('srSvg').innerHTML=defs+`<text x="18" y="28" fill="#f3c46b" font-family="Big Shoulders Display,sans-serif" font-size="24" font-weight="900">SANDSEA CONQUEST · SIDE ${MP.sr.side}</text><text x="18" y="45" fill="#c7b59a" font-family="JetBrains Mono,monospace" font-size="10">CLICK NODES TO PLOT SQUAD ${MP.sr.squads[MP.sr.active]?MP.sr.squads[MP.sr.active].id:'A'}</text>`+edgesSvg+routesSvg+nodesSvg;
+  $('srSvg').querySelectorAll('[data-nid]').forEach(g=>g.onclick=()=>{
+    const sq=MP.sr.squads[MP.sr.active];if(!sq)return;
+    const id=g.dataset.nid;
+    if(sq.nodes[sq.nodes.length-1]===id)return;
+    sq.nodes.push(id);saveMp();renderSandseaRoutes();
+  });
+  // Squad cards
+  $('srSquadList').innerHTML=MP.sr.squads.map((sq,i)=>`<div class="sq-card ${i===MP.sr.active?'active':''}" data-sqi="${i}">
+    <div class="sq-top"><span class="sq-badge" style="background:${sq.color}">${sq.id}</span><span class="sq-route">${sq.nodes.length?sq.nodes.join(' → '):'Click nodes to plot…'}</span></div>
+    <input class="sq-note" data-sqnote="${i}" value="${esc(sq.note||'')}" placeholder="Squad note…">
+  </div>`).join('');
+  $('srSquadList').querySelectorAll('[data-sqi]').forEach(c=>c.onclick=e=>{if(e.target.tagName==='INPUT')return;MP.sr.active=+c.dataset.sqi;saveMp();renderSandseaRoutes()});
+  $('srSquadList').querySelectorAll('[data-sqnote]').forEach(inp=>inp.oninput=()=>{MP.sr.squads[+inp.dataset.sqnote].note=inp.value;saveMp()});
+}
+document.querySelectorAll('[data-srside]').forEach(b=>b.onclick=()=>{MP.sr.side=b.dataset.srside;saveMp();renderSandseaRoutes()});
+$('srGlobalNote').oninput=()=>{MP.sr.note=$('srGlobalNote').value;saveMp()};
+$('srAddSq').onclick=()=>{
+  if(MP.sr.squads.length>=6){toast('Max 6 squads (A–F)');return}
+  const idx=MP.sr.squads.length;
+  MP.sr.squads.push({id:SQ_IDS[idx],color:SQ_COLS[idx],nodes:[MP.sr.side+'1'],note:''});
+  MP.sr.active=idx;saveMp();renderSandseaRoutes();
+};
+$('srUndoSq').onclick=()=>{const sq=MP.sr.squads[MP.sr.active];if(sq&&sq.nodes.length){sq.nodes.pop();saveMp();renderSandseaRoutes()}};
+$('srClrSq').onclick=()=>{const sq=MP.sr.squads[MP.sr.active];if(sq){sq.nodes=[];saveMp();renderSandseaRoutes()}};
+$('srClrAll').onclick=()=>{if(!confirm('Clear all squad routes?'))return;MP.sr.squads.forEach(s=>s.nodes=[]);saveMp();renderSandseaRoutes()};
+$('srLoadSample').onclick=()=>{
+  const s=MP.sr.side;
+  MP.sr.squads=[
+    {id:'A',color:SQ_COLS[0],nodes:[s+'1',s+'4',s+'7','S100'],note:'Main Citadel push'},
+    {id:'B',color:SQ_COLS[1],nodes:[s+'1',s+'2',s+'5','S100'],note:'Lane 2 support'},
+    {id:'C',color:SQ_COLS[2],nodes:[s+'1',s+'6','LH'],note:'Lighthouse rush'},
+    {id:'D',color:SQ_COLS[3],nodes:[s+'1',s+'3',s+'8'],note:'Flank defend'}
+  ];
+  MP.sr.active=0;saveMp();renderSandseaRoutes();toast('Sample plan loaded');
+};
+$('srCopyTxt').onclick=()=>{
+  const txt=`SANDSEA CONQUEST · SIDE ${MP.sr.side}\n`+MP.sr.squads.map(s=>`Squad ${s.id}: ${s.nodes.join(' → ')||'—'}${s.note?' ('+s.note+')':''}`).join('\n')+(MP.sr.note?`\nNote: ${MP.sr.note}`:'');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast('Routes copied!'),()=>toast('Copy unavailable'));
+  else toast('Copy unavailable');
+};
+
+/* ==================== SANDSEA ACADEMY (7 DRILLS, 0/21 STARS) ==================== */
+const ACAD_KEY='loj-s248-academy-v1';
+const DRILLS=[
+  {id:1,title:'First Capture',sub:'Take the 3 ships',
+    sit:'Match just opened. Three unguarded Vessel Stations (Ship A, Ship B, Ship C) sit directly outside spawn. Where do you send your 3 marches?',
+    opts:['Ship A','Ship B','Ship C','Wait at Spawn','Enemy Citadel'],
+    best:['Ship A','Ship B','Ship C'],
+    why:'Splitting all 3 marches across the 3 closest open Vessel Stations locks in maximum early point ticks immediately — never leave marches idle at spawn.'},
+  {id:2,title:'Crowded Queue',sub:"Don't wait in line. Take free buildings.",
+    sit:'Ally rallies already hold the queue on B10. Two empty side buildings (B12, B14) are unguarded right beside you.',
+    opts:['Queue on B10','Open B12','Open B14','Recall home'],
+    best:['Open B12','Open B14','Open B12'],
+    why:'Never stack extra marches waiting in a crowded rally queue when free buildings give immediate territory and score ticks.'},
+  {id:3,title:'Strong Ally Fighting',sub:'Go where your help is needed.',
+    sit:'Your top rally lead is holding a contested Fort (F1) against 2 enemy waves. Weak outpost (O3) is safe and uncontested.',
+    opts:['Reinforce F1','Flank Enemy B7','Hold safe O3','Sit idle'],
+    best:['Reinforce F1','Reinforce F1','Flank Enemy B7'],
+    why:'Reinforcing a winning lead at F1 prevents a wipe and holds high-value points, while your 3rd march can pressure B7 to split enemy attention.'},
+  {id:4,title:'Weak March in the Rotation',sub:"Don't let your weak march die.",
+    sit:'Frontline Citadel (S100) is under heavy T11 attack. Backline Support (A4) is empty and Vessel Station (V2) needs a lookout.',
+    opts:['S100 (Heavy Fight)','Backline A4','Vessel V2','Solo Enemy Whale'],
+    best:['S100 (Heavy Fight)','Vessel V2','Backline A4'],
+    why:'Put your Strongest march into the S100 fight, 2nd on your key Vessel Station, and keep your Weakest march safe capturing uncontested A4.'},
+  {id:5,title:'Raid',sub:'Get out of the line and take B16.',
+    sit:'The enemy left rear building B16 open while pushing the main lane. Your Strongest can break B16 fast.',
+    opts:['Raid B16','Wait in Mid Queue','Hold Spawn','Defend Safe Node'],
+    best:['Raid B16','Defend Safe Node','Defend Safe Node'],
+    why:'Step out of the congested mid line and send your Strongest march straight to B16 while keeping backup marches on defense.'},
+  {id:6,title:'Defend',sub:'Keep B23.',
+    sit:'Enemy scout spotted marching on your high-point building B23 with 40 seconds remaining. Neighboring A22 is quiet.',
+    opts:['Reinforce B23','Ignore B23','Attack Far Node','Recall'],
+    best:['Reinforce B23','Reinforce B23','Attack Far Node'],
+    why:'Double-anchoring B23 secures your defense before the enemy lands, while your 3rd march threatens their flank to force them off.'},
+  {id:7,title:'Several Options',sub:'Take more buildings than the enemy.',
+    sit:'Final 4 minutes! You are tied by 1 building. Enemy is piling on Citadel S100 while C12, C14, and LH are lightly guarded.',
+    opts:['Flip C12','Flip C14','Take LH','Overstack S100'],
+    best:['Flip C12','Flip C14','Take LH'],
+    why:'Late-game Sandsea matches are won by total building control. Splitting across 3 soft targets outscores overstacking a single brawl on S100.'}
+];
+let ACAD={stars:{},active:0,picks:{}};
+try{const a=JSON.parse(localStorage.getItem(ACAD_KEY)||'null');if(a&&typeof a==='object')ACAD={stars:a.stars||{},active:a.active||0}}catch(e){}
+const saveAcad=()=>{try{localStorage.setItem(ACAD_KEY,JSON.stringify({stars:ACAD.stars,active:ACAD.active}))}catch(e){}};
+let lastDrillRes=null;
+function renderAcademy(){
+  if(!$('acadGrid'))return;
+  const total=DRILLS.reduce((sum,d)=>sum+(ACAD.stars[d.id]||0),0);
+  $('acadStars').textContent=`${total} / ${DRILLS.length*3} ★`;
+  $('acadGrid').innerHTML=DRILLS.map((d,i)=>{
+    const st=ACAD.stars[d.id]||0;
+    const pip='<b>'+'★'.repeat(st)+'</b>'+'☆'.repeat(3-st);
+    return `<button type="button" class="ac-card ${ACAD.active===i?'active':''}" data-dr="${i}">
+      <span class="ac-n">Lesson ${d.id}</span>
+      <strong>${esc(d.title)}</strong>
+      <small>${esc(d.sub)}</small>
+      <span class="ac-st">${pip}</span>
+    </button>`;
+  }).join('');
+  $('acadGrid').querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{ACAD.active=+b.dataset.dr;lastDrillRes=null;saveAcad();renderAcademy()});
+
+  const d=DRILLS[ACAD.active];
+  if(!ACAD.picks)ACAD.picks={};
+  const pk=ACAD.picks[d.id]||[d.opts[0],d.opts[Math.min(1,d.opts.length-1)],d.opts[Math.min(2,d.opts.length-1)]];
+  ACAD.picks[d.id]=pk;
+  const roles=['March 1 · Strongest','March 2 · 2nd','March 3 · Weakest'];
+  $('acadPlay').innerHTML=`
+    <div style="font:800 1.25rem/1 'Big Shoulders Display',sans-serif;text-transform:uppercase;color:#f3c46b;margin-bottom:4px">Lesson ${d.id} · ${esc(d.title)}</div>
+    <p style="margin:0 0 6px;font-size:.9rem;color:#e0dad0">${esc(d.sit)}</p>
+    <div class="ac-mgrid">${roles.map((rl,mi)=>`<div class="ac-mslot">
+      <label for="acSel${mi}">${rl}</label>
+      <select id="acSel${mi}">${d.opts.map(o=>`<option value="${esc(o)}" ${pk[mi]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>
+    </div>`).join('')}</div>
+    <div class="row" style="gap:8px">
+      <button class="btn sm" type="button" id="acRunBtn">Run Drill →</button>
+      <button class="btn alt sm" type="button" id="acNextBtn">Next Lesson</button>
+      <span class="note" style="font:600 .68rem 'JetBrains Mono',monospace">Best move earns 3 ★</span>
+    </div>
+    ${lastDrillRes?`<div class="ac-res ${lastDrillRes.cls}"><strong>${'★'.repeat(lastDrillRes.s)}${'☆'.repeat(3-lastDrillRes.s)} · ${lastDrillRes.s===3?'PERFECT CALL!':(lastDrillRes.s===2?'SOLID PLAY':'RETRY FOR 3 ★')}</strong><div style="margin-top:4px">${esc(d.why)}</div><div class="note" style="margin-top:4px;color:inherit;opacity:.85">Recommended: ${d.best.map((x,i)=>`M${i+1} → ${x}`).join(' · ')}</div></div>`:''}
+  `;
+  [0,1,2].forEach(mi=>{
+    const sel=$('acSel'+mi);
+    if(sel)sel.onchange=()=>{pk[mi]=sel.value};
+  });
+  $('acRunBtn').onclick=()=>{
+    let score=0;
+    const pool=[...d.best];
+    // Give full credit for exact slot match, partial for right target in another march
+    pk.forEach((choice,i)=>{if(choice===d.best[i])score++;else if(pool.includes(choice))score+=0.5});
+    const stars=score>=2.5?3:(score>=1.5?2:1);
+    ACAD.stars[d.id]=Math.max(ACAD.stars[d.id]||0,stars);
+    lastDrillRes={s:stars,cls:stars===3?'ok':(stars===2?'mid':'bad')};
+    saveAcad();renderAcademy();
+  };
+  $('acNextBtn').onclick=()=>{ACAD.active=(ACAD.active+1)%DRILLS.length;lastDrillRes=null;saveAcad();renderAcademy()};
+}
+
+/* Init */
+renderAcademy();
+showTab(location.hash.replace(/^#/,'')||'sandsea');
+</script>
+</body>
+</html>

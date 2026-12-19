@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lands of Jail · Server 248 Command Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080a;--panel:#0f1219;--panel2:#161a24;--ink:#f3ecdf;--muted:#8e95a6;--line:#262b38;
+  --gold:#f0c26b;--gold2:#c78e34;--acc:#ff7a29;--acc-ink:#090b10;--cyan:#38d9e8;--ok:#51cf66;--bad:#ff6b6b;--violet:#b17bff;--pink:#ff4da6;--purple:#3b1f8f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:hidden}
+body.mode-arcade{
+  font:22px/1.35 'VT323','Courier New',monospace;
+  background:radial-gradient(circle at 18% 12%,#2c1973 0,transparent 42%),radial-gradient(circle at 86% 24%,#521055 0,transparent 38%),#070718;
+}
+body.mode-arcade::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:99;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 4px);
+}
+body.mode-hub{
+  background:
+    radial-gradient(circle at 18% 0%,rgba(240,194,107,.09) 0,transparent 40%),
+    radial-gradient(circle at 88% 12%,rgba(255,122,41,.06) 0,transparent 38%),
+    var(--bg);
+}
+.px{font-family:'Press Start 2P','Courier New',monospace;font-weight:400}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+[hidden]{display:none !important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ========== RETRO ARCADE INTRO ========== */
+.arc-wrap{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:18px 16px 40px}
+.arc-hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:.6rem;color:#f9f871;margin-bottom:16px;padding:10px 12px;background:rgba(12,12,38,.82);border:2px solid var(--purple);box-shadow:0 4px 0 #000}
+.arc-hud .s248{color:#6cff6c}.arc-hud .hi{color:var(--cyan)}
+.hud-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini-btn{font:400 .54rem/1 'Press Start 2P','Courier New',monospace;background:#14143a;color:#bfc2ef;border:2px solid #4d4e8f;padding:7px 9px;cursor:pointer;text-transform:uppercase}
+.mini-btn:hover{color:#f9f871;border-color:#f9f871}
+.mini-btn.skip{color:#fff;border-color:var(--pink);background:#25123d}
+.mini-btn.skip:hover{background:var(--pink);color:#0b0b1e}
+.cabinet{background:rgba(13,13,40,.92);border:4px solid var(--cyan);box-shadow:0 0 0 4px #000,0 0 34px rgba(56,217,232,.2),8px 8px 0 var(--purple);padding:14px}
+.cab-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cab-title{font-size:clamp(.66rem,2.4vw,.92rem);color:#f9f871;text-shadow:2px 2px 0 var(--pink)}
+.cab-sub{font-size:.52rem;color:#6cff6c}
+.screen-box{position:relative;width:100%;max-width:760px;margin:0 auto;border:3px solid #f9f871;background:#050514;overflow:hidden}
+canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(5,5,20,.8);z-index:5;gap:12px}
+.overlay h2{margin:0;font-size:clamp(1rem,4.2vw,1.85rem);line-height:1.35;color:#f9f871;text-shadow:3px 3px 0 var(--pink),5px 5px 0 var(--purple)}
+.overlay p{margin:0;font-size:clamp(1.05rem,3vw,1.35rem);color:#d7d8ff;max-width:44ch}
+.coin-btn{font-size:clamp(.66rem,2.3vw,.84rem);background:var(--pink);color:#09091c;border:0;padding:13px 22px;cursor:pointer;box-shadow:4px 4px 0 var(--purple);animation:blink 1.1s steps(2,start) infinite}
+.coin-btn.alt{background:var(--cyan);animation:none}
+@keyframes blink{50%{background:#f9f871}}
+@media (prefers-reduced-motion:reduce){.coin-btn{animation:none}}
+.stat-strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;max-width:760px;margin:10px auto 0;font-size:.56rem;color:var(--cyan)}
+.stat-strip b{color:#f9f871}
+.touch-pad{display:flex;justify-content:center;gap:10px;max-width:760px;margin:12px auto 0}
+.tbtn{font:400 .62rem/1 'Press Start 2P','Courier New',monospace;background:#1c1750;color:#f9f871;border:3px solid var(--cyan);padding:11px 16px;cursor:pointer;user-select:none;box-shadow:3px 3px 0 #000}
+.tbtn.fire{background:#3a1140;border-color:var(--pink);color:#fff;padding:11px 24px}
+.game-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;max-width:760px;margin:10px auto 0;font-size:1.12rem;color:#9ea0d8}
+
+/* ========== COMMAND DASHBOARD (IMAGE 1 INSPIRED) ========== */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font:900 1.45rem/1 "Big Shoulders Display",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.srv-status{display:inline-flex;align-items:center;gap:7px;font:600 .68rem "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.02)}
+.srv-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.tb-links{display:flex;gap:14px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.tb-links a{text-decoration:none;font:600 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:color .14s}
+.tb-links a:hover{color:var(--gold)}
+.tb-cta{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:6px;font:700 .7rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.tb-cta:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Secondary icon sub-nav (Today / Planner / Reports / Guides / War Room) */
+.substrip{background:rgba(12,14,20,.78);border-bottom:1px solid var(--line)}
+.substrip-in{max-width:1280px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.substrip-in::-webkit-scrollbar{display:none}
+.week-strip{scrollbar-width:none}
+.week-strip::-webkit-scrollbar{display:none}
+.slink{text-decoration:none;color:var(--muted);font:700 .78rem "Big Shoulders Display",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid transparent}
+.slink svg{width:14px;height:14px}
+.slink:hover{color:var(--ink);background:var(--panel2)}
+.slink.active{color:var(--gold);background:rgba(240,194,107,.1);border-color:rgba(240,194,107,.45)}
+.slink.war{color:#ff7b72}
+.sub-right{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.badge-s248{font:700 .68rem "JetBrains Mono",monospace;color:var(--gold);border:1px solid rgba(240,194,107,.35);background:rgba(240,194,107,.08);padding:4px 9px;border-radius:999px}
+
+.dash{max-width:1280px;margin:0 auto;padding:18px 18px 54px;display:flex;flex-direction:column;gap:14px}
+
+/* Profile notice bar */
+.prof-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:9px 14px;border-radius:8px;cursor:pointer;
+  background:linear-gradient(90deg,rgba(45,42,90,.42),rgba(20,24,38,.7));
+  border:1px solid rgba(116,143,252,.28);font:600 .74rem "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;
+}
+.prof-bar span{color:#a5b4fc}.prof-bar small{color:var(--muted);font-weight:400;margin-left:8px}
+.prof-bar:hover{border-color:#748ffc}
+
+/* GET SET UP progress panel */
+.setup-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.setup-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.setup-head b{color:var(--ink)}.setup-head span{color:var(--muted);font-weight:400}
+.hide-btn{background:none;border:0;color:var(--muted);font:600 .66rem "JetBrains Mono",monospace;letter-spacing:.06em;cursor:pointer;text-transform:uppercase}
+.hide-btn:hover{color:var(--ink)}
+.setup-prog{height:3px;background:var(--panel2);border-radius:999px;overflow:hidden;margin:8px 0 10px}
+.setup-prog > div{height:100%;background:linear-gradient(90deg,var(--gold),var(--ok));transition:width .25s}
+.setup-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:780px){.setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.setup-grid{grid-template-columns:1fr}}
+.step-box{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;
+  padding:8px 11px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+  font:600 .68rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+}
+.step-box:hover{border-color:var(--gold);color:var(--ink)}
+.step-box.done{border-color:rgba(81,207,102,.35);background:rgba(81,207,102,.07);color:var(--ok)}
+.step-box em{font-style:normal;color:var(--gold)}
+
+/* ========== HERO TODAY'S EVENT + 7-DAY CALENDAR ========== */
+.event-hero{
+  border-radius:14px;padding:22px;position:relative;overflow:hidden;
+  border:1px solid rgba(240,194,107,.32);
+  background:
+    radial-gradient(circle at 10% 10%,rgba(240,194,107,.16) 0,transparent 42%),
+    radial-gradient(circle at 90% 80%,rgba(255,122,41,.1) 0,transparent 45%),
+    linear-gradient(155deg,#171410 0%,#0b0d12 72%);
+  box-shadow:0 18px 46px rgba(0,0,0,.45);
+}
+.eh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.eh-left{display:flex;align-items:center;gap:16px;flex:1;min-width:260px}
+.eh-emblem{
+  width:70px;height:70px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,rgba(240,194,107,.28),rgba(20,16,12,.9));
+  border:2px solid rgba(240,194,107,.5);color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.eh-emblem svg{width:38px;height:38px}
+.eh-kicker{font:600 .66rem "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.eh-title{
+  font:900 clamp(2.4rem,6vw,4.1rem)/.9 "Big Shoulders Display",sans-serif;margin:0;text-transform:uppercase;letter-spacing:.01em;
+  background:linear-gradient(180deg,#fce9ab 0%,#d79b3e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.eh-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.day-pill{background:var(--gold);color:#090b10;font:800 .78rem/1 "Big Shoulders Display",sans-serif;padding:4px 8px;border-radius:4px;letter-spacing:.04em}
+.eh-theme{font:700 1.05rem "Big Shoulders Display",sans-serif;color:var(--ink);letter-spacing:.03em;text-transform:uppercase}
+
+.timer-box{
+  border:1px solid rgba(240,194,107,.35);background:rgba(9,10,14,.72);border-radius:10px;
+  padding:12px 18px;text-align:right;min-width:190px;
+}
+.timer-box label{display:block;font:600 .62rem "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.timer-box .tval{font:700 1.85rem/1 "JetBrains Mono",monospace;color:var(--gold);letter-spacing:.04em}
+
+/* 7-Day Interactive Strip (D1..D7) */
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media (max-width:720px){.week-strip{grid-template-columns:repeat(7,minmax(62px,1fr));overflow-x:auto;padding-bottom:4px}}
+.day-btn{
+  background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:8px;padding:9px 6px;
+  color:var(--muted);cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:2px;transition:all .14s;
+}
+.day-btn b{font:800 1.05rem/1 "Big Shoulders Display",sans-serif;letter-spacing:.03em}
+.day-btn span{font:600 .62rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.day-btn:hover{border-color:rgba(240,194,107,.5);color:var(--ink)}
+.day-btn.today{border-color:rgba(240,194,107,.4)}
+.day-btn.active{border:2px solid var(--gold);background:rgba(240,194,107,.12);color:var(--gold);box-shadow:0 0 18px rgba(240,194,107,.14)}
+
+/* Spend Today + Tomorrow panels */
+.strat-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);gap:12px;margin-bottom:14px}
+@media (max-width:760px){.strat-grid{grid-template-columns:1fr}}
+.strat-box{background:rgba(9,10,14,.58);border:1px solid var(--line);border-radius:9px;padding:13px 15px}
+.strat-box label{display:flex;justify-content:space-between;align-items:center;font:600 .62rem "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.strat-box .stxt{font-size:.93rem;color:var(--ink);margin:0 0 6px}
+.strat-box .stips{margin:6px 0 0;padding-left:18px;font-size:.86rem;color:#c9cfde}
+.strat-box .stips li{margin:3px 0}
+.strat-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sm-link{font:600 .66rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);text-decoration:none;border:1px solid rgba(240,194,107,.35);background:rgba(240,194,107,.06);padding:5px 10px;border-radius:6px;cursor:pointer}
+.sm-link:hover{background:rgba(240,194,107,.16)}
+
+/* 4-Cycle Switcher (SVS / DUEL / PRESTIGE / OFF) */
+.cycle-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:560px){.cycle-bar{grid-template-columns:repeat(2,1fr)}}
+.cyc-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);
+  border-radius:6px;padding:8px 10px;cursor:pointer;font:700 .72rem "JetBrains Mono",monospace;
+  letter-spacing:.1em;text-transform:uppercase;transition:all .14s;
+}
+.cyc-btn:hover{color:var(--ink);border-color:#444d63}
+.cyc-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(240,194,107,.12)}
+
+/* Upcoming 2-card strip */
+.up-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:680px){.up-grid{grid-template-columns:1fr}}
+.up-card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.up-kicker{font:600 .64rem "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.up-card h3{font:900 1.65rem/1 "Big Shoulders Display",sans-serif;margin:4px 0 4px;text-transform:uppercase;color:#f3ecdf}
+.up-card p{margin:0;font-size:.86rem;color:var(--muted)}
+.up-ico{width:40px;height:40px;border-radius:9px;background:rgba(240,194,107,.08);border:1px solid rgba(240,194,107,.28);color:var(--gold);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.up-ico svg{width:22px;height:22px}
+
+/* Bottom ALL TOOLS horizontal icon rail */
+.tools-rail-wrap{margin-top:4px}
+.rail-lbl{font:600 .64rem "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.tools-rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:10px}
+.t-pill{
+  text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:9px;
+  padding:11px 12px;display:flex;align-items:center;gap:10px;color:var(--ink);transition:border-color .14s,transform .14s;
+}
+.t-pill:hover{border-color:var(--gold);transform:translateY(-2px)}
+.t-pill .ti{width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--tc,var(--gold));flex:0 0 auto}
+.t-pill .ti svg{width:17px;height:17px}
+.t-pill b{display:block;font:800 .95rem/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.t-pill small{display:block;font:500 .62rem "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;margin-top:2px}
+
+.foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:500 .72rem "JetBrains Mono",monospace;color:var(--muted)}
+
+/* ========== FULL-SCREEN SECTOR INDEX MENU OVERLAY (IMAGE 2 INSPIRED) ========== */
+.menu-ov{
+  position:fixed;inset:0;z-index:110;background:rgba(6,7,10,.97);backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.menu-ov::after{
+  content:'248';position:fixed;right:-2vw;bottom:-6vh;font:900 clamp(14rem,34vw,28rem)/.8 "Big Shoulders Display",sans-serif;
+  color:rgba(255,255,255,.028);pointer-events:none;z-index:0;user-select:none;
+}
+.mo-top{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);position:relative;z-index:2}
+.mo-list{display:flex;flex-direction:column;padding:14px 24px 24px;flex:1;justify-content:center;position:relative;z-index:2}
+.mo-item{
+  display:flex;align-items:baseline;gap:20px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.06);
+  padding:8px 0;transition:padding-left .16s;
+}
+.mo-num{font:600 .72rem "JetBrains Mono",monospace;color:var(--muted);width:26px;flex:0 0 auto}
+.mo-word{
+  font:900 clamp(2.3rem,6.6vw,4.5rem)/.92 "Big Shoulders Display",sans-serif;
+  text-transform:uppercase;letter-spacing:.01em;
+  color:transparent;-webkit-text-stroke:1.4px rgba(243,236,223,.38);
+  transition:color .16s,-webkit-text-stroke .16s;
+}
+.mo-tagline{font:italic 1.25rem/1 "Instrument Serif",Georgia,serif;color:var(--ink);opacity:0;transform:translateX(-8px);transition:opacity .16s,transform .16s}
+.mo-item:hover,.mo-item.hi{padding-left:10px}
+.mo-item:hover .mo-word,.mo-item.hi .mo-word{color:var(--gold);-webkit-text-stroke:0}
+.mo-item:hover .mo-tagline,.mo-item.hi .mo-tagline{opacity:.9;transform:translateX(0)}
+.mo-foot{display:flex;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--line);font:500 .66rem "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;position:relative;z-index:2}
+
+/* Modals */
+.pmodal{position:fixed;inset:0;background:rgba(5,7,14,.84);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
+.pbox{width:min(480px,95vw);background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.pbox h2{margin:0 0 6px;font:800 1.55rem/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;color:#f3ecdf}
+.pbox label{display:block;font:600 .7rem "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
+.pbox input,.pbox select,.pbox textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px}
+.pbox textarea{min-height:92px;resize:vertical}
+.cta{border:0;border-radius:7px;padding:9px 16px;font:700 .86rem "IBM Plex Sans",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.cta.gold{background:var(--gold);color:#090b10}
+.cta.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+/* Dynamic live event chips inside unified Event Hero */
+.ev-list{display:flex;flex-direction:column;gap:10px}
+.ev-grp-lbl{font:700 .62rem "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:2px 0 4px}
+.ev-pills{display:flex;flex-wrap:wrap;gap:7px}
+.epill{
+  border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:6px 10px;
+  display:inline-flex;align-items:center;gap:7px;font:700 .8rem "IBM Plex Sans",sans-serif;
+  text-decoration:none;cursor:pointer;background:rgba(255,255,255,.04);color:#f3ecdf;transition:transform .12s,border-color .12s;
+}
+.epill:hover{transform:translateY(-1px);border-color:var(--gold)}
+.epill .edot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.epill.gold .edot{background:#f0be59}.epill.red .edot{background:#ef5350}.epill.blue .edot{background:#3b9cff}.epill.green .edot{background:#46d16d}
+.epill.gold{border-color:rgba(240,190,89,.36);background:rgba(240,190,89,.09)}
+.epill.red{border-color:rgba(239,83,80,.36);background:rgba(239,83,80,.09)}
+.epill.blue{border-color:rgba(59,156,255,.36);background:rgba(59,156,255,.09)}
+.epill.green{border-color:rgba(70,209,109,.36);background:rgba(70,209,109,.09)}
+.epill small{font:600 .62rem "JetBrains Mono",monospace;opacity:.8;text-transform:uppercase}
+.epill small.new{color:#6cff6c;opacity:1}
+.epill small.end{color:#ffd43b;opacity:1}
+.gcal-details{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.gcal-details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font:700 .7rem "JetBrains Mono",monospace;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;padding:6px 0}
+.gcal-details summary::-webkit-details-marker{display:none}
+.eh-top{gap:14px}
+.timer-box{min-width:170px;max-width:100%}
+.timer-box .tval{font-size:clamp(1.45rem,3.5vw,1.85rem)}
+@media (max-width:640px){.eh-top{flex-direction:column}.timer-box{width:100%;text-align:left}}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--gold);color:#090b10;padding:10px 14px;border-radius:8px;font-weight:700;font-size:.84rem;z-index:140}
+
+/* ========== REAL 7-DAY IN-GAME EVENT GANTT SCHEDULE (ADMIN LOCKED) ========== */
+.gcal-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.gcal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gcal-head h2{font:900 1.6rem/1 "Big Shoulders Display",sans-serif;margin:0;text-transform:uppercase;color:#f3ecdf;letter-spacing:.02em}
+.gcal-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#0c0f16}
+.gcal{min-width:680px;display:flex;flex-direction:column}
+.gcal-dates{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:2px solid var(--line);background:#121722}
+.gcal-day{padding:9px 6px;text-align:center;border-right:1px solid rgba(255,255,255,.06);font:600 .7rem "JetBrains Mono",monospace;color:var(--muted)}
+.gcal-day:last-child{border-right:0}
+.gcal-day b{display:block;font:800 1rem/1.05 "Big Shoulders Display",sans-serif;color:var(--ink);letter-spacing:.02em;margin-top:2px}
+.gcal-day.today{background:rgba(240,194,107,.2);color:var(--gold);border-bottom:3px solid var(--gold)}
+.gcal-day.today b{color:#fce9ab}
+.gcal-grp{padding:6px 12px;font:700 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);background:rgba(56,217,232,.09);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gcal-body{position:relative;display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.gcal-today-col{position:absolute;top:0;bottom:0;background:rgba(240,194,107,.08);border-left:1px solid rgba(240,194,107,.25);border-right:1px solid rgba(240,194,107,.25);pointer-events:none;z-index:0}
+.gcal-row{display:grid;grid-template-columns:repeat(7,1fr);position:relative;z-index:1;padding:0 4px}
+.gcal-bar{
+  border:0;border-radius:6px;padding:7px 10px;text-align:left;cursor:pointer;color:#fff;
+  font:700 .8rem "IBM Plex Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.35);
+  transition:transform .12s,filter .12s;
+}
+.gcal-bar:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.gcal-bar.gold{background:linear-gradient(90deg,#c98c24,#f0be59);color:#141008}
+.gcal-bar.red{background:linear-gradient(90deg,#962834,#d64545);color:#fff}
+.gcal-bar.blue{background:linear-gradient(90deg,#1a5e9c,#2c8ae0);color:#fff}
+.gcal-bar.green{background:linear-gradient(90deg,#20783e,#42b85f);color:#fff}
+.gcal-bar .gdot{width:7px;height:7px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 6px #ff4d4f;flex:0 0 auto}
+.gcal-bar.gold .gdot{background:#b02a2a;box-shadow:none}
+.admin-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(240,194,107,.08);border:1px solid rgba(240,194,107,.3)}
+.lock-btn{font:700 .66rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+.lock-btn:hover{border-color:var(--gold);color:var(--gold)}
+.lock-btn.unlocked{border-color:var(--ok);color:var(--ok);background:rgba(81,207,102,.1)}
+</style>
+</head>
+<body class="mode-arcade">
+
+<!-- ========== RETRO ARCADE INTRO ========== -->
+<div id="arcadeIntro" class="arc-wrap">
+  <div class="arc-hud px">
+    <span>1UP <span class="s248">SERVER 248</span></span>
+    <span class="hi">HI <span id="hiHud">00000</span></span>
+    <div class="hud-right">
+      <button class="mini-btn" id="arcProfBtn" type="button">@<span id="arcProfLbl">S248 Player</span></button>
+      <button class="mini-btn" id="sfxBtn" type="button" aria-pressed="true">SFX ON</button>
+      <button class="mini-btn skip" id="skipTopBtn" type="button">SKIP ▶</button>
+    </div>
+  </div>
+  <div class="cabinet">
+    <div class="cab-top">
+      <span class="cab-title px">WARDEN DEFENDER · S248</span>
+      <span class="cab-sub px">CLEAR 8 DRONES TO ENTER DASHBOARD</span>
+    </div>
+    <div class="screen-box">
+      <canvas id="game" width="640" height="360"></canvas>
+      <div class="overlay" id="ovStart">
+        <h2 class="px">LANDS OF JAIL<br>SERVER 248</h2>
+        <p>Defend the wall! Blast 8 rogue drones &amp; grab bonus Cores/Diamonds before entering your Server 248 Command Dashboard.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+          <button class="coin-btn px" id="playBtn" type="button">PRESS START</button>
+          <button class="mini-btn skip" id="skipOverlayBtn" type="button" style="padding:12px 14px;font-size:.6rem">SKIP TO HUB ▶</button>
+        </div>
+        <p style="font-size:1.02rem;color:var(--cyan)">← → / A D move · SPACE fire · Or drag / tap below</p>
+      </div>
+      <div class="overlay" id="ovEnd" hidden>
+        <h2 class="px" id="endTitle">STAGE CLEAR!</h2>
+        <p id="endMsg">Server 248 Command Dashboard unlocked.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+          <button class="coin-btn px" id="enterHubBtn" type="button">ENTER S248 HUB</button>
+          <button class="coin-btn alt px" id="playAgainBtn" type="button">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+    <div class="stat-strip px">
+      <span>SCORE <b id="gScore">00000</b></span>
+      <span>DRONES <b id="gLeft">0/8</b></span>
+      <span>LIVES <b id="gLives">♥♥♥</b></span>
+      <span>BEST <b id="gBest">00000</b></span>
+    </div>
+    <div class="touch-pad">
+      <button class="tbtn" id="tLeft" type="button">◄ LEFT</button>
+      <button class="tbtn fire" id="tFire" type="button">● FIRE</button>
+      <button class="tbtn" id="tRight" type="button">RIGHT ►</button>
+    </div>
+    <div class="game-foot">
+      <span>Keyboard: ← → / A D move · SPACE shoot · ESC skip</span>
+      <button class="mini-btn skip" id="skipBottomBtn" type="button">Skip intro ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== COMMAND DASHBOARD (#hub) ========== -->
+<div id="hub" hidden>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="./index.html#hub">S248<small>COMMAND<br>SERVER 248</small></a>
+      <div class="srv-status"><span class="srv-dot"></span> <span id="srvClock">UTC --:--:--</span></div>
+      <div class="tb-links">
+        <a href="./Lands%20of%20Jail%20Heroes.html">HEROES</a>
+        <a href="./Lands%20of%20Jail%20Hero%20Teams.html">TEAMS</a>
+        <a href="./Lands%20of%20Jail%20Growth%20Planner.html">TOOLS</a>
+        <a href="./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html">POINTS</a>
+        <a href="./Lands%20of%20Jail%20Guide.html#events">GUIDES</a>
+        <a href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed">REPORTS</a>
+        <a href="./Lands%20of%20Jail%20War%20Room.html">WAR ROOM</a>
+        <a href="./Lands%20of%20Jail%20Server%20Hub.html">SERVER 248</a>
+        <a href="./Lands%20of%20Jail%20Bag%20Scanner.html">BAG SCAN</a>
+        <button class="tb-cta" id="hubProfBtn" type="button" style="padding:5px 10px">@<span id="hubProfLbl">S248 Player</span></button>
+        <button class="tb-cta" id="menuOpenBtn" type="button">MENU ☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash">
+    <!-- GET SET UP (auto-reads real localStorage progress) -->
+    <section class="setup-card" id="setupCard">
+      <div class="setup-head">
+        <div><b>GET SET UP</b> <span id="setupCount">0 OF 4 DONE</span></div>
+        <button class="hide-btn" id="setupHideBtn" type="button">HIDE ×</button>
+      </div>
+      <div class="setup-prog"><div id="setupBar" style="width:0%"></div></div>
+      <div class="setup-grid" id="setupSteps"></div>
+    </section>
+
+    <!-- UNIFIED DYNAMIC TODAY + TOMORROW + 7-DAY SCHEDULE HERO -->
+    <section class="event-hero" aria-label="Today's events and 7-day calendar">
+      <div class="eh-top">
+        <div class="eh-left">
+          <div class="eh-emblem" id="ehEmblem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h3M13 14h3M8 18h6"/></svg>
+          </div>
+          <div style="min-width:0">
+            <div class="eh-kicker" id="ehKicker">TODAY'S EVENTS · UTC</div>
+            <h1 class="eh-title" id="ehTitle">LIVE EVENTS</h1>
+            <div class="eh-sub">
+              <span class="day-pill" id="ehDayPill">SATURDAY</span>
+              <span class="eh-theme" id="ehTheme">LOADING…</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:100%">
+          <div class="timer-box">
+            <label>DAY ENDS IN (UTC)</label>
+            <div class="tval" id="dayEndTimer">--:--:--</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span style="font:600 .62rem 'JetBrains Mono',monospace;color:var(--muted)" id="gcalModeLbl">READ-ONLY</span>
+            <button class="lock-btn" id="adminLockBtn" type="button">🔒 Admin Update</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real 7-Day Selector Strip (from GCAL.startDate) -->
+      <div class="week-strip" id="weekStrip"></div>
+
+      <!-- Current Day Events + Tomorrow's Events (100% dynamic from GCAL) -->
+      <div class="strat-grid">
+        <div class="strat-box">
+          <label><span>CURRENT EVENTS · <b id="curDayLbl" style="color:var(--gold)">TODAY</b></span><span id="curCountLbl">0 ACTIVE</span></label>
+          <div class="ev-list" id="curEventsList"></div>
+        </div>
+        <div class="strat-box">
+          <label><span>TOMORROW · <b id="tmDayLbl" style="color:var(--gold)">NEXT DAY</b></span><span id="tmCountLbl">0 EVENTS</span></label>
+          <div class="ev-list" id="tmEventsList"></div>
+        </div>
+      </div>
+
+      <!-- Collapsible full 7-day Gantt schedule + Admin editor -->
+      <details class="gcal-details" id="gcalDetails">
+        <summary>
+          <span>▸ FULL 7-DAY SCHEDULE GRID (<span id="gcalRangeLbl">2026-12-17 → 2026-12-23</span>)</span>
+          <span style="color:var(--muted);font-weight:500">Click to expand</span>
+        </summary>
+        <div class="gcal-scroll" style="margin-top:8px">
+          <div class="gcal" id="gcalGrid"></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:8px">* Cropped or icon-only labels from the uploaded screenshot — unlock <strong>Admin Update</strong> to rename, adjust dates, or upload next week’s 7-day schedule.</div>
+        <div class="admin-strip" id="adminStrip" hidden>
+          <button class="sm-link" id="gcalAddBtn" type="button">+ Add Event</button>
+          <button class="sm-link" id="gcalShiftBtn" type="button">Next Week (+7 Days)</button>
+          <button class="sm-link" id="gcalExportBtn" type="button">Export JSON</button>
+          <label class="sm-link" style="margin:0;cursor:pointer">Import JSON<input id="gcalImportInp" type="file" accept=".json,application/json" hidden></label>
+          <button class="sm-link" id="gcalResetBtn" type="button">Reset Dec 17–23</button>
+          <button class="sm-link" id="gcalChangePinBtn" type="button">Change PIN</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- UPCOMING EVENTS STRIP -->
+    <div class="up-grid" id="upGrid"></div>
+
+    <!-- ALL TOOLS HORIZONTAL ICON RAIL -->
+    <div class="tools-rail-wrap">
+      <div class="rail-lbl">ALL TOOLS · SERVER 248 SUITE</div>
+      <div class="tools-rail">
+        <a class="t-pill" href="./Lands%20of%20Jail%20Bag%20Scanner.html" style="--tc:#51cf66"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M9 6V4h6v2"/></svg></span><span><b>Inventory</b><small>Scan your bag</small></span></a>
+        <a class="t-pill" href="./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner" style="--tc:#ff7a29"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span><b>Upgrades</b><small>14 Calculators</small></span></a>
+        <a class="t-pill" href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed" style="--tc:#ff4da6"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 17h4"/></svg></span><span><b>Report Feed</b><small>Swipe &amp; react</small></span></a>
+        <a class="t-pill" href="./Lands%20of%20Jail%20Heroes.html" style="--tc:#f0c26b"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg></span><span><b>Heroes</b><small>46 Skills &amp; Stats</small></span></a>
+        <a class="t-pill" href="./Lands%20of%20Jail%20War%20Room.html#formations" style="--tc:#38d9e8"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V6l8-4z"/></svg></span><span><b>Hero Teams</b><small>Formations</small></span></a>
+        <a class="t-pill" href="./Lands%20of%20Jail%20Guide.html" style="--tc:#f0c26b"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4V4zM20 4h-6a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h7V4z"/></svg></span><span><b>Guides</b><small>10 Events + 3 Tiers</small></span></a>
+        <a class="t-pill" href="./Lands%20of%20Jail%20War%20Room.html#sandsea" style="--tc:#ffd43b"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 18 12 4 21 18"/></svg></span><span><b>Sandsea Sim</b><small>Practice map</small></span></a>
+        <a class="t-pill" href="./Lands%20of%20Jail%20War%20Room.html#warroom" style="--tc:#ff6b6b"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4.5l5 5L8 21H3v-5L14.5 4.5z"/></svg></span><span><b>War Room</b><small>Plan rallies</small></span></a>
+        <a class="t-pill" href="./Lands%20of%20Jail%20Server%20Hub.html#town" style="--tc:#b17bff"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-5 8 5v12H4z"/></svg></span><span><b>Server 248</b><small>Events &amp; Town</small></span></a>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>Unofficial fan command suite for SERVER 248 · All data saved locally in browser</span>
+      <span><button class="hide-btn" id="replayHubBtn" type="button" style="color:var(--gold)">🕹 PLAY MINI-GAME</button> · ARCADE BEST: <b id="hsArcFoot">00000</b></span>
+    </div>
+  </main>
+</div>
+
+<!-- ========== FULL-SCREEN SECTOR INDEX MENU OVERLAY (IMAGE 2 INSPIRED) ========== -->
+<div class="menu-ov" id="menuOverlay" hidden role="dialog" aria-label="Sector Index Navigation">
+  <div class="mo-top">
+    <span class="brand" style="font-size:1.35rem">S248 <small>SECTOR INDEX</small></span>
+    <span style="font:600 .66rem 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.1em">SERVER 248 — ALL FRONTS</span>
+    <button class="tb-cta" id="menuCloseBtn" type="button">CLOSE ×</button>
+  </div>
+  <div class="mo-list">
+    <a class="mo-item hi" href="./index.html#hub"><span class="mo-num">01</span><span class="mo-word">TODAY</span><span class="mo-tagline">Command dashboard &amp; 7-day plan</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20Heroes.html"><span class="mo-num">02</span><span class="mo-word">HEROES</span><span class="mo-tagline">46 heroes, portraits &amp; skills</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20Growth%20Planner.html"><span class="mo-num">03</span><span class="mo-word">TOOLS</span><span class="mo-tagline">14 calculators &amp; My Plan</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20Guide.html#events"><span class="mo-num">03</span><span class="mo-word">GUIDES</span><span class="mo-tagline">F2P, Avg, Whale &amp; 10 Events</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed"><span class="mo-num">04</span><span class="mo-word">REPORTS</span><span class="mo-tagline">Swipe feed &amp; K/D analyzer</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20War%20Room.html"><span class="mo-num">05</span><span class="mo-word">WAR ROOM</span><span class="mo-tagline">Sandsea, formations &amp; rallies</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20War%20Room.html#graveyard"><span class="mo-num">06</span><span class="mo-word">GRAVEYARD</span><span class="mo-tagline">Hall of the fallen</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20Server%20Hub.html#recruiting"><span class="mo-num">07</span><span class="mo-word">RECRUITING</span><span class="mo-tagline">We fight. We win. We have fun.</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20Server%20Hub.html"><span class="mo-num">08</span><span class="mo-word">SERVER 248</span><span class="mo-tagline">Events, rules &amp; town layout</span></a>
+    <a class="mo-item" href="./Lands%20of%20Jail%20Bag%20Scanner.html"><span class="mo-num">09</span><span class="mo-word">BAG SCAN</span><span class="mo-tagline">OCR stash &amp; gap check</span></a>
+  </div>
+  <div class="mo-foot">
+    <span>SERVER 248 · LANDS OF JAIL</span>
+    <span>PRESS [ESC] TO CLOSE</span>
+  </div>
+</div>
+
+<!-- Profile Modal -->
+<div class="pmodal" id="profModal" hidden>
+  <div class="pbox" role="dialog" aria-label="Player Profile">
+    <h2>Server 248 Profile</h2>
+    <p style="margin:0 0 6px;font-size:.84rem;color:var(--muted)">No password needed — synced across all 7 pages locally.</p>
+    <label for="pfName">In-Game Name</label><input id="pfName" type="text" maxlength="24" placeholder="e.g. WardenAlex">
+    <label for="pfTag">Alliance Tag (optional)</label><input id="pfTag" type="text" maxlength="6" placeholder="e.g. S248">
+    <label for="pfStyle">Playstyle</label>
+    <select id="pfStyle"><option value="F2P">F2P</option><option value="Average Spender">Average Spender</option><option value="Whale">Whale</option></select>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="cta gold" id="pfSaveBtn" type="button">Save Profile</button>
+      <button class="cta ghost" id="pfCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Event Bar Modal (Admin only) -->
+<div class="pmodal" id="evEditModal" hidden>
+  <div class="pbox" role="dialog" aria-label="Edit Event Bar">
+    <h2 id="eeTitle">Add Event</h2>
+    <label for="eeName">Event Name</label><input id="eeName" type="text" placeholder="e.g. Crystal Clash">
+    <label for="eeGroup">Section</label>
+    <select id="eeGroup"><option value="Gator Stash">Gator Stash</option><option value="Special Offers">Special Offers</option><option value="Regular Events">Regular Events</option></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label for="eeStart">Start Day (1–7)</label><select id="eeStart"><option value="0">Day 1</option><option value="1">Day 2</option><option value="2">Day 3</option><option value="3">Day 4</option><option value="4">Day 5</option><option value="5">Day 6</option><option value="6">Day 7</option></select></div>
+      <div><label for="eeSpan">Duration (Days)</label><select id="eeSpan"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">7 days</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label for="eeColor">Color</label><select id="eeColor"><option value="gold">Gold / Amber</option><option value="red">Red / Crimson</option><option value="blue">Blue</option><option value="green">Green</option></select></div>
+      <div><label for="eeGuide">Guide Link (optional)</label><input id="eeGuide" type="text" placeholder="./Lands of Jail Guide.html#events"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+      <button class="cta gold" id="eeSaveBtn" type="button">Save Event</button>
+      <button class="cta ghost" id="eeDelBtn" type="button" hidden style="color:var(--bad)">Delete</button>
+      <button class="cta ghost" id="eeCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Day Strategy Modal -->
+<div class="pmodal" id="dayEditModal" hidden>
+  <div class="pbox" role="dialog" aria-label="Edit Day Strategy">
+    <h2 id="deTitle">Edit Day Strategy</h2>
+    <label for="deTheme">Day theme headline</label><input id="deTheme" type="text" placeholder="e.g. Construction & Forticlad Cores">
+    <label for="deSummary">Spend today summary</label><textarea id="deSummary" style="min-height:66px"></textarea>
+    <label for="deTips">Bullet tips (one per line)</label><textarea id="deTips" placeholder="Save X&#10;Spend Y"></textarea>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="cta gold" id="deSaveBtn" type="button">Save Day</button>
+      <button class="cta ghost" id="deResetBtn" type="button">Reset Default</button>
+      <button class="cta ghost" id="deCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+
+/* Shared Profile */
+const PROF_KEY='loj-s248-profile';
+let PROF={name:'S248 Player',tag:'',style:'F2P',server:'248'};
+try{const p=JSON.parse(localStorage.getItem(PROF_KEY)||'null');if(p&&p.name)PROF={name:String(p.name).trim().slice(0,24)||'S248 Player',tag:String(p.tag||'').trim().slice(0,6),style:['F2P','Average Spender','Whale'].includes(p.style)?p.style:'F2P',server:'248'}}catch(e){}
+const profLbl=()=>PROF.tag?`[${PROF.tag}] ${PROF.name}`:PROF.name;
+function syncProf(){
+  $('arcProfLbl').textContent=profLbl();$('hubProfLbl').textContent=profLbl();
+}
+syncProf();
+function openProf(){$('pfName').value=PROF.name==='S248 Player'?'':PROF.name;$('pfTag').value=PROF.tag;$('pfStyle').value=PROF.style;$('profModal').hidden=false;$('pfName').focus()}
+['arcProfBtn','hubProfBtn'].forEach(id=>$(id).onclick=openProf);
+$('pfCloseBtn').onclick=()=>{$('profModal').hidden=true};
+$('profModal').onclick=e=>{if(e.target===$('profModal'))$('profModal').hidden=true};
+$('pfSaveBtn').onclick=()=>{
+  PROF={name:$('pfName').value.trim().slice(0,24)||'S248 Player',tag:$('pfTag').value.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase(),style:$('pfStyle').value,server:'248'};
+  try{localStorage.setItem(PROF_KEY,JSON.stringify(PROF))}catch(e){}
+  syncProf();renderSetup();$('profModal').hidden=true;toast('Profile saved!');
+};
+
+/* Full-Screen Sector Index Menu */
+const openMenu=()=>{$('menuOverlay').hidden=false};
+const closeMenu=()=>{$('menuOverlay').hidden=true};
+$('menuOpenBtn').onclick=openMenu;$('menuCloseBtn').onclick=closeMenu;
+$('menuOverlay').querySelectorAll('a.mo-item').forEach(a=>a.onclick=closeMenu);
+
+/* Setup Checklist (auto-checks real localStorage data!) */
+const SETUP_HIDE_KEY='loj-s248-setup-hide';
+$('setupHideBtn').onclick=()=>{try{localStorage.setItem(SETUP_HIDE_KEY,'1')}catch(e){};$('setupCard').hidden=true};
+function renderSetup(){
+  let hidden=false;try{hidden=localStorage.getItem(SETUP_HIDE_KEY)==='1'}catch(e){}
+  if(hidden){$('setupCard').hidden=true;return}
+  let bagOk=false,planOk=false,repOk=false,heroOk=false;
+  try{const h=JSON.parse(localStorage.getItem('loj-s248-owned-heroes')||'[]');heroOk=Array.isArray(h)&&h.length>0}catch(e){}
+  try{const b=JSON.parse(localStorage.getItem('loj-s248-bag-v1')||'null');bagOk=!!(b&&b.inv&&Object.values(b.inv).some(v=>v>0))}catch(e){}
+  try{const p=JSON.parse(localStorage.getItem('loj-plan')||'[]');planOk=Array.isArray(p)&&p.length>0}catch(e){}
+  try{const r=JSON.parse(localStorage.getItem('loj-report-analyzer-v1')||'null');repOk=!!(r&&((r.battles||[]).length>0||(r.power||[]).length>0))}catch(e){}
+  const steps=[
+    {lbl:'HEROES PICKED',ok:heroOk,cta:'PICK →',href:'./Lands%20of%20Jail%20Heroes.html'},
+    {lbl:'BAG SCANNED',ok:bagOk,cta:'SCAN →',href:'./Lands%20of%20Jail%20Bag%20Scanner.html'},
+    {lbl:'PLAN ADDED',ok:planOk,cta:'PLAN →',href:'./Lands%20of%20Jail%20Growth%20Planner.html'},
+    {lbl:'FIRST REPORT',ok:repOk,cta:'LOG →',href:'./Lands%20of%20Jail%20Report%20Analyzer.html#battle'}
+  ];
+  const done=steps.filter(s=>s.ok).length;
+  $('setupCount').textContent=`${done} OF ${steps.length} DONE`;
+  $('setupBar').style.width=`${(done/steps.length*100)}%`;
+  $('setupSteps').innerHTML=steps.map(s=>`<a class="step-box ${s.ok?'done':''}" href="${s.href}" ${s.act?`data-sact="${s.act}"`:''}><span>${s.ok?'✓':'○'} ${s.lbl}</span><em>${s.ok?'DONE':s.cta}</em></a>`).join('');
+  $('setupSteps').querySelectorAll('[data-sact="prof"]').forEach(el=>el.onclick=e=>{e.preventDefault();openProf()});
+  $('setupCard').hidden=false;
+}
+
+/* Unified Dynamic Today / Tomorrow Renderer (driven solely by GCAL) */
+let selDayIdx=null;
+function activeOnDay(ev,idx){const s=Math.max(0,+ev.start||0),sp=Math.max(1,+ev.span||1);return idx>=s&&idx<s+sp}
+function renderCalendar(){
+  const days=gcalDayDates();
+  const realTd=days.findIndex(d=>d.isToday);
+  if(selDayIdx===null||selDayIdx<0||selDayIdx>6)selDayIdx=realTd>=0?realTd:0;
+  const cur=days[selDayIdx];
+  const isRealToday=cur.isToday;
+  const now=new Date();
+  const active=GCAL.events.filter(e=>activeOnDay(e,selDayIdx));
+  const endingToday=active.filter(e=>(+e.start + +e.span - 1)===selDayIdx);
+
+  // Tomorrow (next day in 7-day grid, or notice if beyond uploaded week)
+  const hasTomorrow=selDayIdx<6;
+  const tmDay=hasTomorrow?days[selDayIdx+1]:null;
+  const tmEvents=hasTomorrow?GCAL.events.filter(e=>activeOnDay(e,selDayIdx+1)):[];
+  const tmNew=hasTomorrow?tmEvents.filter(e=>+e.start===selDayIdx+1):[];
+
+  // Hero Headline: pick featured Regular Event active today (or first active)
+  const headlineEv=active.find(e=>e.group==='Regular Events'&&['Crystal Clash','Gorilla Legion','Alliance Duel','Prestige Warden','Alliance Brawl','Migration Operation'].includes(e.name))
+    ||active.find(e=>e.group==='Regular Events')
+    ||active[0];
+  $('ehKicker').textContent=`${isRealToday?"TODAY'S SCHEDULE":cur.wd.toUpperCase()+' '+cur.md} · UTC ${now.toISOString().slice(11,16)}`;
+  $('ehTitle').textContent=headlineEv?headlineEv.name.toUpperCase():'NO EVENTS';
+  $('ehDayPill').textContent=`${cur.md} ${cur.wd.slice(0,3).toUpperCase()}`;
+  $('ehTheme').textContent=`${active.length} ACTIVE EVENT${active.length===1?'':'S'}${endingToday.length?' · '+endingToday.length+' ENDING':''}`;
+
+  // 7-day clickable strip
+  $('weekStrip').innerHTML=days.map((d,i)=>`<button type="button" class="day-btn ${d.isToday?'today':''} ${i===selDayIdx?'active':''}" data-di="${i}"><b>${d.md}</b><span>${d.wd.slice(0,3)}${d.isToday?' ★':''}</span></button>`).join('');
+  $('weekStrip').querySelectorAll('.day-btn').forEach(btn=>btn.onclick=()=>{selDayIdx=+btn.dataset.di;renderCalendar()});
+
+  // Render grouped pill helper
+  const renderPills=(list,dayIdx,markMode)=>{
+    if(!list.length)return '<p class="note" style="margin:6px 0">No events listed for this day.</p>';
+    const grps=['Regular Events','Special Offers','Gator Stash'];
+    return grps.map(g=>{
+      const sub=list.filter(e=>e.group===g);if(!sub.length)return '';
+      return `<div><div class="ev-grp-lbl">◆ ${esc(g)}</div><div class="ev-pills">`+sub.map(e=>{
+        const end=+e.start + +e.span - 1,left=end-dayIdx;
+        let tag='';
+        if(markMode==='cur')tag=left===0?'<small class="end">ENDS TODAY</small>':`<small>${left}d left</small>`;
+        else tag=(+e.start===dayIdx)?'<small class="new">NEW</small>':`<small>Day ${dayIdx-+e.start+1}/${e.span}</small>`;
+        return `<button type="button" class="epill ${esc(e.color||'gold')}" data-evjump="${esc(e.id)}" title="${esc(e.name)}"><span class="edot"></span>${esc(e.name)} ${tag}</button>`;
+      }).join('')+`</div></div>`;
+    }).join('');
+  };
+
+  $('curDayLbl').textContent=`${cur.md} ${cur.wd.slice(0,3).toUpperCase()}`;
+  $('curCountLbl').textContent=`${active.length} ACTIVE`;
+  $('curEventsList').innerHTML=renderPills(active,selDayIdx,'cur');
+
+  if(hasTomorrow){
+    $('tmDayLbl').textContent=`${tmDay.md} ${tmDay.wd.slice(0,3).toUpperCase()}`;
+    $('tmCountLbl').textContent=`${tmNew.length?tmNew.length+' NEW · ':''}${tmEvents.length} TOTAL`;
+    $('tmEventsList').innerHTML=renderPills(tmEvents,selDayIdx+1,'tm');
+  }else{
+    $('tmDayLbl').textContent='NEXT WEEK';
+    $('tmCountLbl').textContent='UPDATE NEEDED';
+    $('tmEventsList').innerHTML=`<p class="note" style="margin:6px 0">End of the uploaded 7-day calendar (${days[6].md}). Unlock <strong>Admin Update</strong> to click <strong>Next Week (+7 Days)</strong> or import next week’s schedule.</p>`;
+  }
+
+  // Click any pill to jump to guide or edit if admin unlocked
+  document.querySelectorAll('[data-evjump]').forEach(btn=>btn.onclick=()=>{
+    const ev=GCAL.events.find(x=>x.id===btn.dataset.evjump);if(!ev)return;
+    if(adminUnlocked){openEvEdit(ev);return}
+    if(ev.guide){location.href=ev.guide;return}
+    const end=Math.min(6,ev.start+ev.span-1);
+    toast(`${ev.name} · ${days[ev.start].md} → ${days[end].md}`);
+  });
+}
+
+/* Upcoming 2-card strip dynamically highlights NEXT STARTING events from GCAL */
+function renderUpcoming(){
+  const days=gcalDayDates();
+  const td=Math.max(0,days.findIndex(d=>d.isToday));
+  const futureStarts=GCAL.events.filter(e=>+e.start>td).sort((a,b)=>a.start-b.start);
+  const pick1=futureStarts[0],pick2=futureStarts.find(e=>pick1&&e.id!==pick1.id&&e.group==='Regular Events')||futureStarts[1];
+  const card=(ev,fallbackK,fallbackT,fallbackP)=>{
+    if(!ev)return {k:fallbackK,t:fallbackT,p:fallbackP};
+    const diff=ev.start-td;
+    return {k:`${ev.group} · ${days[ev.start].md} ${days[ev.start].wd.slice(0,3).toUpperCase()}`,t:diff===1?'TOMORROW':`IN ${diff} DAYS`,p:`${ev.name} (${ev.span} day${ev.span>1?'s':''})`};
+  };
+  const c1=card(pick1,'NEXT UP','ALL CURRENT LIVE','Upload next week’s 7-day calendar via Admin Update.');
+  const c2=card(pick2,'AFTER THAT','WEEKLY ROTATION','More events appear automatically once next week is loaded.');
+  $('upGrid').innerHTML=[c1,c2].map((c,i)=>`<div class="up-card">
+    <div><div class="up-kicker">${esc(c.k)}</div><h3>${esc(c.t)}</h3><p>${esc(c.p)}</p></div>
+    <div class="up-ico">${i===0?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18l2-10 4 4 3-6 3 6 4-4 2 10H3z"/></svg>'}</div>
+  </div>`).join('');
+}
+
+/* Live UTC Server Clock + Day-Ends-In Countdown */
+function tickClocks(){
+  const now=new Date();
+  $('srvClock').textContent='UTC '+now.toISOString().slice(11,19);
+  const nextMid=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1,0,0,0);
+  const s=Math.max(0,Math.floor((nextMid-now.getTime())/1000));
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+  $('dayEndTimer').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+setInterval(tickClocks,1000);tickClocks();
+
+/* High Score */
+const HI_KEY='loj-s248-arcade-hi';
+let hiScore=0;try{hiScore=parseInt(localStorage.getItem(HI_KEY)||'0',10)||0}catch(e){}
+const pad5=n=>String(Math.max(0,Math.floor(n))).padStart(5,'0');
+function syncHi(){$('hiHud').textContent=pad5(hiScore);$('gBest').textContent=pad5(hiScore);$('hsArcFoot').textContent=pad5(hiScore)}
+syncHi();
+
+/* Retro Audio */
+let sfxOn=true,actx=null;
+function ensureAudio(){if(!sfxOn)return null;if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC()}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{});return actx}
+function beep(f,d,t='square',v=0.05,e=null){const c=ensureAudio();if(!c)return;const o=c.createOscillator(),g=c.createGain(),now=c.currentTime;o.type=t;o.frequency.setValueAtTime(f,now);if(e!==null)o.frequency.exponentialRampToValueAtTime(Math.max(40,e),now+d);g.gain.setValueAtTime(v,now);g.gain.exponentialRampToValueAtTime(0.001,now+d);o.connect(g);g.connect(c.destination);o.start(now);o.stop(now+d)}
+function fanfare(w){if(w)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.14,'square',0.06),i*90));else[300,220,140].forEach((f,i)=>setTimeout(()=>beep(f,0.18,'sawtooth',0.05),i*110))}
+$('sfxBtn').onclick=()=>{sfxOn=!sfxOn;$('sfxBtn').textContent=sfxOn?'SFX ON':'SFX OFF';$('sfxBtn').setAttribute('aria-pressed',String(sfxOn));if(sfxOn)beep(660,0.07,'square',0.04)};
+
+/* ==================== OFFICIAL 7-DAY IN-GAME SCHEDULE (FROM USER SCREENSHOTS, OWNER-LOCKED) ==================== */
+const GCAL_KEY='loj-s248-official-cal-v1';
+const ADMIN_PIN_KEY='loj-s248-admin-pin';
+let adminUnlocked=false,editingEvId=null;
+
+const DEFAULT_GCAL={
+  startDate:'2026-12-17', // Thu 12/17 -> Wed 12/23 (matches uploaded screenshots)
+  events:[
+    // Gator Stash
+    {id:'g1',group:'Gator Stash',name:'Gator Stash',start:0,span:3,color:'green',guide:''},
+    {id:'g2',group:'Gator Stash',name:'Gator Trove',start:0,span:3,color:'green',guide:''},
+    // Special Offers
+    {id:'s1',group:'Special Offers',name:'Hero Training Program',start:0,span:7,color:'red',guide:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner'},
+    {id:'s2',group:'Special Offers',name:'Deluxe Safe',start:0,span:4,color:'gold',guide:''},
+    {id:'s3',group:'Special Offers',name:'Dispatch Order',start:0,span:4,color:'blue',guide:''},
+    {id:'s4',group:'Special Offers',name:'Dispatch Order',start:4,span:3,color:'blue',guide:''},
+    // Regular Events
+    {id:'r1',group:'Regular Events',name:'Migration Operation',start:0,span:3,color:'gold',guide:'./Lands%20of%20Jail%20Guide.html#events'},
+    {id:'r2',group:'Regular Events',name:'Pioneer Race',start:0,span:4,color:'gold',guide:''},
+    {id:'r3',group:'Regular Events',name:'Pioneer Race',start:4,span:3,color:'gold',guide:''},
+    {id:'r4',group:'Regular Events',name:'Prestige Warden',start:4,span:3,color:'green',guide:'./Lands%20of%20Jail%20Guide.html#events'},
+    {id:'r5',group:'Regular Events',name:'Alliance Duel',start:0,span:4,color:'gold',guide:'./Lands%20of%20Jail%20Guide.html#events'},
+    {id:'r6',group:'Regular Events',name:'Reinforcement*',start:5,span:2,color:'gold',guide:''},
+    {id:'r7',group:'Regular Events',name:'Threat Event*',start:5,span:2,color:'blue',guide:''},
+    {id:'r8',group:'Regular Events',name:'Warden Upgrade*',start:1,span:2,color:'blue',guide:''},
+    {id:'r9',group:'Regular Events',name:'Prime / Officer*',start:3,span:2,color:'blue',guide:''},
+    {id:'r10',group:'Regular Events',name:'Gold Bounty*',start:5,span:1,color:'gold',guide:''},
+    {id:'r11',group:'Regular Events',name:'Crystal Clash',start:0,span:4,color:'red',guide:'./Lands%20of%20Jail%20Guide.html#events'},
+    {id:'r12',group:'Regular Events',name:'Mech Event*',start:4,span:2,color:'blue',guide:''},
+    {id:'r13',group:'Regular Events',name:'Alliance Brawl',start:0,span:3,color:'gold',guide:''},
+    {id:'r14',group:'Regular Events',name:'Gorilla Legion',start:4,span:3,color:'red',guide:'./Lands%20of%20Jail%20Guide.html#events'},
+    {id:'r15',group:'Regular Events',name:'Guard / Robot*',start:6,span:1,color:'red',guide:''},
+    {id:'r16',group:'Regular Events',name:'Target Event*',start:6,span:1,color:'green',guide:''}
+  ]
+};
+let GCAL=JSON.parse(JSON.stringify(DEFAULT_GCAL));
+try{
+  const r=JSON.parse(localStorage.getItem(GCAL_KEY)||'null');
+  if(r&&r.startDate&&Array.isArray(r.events))GCAL=r;
+}catch(e){}
+const saveGcal=()=>localStorage.setItem(GCAL_KEY,JSON.stringify(GCAL));
+
+function gcalDayDates(){
+  const [y,m,d]=GCAL.startDate.split('-').map(Number);
+  const wds=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const todayIso=new Date().toISOString().slice(0,10);
+  return Array.from({length:7},(_,i)=>{
+    const dt=new Date(Date.UTC(y,m-1,d+i));
+    const iso=dt.toISOString().slice(0,10);
+    return {iso,md:`${dt.getUTCMonth()+1}/${dt.getUTCDate()}`,wd:wds[dt.getUTCDay()],isToday:iso===todayIso};
+  });
+}
+function renderGcal(){
+  const days=gcalDayDates();
+  const tdIdx=days.findIndex(d=>d.isToday);
+  $('gcalRangeLbl').textContent=`${days[0].iso} → ${days[6].iso}`;
+  $('gcalModeLbl').textContent=adminUnlocked?'UNLOCKED':'READ-ONLY';
+  $('adminStrip').hidden=!adminUnlocked;
+  if(adminUnlocked)$('gcalDetails').open=true;
+  $('adminLockBtn').classList.toggle('unlocked',adminUnlocked);
+  $('adminLockBtn').textContent=adminUnlocked?'🔓 Lock Calendar':'🔒 Admin Update';
+
+  const groups=['Gator Stash','Special Offers','Regular Events'];
+  let html=`<div class="gcal-dates">${days.map(d=>`<div class="gcal-day ${d.isToday?'today':''}">${d.md}<b>${d.wd}</b></div>`).join('')}</div>`;
+  groups.forEach(grp=>{
+    const evs=GCAL.events.filter(e=>e.group===grp);
+    if(!evs.length&&!adminUnlocked)return;
+    html+=`<div class="gcal-grp">◆ ${esc(grp)}</div><div class="gcal-body">`;
+    if(tdIdx>=0){
+      const left=(tdIdx/7*100).toFixed(4),width=(1/7*100).toFixed(4);
+      html+=`<div class="gcal-today-col" style="left:${left}%;width:${width}%"></div>`;
+    }
+    evs.forEach(ev=>{
+      const s=Math.max(0,Math.min(6,+ev.start||0));
+      const sp=Math.max(1,Math.min(7-s,+ev.span||1));
+      html+=`<div class="gcal-row"><button type="button" class="gcal-bar ${esc(ev.color||'gold')}" data-evid="${esc(ev.id)}" style="grid-column:${s+1}/span ${sp}" title="${esc(ev.name)} (${days[s].md} – ${days[s+sp-1].md})${adminUnlocked?' · Click to edit':''}"><span class="gdot"></span>${esc(ev.name)}</button></div>`;
+    });
+    if(!evs.length)html+=`<div style="padding:8px 12px;font-size:.8rem;color:var(--muted)">No events in this group.</div>`;
+    html+=`</div>`;
+  });
+  $('gcalGrid').innerHTML=html;
+  $('gcalGrid').querySelectorAll('[data-evid]').forEach(btn=>btn.onclick=()=>{
+    const ev=GCAL.events.find(x=>x.id===btn.dataset.evid);if(!ev)return;
+    if(adminUnlocked){openEvEdit(ev);return}
+    if(ev.guide){location.href=ev.guide;return}
+    const end=Math.min(6,ev.start+ev.span-1);
+    toast(`${ev.name} · ${days[ev.start].md} → ${days[end].md}`);
+  });
+}
+
+/* Admin Lock / PIN (local owner guard) */
+$('adminLockBtn').onclick=()=>{
+  if(adminUnlocked){adminUnlocked=false;renderGcal();toast('Calendar locked (read-only)');return}
+  let pin='';try{pin=localStorage.getItem(ADMIN_PIN_KEY)||''}catch(e){}
+  if(!pin){
+    const np=prompt('Set your Owner Admin PIN (used to unlock calendar edits on this browser):');
+    if(!np||!np.trim())return;
+    try{localStorage.setItem(ADMIN_PIN_KEY,np.trim())}catch(e){}
+    adminUnlocked=true;renderGcal();toast('PIN set · Admin Edit Mode unlocked!');
+    return;
+  }
+  const entered=prompt('Enter Owner Admin PIN to update the 7-day event calendar:');
+  if(entered===null)return;
+  if(entered.trim()===pin){adminUnlocked=true;renderGcal();toast('Admin Edit Mode unlocked!')}
+  else toast('Incorrect PIN — calendar stays locked.');
+};
+$('gcalChangePinBtn').onclick=()=>{
+  const np=prompt('Enter new Owner Admin PIN:');if(!np||!np.trim())return;
+  try{localStorage.setItem(ADMIN_PIN_KEY,np.trim())}catch(e){}
+  toast('Admin PIN updated');
+};
+$('gcalShiftBtn').onclick=()=>{
+  if(!adminUnlocked)return;
+  const [y,m,d]=GCAL.startDate.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d+7));
+  GCAL.startDate=dt.toISOString().slice(0,10);
+  selDayIdx=null;saveGcal();renderGcal();renderCalendar();renderUpcoming();toast(`Shifted schedule to start ${GCAL.startDate}`);
+};
+$('gcalResetBtn').onclick=()=>{
+  if(!adminUnlocked||!confirm('Reset calendar to the Dec 17–23 screenshot schedule?'))return;
+  GCAL=JSON.parse(JSON.stringify(DEFAULT_GCAL));selDayIdx=null;saveGcal();renderGcal();renderCalendar();renderUpcoming();toast('Schedule reset');
+};
+$('gcalExportBtn').onclick=()=>{
+  const b=new Blob([JSON.stringify(GCAL,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=`s248-events-${GCAL.startDate}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+$('gcalImportInp').onchange=async e=>{
+  if(!adminUnlocked)return;
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(!j.startDate||!Array.isArray(j.events))throw new Error('bad');
+    GCAL=j;selDayIdx=null;saveGcal();renderGcal();renderCalendar();renderUpcoming();toast('Weekly schedule imported!');
+  }catch(err){toast('Invalid calendar JSON')}
+  e.target.value='';
+};
+
+function openEvEdit(ev){
+  editingEvId=ev?ev.id:null;
+  $('eeTitle').textContent=ev?'Edit Event Bar':'Add Event Bar';
+  $('eeName').value=ev?ev.name:'';
+  $('eeGroup').value=ev?ev.group:'Regular Events';
+  $('eeStart').value=String(ev?ev.start:0);
+  $('eeSpan').value=String(ev?ev.span:2);
+  $('eeColor').value=ev?ev.color:'gold';
+  $('eeGuide').value=ev?(ev.guide||''):'';
+  $('eeDelBtn').hidden=!ev;
+  $('evEditModal').hidden=false;
+}
+$('gcalAddBtn').onclick=()=>{if(adminUnlocked)openEvEdit(null)};
+$('eeCloseBtn').onclick=()=>{$('evEditModal').hidden=true};
+$('evEditModal').onclick=e=>{if(e.target===$('evEditModal'))$('evEditModal').hidden=true};
+$('eeSaveBtn').onclick=()=>{
+  if(!adminUnlocked)return;
+  const name=$('eeName').value.trim();if(!name){toast('Enter event name');return}
+  const rec={id:editingEvId||('ev-'+Date.now().toString(36)),group:$('eeGroup').value,name,start:+$('eeStart').value,span:+$('eeSpan').value,color:$('eeColor').value,guide:$('eeGuide').value.trim()};
+  if(editingEvId){const i=GCAL.events.findIndex(x=>x.id===editingEvId);if(i>=0)GCAL.events[i]=rec}
+  else GCAL.events.push(rec);
+  saveGcal();renderGcal();renderCalendar();renderUpcoming();$('evEditModal').hidden=true;toast('Event saved!');
+};
+$('eeDelBtn').onclick=()=>{
+  if(!adminUnlocked||!editingEvId)return;
+  GCAL.events=GCAL.events.filter(x=>x.id!==editingEvId);saveGcal();renderGcal();renderCalendar();renderUpcoming();$('evEditModal').hidden=true;toast('Event deleted');
+};
+
+/* Mode switch */
+let gameRunning=false,rafId=0;
+function showHub(){
+  gameRunning=false;cancelAnimationFrame(rafId);
+  $('arcadeIntro').hidden=true;$('hub').hidden=false;document.body.className='mode-hub';
+  renderSetup();renderCalendar();renderGcal();renderUpcoming();syncHi();
+  if(location.hash!=='#hub')history.replaceState(null,'','#hub');
+  window.scrollTo(0,0);
+}
+function showIntro(){
+  closeMenu();$('hub').hidden=true;$('arcadeIntro').hidden=false;document.body.className='mode-arcade';
+  $('ovEnd').hidden=true;$('ovStart').hidden=false;
+  if(location.hash==='#hub')history.replaceState(null,'',location.pathname+location.search);
+  drawStaticScene();
+}
+['skipTopBtn','skipOverlayBtn','skipBottomBtn','enterHubBtn'].forEach(id=>$(id).onclick=showHub);
+$('replayHubBtn').onclick=()=>{showIntro();startGame()};
+window.addEventListener('hashchange',()=>{if(location.hash==='#hub')showHub()});
+
+/* ========== MINI-GAME: WARDEN DEFENDER (S248) ========== */
+const canvas=$('game'),ctx=canvas.getContext('2d'),W=640,H=360,TARGET_KILLS=8;
+const keys={left:false,right:false,fire:false};
+const stars=Array.from({length:48},(_,i)=>({x:(i*137)%W,y:(i*73)%(H-90),s:(i%3===0?2:1),c:['#fff','#38d9e8','#f9f871'][i%3],sp:0.15+(i%4)*0.08}));
+let st=null;
+function resetState(){st={px:W/2,py:H-44,cd:0,inv:0,score:0,kills:0,lives:3,spawnT:24,waveT:0,shake:0,bullets:[],ebullets:[],enemies:[],pickups:[],parts:[],ended:false};updateGameHud()}
+function updateGameHud(){if(!st)return;$('gScore').textContent=pad5(st.score);$('gLeft').textContent=`${st.kills}/${TARGET_KILLS}`;$('gLives').textContent=st.lives>0?'♥'.repeat(st.lives):'✕';if(st.score>hiScore){hiScore=st.score;syncHi();try{localStorage.setItem(HI_KEY,String(hiScore))}catch(e){}}}
+function boom(x,y,col,n=12){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*3.4;st.parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:18+Math.random()*14,c:col,sz:3+Math.random()*3})}}
+function drawBackdrop(t){
+  ctx.fillStyle='#060618';ctx.fillRect(0,0,W,H);
+  ctx.save();for(let i=0;i<2;i++){const bx=i===0?80:W-80,ang=Math.sin(t*0.018+i*2.2)*0.52;ctx.beginPath();ctx.moveTo(bx,H-30);ctx.lineTo(bx+Math.sin(ang-0.14)*380,0);ctx.lineTo(bx+Math.sin(ang+0.14)*380,0);ctx.closePath();ctx.fillStyle=i===0?'rgba(56,217,232,0.06)':'rgba(249,248,113,0.05)';ctx.fill()}ctx.restore();
+  stars.forEach(s=>{ctx.fillStyle=s.c;ctx.fillRect(s.x,(s.y+t*s.sp)%(H-70),s.s,s.s)});
+  ctx.fillStyle='#101032';[[0,290,72,70],[18,266,36,24],[110,308,90,52],[225,296,60,64],[340,304,110,56],[470,294,70,66],[565,270,38,90],[550,292,90,68]].forEach(b=>ctx.fillRect(...b));
+  ctx.fillStyle='#f9f871';[30,42,578,590].forEach(wx=>ctx.fillRect(wx,276,4,8));
+  ctx.fillStyle='#38d9e8';ctx.fillRect(0,H-26,W,3);ctx.fillStyle='#14143e';ctx.fillRect(0,H-23,W,23);
+  ctx.fillStyle='rgba(108,255,108,0.28)';ctx.font='12px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText('SECTOR · SERVER 248',W/2,H-7);
+}
+function drawPlayer(x,y,bl){if(bl)return;ctx.fillStyle='#38d9e8';ctx.fillRect(x-18,y-6,36,12);ctx.fillRect(x-10,y-14,20,8);ctx.fillStyle='#f9f871';ctx.fillRect(x-4,y-20,8,8);ctx.fillStyle='#ff4da6';ctx.fillRect(x-16,y+6,8,4);ctx.fillRect(x+8,y+6,8,4)}
+function drawDrone(e){const x=Math.round(e.x),y=Math.round(e.y);ctx.fillStyle='#ff4da6';ctx.fillRect(x-16,y-10,32,16);ctx.fillRect(x-20,y-4,4,10);ctx.fillRect(x+16,y-4,4,10);ctx.fillStyle='#f9f871';ctx.fillRect(x-9,y-5,6,5);ctx.fillRect(x+3,y-5,6,5);ctx.fillStyle='#38d9e8';ctx.fillRect(x-6,y+6,4,5);ctx.fillRect(x+2,y+6,4,5)}
+function drawPickup(p){const x=Math.round(p.x),y=Math.round(p.y);if(p.kind==='dia'){ctx.fillStyle='#38d9e8';ctx.beginPath();ctx.moveTo(x,y-9);ctx.lineTo(x+9,y);ctx.lineTo(x,y+9);ctx.lineTo(x-9,y);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-2,y-4,3,3)}else if(p.kind==='core'){ctx.fillStyle='#f9f871';ctx.fillRect(x-8,y-8,16,16);ctx.fillStyle='#ff7a29';ctx.fillRect(x-4,y-4,8,8)}else{ctx.fillStyle='#51cf66';ctx.fillRect(x-7,y-7,14,14);ctx.fillStyle='#09091c';ctx.fillRect(x-2,y-2,4,4)}}
+function drawStaticScene(){drawBackdrop(20);drawPlayer(W/2,H-44,false);drawDrone({x:180,y:95});drawDrone({x:320,y:76});drawDrone({x:460,y:95});drawPickup({x:250,y:160,kind:'dia'});drawPickup({x:390,y:178,kind:'core'})}
+function finishGame(won){st.ended=true;gameRunning=false;cancelAnimationFrame(rafId);fanfare(won);$('endTitle').textContent=won?'STAGE CLEAR!':'WALL BREACHED!';$('endTitle').style.color=won?'#f9f871':'#ff6b6b';$('endMsg').textContent=won?`Score ${st.score} · ${TARGET_KILLS} drones cleared. Server 248 Dashboard unlocked!`:`Score ${st.score} · ${st.kills}/${TARGET_KILLS} drones cleared. Enter the Server 248 Hub anytime!`;$('ovEnd').hidden=false;updateGameHud()}
+function hitPlayer(){if(st.inv>0)return;st.lives--;st.inv=65;st.shake=9;boom(st.px,st.py,'#38d9e8',14);beep(160,0.2,'sawtooth',0.07,50);updateGameHud();if(st.lives<=0)finishGame(false)}
+function tick(){
+  if(!gameRunning||!st)return;st.waveT++;
+  if(keys.left)st.px-=5.4;if(keys.right)st.px+=5.4;st.px=Math.max(26,Math.min(W-26,st.px));
+  if(st.cd>0)st.cd--;if(st.inv>0)st.inv--;
+  if(keys.fire&&st.cd<=0){st.bullets.push({x:st.px,y:st.py-22,vy:-8.6});st.cd=11;beep(740,0.065,'square',0.04,260)}
+  if(st.kills+st.enemies.length<TARGET_KILLS){st.spawnT--;if(st.spawnT<=0){st.enemies.push({x:56+Math.random()*(W-112),y:-18,vx:(Math.random()<0.5?-1:1)*(1.4+Math.random()*1.2),vy:0.62+Math.random()*0.38,sc:45+Math.floor(Math.random()*55)});st.spawnT=42+Math.floor(Math.random()*28)}}
+  for(let i=st.bullets.length-1;i>=0;i--){st.bullets[i].y+=st.bullets[i].vy;if(st.bullets[i].y<-10)st.bullets.splice(i,1)}
+  for(let i=st.ebullets.length-1;i>=0;i--){const b=st.ebullets[i];b.y+=b.vy;if(b.y>H+10){st.ebullets.splice(i,1);continue}if(st.inv<=0&&Math.abs(b.x-st.px)<18&&Math.abs(b.y-st.py)<14){st.ebullets.splice(i,1);hitPlayer()}}
+  for(let i=st.enemies.length-1;i>=0;i--){
+    const e=st.enemies[i];e.x+=e.vx;e.y+=e.vy;if(e.x<28||e.x>W-28)e.vx*=-1;e.sc--;
+    if(e.sc<=0&&e.y>30&&e.y<H-100){st.ebullets.push({x:e.x,y:e.y+12,vy:3.2});e.sc=85+Math.floor(Math.random()*65)}
+    let dead=false;for(let j=st.bullets.length-1;j>=0;j--){if(Math.abs(st.bullets[j].x-e.x)<21&&Math.abs(st.bullets[j].y-e.y)<15){st.bullets.splice(j,1);dead=true;break}}
+    if(dead){st.kills++;st.score+=100;st.shake=5;boom(e.x,e.y,'#ff4da6',14);boom(e.x,e.y,'#f9f871',6);beep(240,0.12,'sawtooth',0.05,65);if(Math.random()<0.65)st.pickups.push({x:e.x,y:e.y,vy:2.2,kind:['dia','core','shard'][Math.floor(Math.random()*3)]});st.enemies.splice(i,1);updateGameHud();if(st.kills>=TARGET_KILLS){finishGame(true);return}continue}
+    if(e.y>H-38){st.enemies.splice(i,1);boom(e.x,H-36,'#ff6b6b',12);hitPlayer();if(st.ended)return}
+  }
+  for(let i=st.pickups.length-1;i>=0;i--){const p=st.pickups[i];p.y+=p.vy;if(Math.abs(p.x-st.px)<26&&Math.abs(p.y-st.py)<20){st.score+=p.kind==='dia'?75:50;boom(p.x,p.y,'#51cf66',8);beep(880,0.09,'triangle',0.06,1220);st.pickups.splice(i,1);updateGameHud();continue}if(p.y>H+12)st.pickups.splice(i,1)}
+  for(let i=st.parts.length-1;i>=0;i--){const p=st.parts[i];p.x+=p.vx;p.y+=p.vy;p.life--;if(p.life<=0)st.parts.splice(i,1)}
+  ctx.save();if(st.shake>0){ctx.translate((Math.random()-0.5)*st.shake,(Math.random()-0.5)*st.shake);st.shake=Math.max(0,st.shake-0.6)}
+  drawBackdrop(st.waveT);st.pickups.forEach(drawPickup);st.enemies.forEach(drawDrone);
+  ctx.fillStyle='#f9f871';st.bullets.forEach(b=>ctx.fillRect(b.x-2,b.y-8,4,14));
+  ctx.fillStyle='#ff6b6b';st.ebullets.forEach(b=>ctx.fillRect(b.x-3,b.y-3,6,10));
+  drawPlayer(st.px,st.py,st.inv>0&&(Math.floor(st.inv/4)%2===0));
+  st.parts.forEach(p=>{ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,p.life/28);ctx.fillRect(p.x,p.y,p.sz,p.sz)});ctx.globalAlpha=1;ctx.restore();
+  rafId=requestAnimationFrame(tick);
+}
+function startGame(){ensureAudio();resetState();$('ovStart').hidden=true;$('ovEnd').hidden=true;gameRunning=true;cancelAnimationFrame(rafId);rafId=requestAnimationFrame(tick)}
+$('playBtn').onclick=startGame;$('playAgainBtn').onclick=startGame;
+
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!$('menuOverlay').hidden){closeMenu();return}
+    if(!$('profModal').hidden){$('profModal').hidden=true;return}
+    if(!$('dayEditModal').hidden){$('dayEditModal').hidden=true;return}
+    if(!$('evEditModal').hidden){$('evEditModal').hidden=true;return}
+    if(!$('arcadeIntro').hidden){showHub();return}
+  }
+  if(e.key==='Enter'){if(!$('ovStart').hidden&&!$('arcadeIntro').hidden){startGame();return}if(!$('ovEnd').hidden&&!$('arcadeIntro').hidden){showHub();return}}
+  if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','A','d','D','w','W'].includes(e.key)&&gameRunning)e.preventDefault();
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=true;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=true;
+  if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')keys.fire=true;
+});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')keys.fire=false});
+let dragging=false;
+const moveP=ev=>{if(!st||!gameRunning)return;const r=canvas.getBoundingClientRect();st.px=Math.max(26,Math.min(W-26,(ev.clientX-r.left)/r.width*W))};
+canvas.addEventListener('pointerdown',e=>{if(!gameRunning)return;dragging=true;keys.fire=true;moveP(e)});
+window.addEventListener('pointermove',e=>{if(dragging)moveP(e)});
+window.addEventListener('pointerup',()=>{if(dragging){dragging=false;keys.fire=false}});
+['tLeft','tRight','tFire'].forEach((id,i)=>{const el=$(id),prop=['left','right','fire'][i];el.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();keys[prop]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>{keys[prop]=false}))});
+
+if(location.hash==='#hub')showHub();else drawStaticScene();
+</script>
+</body>
+</html>

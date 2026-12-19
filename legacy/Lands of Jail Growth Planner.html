@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Growth Planner · Server 248</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090c;--panel:#11141d;--ink:#f2eee6;--muted:#939cb0;--line:#232a3b;--acc:#ff7a29;--acc-ink:#0b0e14;--gold:#f3c46b;--ok:#51cf66;--bad:#ff6b6b;--cyan:#38d9e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+.s248-bar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.s248-bar-in{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.s248-brand{font:900 1.45rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.s248-brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.s248-gn{display:flex;gap:14px;overflow-x:auto;margin-left:auto;align-items:center;border:0;margin-bottom:0;padding:0;scrollbar-width:none}
+.s248-gn::-webkit-scrollbar{display:none}
+.s248-gn a{text-decoration:none;font:600 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.s248-gn a:hover{color:var(--gold)}
+.s248-gn a.cur{color:var(--gold);border-bottom-color:var(--gold)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(243,196,107,.08) 0,transparent 38%),radial-gradient(circle at 88% 12%,rgba(177,123,255,.06) 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+header,main,footer{max-width:1120px;margin:0 auto;padding:0 16px}
+header{padding-top:26px}
+h1{font:900 clamp(2.9rem,7.5vw,4.8rem)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 8px;letter-spacing:.01em;text-transform:uppercase;background:linear-gradient(180deg,#fce7a2 0%,#e0a444 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:800 1.5rem/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+.sub{color:var(--muted);margin:0 0 18px;max-width:68ch}
+nav#tabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow:visible}
+nav#tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 .78rem "IBM Plex Sans",sans-serif;padding:6px 11px;border-radius:999px;cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .14s}
+nav#tabs button:hover{color:var(--ink);border-color:rgba(243,196,107,.5)}
+nav#tabs button[aria-selected="true"]{background:var(--gold);color:#090b10;border-color:var(--gold);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+section[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label{display:block;font-size:.76rem;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px}
+.out{border-left:4px solid var(--acc);background:rgba(255,122,41,.06);border-radius:0 8px 8px 0;padding:10px 14px;margin-top:16px}
+.out p{margin:2px 0}
+.big{font:700 1.9rem/1.1 "JetBrains Mono","Big Shoulders Display",monospace;font-variant-numeric:tabular-nums;color:#f3c46b}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:7px;font:700 .9rem "IBM Plex Sans",sans-serif;padding:9px 16px;cursor:pointer}
+.btn.alt{background:#182032;color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--cyan);color:var(--cyan)}
+.note{font-size:.84rem;color:var(--muted)}
+.scroll{overflow-x:auto}
+.lrow{display:grid;grid-template-columns:1fr 88px 88px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+th:first-child,td:first-child{text-align:left}
+select{appearance:auto}
+.tool-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tool-chips{display:flex;gap:6px;flex-wrap:wrap}
+.tchip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 12px;font:600 .8rem "IBM Plex Sans",sans-serif;cursor:pointer}
+.tchip.active{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:20px}
+.tile{
+  text-align:left;background:linear-gradient(160deg,#141923,#0c0f15);border:1px solid #262c3a;
+  border-radius:12px;padding:14px;cursor:pointer;color:var(--ink);font:inherit;
+  display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;
+  transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;
+}
+.tile::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tc,var(--gold));opacity:.65}
+.tile:hover{transform:translateY(-3px);border-color:var(--tc,var(--gold));box-shadow:0 14px 28px rgba(0,0,0,.45),0 0 0 1px rgba(243,196,107,.12)}
+.tile-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tile-ico{width:62px;height:62px;border-radius:12px;background:#11151e;border:1px solid rgba(243,196,107,.22);display:flex;align-items:center;justify-content:center;color:var(--tc,var(--acc));overflow:hidden;flex:0 0 auto;box-shadow:inset 0 0 18px rgba(0,0,0,.45)}
+.tile-ico img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .18s ease}
+.tile:hover .tile-ico img{transform:scale(1.07)}
+.tile-ico svg{width:28px;height:28px}
+.tile-cat{font:600 .62rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:right;padding-top:2px}
+.tile strong{display:block;font:800 1.38rem/1.02 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.025em;text-transform:uppercase;color:#f6f0e4}
+.tile span.tdesc{color:var(--muted);font-size:.82rem;line-height:1.38}
+/* Section visual header badge */
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.sec-head .sec-ico{width:56px;height:56px;border-radius:12px;background:#11151e;border:1px solid rgba(243,196,107,.32);overflow:hidden;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--gold);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.sec-head .sec-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.sec-head .sec-ico svg{width:26px;height:26px}
+.sec-head .sec-htxt{min-width:0}
+.sec-head .sec-htxt h2{margin:0 0 2px;font-size:1.85rem}
+.sec-head .sec-htxt .sub{margin:0;font-size:.88rem}
+/* Forticlad visual building cards & core requirement cards */
+.fc-bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;margin:8px 0 6px}
+.fc-bcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:10px 8px 11px;border-radius:10px;background:#0d1016;border:1px solid #252b38;cursor:pointer;user-select:none;transition:border-color .14s,transform .12s,background .14s,box-shadow .14s}
+.fc-bcard:hover{border-color:rgba(243,196,107,.5);transform:translateY(-2px)}
+.fc-bcard input[type=checkbox]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.fc-bcard.on{background:linear-gradient(170deg,#1c1a15,#101218);border-color:rgba(243,196,107,.75);box-shadow:0 0 0 1px rgba(243,196,107,.16),0 8px 18px rgba(0,0,0,.32)}
+.fc-bcard:not(.on){opacity:.5;filter:grayscale(.55)}
+.fc-bcard .fc-bchk{position:absolute;top:6px;right:6px;width:16px;height:16px;border-radius:4px;border:1px solid #3c4354;background:#0a0d12;color:#0a0d12;font:900 .68rem/1 "IBM Plex Sans",sans-serif;display:flex;align-items:center;justify-content:center}
+.fc-bcard.on .fc-bchk{background:var(--gold);border-color:var(--gold)}
+.fc-bcard .fc-bico{width:54px;height:54px;border-radius:10px;background:#11151e;border:1px solid rgba(255,255,255,.08);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.fc-bcard .fc-bico img{width:100%;height:100%;object-fit:cover;display:block}
+.fc-bcard .fc-bico svg{width:30px;height:30px}
+.fc-bcard .fc-bname{font:700 .72rem/1.15 "JetBrains Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:#f3ecdf}
+.fc-bcard .fc-blv{font:800 .98rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;color:var(--gold);letter-spacing:.04em}
+.fc-bcard .fc-bpips{display:flex;gap:3px;margin-top:1px}
+.fc-bcard .fc-bpips i{width:9px;height:3px;border-radius:2px;background:#2a3140;display:block}
+.fc-bcard .fc-bpips i.done{background:var(--gold)}
+.fc-bcard .fc-bcost{font:600 .66rem/1.2 "JetBrains Mono",monospace;color:var(--muted)}
+.fc-quick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.fc-quick button{background:#121722;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:4px 10px;font:600 .68rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.fc-quick button:hover{color:var(--gold);border-color:var(--gold)}
+.fc-cores{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 14px}
+.fc-core-card{display:flex;align-items:center;gap:14px;background:linear-gradient(155deg,#131720,#0d1016);border:1px solid #283042;border-radius:12px;padding:14px 16px}
+.fc-core-card.adv{border-color:rgba(255,122,41,.38);background:linear-gradient(155deg,#1b1411,#0e0c0d)}
+.fc-core-img{width:64px;height:64px;border-radius:12px;background:#11151e;border:1px solid rgba(255,255,255,.1);overflow:hidden;flex:0 0 auto;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.fc-core-card.adv .fc-core-img{border-color:rgba(255,122,41,.4)}
+.fc-core-img img{width:100%;height:100%;object-fit:cover;display:block}
+.fc-core-meta{flex:1;min-width:0}
+.fc-core-title{font:700 .86rem/1.1 "IBM Plex Sans",sans-serif;color:#f3ecdf;margin-bottom:3px}
+.fc-core-need{font:700 1.9rem/1 "JetBrains Mono",monospace;color:var(--gold);font-variant-numeric:tabular-nums}
+.fc-core-card.adv .fc-core-need{color:#ff9b42}
+.fc-core-sub{font:600 .7rem/1.3 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:4px}
+.fc-core-sub.ok{color:var(--ok)}.fc-core-sub.bad{color:var(--bad)}
+.fc-plan-list{margin-top:12px;border:1px solid #232a3b;border-radius:10px;background:#0c0f15;overflow:hidden}
+.fc-plan-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1b2130}
+.fc-plan-row:last-child{border-bottom:0}
+.fc-plan-row .fc-pr-ico{width:34px;height:34px;border-radius:7px;background:#11151e;border:1px solid #262c3a;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fc-plan-row .fc-pr-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.fc-plan-row .fc-pr-ico svg{width:20px;height:20px}
+.fc-plan-row .fc-pr-name{flex:1;min-width:0}
+.fc-plan-row .fc-pr-name strong{display:block;font:800 1.05rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f3ecdf}
+.fc-plan-row .fc-pr-name small{font:600 .68rem "JetBrains Mono",monospace;color:var(--muted)}
+.fc-plan-row .fc-pr-val{font:700 .88rem "JetBrains Mono",monospace;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#f3ecdf}
+.fc-plan-row .fc-pr-val span.adv{color:#ff9b42;margin-left:8px}
+.fc-plan-tot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#131722;border-top:1px solid rgba(243,196,107,.3)}
+.fc-plan-tot .fc-tot-items{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font:700 1.1rem "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.fc-plan-tot .fc-ti{display:inline-flex;align-items:center;gap:7px}
+.fc-plan-tot .fc-ti img{width:26px;height:26px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,.14)}
+.fc-plan-tot .fc-ti.adv{color:#ff9b42}
+/* Forticlad inline per-building level picker (matches reference frame 01) */
+.fc-bcard.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(243,196,107,.35),0 10px 22px rgba(0,0,0,.45)}
+.fc-bcard .fc-btgt{font:600 .6rem/1 "JetBrains Mono",monospace;color:var(--cyan);letter-spacing:.03em}
+.fc-bcard.off .fc-blv{color:var(--muted)}
+.fc-editor{margin:12px 0 10px;padding:14px 16px;border-radius:11px;background:linear-gradient(160deg,#151412,#0c0e13);border:1px solid rgba(243,196,107,.45)}
+.fc-ed-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.fc-ed-title{display:flex;align-items:center;gap:10px}
+.fc-ed-title .fc-ed-ico{width:34px;height:34px;border-radius:8px;background:#11151e;border:1px solid rgba(243,196,107,.28);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.fc-ed-title .fc-ed-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.fc-ed-title .fc-ed-ico svg{width:20px;height:20px}
+.fc-ed-title strong{font:800 1.25rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f6f0e4}
+.fc-ed-title span{font:600 .68rem "JetBrains Mono",monospace;color:var(--gold);margin-left:8px}
+.fc-ed-lbl{font:600 .64rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:10px 0 5px}
+.fc-pills{display:flex;flex-wrap:wrap;gap:5px}
+.fc-pill{min-width:44px;padding:6px 10px;border-radius:7px;background:#0d1016;border:1px solid #282f3e;color:var(--ink);font:700 .78rem "JetBrains Mono",monospace;cursor:pointer;transition:all .12s}
+.fc-pill:hover{border-color:rgba(243,196,107,.55);color:var(--gold)}
+.fc-pill.sel{background:var(--gold);color:#090b10;border-color:var(--gold)}
+.fc-pill.tgt.sel{background:var(--cyan);color:#071216;border-color:var(--cyan)}
+.fc-pill.off-btn.sel{background:#ff6b6b;color:#120808;border-color:#ff6b6b}
+.fc-goal-box{margin:12px 0 4px;padding:12px 14px;border-radius:10px;background:#0d1016;border:1px solid #252c3b}
+.fc-core-own{display:flex;align-items:center;gap:6px;margin-top:6px;font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fc-core-own input{width:110px;padding:4px 8px;font:700 .78rem "JetBrains Mono",monospace;border-radius:6px;background:#080a0f;border:1px solid #2d3548;color:var(--ink)}
+.fc-core-own input:focus{border-color:var(--gold)}
+/* Visual Current >> Target Steppers (Tome & Hero Star) */
+.vs-wrap{margin:0 0 14px}
+.vs-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+@media (max-width:680px){.vs-row{grid-template-columns:1fr}.vs-arrow{transform:rotate(90deg);margin:0 auto}}
+.vs-box{background:#0c0f15;border:1px solid #262e3e;border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.vs-box.tgt{border-color:rgba(243,196,107,.5);background:linear-gradient(160deg,#17140f,#0c0f15)}
+.vs-lbl{display:flex;justify-content:space-between;align-items:center;font:600 .64rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.vs-ctrl{display:flex;align-items:center;gap:8px}
+.vs-ico{width:42px;height:42px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.1);flex:0 0 auto;background:#11151e}
+.vs-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.vs-btn{width:34px;height:36px;border-radius:7px;background:#161b26;border:1px solid #2f384b;color:var(--ink);font:700 1.2rem/1 "IBM Plex Sans",sans-serif;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.vs-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.vs-btn:disabled{opacity:.35;cursor:not-allowed}
+.vs-val{flex:1;min-width:0;text-align:center}
+.vs-val strong{display:block;font:800 1.35rem/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.025em;color:#f6f0e4;text-transform:uppercase}
+.vs-val small{display:block;font:600 .68rem "JetBrains Mono",monospace;color:var(--muted);margin-top:2px}
+.vs-stars{display:flex;justify-content:center;gap:4px;margin-top:3px;font-size:.95rem;line-height:1}
+.vs-stars .s-full{color:var(--gold)}
+.vs-stars .s-part{color:#ffb84d;opacity:.75}
+.vs-stars .s-empty{color:#2c3342}
+.vs-arrow{display:flex;align-items:center;justify-content:center;font:900 1.4rem/1 "JetBrains Mono",monospace;color:var(--gold);padding:0 2px}
+.vs-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;padding:10px 12px;border-radius:9px;background:#0c0f15;border:1px solid #232a3b}
+.vs-qty{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.vs-qty span.lbl{font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:2px}
+.vs-qty button.qbtn{width:28px;height:28px;border-radius:6px;background:#161b26;border:1px solid #2e374a;color:var(--ink);font:700 1rem/1 monospace;cursor:pointer}
+.vs-qty button.qbtn:hover{border-color:var(--gold);color:var(--gold)}
+.vs-qty strong.qnum{min-width:24px;text-align:center;font:700 .95rem "JetBrains Mono",monospace;color:var(--gold)}
+.vs-max{background:#181d29;border:1px solid rgba(243,196,107,.4);color:var(--gold);border-radius:6px;padding:5px 10px;font:700 .68rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.vs-max:hover{background:var(--gold);color:#090b10}
+/* Best Day to Spend banner */
+.best-day{display:flex;align-items:center;gap:12px;margin-top:12px;padding:11px 14px;border-radius:10px;background:linear-gradient(90deg,rgba(243,196,107,.1),rgba(17,20,29,.65));border:1px solid rgba(243,196,107,.35)}
+.best-day.live{background:linear-gradient(90deg,rgba(81,207,102,.14),rgba(17,20,29,.7));border-color:rgba(81,207,102,.5)}
+.bd-badge{width:34px;height:34px;border-radius:8px;background:rgba(243,196,107,.15);border:1px solid rgba(243,196,107,.45);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex:0 0 auto}
+.best-day.live .bd-badge{background:rgba(81,207,102,.18);border-color:rgba(81,207,102,.55)}
+.bd-txt{flex:1;min-width:0}
+.bd-kicker{font:600 .62rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
+.best-day.live .bd-kicker{color:var(--ok)}
+.bd-title{font:800 1.2rem/1.05 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f6f0e4}
+.bd-sub{font:500 .72rem "JetBrains Mono",monospace;color:var(--muted)}
+.bd-link{font:700 .68rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);text-decoration:none;border:1px solid rgba(243,196,107,.35);padding:5px 9px;border-radius:6px;white-space:nowrap}
+.bd-link:hover{background:var(--gold);color:#090b10}
+#landing[hidden],#app[hidden]{display:none}
+body.land{background:#0b0b1e}
+#landing{background:radial-gradient(circle at 20% 8%,#2a1a6e 0,transparent 45%),radial-gradient(circle at 85% 30%,#4a0f4f 0,transparent 40%),#0b0b1e;color:#e8e8ff;font:24px/1.3 'VT323','Courier New',monospace;position:relative;overflow:hidden;min-height:100vh}
+#landing::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#2de2e6 1px,transparent 1.5px);background-size:90px 90px,140px 140px;background-position:0 0,40px 60px;opacity:.3}
+#landing::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 4px);z-index:5}
+#landing .px{font-family:'Press Start 2P','Courier New',monospace;font-weight:400;letter-spacing:0}
+#landing button:focus-visible{outline:3px solid #f9f871;outline-offset:3px}
+.lp{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:16px 16px 40px}
+.hud{display:flex;justify-content:space-between;gap:12px;font-size:.6rem;color:#f9f871;margin-bottom:40px}
+.tagname{color:#6cff6c}
+.hero{padding:6px 0 52px}
+#landing .logo{font-size:clamp(1.7rem,9vw,3.2rem);line-height:1.25;color:#f9f871;text-shadow:3px 3px 0 #ff3ea5,6px 6px 0 #3b1f8f;margin:0 0 20px}
+#landing .tag{color:#2de2e6;font-size:clamp(.7rem,3.4vw,1rem);margin:0 0 22px}
+#landing .lead{font-size:1.5rem;color:#cfd0ff;max-width:44ch;margin:0 0 26px}
+.start{font-size:.95rem;background:#ff3ea5;color:#0b0b1e;border:0;padding:16px 22px;cursor:pointer;box-shadow:4px 4px 0 #3b1f8f;animation:blink 1.1s steps(2,start) infinite}
+.start:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #3b1f8f}
+@keyframes blink{50%{background:#f9f871}}
+@media (prefers-reduced-motion:reduce){.start{animation:none}}
+#landing .sec{font-size:clamp(.9rem,4.2vw,1.3rem);color:#6cff6c;text-shadow:2px 2px 0 #12401a;margin:0 0 14px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.mi{text-align:left;background:#14143a;color:#e8e8ff;border:3px solid #2de2e6;padding:12px 14px;cursor:pointer;font:inherit;box-shadow:4px 4px 0 #000}
+.mi b{display:block;font:400 .7rem/1.6 'Press Start 2P','Courier New',monospace;color:#f9f871;margin-bottom:6px}
+.mi:hover,.mi:focus-visible{border-color:#ff3ea5;background:#1d1550}
+.mi:hover b::before,.mi:focus-visible b::before{content:'▶ '}
+a.mi{display:block;text-decoration:none}
+.mi.alt{border-color:#ff3ea5}
+.mi.alt:hover,.mi.alt:focus-visible{border-color:#f9f871}
+.mi.gd{border-color:#6cff6c}
+.mi.gd:hover,.mi.gd:focus-visible{border-color:#f9f871}
+.rp-sec{margin-top:44px}
+.how{margin:48px 0 0;border:3px dashed #ff3ea5;padding:16px 18px}
+.how ol{margin:10px 0 0;padding-left:26px;font-size:1.5rem}
+.fine{margin-top:40px;font-size:1.15rem;color:#8c8cc0}
+ul.tasks{list-style:none;padding:0;margin:12px 0}
+ul.tasks li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+ul.tasks input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:var(--acc)}
+ul.tasks li.done span{text-decoration:line-through;color:var(--muted)}
+ul.tasks span{flex:1}
+ul.tasks .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.2rem}
+.row{display:flex;gap:8px}
+footer{padding-top:8px;padding-bottom:32px;color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<div id='app'>
+<div class='s248-bar'>
+  <div class='s248-bar-in'>
+    <a class='s248-brand' href='./index.html#hub'>S248<small>COMMAND<br>SERVER 248</small></a>
+    <nav class='s248-gn' aria-label='Main navigation'>
+      <a href='./index.html#hub'>TODAY</a>
+      <a href='./Lands%20of%20Jail%20Heroes.html'>HEROES</a>
+      <a href='./Lands%20of%20Jail%20Hero%20Teams.html'>TEAMS</a>
+      <a class='cur' href='./Lands%20of%20Jail%20Growth%20Planner.html'>TOOLS</a>
+      <a href='./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html'>POINTS</a>
+      <a href='./Lands%20of%20Jail%20Guide.html#events'>GUIDES</a>
+      <a href='./Lands%20of%20Jail%20Report%20Analyzer.html#feed'>REPORTS</a>
+      <a href='./Lands%20of%20Jail%20War%20Room.html'>WAR ROOM</a>
+      <a href='./Lands%20of%20Jail%20Server%20Hub.html'>SERVER 248</a>
+      <a href='./Lands%20of%20Jail%20Bag%20Scanner.html'>BAG SCAN</a>
+    </nav>
+    <button class='btn alt' id='gpProfBtn' type='button' style='font:700 .7rem "JetBrains Mono",monospace;padding:5px 10px;border-radius:6px'>@<span id='gpProfLbl'>S248 Player</span></button>
+  </div>
+</div>
+<header>
+<p style='margin:0 0 10px' hidden><button class='btn alt' id='backbtn' type='button'>◄ Server 248 Hub</button></p>
+<h1>GROWTH PLANNER.</h1>
+<nav role="tablist" id="tabs">
+<button role="tab" data-t="home" aria-selected="true">All tools</button>
+<button role="tab" data-t="plan" aria-selected="false">My Plan</button>
+<button role="tab" data-t="upg" aria-selected="false">Upgrade cost</button>
+<button role="tab" data-t="fort" aria-selected="false">Forticlad</button>
+<button role="tab" data-t="sat" aria-selected="false">Satellites</button>
+<button role="tab" data-t="lab" aria-selected="false">FC Lab</button>
+<button role="tab" data-t="col" aria-selected="false">Collection</button>
+<button role="tab" data-t="hq" aria-selected="false">Hero Equip</button>
+<button role="tab" data-t="hstar" aria-selected="false">Hero Star</button>
+<button role="tab" data-t="eqp" aria-selected="false">Equipment</button>
+<button role="tab" data-t="tom" aria-selected="false">Tome</button>
+<button role="tab" data-t="arm" aria-selected="false">Armor</button>
+<button role="tab" data-t="vip" aria-selected="false">VIP</button>
+<button role="tab" data-t="spd" aria-selected="false">Speed-ups</button>
+<button role="tab" data-t="res" aria-selected="false">Resource goal</button>
+<button role="tab" data-t="chk" aria-selected="false">Checklist</button>
+</nav>
+</header>
+<main>
+
+<section id='home'>
+<div class='tool-toolbar'>
+  <div class='tool-chips' id='toolCats'>
+    <button class='tchip active' type='button' data-cat='all'>All Tools (15)</button>
+    <button class='tchip' type='button' data-cat='base'>Buildings &amp; Tech</button>
+    <button class='tchip' type='button' data-cat='hero'>Heroes &amp; VIP</button>
+    <button class='tchip' type='button' data-cat='gear'>Gear &amp; Collection</button>
+    <button class='tchip' type='button' data-cat='util'>Utilities &amp; Plan</button>
+  </div>
+  <input id='toolSearch' type='text' placeholder='Search calculators…' style='width:220px;max-width:100%'>
+</div>
+<div class='tiles' id='tiles'></div>
+</section>
+
+<section id='plan' hidden>
+<h2>My plan</h2>
+<p class='sub'>Everything you added from the calculators, with one combined total. It is saved in this browser. Resources with the same name are added together.</p>
+<div class='card'><h2>Total needed</h2><div class='scroll' id='plantot'></div></div>
+<div class='card'><h2>Added items</h2><ul class='tasks' id='planlist'></ul><button class='btn alt' id='planclear' type='button'>Clear plan</button></div>
+</section>
+
+<section id="upg" hidden>
+<h2>Upgrade cost and time</h2>
+<p class="sub">Total cost and build time for a run of levels. Enter the cost of your next upgrade and how much each level adds.</p>
+<div class="card">
+<div class="grid">
+<div><label for="u1">Current level</label><input id="u1" type="number" min="0" value="5"></div>
+<div><label for="u2">Target level</label><input id="u2" type="number" min="1" value="15"></div>
+<div><label for="u3">Cost of next upgrade</label><input id="u3" type="number" min="0" value="10000"></div>
+<div><label for="u4">Cost growth per level (%)</label><input id="u4" type="number" min="0" step="0.1" value="25"></div>
+<div><label for="u5">Time of next upgrade (minutes)</label><input id="u5" type="number" min="0" value="30"></div>
+<div><label for="u6">Time growth per level (%)</label><input id="u6" type="number" min="0" step="0.1" value="30"></div>
+<div><label for="u7">Build speed bonus (%)</label><input id="u7" type="number" min="0" step="0.1" value="0"></div>
+</div>
+<div class="out" id="uo" aria-live="polite"></div>
+</div>
+<p class="note">Tip: check two consecutive levels in-game. Growth % = (second cost ÷ first cost − 1) × 100.</p>
+</section>
+
+<section id="fort" hidden>
+<h2>Forticlad upgrades</h2>
+<p class="sub">Tap any building card to set its own independent level (LV30–FC10) and step progress, or use the master goal bar below. Data from ecyu’s Forticlad Upgrade chart and SgtCharles’s Core Requirements guide.</p>
+<div class="card">
+<div id="fcCores" class="fc-cores"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 0 4px">
+  <p class="note" style="margin:0;text-transform:uppercase;letter-spacing:.06em;font:600 .7rem 'JetBrains Mono',monospace">Your buildings · tap card to edit level</p>
+  <div class="fc-quick">
+    <button type="button" id="fqBar">3 Barracks</button>
+    <button type="button" id="fqAll">All 7</button>
+    <button type="button" id="fqOff">Office Only</button>
+    <button type="button" id="fqReset">Reset Levels</button>
+  </div>
+</div>
+<div id="fbs" class="fc-bgrid"></div>
+<div id="fcEditor" class="fc-editor"></div>
+<div class="fc-goal-box">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+    <span class="fc-ed-lbl" style="margin:0">Set Target Across Active Buildings</span>
+    <span class="note" style="font:600 .66rem 'JetBrains Mono',monospace;margin:0">Medical auto-caps at FC 8</span>
+  </div>
+  <div id="fcGoalPills" class="fc-pills"></div>
+</div>
+<div class="out" id="fo" aria-live="polite" style="border-left:0;background:transparent;padding:0;margin-top:14px"></div>
+</div>
+<div class="card">
+<h2>Totals per level</h2>
+<div class="scroll"><table id="fref"></table></div>
+<p class="note" style="margin-bottom:0">Each FC level takes 5 upgrade steps. Totals cover all 7 buildings, except FC 9 and FC 10, where the guide has no Medical Station costs. Advanced Cores start at FC 6.</p>
+</div>
+</section>
+
+<section id="sat" hidden>
+<h2>Satellite upgrades</h2>
+<p class="sub">Data Disks and Planet Coins needed to take a satellite from one level to another. Data from Nick #368’s Satellite Upgrade Guide.</p>
+<div class="card">
+<div class="grid">
+<div><label for="sr">Rarity</label><select id="sr"><option value="R">Rare (R)</option><option value="SR">SR</option><option value="SSR" selected>SSR</option></select></div>
+<div><label for="sa">Current level</label><select id="sa"></select></div>
+<div><label for="sb">Target level</label><select id="sb"></select></div>
+<div><label for="sdk">Data Disks you have</label><input id="sdk" type="number" min="0" value="0"></div>
+<div><label for="spc">Planet Coins you have</label><input id="spc" type="number" min="0" value="0"></div>
+</div>
+<div class="out" id="sao" aria-live="polite"></div>
+</div>
+<p class="note">R and SR costs come in blocks of 10 levels, so those levels move in steps of 10. Breakthrough coins are counted for every multiple of 10 you reach, which matches the guide’s totals.</p>
+<div class="card">
+<h2>Planet Coins per breakthrough</h2>
+<div class="scroll"><table id="sbt"></table></div>
+<p class="note" id="snote" style="margin-bottom:0"></p>
+</div>
+<div class="card">
+<h2>Where to get Planet Coins</h2>
+<ul style="margin:6px 0 0;padding-left:20px"><li>Satellite Promo Pack</li><li>Cosmic Exploration</li><li>Space Project</li><li>Satellite Weekly Pass</li><li>Planet Coin Pack</li></ul>
+</div>
+</section>
+
+<section id='lab' hidden>
+<h2>FC Lab planner</h2>
+<p class='sub'>Plan Forticlad Lab research. Set a start and target level for each technology, and the planner adds up everything you need. Data from Nick #368’s Forticlade Lab Guide.</p>
+<div class='card'>
+<div class='row' style='flex-wrap:wrap;margin-bottom:12px'>
+<button class='btn' id='labp1' type='button'>Everything to max</button>
+<button class='btn alt' id='labp2' type='button'>Up to T11 (tiers 1 to 4)</button>
+<button class='btn alt' id='labp3' type='button'>Clear</button>
+</div>
+<div class='grid' style='margin-bottom:8px'><div><label for='labn'>Troop types (Shield, Bomber, Shooter)</label><select id='labn'><option>1</option><option>2</option><option>3</option></select></div></div>
+<div id='labrows'></div>
+<p class='note' style='margin:14px 0 6px'>Resources you have (optional). You can type 5M, 800K or 1.2B.</p>
+<div class='grid'>
+<div><label for='lo0'>Hyperalloy</label><input id='lo0' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='lo1'>Food</label><input id='lo1' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='lo2'>Wood</label><input id='lo2' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='lo3'>Steel</label><input id='lo3' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='lo4'>Gasoline</label><input id='lo4' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='lo5'>Gold Card</label><input id='lo5' type='text' inputmode='decimal' placeholder='0'></div>
+</div>
+<div class='out' id='labo' aria-live='polite'></div>
+</div>
+<div class='card'>
+<h2>Requirements</h2>
+<ul style='margin:6px 0 14px;padding-left:20px'>
+<li>FC Lab Lv. 2: Tier 1 and Tier 2 upgrades 3 to 4</li>
+<li>Tier 1 at Lv. 4: Tier 2 upgrade 4 to 5 (the guide calls it Stage 1 Lv. 4)</li>
+<li>FC Lab Lv. 3: Tier 2 upgrade 7 to 8</li>
+<li>FC Lab Lv. 4: Tier 3, first upgrade</li>
+<li>FC Lab Lv. 5: Tier 4, Troop Lv. 11 Bastion unlock</li>
+</ul>
+<h2>Hyperalloy exchange</h2>
+<ul style='margin:6px 0 0;padding-left:20px'>
+<li>265,000 Gold Cards = 50 Hyperalloy</li>
+<li>2,500 Forticlad Cores = 3,000 Hyperalloy</li>
+</ul>
+<p class='note' style='margin-bottom:0'>The guide lists this exchange as daily, so check the in-game limit.</p>
+</div>
+</section>
+
+<section id="col" hidden>
+<h2>Collection costs</h2>
+<p class="sub">Trove coins needed to upgrade a collection piece, from Uncommon up to Exotic T4. Data from #217 WaysToDie’s Collection Costs guide.</p>
+<div class="card">
+<div class="grid">
+<div><label for="cf">Last stage you finished</label><select id="cf"></select></div>
+<div><label for="ct">Target stage</label><select id="ct"></select></div>
+<div><label for="cp">Pieces to upgrade</label><select id="cp"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option></select></div>
+</div>
+<p class="note" style="margin:14px 0 6px">Trove coins you have (optional)</p>
+<div class="grid">
+<div><label for="cc0">Common</label><input id="cc0" type="number" min="0" value="0"></div>
+<div><label for="cc1">Rare</label><input id="cc1" type="number" min="0" value="0"></div>
+<div><label for="cc2">Precious</label><input id="cc2" type="number" min="0" value="0"></div>
+<div><label for="cc3">Legendary</label><input id="cc3" type="number" min="0" value="0"></div>
+</div>
+<div class="out" id="co" aria-live="polite"></div>
+</div>
+<p class="note">Each stage is a Base level or a star. Costs are per piece, and the guide uses the same costs for all 6 pieces.</p>
+<div class="card">
+<h2>Totals per tier</h2>
+<div class="scroll"><table id="cref"></table></div>
+<p class="note" id="cnote" style="margin-bottom:0"></p>
+</div>
+</section>
+
+<section id='arm' hidden>
+<h2>Prisoner armor</h2>
+<p class='sub'>Resources needed to level up prisoner armor from level 1 to 100, including the breakthrough at every 10th level.</p>
+<div class='card'>
+<div class='grid'>
+<div><label for='amf'>Current level</label><select id='amf'></select></div>
+<div><label for='amt'>Target level</label><select id='amt'></select></div>
+</div>
+<p class='note' style='margin:14px 0 6px'>Resources you have (optional). You can type 5K or 1.2M.</p>
+<div class='grid'>
+<div><label for='am0'>Lightning Card</label><input id='am0' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='am1'>Blue Battery</label><input id='am1' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='am2'>Green Battery</label><input id='am2' type='text' inputmode='decimal' placeholder='0'></div>
+</div>
+<div class='out' id='amo' aria-live='polite'></div>
+</div>
+<p class='note'>Levels 80 to 100 are only known as two blocks of 10 levels, so past level 80 you can only pick 90 or 100.</p>
+<div class='card'>
+<h2>Totals per range</h2>
+<div class='scroll'><table id='amref'></table></div>
+<p class='note' id='amnote' style='margin-bottom:0'></p>
+</div>
+</section>
+
+<section id='tom' hidden>
+<h2>Tome Trove</h2>
+<p class='sub'>Seals of Wisdom and Knowledge needed to level up tomes, from level 0 to 12.</p>
+<div class='card'>
+<div id='tmStepper' class='vs-wrap'></div>
+<div class='grid' style='display:none'>
+<div><label for='tmf'>Current level</label><select id='tmf'></select></div>
+<div><label for='tmt'>Target level</label><select id='tmt'></select></div>
+<div><label for='tmn'>Troop types</label><select id='tmn'><option>1</option><option>2</option><option selected>3</option></select></div>
+<div><label for='tmp'>Tomes per troop type</label><select id='tmp'><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option></select></div>
+</div>
+<p class='note' style='margin:12px 0 6px'>Seals you have (optional)</p>
+<div class='grid'>
+<div><label for='tm0'>Seal of Wisdom</label><input id='tm0' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='tm1'>Seal of Knowledge</label><input id='tm1' type='text' inputmode='decimal' placeholder='0'></div>
+</div>
+<div class='out' id='tmo' aria-live='polite'></div>
+</div>
+<p class='note'>Each troop type (Shield, Bomber, Shooter) has 6 tomes, so a full set is 18 tomes. All tomes are assumed to start at the same level.</p>
+<div class='card'>
+<h2>Cost per tome</h2>
+<div class='scroll'><table id='tmref'></table></div>
+<p class='note' id='tmnote' style='margin-bottom:0'></p>
+</div>
+</section>
+
+<section id='eqp' hidden>
+<h2>Equipment reformation</h2>
+<p class='sub'>Gears and magnets needed to reform equipment, from level 1 to level 20.</p>
+<div class='card'>
+<div class='grid'>
+<div><label for='eqf'>Current level</label><select id='eqf'></select></div>
+<div><label for='eqt'>Target level</label><select id='eqt'></select></div>
+</div>
+<p class='note' style='margin:14px 0 6px'>Resources you have (optional)</p>
+<div class='grid'>
+<div><label for='eq0'>Gears</label><input id='eq0' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='eq1'>Magnets</label><input id='eq1' type='text' inputmode='decimal' placeholder='0'></div>
+</div>
+<div class='out' id='eqo' aria-live='polite'></div>
+</div>
+<p class='note'>The guide lists a cost beside each level, and I read it as the cost to take that level to the next one. The cost of level 20 is unknown in the guide, so 20 is the highest target. Magnets are needed from level 11.</p>
+<div class='card'>
+<h2>Cost per level</h2>
+<div class='scroll'><table id='eqref'></table></div>
+</div>
+</section>
+
+<section id='hq' hidden>
+<h2>Hero equipment, levels 100 to 200</h2>
+<p class='sub'>Bolts, Magnets and Potential Coils needed to level hero equipment and promote it through the Legendary and Exotic tiers.</p>
+<div class='card'>
+<div class='grid'>
+<div><label for='hqf'>Current level</label><select id='hqf'></select></div>
+<div><label for='hqt'>Target level</label><select id='hqt'></select></div>
+</div>
+<p class='note' style='margin:14px 0 6px'>Resources you have (optional). You can type 200K.</p>
+<div class='grid'>
+<div><label for='hq0'>Bolts</label><input id='hq0' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='hq1'>Magnets</label><input id='hq1' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='hq2'>Potential Coils</label><input id='hq2' type='text' inputmode='decimal' placeholder='0'></div>
+</div>
+<div class='out' id='hqo' aria-live='polite'></div>
+</div>
+<p class='note'>The guide gives costs for each 20-level range, so levels move in steps of 20. Magnets and Potential Coils are the breakthrough at the end of each range, so they count once you reach that level.</p>
+<div class='card'>
+<h2>Cost per range</h2>
+<div class='scroll'><table id='hqref'></table></div>
+</div>
+</section>
+
+<section id='hstar' hidden>
+<h2>Hero star upgrades</h2>
+<p class='sub'>Hero shards needed to recruit a hero and upgrade through Star 1 to Star 5. Data from SgtCharles’s Hero Star chart.</p>
+<div class='card'>
+<div id='hsStepper' class='vs-wrap'></div>
+<div class='grid' style='display:none'>
+<div><label for='hsf'>Last stage finished</label><select id='hsf'></select></div>
+<div><label for='hst'>Target stage</label><select id='hst'></select></div>
+<div><label for='hsn'>Number of heroes</label><select id='hsn'><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+</div>
+<div class='grid'>
+<div><label for='hs0'>Shards you have (optional)</label><input id='hs0' type='text' inputmode='decimal' placeholder='0'></div>
+</div>
+<div class='out' id='hso' aria-live='polite'></div>
+</div>
+<p class='note'>Each star tier has 6 parts. Recruiting costs 10 shards, then Parts 1 to 6 complete Star 1 (20 shards total). Going from not recruited to full 5★ takes 1,075 shards per hero (1,065 after recruiting).</p>
+<div class='card'>
+<h2>Shards per star</h2>
+<div class='scroll'><table id='hsref'></table></div>
+</div>
+</section>
+
+<section id='vip' hidden>
+<h2>VIP levels 1 to 12</h2>
+<p class='sub'>VIP points, Diamonds, unlocks and permanent skins from VIP 1 to VIP 12. Data from Nick #368’s VIP guides.</p>
+<div class='card'>
+<div class='grid'>
+<div><label for='vpf'>Current VIP level</label><select id='vpf'></select></div>
+<div><label for='vpt'>Target VIP level</label><select id='vpt'></select></div>
+<div><label for='vp0'>VIP points you have (optional)</label><input id='vp0' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='vp1'>Diamonds you have (optional)</label><input id='vp1' type='text' inputmode='decimal' placeholder='0'></div>
+<div><label for='vpm'>Add to My Plan as</label><select id='vpm'><option value='dia'>Diamonds</option><option value='exp'>VIP Points</option></select></div>
+</div>
+<div class='out' id='vpo' aria-live='polite'></div>
+</div>
+<p class='note'>Conversion rate: 1 VIP point = 2 Diamonds (based on VIP pack prices: 10 = 20, 100 = 200, 1K = 2,000, 10K = 20,000 Diamonds).</p>
+<div class='card'>
+<h2>VIP cost, unlocks and buffs</h2>
+<div class='scroll'><table id='vpref'></table></div>
+</div>
+<div class='card'>
+<h2>VIP skins (permanent)</h2>
+<div class='scroll'><table id='vpskins'></table></div>
+<p class='note' style='margin-bottom:0'>Buffs are active on possession.</p>
+</div>
+</section>
+
+<section id="spd" hidden>
+<h2>Speed-up planner</h2>
+<p class="sub">Add up your speed-up stash and see if it covers what you want to finish.</p>
+<div class="card">
+<div class="grid" id="spgrid"></div>
+<h2 style="margin-top:18px">Time you need to cover</h2>
+<div class="grid">
+<div><label for="sd">Days</label><input id="sd" type="number" min="0" value="3"></div>
+<div><label for="sh">Hours</label><input id="sh" type="number" min="0" value="0"></div>
+<div><label for="sm">Minutes</label><input id="sm" type="number" min="0" value="0"></div>
+</div>
+<div class="out" id="so" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="res" hidden>
+<h2>Resource goal timer</h2>
+<p class="sub">How long until you can afford that big upgrade?</p>
+<div class="card">
+<div class="grid">
+<div><label for="r1">You have now</label><input id="r1" type="number" min="0" value="250000"></div>
+<div><label for="r2">You need</label><input id="r2" type="number" min="0" value="1200000"></div>
+<div><label for="r3">Income per hour</label><input id="r3" type="number" min="0" value="40000"></div>
+<div><label for="r4">Spending per hour</label><input id="r4" type="number" min="0" value="5000"></div>
+<div><label for="r5">Extra one-off rewards</label><input id="r5" type="number" min="0" value="0"></div>
+</div>
+<div class="out" id="ro" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="chk" hidden>
+<h2>Daily and weekly checklist</h2>
+<p class="sub">Tick things off as you play. Your list is saved in this browser.</p>
+<div class="card">
+<div class="row" style="margin-bottom:12px">
+<button class="btn" id="cd" type="button">Daily</button>
+<button class="btn alt" id="cw" type="button">Weekly</button>
+</div>
+<ul class="tasks" id="tl"></ul>
+<div class="row">
+<input id="ni" type="text" placeholder="Add your own task" aria-label="New task">
+<button class="btn" id="na" type="button">Add</button>
+</div>
+<p style="margin:14px 0 0"><button class="btn alt" id="nr" type="button">Untick all</button></p>
+</div>
+</section>
+
+</main>
+<footer>Unofficial fan tool. Not affiliated with Singapore Just Game Technology Pte. Ltd. Always check numbers against your game.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+const fmtN=n=>Math.round(n).toLocaleString("en-US");
+const fmtC=n=>{const a=Math.abs(n),t=(x,d)=>String(+x.toFixed(d));return a>=1e9?t(n/1e9,3)+'B':a>=1e6?t(n/1e6,3)+'M':a>=1e3?t(n/1e3,1)+'K':String(Math.round(n))};
+function fmtT(min){
+  if(!isFinite(min))return "never";
+  let s=Math.round(min*60),d=Math.floor(s/86400);s-=d*86400;
+  const h=Math.floor(s/3600);s-=h*3600;const m=Math.floor(s/60);
+  const p=[];if(d)p.push(d+"d");if(h)p.push(h+"h");if(m||!p.length)p.push(m+"m");
+  return p.join(" ");
+}
+
+const LASTP={};
+function planSet(k,title,items){LASTP[k]={title:title,items:items.filter(x=>x[1]>0)}}
+/* Tabs */
+const tabs=document.querySelectorAll("#tabs button");
+function show(t){
+  tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  ["home","plan","upg","fort","sat","lab","col","hq","hstar","eqp","tom","arm","vip","spd","res","chk"].forEach(id=>$(id).hidden=id!==t);
+  const nav=$("tabs");if(nav)nav.hidden=(t==="home");
+}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* Upgrade calculator */
+function calcUpg(){
+  const a=Math.floor(num("u1")),b=Math.floor(num("u2")),n=b-a;
+  if(n<=0){$("uo").innerHTML='<p class="bad">Target level must be higher than current level.</p>';return}
+  if(n>200){$("uo").innerHTML='<p class="bad">Keep the gap under 200 levels.</p>';return}
+  const c0=num("u3"),cg=1+num("u4")/100,t0=num("u5"),tg=1+num("u6")/100,bonus=1+num("u7")/100;
+  let cost=0,time=0,c=c0,t=t0;
+  for(let i=0;i<n;i++){cost+=c;time+=t/bonus;c*=cg;t*=tg}
+  $("uo").innerHTML=`<p>Levels ${a} to ${b} (${n} upgrades)</p>
+  <p class="big">${fmtN(cost)}</p><p>total resources</p>
+  <p class="big">${fmtT(time)}</p><p>total build time</p>
+  <p class="note">Last upgrade alone: ${fmtN(c/cg)} and ${fmtT(t/tg/bonus)}.</p>`;
+}
+["u1","u2","u3","u4","u5","u6","u7"].forEach(i=>$(i).oninput=calcUpg);
+
+/* Speed-ups */
+const types=[["1 minute",1],["5 minutes",5],["10 minutes",10],["30 minutes",30],["1 hour",60],["3 hours",180],["8 hours",480],["24 hours",1440]];
+$("spgrid").innerHTML=types.map((t,i)=>`<div><label for="sp${i}">${t[0]}</label><input id="sp${i}" type="number" min="0" value="0"></div>`).join("");
+function calcSpd(){
+  let own=0;types.forEach((t,i)=>own+=t[1]*num("sp"+i));
+  const need=num("sd")*1440+num("sh")*60+num("sm"),diff=own-need;
+  $("so").innerHTML=`<p>You own</p><p class="big">${fmtT(own)}</p>
+  <p>You need</p><p class="big">${fmtT(need)}</p>
+  <p class="${diff>=0?"ok":"bad"}"><strong>${diff>=0?"Covered. You will have "+fmtT(diff)+" left over.":"Short by "+fmtT(-diff)+"."}</strong></p>`;
+}
+document.querySelectorAll("#spd input").forEach(i=>i.oninput=calcSpd);
+
+/* Resource goal */
+function calcRes(){
+  const have=num("r1")+num("r5"),need=num("r2"),net=num("r3")-num("r4");
+  if(have>=need){$("ro").innerHTML='<p class="ok big">You can afford it now.</p>';return}
+  if(net<=0){$("ro").innerHTML='<p class="bad"><strong>Spending is as high as income, so you never reach the goal.</strong> Raise income or cut spending.</p>';return}
+  const hrs=(need-have)/net,eta=new Date(Date.now()+hrs*3600000);
+  $("ro").innerHTML=`<p>Still needed: ${fmtN(need-have)}</p>
+  <p>Net income: ${fmtN(net)} per hour</p>
+  <p class="big">${fmtT(hrs*60)}</p>
+  <p>Around ${eta.toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})} your time.</p>`;
+}
+document.querySelectorAll("#res input").forEach(i=>i.oninput=calcRes);
+
+/* Checklist */
+const defaults={
+  daily:["Collect idle income","Feed and assign prisoners","Run intelligence tasks","Claim free chests and rewards","Use daily speed-ups wisely"],
+  weekly:["Check active events","Redeem new codes","Review upgrade queue","Spend leftover resources"]
+};
+let mode="daily",store={daily:null,weekly:null};
+try{const s=JSON.parse(localStorage.getItem("loj-checklist")||"null");if(s&&s.daily&&s.weekly)store=s}catch(e){}
+["daily","weekly"].forEach(k=>{if(!store[k])store[k]=defaults[k].map(t=>({t,d:false}))});
+function save(){try{localStorage.setItem("loj-checklist",JSON.stringify(store))}catch(e){}}
+function draw(){
+  $("cd").className="btn"+(mode==="daily"?"":" alt");
+  $("cw").className="btn"+(mode==="weekly"?"":" alt");
+  const list=store[mode];
+  $("tl").innerHTML=list.length?"":'<li class="note">No tasks yet. Add one below.</li>';
+  list.forEach((it,i)=>{
+    const li=document.createElement("li");if(it.d)li.className="done";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=it.d;cb.setAttribute("aria-label",it.t);
+    cb.onchange=()=>{it.d=cb.checked;save();draw()};
+    const sp=document.createElement("span");sp.textContent=it.t;
+    const x=document.createElement("button");x.className="x";x.type="button";x.textContent="×";x.setAttribute("aria-label","Delete "+it.t);
+    x.onclick=()=>{list.splice(i,1);save();draw()};
+    li.append(cb,sp,x);$("tl").append(li);
+  });
+}
+$("cd").onclick=()=>{mode="daily";draw()};
+$("cw").onclick=()=>{mode="weekly";draw()};
+$("na").onclick=()=>{const v=$("ni").value.trim();if(!v)return;store[mode].push({t:v,d:false});$("ni").value="";save();draw()};
+$("ni").onkeydown=e=>{if(e.key==="Enter")$("na").click()};
+$("nr").onclick=()=>{store[mode].forEach(i=>i.d=false);save();draw()};
+
+/* Satellites: data from Nick #368's Satellite Upgrade Guide */
+const SAT={
+R:{step:10,d:[1565,2840,4730,7480],c:[10,20,40,60]},
+SR:{step:10,d:[1740,3125,5205,8225,12350,17565],c:[20,40,60,100,150,200]},
+SSR:{step:1,c:[30,60,100,150,210,280,360,450,500],d:[280,120,130,145,155,165,175,185,205,225,240,260,275,290,310,325,340,355,380,405,430,450,470,495,515,540,560,580,615,655,685,720,750,785,820,850,885,915,960,1010,1055,1100,1140,1185,1230,1275,1320,1360,1415,1475,1530,1585,1640,1695,1750,1805,1860,1915,1985,2055,2120,2185,2250,2315,2380,2445,2510,2575,2640,2710,2745,2780,2815,2850,2885,2920,2955,2990,3025,3060,3105,3145,3185,3225,3265,3305,3345,3385,3425,3470]}
+};
+const satMax=k=>SAT[k].step===10?SAT[k].d.length*10:SAT[k].d.length;
+function fillSat(){
+  const k=$("sr").value,max=satMax(k),st=SAT[k].step;
+  const pa=parseInt($("sa").value)||0,pb=parseInt($("sb").value)||max;
+  let o="";for(let l=0;l<=max;l+=st)o+=`<option value="${l}">${l}</option>`;
+  $("sa").innerHTML=o;$("sb").innerHTML=o;
+  $("sa").value=pa<=max&&pa%st===0?pa:0;
+  $("sb").value=pb<=max&&pb%st===0?pb:max;
+  calcSat();
+}
+function calcSat(){
+  const k=$("sr").value,s=SAT[k],a=+$("sa").value,b=+$("sb").value;
+  if(b<=a){$("sao").innerHTML='<p class="bad">Target level must be higher than current level.</p>';return}
+  let disks=0,coins=0;
+  if(s.step===1){for(let i=a;i<b;i++)disks+=s.d[i]}else{for(let i=a/10;i<b/10;i++)disks+=s.d[i]}
+  for(let n=10;n<=b;n+=10)if(n>a)coins+=s.c[n/10-1];
+  const hd=num("sdk"),hc=num("spc"),nd=Math.max(0,disks-hd),nc=Math.max(0,coins-hc);
+  let h=`<p>Level ${a} to ${b}</p><p class="big">${fmtN(disks)}</p><p>Data Disks</p><p class="big">${fmtN(coins)}</p><p>Planet Coins</p>`;
+  if(hd||hc)h+=`<p class="${nd||nc?"bad":"ok"}"><strong>${nd||nc?"Still needed: "+fmtN(nd)+" Data Disks and "+fmtN(nc)+" Planet Coins.":"You have enough."}</strong></p>`;
+  $("sao").innerHTML=h;planSet('sat',k+' satellite, level '+a+' to '+b,[['Data Disks',disks],['Planet Coins',coins]]);
+}
+["sr"].forEach(i=>$(i).onchange=fillSat);
+["sa","sb"].forEach(i=>$(i).onchange=calcSat);
+["sdk","spc"].forEach(i=>$(i).oninput=calcSat);
+(function(){
+  let t="<tr><th>Satellite</th>"+[10,20,30,40,50,60,70,80,90].map(n=>`<th>BT${n}</th>`).join("")+"</tr>";
+  for(const k of ["R","SR","SSR"])t+=`<tr><th>${k}</th>`+Array.from({length:9},(_,i)=>`<td>${SAT[k].c[i]??"–"}</td>`).join("")+"</tr>";
+  $("sbt").innerHTML=t;
+  const tot=k=>SAT[k].d.reduce((x,y)=>x+y,0),ssr=tot("SSR"),late=SAT.SSR.d.slice(80).reduce((x,y)=>x+y,0);
+  $("snote").textContent=`Full totals from level 0: R ${fmtN(tot("R"))} disks, SR ${fmtN(tot("SR"))} disks, SSR ${fmtN(ssr)} disks. The original guide lists the SSR total as ${fmtN(ssr-late)}, which leaves out levels 80 to 90 (${fmtN(late)} disks), so this site uses the level-by-level numbers.`;
+})();
+fillSat();
+
+/* Forticlad: data from ecyu's chart (FC1-8) and SgtCharles's guide (FC9-10). Each cell is [Forticlad Core, Advanced Core] per step; 5 steps per level. */
+const FS=[[130,0],[150,0],[230,0],[250,0],[300,0],[160,10],[180,15],[210,22],[230,32],[290,75]];
+const FCm=[[50,0],[60,0],[80,0],[110,0],[130,0],[90,5],[100,8],[110,12],[130,17],[160,41]];
+const FD=[[50,0],[60,0],[80,0],[110,0],[130,0],[70,5],[80,8],[90,12],[100,14],[130,34]];
+const FB=[
+["Warden Office",[[250,0],[320,0],[490,0],[600,0],[720,0],[360,24],[400,36],[460,48],[510,72],[630,168]]],
+["Shieldbearer Barracks",FS],["Bomber Barracks",FS],["Shooter Barracks",FS],
+["Communication Center",FCm],["Command Center",FD],["Medical Station",FD.slice(0,8)]
+];
+const fCol=(c,st,a,s)=>c*((st===a+1)?5-s:5);
+const FB_SHORT=['Office','Shield','Bomber','Shooter','Comm','Command','Medical'];
+const FB_MAX=[10,10,10,10,10,10,8];
+const FB_ART=[
+  '<img src="./assets/icons/office.jpeg" alt="Warden Office">',
+  '<img src="./assets/icons/Shield.jpeg" alt="Shieldbearer Barracks">',
+  '<img src="./assets/icons/bomber.jpeg" alt="Bomber Barracks">',
+  '<img src="./assets/icons/shooter.jpeg" alt="Shooter Barracks">',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="#9775fa" stroke-width="1.8" stroke-linecap="round"><path d="M12 14v7M8 21h8" stroke="#d0bfff"/><circle cx="12" cy="12" r="2.2" fill="#9775fa"/><path d="M7.5 16.5a6.5 6.5 0 0 1 0-9M16.5 7.5a6.5 6.5 0 0 1 0 9M4.5 19a10.5 10.5 0 0 1 0-14M19.5 5a10.5 10.5 0 0 1 0 14"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="#74c0fc" stroke-width="1.8" stroke-linejoin="round"><path d="M4 18V8l8-4 8 4v10l-8 3-8-3z" fill="rgba(116,192,252,.13)"/><path d="M12 4v17M4 8l8 4 8-4"/></svg>',
+  '<img src="./assets/icons/medical.jpeg" alt="Medical Station">'
+];
+const FORT_KEY='loj-s248-fort-v1';
+const defaultFortState=()=>FB.map((_,i)=>({on:true,cur:0,step:0,tgt:FB_MAX[i]}));
+let FB_STATE=defaultFortState(), activeFb=0, fcOwned={f:0,a:0};
+try{
+  const saved=JSON.parse(localStorage.getItem(FORT_KEY)||'null');
+  if(saved&&Array.isArray(saved.b)&&saved.b.length===FB.length){
+    FB_STATE=saved.b.map((x,i)=>{
+      const mx=FB_MAX[i],cur=Math.max(0,Math.min(mx-1,parseInt(x.cur)||0));
+      const tgt=Math.max(cur+1,Math.min(mx,parseInt(x.tgt)||mx));
+      return{on:x.on!==false,cur,step:Math.max(0,Math.min(4,parseInt(x.step)||0)),tgt};
+    });
+    if(saved.own){fcOwned.f=Math.max(0,parseInt(saved.own.f)||0);fcOwned.a=Math.max(0,parseInt(saved.own.a)||0)}
+  }
+}catch(e){}
+const saveFortState=()=>{try{localStorage.setItem(FORT_KEY,JSON.stringify({b:FB_STATE,own:fcOwned}))}catch(e){}};
+const fcCostFor=(i,st)=>{
+  if(!st.on||st.tgt<=st.cur)return{fc:0,ad:0,steps:0,gap:false};
+  let fc=0,ad=0,steps=0,gap=false;
+  for(let lvl=st.cur+1;lvl<=st.tgt;lvl++){
+    const c=FB[i][1][lvl-1];
+    if(!c){gap=true;continue}
+    const mult=lvl===st.cur+1?5-st.step:5;
+    fc+=c[0]*mult;ad+=c[1]*mult;steps+=mult;
+  }
+  return{fc,ad,steps,gap};
+};
+const lvLabel=l=>l?'FC '+l:'LV30';
+function renderFortEditor(){
+  const ed=$('fcEditor');if(!ed)return;
+  const i=activeFb,st=FB_STATE[i],mx=FB_MAX[i];
+  const cButtons=Array.from({length:mx},(_,l)=>`<button type="button" class="fc-pill ${st.cur===l?'sel':''}" data-fcur="${l}">${lvLabel(l)}</button>`).join('');
+  const sButtons=[0,1,2,3,4].map(k=>`<button type="button" class="fc-pill ${st.step===k?'sel':''}" data-fstep="${k}">${k}/5</button>`).join('');
+  const tButtons=`<button type="button" class="fc-pill off-btn ${!st.on?'sel':''}" data-ftgt="off">OFF</button>`+
+    Array.from({length:mx},(_,idx)=>{const l=idx+1;return `<button type="button" class="fc-pill tgt ${st.on&&st.tgt===l?'sel':''}" data-ftgt="${l}" ${l<=st.cur?'disabled style="opacity:.3;cursor:not-allowed"':''}>FC${l}</button>`}).join('');
+  const cost=fcCostFor(i,st);
+  ed.innerHTML=`
+    <div class="fc-ed-head">
+      <div class="fc-ed-title">
+        <span class="fc-ed-ico">${FB_ART[i]}</span>
+        <div><strong>${FB[i][0]}</strong><span>${st.on?`${lvLabel(st.cur)} → FC${st.tgt}`:'Excluded from plan'}</span></div>
+      </div>
+      <div style="font:700 .74rem 'JetBrains Mono',monospace;color:var(--muted)">
+        ${st.on?`${fmtN(cost.fc)} FC${cost.ad?` · <span style="color:#ff9b42">+${fmtN(cost.ad)} AFC</span>`:''} · ${cost.steps} steps`:'Tap a target FC below to include'}
+      </div>
+    </div>
+    <div class="fc-ed-lbl">Current level</div>
+    <div class="fc-pills">${cButtons}</div>
+    <div class="fc-ed-lbl">Steps done toward next FC</div>
+    <div class="fc-pills">${sButtons}</div>
+    <div class="fc-ed-lbl">Target level</div>
+    <div class="fc-pills">${tButtons}</div>
+  `;
+  ed.querySelectorAll('[data-fcur]').forEach(b=>b.onclick=()=>{
+    const l=+b.dataset.fcur;st.cur=l;if(st.tgt<=l)st.tgt=Math.min(mx,l+1);saveFortState();calcFort();
+  });
+  ed.querySelectorAll('[data-fstep]').forEach(b=>b.onclick=()=>{
+    st.step=+b.dataset.fstep;saveFortState();calcFort();
+  });
+  ed.querySelectorAll('[data-ftgt]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.ftgt==='off'){st.on=false}else{const l=+b.dataset.ftgt;if(l>st.cur){st.on=true;st.tgt=l}}
+    saveFortState();calcFort();
+  });
+}
+function fillFort(){
+  $("fbs").innerHTML=FB.map((b,i)=>`<button type="button" class="fc-bcard on" id="fbc${i}" title="Edit ${b[0]}"><span class="fc-bchk" id="fbk${i}">✓</span><span class="fc-bico">${FB_ART[i]}</span><span class="fc-bname">${FB_SHORT[i]}</span><span class="fc-blv" id="fbl${i}">LV30</span><span class="fc-btgt" id="fbt${i}">→ FC10</span><span class="fc-bpips" id="fbp${i}"></span><span class="fc-bcost" id="fbx${i}">—</span></button>`).join("");
+  FB.forEach((_,i)=>{$("fbc"+i).onclick=()=>{activeFb=i;calcFort()}});
+  if($("fcGoalPills")){
+    $("fcGoalPills").innerHTML=Array.from({length:10},(_,k)=>`<button type="button" class="fc-pill tgt" data-goal="${k+1}">FC${k+1}</button>`).join('');
+    $("fcGoalPills").querySelectorAll('[data-goal]').forEach(btn=>btn.onclick=()=>{
+      const g=+btn.dataset.goal;
+      FB_STATE.forEach((st,i)=>{if(st.on){const cap=Math.min(g,FB_MAX[i]);if(cap>st.cur)st.tgt=cap;else st.on=false}});
+      saveFortState();calcFort();
+    });
+  }
+  let t="<tr><th>Upgrade</th><th>Forticlad Cores</th><th>Advanced Cores</th></tr>";
+  for(let st=1;st<=10;st++){let fc=0,ad=0;FB.forEach(b=>{const c=b[1][st-1];if(c){fc+=c[0]*5;ad+=c[1]*5}});
+    t+=`<tr><td>${st===1?"Level 30 to FC 1":"FC "+(st-1)+" to FC "+st}</td><td>${fmtN(fc)}</td><td>${ad?fmtN(ad):"–"}</td></tr>`}
+  $("fref").innerHTML=t;
+  if($("fqBar"))$("fqBar").onclick=()=>{FB_STATE.forEach((st,i)=>st.on=(i>=1&&i<=3));if(!FB_STATE[activeFb].on)activeFb=1;saveFortState();calcFort()};
+  if($("fqAll"))$("fqAll").onclick=()=>{FB_STATE.forEach(st=>st.on=true);saveFortState();calcFort()};
+  if($("fqOff"))$("fqOff").onclick=()=>{FB_STATE.forEach((st,i)=>st.on=(i===0));activeFb=0;saveFortState();calcFort()};
+  if($("fqReset"))$("fqReset").onclick=()=>{FB_STATE=defaultFortState();fcOwned={f:0,a:0};activeFb=0;saveFortState();calcFort()};
+  // Render core requirement cards once so inline inputs keep focus while typing
+  if($("fcCores")){
+    $("fcCores").innerHTML=`
+      <div class="fc-core-card">
+        <span class="fc-core-img"><img src="./assets/icons/core-normal.jpg" alt="Forticlad Core"></span>
+        <div class="fc-core-meta">
+          <div class="fc-core-title">Forticlad Core</div>
+          <div class="fc-core-need" id="fcNeedF">0</div>
+          <div class="fc-core-own"><span>Owned</span><input id="fdk" type="number" min="0" value="${fcOwned.f}"></div>
+          <div class="fc-core-sub" id="fcSubF">Total needed</div>
+        </div>
+      </div>
+      <div class="fc-core-card adv">
+        <span class="fc-core-img"><img src="./assets/icons/core-adv.jpg" alt="Advanced Forticlad Core"></span>
+        <div class="fc-core-meta">
+          <div class="fc-core-title">Advanced Forticlad Core</div>
+          <div class="fc-core-need" id="fcNeedA">0</div>
+          <div class="fc-core-own"><span>Owned</span><input id="fda" type="number" min="0" value="${fcOwned.a}"></div>
+          <div class="fc-core-sub" id="fcSubA">Required from FC 6+</div>
+        </div>
+      </div>`;
+    $("fdk").oninput=()=>{fcOwned.f=num("fdk");saveFortState();calcFort()};
+    $("fda").oninput=()=>{fcOwned.a=num("fda");saveFortState();calcFort()};
+  }
+  calcFort();
+}
+function calcFort(){
+  if($("fdk")&&document.activeElement!==$("fdk"))$("fdk").value=fcOwned.f;
+  if($("fda")&&document.activeElement!==$("fda"))$("fda").value=fcOwned.a;
+  let tf=0,ta=0,tSteps=0,prows="",gap=false,cnt=0;
+  FB.forEach((bd,i)=>{
+    const st=FB_STATE[i],card=$("fbc"+i);
+    if(card){card.classList.toggle('on',st.on);card.classList.toggle('off',!st.on);card.classList.toggle('active',i===activeFb)}
+    if($("fbk"+i))$("fbk"+i).textContent=st.on?'✓':'—';
+    if($("fbl"+i))$("fbl"+i).textContent=lvLabel(st.cur);
+    if($("fbt"+i))$("fbt"+i).textContent=st.on?`→ FC${st.tgt}`:'EXCLUDED';
+    if($("fbp"+i))$("fbp"+i).innerHTML=Array.from({length:5},(_,k)=>`<i class="${k<st.step?'done':''}"></i>`).join("");
+    const c=fcCostFor(i,st);
+    if($("fbx"+i))$("fbx"+i).textContent=st.on?(fmtC(c.fc)+(c.ad?` +${fmtC(c.ad)}`:'')):'—';
+    if(!st.on)return;
+    cnt++;tf+=c.fc;ta+=c.ad;tSteps+=c.steps;if(c.gap)gap=true;
+    prows+=`<div class="fc-plan-row" style="cursor:pointer" data-pick="${i}"><span class="fc-pr-ico">${FB_ART[i]}</span><span class="fc-pr-name"><strong>${bd[0]}</strong><small>${lvLabel(st.cur)}${st.step?` (${st.step}/5)`:''} → FC${st.tgt}</small></span><span class="fc-pr-val">${fmtN(c.fc)}${c.ad?`<span class="adv">+${fmtN(c.ad)} AFC</span>`:''}</span></div>`;
+  });
+  renderFortEditor();
+  const hf=fcOwned.f,ha=fcOwned.a,nf=Math.max(0,tf-hf),na=Math.max(0,ta-ha);
+  if($("fcNeedF"))$("fcNeedF").textContent=fmtN(tf);
+  if($("fcNeedA"))$("fcNeedA").textContent=fmtN(ta);
+  if($("fcSubF")){
+    const el=$("fcSubF");
+    el.className="fc-core-sub "+(hf&&cnt?(nf?'bad':'ok'):'');
+    el.textContent=!cnt?'Select at least one building':(hf?(!nf?'✓ Enough owned':`Missing ${fmtN(nf)}`):'Total needed for plan');
+  }
+  if($("fcSubA")){
+    const el=$("fcSubA");
+    el.className="fc-core-sub "+(ha&&ta&&cnt?(na?'bad':'ok'):'');
+    el.textContent=!cnt?'Select at least one building':(!ta?'Starts at FC 6':(ha?(!na?'✓ Enough owned':`Missing ${fmtN(na)}`):'Required from FC 6+'));
+  }
+  if($("fcGoalPills")){
+    const officeTgt=FB_STATE[0].on?FB_STATE[0].tgt:0;
+    $("fcGoalPills").querySelectorAll('[data-goal]').forEach(btn=>btn.classList.toggle('sel',+btn.dataset.goal===officeTgt));
+  }
+  if(!cnt){LASTP['fort']={title:'',items:[]};$("fo").innerHTML='<p class="bad">Tap a building card above and pick a target FC to build your plan.</p>';return}
+  const sumTitle=cnt===1?`${FB_SHORT[FB_STATE.findIndex(x=>x.on)]} plan`:`${cnt} buildings plan`;
+  let h=`<div class="fc-plan-list">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#131722;border-bottom:1px solid #232a3b;gap:8px;flex-wrap:wrap">
+      <strong style="font:800 1.25rem/1 'Big Shoulders Display',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:var(--gold)">Your Plan · ${sumTitle}</strong>
+      <span style="font:600 .7rem 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase">${tSteps} steps · ${cnt} building${cnt===1?'':'s'} · click row to edit</span>
+    </div>
+    ${prows}
+    <div class="fc-plan-tot">
+      <span style="font:700 .72rem 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Total</span>
+      <div class="fc-tot-items">
+        <span class="fc-ti"><img src="./assets/icons/core-normal.jpg" alt="FC">${fmtN(tf)}</span>
+        ${ta?`<span class="fc-ti adv"><img src="./assets/icons/core-adv.jpg" alt="AFC">${fmtN(ta)}</span>`:''}
+      </div>
+    </div>
+  </div>`;
+  if(hf||ha)h+=`<p class="${nf||na?"bad":"ok"}" style="margin:10px 0 0"><strong>${nf||na?"Still needed: "+fmtN(nf)+" Forticlad Cores"+(ta?" and "+fmtN(na)+" Advanced Cores":"")+".":"You have enough."}</strong></p>`;
+  if(gap)h+='<p class="note" style="margin:8px 0 0">Medical Station has no FC 9–10 data and is capped at FC 8.</p>';
+  $("fo").innerHTML=h;
+  $("fo").querySelectorAll('[data-pick]').forEach(r=>r.onclick=()=>{activeFb=+r.dataset.pick;calcFort()});
+  planSet('fort',`Forticlad (${cnt} bldg, ${tSteps} steps)`,[['Forticlad Cores',tf],['Advanced Cores',ta]]);
+}
+fillFort();
+
+/* Collection: data from #217 WaysToDie's Collection Costs guide. Each stage is [name, Common, Rare, Precious, Legendary] trove coins per piece. */
+const CT=[
+['Uncommon',[['Base',3000,30,0,0],['1 Star',7500,75,0,0]]],
+['Rare',[['Base',13500,135,0,0],['1 Star',20000,200,0,0],['2 Star',5000,50,70,0],['3 Star',6000,60,80,0]]],
+['Epic',[['Base',7000,70,90,0],['1 Star',8000,80,100,0],['2 Star',9000,90,110,0],['3 Star',10000,100,120,0]]],
+['Epic T1',[['Base',15000,150,140,0],['1 Star',20000,200,150,0],['2 Star',25000,250,170,0],['3 Star',30000,300,210,0]]],
+['Legendary',[['Base',41000,410,90,0],['1 Star',43000,430,90,0],['2 Star',47000,470,100,0],['3 Star',49000,490,100,0]]],
+['Legendary T1',[['Base',53000,530,100,0],['1 Star',57000,570,120,0],['2 Star',61000,610,120,0],['3 Star',66000,660,120,0]]],
+['Legendary T2',[['Base',71000,710,120,0],['1 Star',83000,830,160,0],['2 Star',88000,880,170,0],['3 Star',95000,950,180,0]]],
+['Exotic',[['Base',100000,1000,180,15],['1 Star',105000,1050,190,20],['2 Star',110000,1100,200,20],['3 Star',115000,1150,210,25]]],
+['Exotic T1',[['Base',120000,1200,245,25],['1 Star',125000,1250,255,30],['2 Star',130000,1300,265,30],['3 Star',135000,1350,275,35]]],
+['Exotic T2',[['Base',140000,1400,310,35],['1 Star',145000,1450,315,40],['2 Star',150000,1500,325,40],['3 Star',160000,1600,335,45]]],
+['Exotic T3',[['Base',165000,1650,350,45],['1 Star',170000,1700,365,50],['2 Star',175000,1750,385,50],['3 Star',180000,1800,410,55]]],
+['Exotic T4',[['Base',270000,2700,500,75],['1 Star',300000,3000,570,80],['2 Star',330000,3300,640,80],['3 Star',360000,3600,710,85]]]
+];
+const CS=[];CT.forEach(t=>t[1].forEach(s=>CS.push({n:t[0]+' '+s[0],v:s.slice(1)})));
+const CN=['Common','Rare','Precious','Legendary'];
+function fillCol(){
+  let o='<option value="0">Nothing yet</option>',p='';
+  CS.forEach((s,i)=>{o+=`<option value='${i+1}'>${s.n}</option>`;p+=`<option value='${i+1}'>${s.n}</option>`});
+  $('cf').innerHTML=o;$('ct').innerHTML=p;$('ct').value=CS.length;
+  let t='<tr><th>Tier</th>'+CN.map(n=>`<th>${n}</th>`).join('')+'</tr>',all=[0,0,0,0];
+  CT.forEach(tr=>{const s=[0,0,0,0];tr[1].forEach(r=>{for(let k=0;k<4;k++)s[k]+=r[k+1]});
+    s.forEach((x,k)=>all[k]+=x);t+=`<tr><td>${tr[0]}</td>`+s.map(x=>`<td>${x?fmtN(x):'–'}</td>`).join('')+'</tr>'});
+  t+='<tr><th>All tiers</th>'+all.map(x=>`<th>${fmtN(x)}</th>`).join('')+'</tr>';
+  $('cref').innerHTML=t;
+  $('cnote').textContent=`One piece from Uncommon to Exotic T4 costs ${all.map((x,k)=>fmtN(x)+' '+CN[k]).join(', ')}. All 6 pieces cost ${all.map((x,k)=>fmtN(x*6)+' '+CN[k]).join(', ')}.`;
+  ['cf','ct','cp'].forEach(i=>$(i).onchange=calcCol);
+  ['cc0','cc1','cc2','cc3'].forEach(i=>$(i).oninput=calcCol);
+  calcCol();
+}
+function calcCol(){
+  const a=+$('cf').value,b=+$('ct').value,n=+$('cp').value;
+  if(b<=a){$('co').innerHTML='<p class="bad">Target stage must be later than the stage you finished.</p>';return}
+  const c=[0,0,0,0];
+  for(let i=a;i<b;i++)for(let k=0;k<4;k++)c[k]+=CS[i].v[k]*n;
+  const have=[0,1,2,3].map(k=>num('cc'+k)),need=c.map((x,k)=>Math.max(0,x-have[k]));
+  let h=`<p>${a?CS[a-1].n:'Start'} to ${CS[b-1].n}, ${n} ${n>1?'pieces':'piece'}</p><div class='grid' style='margin-top:8px'>`+c.map((x,k)=>`<div><p class='big'>${fmtN(x)}</p><p>${CN[k]} coins</p></div>`).join('')+'</div>';
+  if(have.some(x=>x))h+=need.some(x=>x)?`<p class='bad'><strong>Still needed: ${need.map((x,k)=>x?fmtN(x)+' '+CN[k]:'').filter(Boolean).join(', ')}.</strong></p>`:`<p class='ok'><strong>You have enough.</strong></p>`;
+  $('co').innerHTML=h;planSet('col','Collection '+(a?CS[a-1].n:'start')+' to '+CS[b-1].n+', '+n+(n>1?' pieces':' piece'),c.map((x,k)=>[CN[k]+' coins',x]));
+}
+fillCol();
+
+/* FC Lab: data from Nick #368's Forticlade Lab Guide. Rows are [Hyperalloy, Food and Wood (K), Steel (K), Gasoline (K), Gold Card (K)] per upgrade. */
+const LD={
+t1:[[30,600,120,30,5],[50,960,192,48,8],[80,1500,312,78,13],[130,2400,480,120,21],[220,4000,800,200,33]],
+t2:[[80,1600,320,80,10],[100,2000,400,100,14],[140,2500,500,125,18],[180,3000,600,150,25],[240,4000,800,200,34],[300,5000,1000,250,46],[380,6000,1200,300,62],[480,8000,1600,400,83],[600,9000,1800,450,83],[800,12000,2400,600,83]],
+t3:[[160,2000,400,100,23],[200,2500,500,125,28],[240,3000,600,150,34],[290,4000,800,200,41],[360,4500,900,225,51],[430,6000,1200,300,62],[530,7000,1400,350,76],[650,8500,1700,425,83],[810,11000,2200,550,110],[1010,13000,2600,650,130],[1260,15500,3100,775,160],[1580,19000,3800,950,200]],
+t4:[[4500,170000,34000,85000,1000]],
+t5:[[200,5000,1000,250,30],[260,6500,1300,325,40],[340,9000,1800,450,55],[440,12500,2500,625,75],[590,16500,3300,825,100],[800,22000,4400,1100,130],[1120,30000,6000,1500,180],[1570,40000,8000,2000,240],[2360,54000,10800,2700,330],[3530,73000,14600,3600,445.5]]
+};
+const LT=[
+['Tier 1: Expedition troop capacity','t1',{4:2}],
+['Tier 2: Lethality','t2',{4:2,8:3}],['Tier 2: Attack','t2',{4:2,8:3}],['Tier 2: Defense','t2',{4:2,8:3}],['Tier 2: HP','t2',{4:2,8:3}],
+['Tier 3: Rally troop capacity','t3',{1:4}],
+['Tier 4: Troop Lv. 11 Bastion unlock','t4',{1:5}],
+['Tier 5A: Healing cost down, lethality up','t5',{}],
+['Tier 5B: Training cost down, HP up','t5',{}]
+];
+const LR=['Hyperalloy','Food','Wood','Steel','Gasoline','Gold Card'];
+const labVec=r=>[r[0],r[1]*1e3,r[1]*1e3,r[2]*1e3,r[3]*1e3,r[4]*1e3];
+const parseAmt=s=>{const m=String(s).trim().replace(/,/g,'').match(/^(\d*\.?\d+)\s*([kmb])?$/i);return m?parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1):0};
+function fillLab(){
+  let h="<div class='lrow' style='color:var(--muted);font-size:.85rem'><span>Technology</span><span>From</span><span>To</span></div>";
+  LT.forEach((t,i)=>{
+    const m=LD[t[1]].length;let o='';for(let l=0;l<=m;l++)o+=`<option value='${l}'>Lv ${l}</option>`;
+    h+=`<div class='lrow'><label for='labf${i}' style='margin:0;color:var(--ink)'>${t[0]}</label><select id='labf${i}'>${o}</select><select id='labt${i}' aria-label='Target level for ${t[0]}'>${o}</select></div>`;
+  });
+  $('labrows').innerHTML=h;
+  setLab('max');
+  LT.forEach((t,i)=>{$('labf'+i).onchange=$('labt'+i).onchange=calcLab});
+  $('labn').onchange=calcLab;
+  for(let k=0;k<6;k++)$('lo'+k).oninput=calcLab;
+  $('labp1').onclick=()=>setLab('max');$('labp2').onclick=()=>setLab('t11');$('labp3').onclick=()=>setLab('none');
+}
+function setLab(mode){
+  LT.forEach((t,i)=>{const m=LD[t[1]].length;$('labf'+i).value=0;$('labt'+i).value=mode==='max'?m:mode==='t11'?(t[1]==='t5'?0:m):0});
+  calcLab();
+}
+function calcLab(){
+  const n=+$('labn').value,tot=[0,0,0,0,0,0];let any=false,lab=0;
+  LT.forEach((t,i)=>{const a=+$('labf'+i).value,b=+$('labt'+i).value;
+    for(let u=a+1;u<=b;u++){any=true;labVec(LD[t[1]][u-1]).forEach((x,k)=>tot[k]+=x*n);if(t[2][u])lab=Math.max(lab,t[2][u])}});
+  if(!any){$('labo').innerHTML="<p class='bad'>Set a target level above the starting level for at least one technology.</p>";return}
+  const own=[0,1,2,3,4,5].map(k=>parseAmt($('lo'+k).value)),hasOwn=own.some(x=>x),need=tot.map((x,k)=>Math.max(0,x-own[k]));
+  const f=(x,k)=>k===0?fmtN(x):fmtC(x);
+  let h=`<p>${n} troop ${n>1?'types':'type'}</p><p class='big'>${fmtN(tot[0])}</p><p>Hyperalloy</p>`;
+  h+=`<div class='scroll' style='margin-top:12px'><table><tr><th>Resource</th><th>Needed</th>${hasOwn?'<th>Still needed</th>':''}</tr>`+LR.map((r,k)=>`<tr><td>${r}</td><td>${f(tot[k],k)}</td>${hasOwn?`<td class='${need[k]?'bad':'ok'}'>${need[k]?f(need[k],k):'Enough'}</td>`:''}</tr>`).join('')+'</table></div>';
+  if(lab)h+=`<p style='margin-top:12px'>Highest FC Lab level required: <strong>Lv. ${lab}</strong></p>`;
+  if(hasOwn&&need[0]>0)h+=`<p class='note'>To buy the missing Hyperalloy: ${fmtN(Math.ceil(need[0]/3000)*2500)} Forticlad Cores, or ${fmtN(Math.ceil(need[0]/50)*265000)} Gold Cards (guide rates).</p>`;
+  $('labo').innerHTML=h;planSet('lab','FC Lab, '+n+(n>1?' troop types':' troop type'),LR.map((r,k)=>[r,tot[k]]));
+}
+fillLab();
+
+/* Prisoner armor: data from the Prisoner Armor Upgrade guide. Level steps use the first resource; breakthroughs use the second and third. */
+const AD=[100,110,120,120,130,140,150,160,170,180,190,200,210,230,240,250,260,270,280,300,310,320,340,350,370,380,390,410,430,450,470,480,500,520,540,560,580,600,620,650,670,700,720,740,770,790,810,840,870,900,930,950,980,1000,1000,1100,1100,1100,1200,1200,1800,1900,1900,2000,2000,2100,2100,2200,2200,2300,2300,2400,2400,2500,2500,2500,2600,2600,2700];
+const AB={10:[20,0],20:[30,0],30:[40,10],40:[60,15],50:[80,20],60:[100,30],70:[130,140],80:[160,50]};
+const AK={90:[30300,190,70],100:[36300,230,90]};
+const AN=['Lightning Card','Blue Battery','Green Battery'];
+function armCost(a,b){
+  const c=[0,0,0];
+  for(let L=a;L<Math.min(b,80);L++)c[0]+=AD[L-1];
+  for(let n=10;n<=Math.min(b,80);n+=10)if(n>a){c[1]+=AB[n][0];c[2]+=AB[n][1]}
+  [90,100].forEach(n=>{if(n>a&&n<=b)AK[n].forEach((x,k)=>c[k]+=x)});
+  return c;
+}
+function fillArm(){
+  let f='',t='';
+  for(let l=1;l<=80;l++){f+=`<option value='${l}'>${l}</option>`;if(l>1)t+=`<option value='${l}'>${l}</option>`}
+  f+="<option value='90'>90</option>";t+="<option value='90'>90</option><option value='100'>100</option>";
+  $('amf').innerHTML=f;$('amt').innerHTML=t;$('amt').value=100;
+  let r=`<tr><th>Levels</th>${AN.map(n=>`<th>${n}</th>`).join('')}</tr>`;
+  for(let a=1;a<100;a=a===1?10:a+10){const b=a===1?10:a+10;r+=`<tr><td>${a} to ${b}</td>${armCost(a,b).map(x=>`<td>${x?fmtN(x):'–'}</td>`).join('')}</tr>`}
+  r+=`<tr><th>1 to 100</th>${armCost(1,100).map(x=>`<th>${fmtN(x)}</th>`).join('')}</tr>`;
+  $('amref').innerHTML=r;
+  $('amnote').textContent='The guide\u2019s own grand total (139,850 / 990 / 410) leaves out the 1 to 10 row, and its summary shows 30 / 0 for the breakthrough to level 40 where the level-by-level pages show 60 / 15. This site uses the level-by-level numbers.';
+  ['amf','amt'].forEach(i=>$(i).onchange=calcArm);
+  ['am0','am1','am2'].forEach(i=>$(i).oninput=calcArm);
+  calcArm();
+}
+function calcArm(){
+  const a=+$('amf').value,b=+$('amt').value;
+  if(b<=a){$('amo').innerHTML="<p class='bad'>Target level must be higher than current level.</p>";return}
+  const c=armCost(a,b),own=[0,1,2].map(k=>parseAmt($('am'+k).value)),need=c.map((x,k)=>Math.max(0,x-own[k]));
+  let h=`<p>Level ${a} to ${b}</p><div class='grid' style='margin-top:8px'>`+c.map((x,k)=>`<div><p class='big'>${fmtN(x)}</p><p>${AN[k]}</p></div>`).join('')+'</div>';
+  if(own.some(x=>x))h+=need.some(x=>x)?`<p class='bad'><strong>Still needed: ${need.map((x,k)=>x?fmtN(x)+' '+AN[k]:'').filter(Boolean).join(', ')}.</strong></p>`:"<p class='ok'><strong>You have enough.</strong></p>";
+  $('amo').innerHTML=h;planSet('arm','Armor '+a+' to '+b,c.map((x,k)=>[AN[k],x]));
+}
+fillArm();
+
+/* Tome Trove: data from the Tome Trove guide. Index = upgrade (level n to n+1) for costs, level for stats. */
+const TW=[10,50,90,160,270,380,480,540,620,760,920,1040];
+const TKn=[10,60,110,200,330,460,600,660,780,920,1040,1240];
+const TS=[0,18.9,25.2,33.6,39.9,52.5,63,73.5,84,94.5,105,115.5,126];
+const tomeBonus=l=>l>=12?45:l>=9?34:l>=6?23:l>=3?12:0;
+const pct=x=>x.toFixed(2)+'%';
+function fillTome(){
+  let f='',t='';
+  for(let l=0;l<=12;l++){if(l<12)f+=`<option value='${l}'>${l}</option>`;if(l>0)t+=`<option value='${l}'>${l}</option>`}
+  $('tmf').innerHTML=f;$('tmt').innerHTML=t;$('tmt').value=12;
+  let r='<tr><th>Upgrade</th><th>Wisdom</th><th>Knowledge</th><th>Stat each</th><th>Bonus (6 tomes)</th></tr>';
+  for(let i=0;i<12;i++)r+=`<tr><td>${i} to ${i+1}</td><td>${fmtN(TW[i])}</td><td>${fmtN(TKn[i])}</td><td>${pct(TS[i+1])}</td><td>${(i+1)%3===0?pct(tomeBonus(i+1)):'–'}</td></tr>`;
+  r+=`<tr><th>Total</th><th>${fmtN(TW.reduce((x,y)=>x+y,0))}</th><th>${fmtN(TKn.reduce((x,y)=>x+y,0))}</th><th></th><th></th></tr>`;
+  $('tmref').innerHTML=r;
+  $('tmnote').textContent='The extra bonus is shown at levels 3, 6, 9 and 12. I read it as applying once all 6 tomes of a troop type reach that level.';
+  ['tmf','tmt','tmn','tmp'].forEach(i=>$(i).onchange=calcTome);
+  ['tm0','tm1'].forEach(i=>$(i).oninput=calcTome);
+  calcTome();
+}
+function renderTomeStepper(){
+  const wrap=$('tmStepper');if(!wrap)return;
+  const a=+$('tmf').value,b=+$('tmt').value,tr=+$('tmn').value,per=+$('tmp').value;
+  wrap.innerHTML=`
+    <div class="vs-row">
+      <div class="vs-box">
+        <div class="vs-lbl"><span>Current</span><span>Stat ${pct(TS[a])}</span></div>
+        <div class="vs-ctrl">
+          <span class="vs-ico"><img src="./assets/icons/tome.jpg" alt="Tome"></span>
+          <button type="button" class="vs-btn" id="tmCurDn" ${a<=0?'disabled':''}>‹</button>
+          <div class="vs-val"><strong>LV ${a}</strong><small>${a?`Bonus ${pct(tomeBonus(a))}`:'Unupgraded'}</small></div>
+          <button type="button" class="vs-btn" id="tmCurUp" ${a>=11?'disabled':''}>›</button>
+        </div>
+      </div>
+      <div class="vs-arrow">»</div>
+      <div class="vs-box tgt">
+        <div class="vs-lbl"><span>Target</span><span>Stat ${pct(TS[b])}</span></div>
+        <div class="vs-ctrl">
+          <span class="vs-ico"><img src="./assets/icons/tome.jpg" alt="Tome"></span>
+          <button type="button" class="vs-btn" id="tmTgtDn" ${b<=1?'disabled':''}>‹</button>
+          <div class="vs-val"><strong>LV ${b}</strong><small>${per===6?`6-tome bonus ${pct(tomeBonus(b))}`:`+${pct(TS[b]-TS[a])}`}</small></div>
+          <button type="button" class="vs-btn" id="tmTgtUp" ${b>=12?'disabled':''}>›</button>
+        </div>
+      </div>
+    </div>
+    <div class="vs-meta">
+      <div class="vs-qty">
+        <span class="lbl">Troop Types</span>
+        <button type="button" class="qbtn" id="tmTrDn">−</button><strong class="qnum">${tr}</strong><button type="button" class="qbtn" id="tmTrUp">+</button>
+        <span class="lbl" style="margin-left:10px">Tomes / Troop</span>
+        <button type="button" class="qbtn" id="tmPrDn">−</button><strong class="qnum">${per}</strong><button type="button" class="qbtn" id="tmPrUp">+</button>
+        <span class="note" style="margin-left:6px;font:600 .72rem 'JetBrains Mono',monospace">${tr*per} total</span>
+      </div>
+      <button type="button" class="vs-max" id="tmMax">Max LV 12</button>
+    </div>`;
+  $('tmCurDn').onclick=()=>{if(a>0){$('tmf').value=a-1;calcTome()}};
+  $('tmCurUp').onclick=()=>{if(a<11){$('tmf').value=a+1;if(+$('tmt').value<=a+1)$('tmt').value=Math.min(12,a+2);calcTome()}};
+  $('tmTgtDn').onclick=()=>{if(b>1){$('tmt').value=b-1;if(+$('tmf').value>=b-1)$('tmf').value=Math.max(0,b-2);calcTome()}};
+  $('tmTgtUp').onclick=()=>{if(b<12){$('tmt').value=b+1;calcTome()}};
+  $('tmTrDn').onclick=()=>{if(tr>1){$('tmn').value=tr-1;calcTome()}};
+  $('tmTrUp').onclick=()=>{if(tr<3){$('tmn').value=tr+1;calcTome()}};
+  $('tmPrDn').onclick=()=>{if(per>1){$('tmp').value=per-1;calcTome()}};
+  $('tmPrUp').onclick=()=>{if(per<6){$('tmp').value=per+1;calcTome()}};
+  $('tmMax').onclick=()=>{$('tmt').value=12;if(+$('tmf').value>=12)$('tmf').value=0;calcTome()};
+}
+function calcTome(){
+  renderTomeStepper();
+  const a=+$('tmf').value,b=+$('tmt').value,m=+$('tmn').value*+$('tmp').value;
+  if(b<=a){LASTP['tom']={title:'',items:[]};$('tmo').innerHTML="<p class='bad'>Target level must be higher than current level.</p>";return}
+  let w=0,k=0;for(let i=a;i<b;i++){w+=TW[i]*m;k+=TKn[i]*m}
+  const own=[parseAmt($('tm0').value),parseAmt($('tm1').value)],nw=Math.max(0,w-own[0]),nk=Math.max(0,k-own[1]);
+  let h=`<p>Level ${a} to ${b}, ${m} ${m>1?'tomes':'tome'}</p><div class='grid' style='margin-top:8px'><div><p class='big'>${fmtN(w)}</p><p>Seal of Wisdom</p></div><div><p class='big'>${fmtN(k)}</p><p>Seal of Knowledge</p></div></div>`;
+  h+=`<p style='margin-top:12px'>Statistics on each tome: ${pct(TS[a])} to <strong>${pct(TS[b])}</strong></p>`;
+  if(+$('tmp').value===6)h+=`<p>Extra bonus for 6 tomes: ${pct(tomeBonus(a))} to <strong>${pct(tomeBonus(b))}</strong></p>`;
+  if(own[0]||own[1])h+=nw||nk?`<p class='bad'><strong>Still needed: ${fmtN(nw)} Seal of Wisdom and ${fmtN(nk)} Seal of Knowledge.</strong></p>`:"<p class='ok'><strong>You have enough.</strong></p>";
+  $('tmo').innerHTML=h;planSet('tom','Tome '+a+' to '+b+', '+m+(m>1?' tomes':' tome'),[['Seal of Wisdom',w],['Seal of Knowledge',k]]);
+}
+fillTome();
+
+/* Equipment reformation: data from the Equipment Reformation guide. Index n-1 = cost listed beside level n. */
+const EG=[20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,360,380,400];
+const EM=[0,0,0,0,0,0,0,0,0,0,200,400,600,800,1000,1200,1400,1600,1800];
+function fillEq(){
+  let f='',t='';
+  for(let l=1;l<=20;l++){if(l<20)f+=`<option value='${l}'>${l}</option>`;if(l>1)t+=`<option value='${l}'>${l}</option>`}
+  $('eqf').innerHTML=f;$('eqt').innerHTML=t;$('eqt').value=20;
+  let r='<tr><th>Level</th><th>Gears</th><th>Magnets</th></tr>';
+  for(let i=0;i<19;i++)r+=`<tr><td>${i+1}</td><td>${fmtN(EG[i])}</td><td>${EM[i]?fmtN(EM[i]):'–'}</td></tr>`;
+  r+='<tr><td>20</td><td>?</td><td>?</td></tr>';
+  r+=`<tr><th>Levels 1 to 19</th><th>${fmtN(EG.reduce((x,y)=>x+y,0))}</th><th>${fmtN(EM.reduce((x,y)=>x+y,0))}</th></tr>`;
+  $('eqref').innerHTML=r;
+  ['eqf','eqt'].forEach(i=>$(i).onchange=calcEq);
+  ['eq0','eq1'].forEach(i=>$(i).oninput=calcEq);
+  calcEq();
+}
+function calcEq(){
+  const a=+$('eqf').value,b=+$('eqt').value;
+  if(b<=a){$('eqo').innerHTML="<p class='bad'>Target level must be higher than current level.</p>";return}
+  let g=0,m=0;for(let i=a-1;i<b-1;i++){g+=EG[i];m+=EM[i]}
+  const own=[parseAmt($('eq0').value),parseAmt($('eq1').value)],ng=Math.max(0,g-own[0]),nm=Math.max(0,m-own[1]);
+  let h=`<p>Level ${a} to ${b}</p><div class='grid' style='margin-top:8px'><div><p class='big'>${fmtN(g)}</p><p>Gears</p></div><div><p class='big'>${fmtN(m)}</p><p>Magnets</p></div></div>`;
+  if(own[0]||own[1])h+=ng||nm?`<p class='bad'><strong>Still needed: ${fmtN(ng)} Gears and ${fmtN(nm)} Magnets.</strong></p>`:"<p class='ok'><strong>You have enough.</strong></p>";
+  $('eqo').innerHTML=h;planSet('eqp','Equipment '+a+' to '+b,[['Gears',g],['Magnets',m]]);
+}
+fillEq();
+
+/* Hero equipment 100-200: data from Kairuku's Hero Equip guide. Rows are [Bolts, Magnets, Potential Coils] per 20-level range. */
+const HT=['Legendary T1','Legendary T2','Exotic','Exotic T1','Exotic T2','Exotic T3'];
+const HR=[[117000,600,20],[157000,1000,40],[197000,1000,60],[258000,2000,80],[338200,2000,100]];
+const HN=['Bolts','Magnets','Potential Coils'];
+function fillHq(){
+  let f='',t='';
+  for(let i=0;i<5;i++){f+=`<option value='${100+i*20}'>${100+i*20}</option>`;t+=`<option value='${120+i*20}'>${120+i*20}</option>`}
+  $('hqf').innerHTML=f;$('hqt').innerHTML=t;$('hqt').value=200;
+  let r='<tr><th>Levels</th><th>Tier</th><th>Bolts</th><th>Magnets</th><th>Coils</th></tr>';
+  HR.forEach((x,i)=>r+=`<tr><td>${100+i*20} to ${120+i*20}</td><td>${HT[i]} to ${HT[i+1]}</td><td>${fmtN(x[0])}</td><td>${fmtN(x[1])}</td><td>${fmtN(x[2])}</td></tr>`);
+  const s=[0,1,2].map(k=>HR.reduce((a,x)=>a+x[k],0));
+  r+=`<tr><th>100 to 200</th><th></th>${s.map(x=>`<th>${fmtN(x)}</th>`).join('')}</tr>`;
+  $('hqref').innerHTML=r;
+  ['hqf','hqt'].forEach(i=>$(i).onchange=calcHq);
+  ['hq0','hq1','hq2'].forEach(i=>$(i).oninput=calcHq);
+  calcHq();
+}
+function calcHq(){
+  const a=+$('hqf').value,b=+$('hqt').value,ia=(a-100)/20,ib=(b-100)/20;
+  if(b<=a){$('hqo').innerHTML="<p class='bad'>Target level must be higher than current level.</p>";return}
+  const c=[0,0,0];for(let i=ia;i<ib;i++)HR[i].forEach((x,k)=>c[k]+=x);
+  const own=[0,1,2].map(k=>parseAmt($('hq'+k).value)),need=c.map((x,k)=>Math.max(0,x-own[k]));
+  let h=`<p>Level ${a} to ${b} (${HT[ia]} to ${HT[ib]})</p><div class='grid' style='margin-top:8px'>`+c.map((x,k)=>`<div><p class='big'>${fmtN(x)}</p><p>${HN[k]}</p></div>`).join('')+'</div>';
+  if(own.some(x=>x))h+=need.some(x=>x)?`<p class='bad'><strong>Still needed: ${need.map((x,k)=>x?fmtN(x)+' '+HN[k]:'').filter(Boolean).join(', ')}.</strong></p>`:"<p class='ok'><strong>You have enough.</strong></p>";
+  $('hqo').innerHTML=h;planSet('hq','Hero equip '+a+' to '+b,c.map((x,k)=>[HN[k],x]));
+}
+fillHq();
+
+/* Hero Star: data from SgtCharles's Hero Star chart. Each row is [star, recruit, p1, p2, p3, p4, p5, p6]. */
+const HSR=[
+  [1,10,1,1,2,2,2,2],
+  [2,0,5,5,5,5,5,15],
+  [3,0,15,15,15,15,15,40],
+  [4,0,40,40,40,40,40,100],
+  [5,0,100,100,100,100,100,100]
+];
+const HSS=[];
+HSR.forEach(r=>{
+  if(r[1])HSS.push({n:'Recruited (0★)',s:r[0],v:r[1]});
+  for(let p=1;p<=6;p++)HSS.push({n:p===6?`${r[0]}★ (Full)`:`${r[0]}★ Part ${p}`,s:r[0],v:r[p+1]});
+});
+function fillHs(){
+  let f='<option value="0">Not recruited</option>',t='';
+  HSS.forEach((st,i)=>{f+=`<option value='${i+1}'>${st.n}</option>`;t+=`<option value='${i+1}'>${st.n}</option>`});
+  $('hsf').innerHTML=f;$('hst').innerHTML=t;$('hst').value=HSS.length;
+  let r='<tr><th>Star</th><th>Recruit</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th><th>Total</th></tr>',all=0;
+  HSR.forEach(row=>{
+    const tot=row.slice(1).reduce((a,b)=>a+b,0);all+=tot;
+    r+=`<tr><td>${row[0]}★</td>`+row.slice(1).map(x=>`<td>${x?fmtN(x):'–'}</td>`).join('')+`<td><strong>${fmtN(tot)}</strong></td></tr>`;
+  });
+  r+=`<tr><th>Total</th><th colspan='7'></th><th>${fmtN(all)}</th></tr>`;
+  $('hsref').innerHTML=r;
+  ['hsf','hst','hsn'].forEach(i=>$(i).onchange=calcHs);
+  $('hs0').oninput=calcHs;
+  calcHs();
+}
+function hsStarsHtml(idx){
+  if(!idx)return '<span class="vs-stars">'+'<span class="s-empty">★</span>'.repeat(5)+'</span>';
+  const lbl=HSS[idx-1].n, mFull=lbl.match(/^(\d)★ \(Full\)/), mPart=lbl.match(/^(\d)★ Part (\d)/);
+  const full=mFull?+mFull[1]:(mPart?+mPart[1]-1:0), partial=mPart?1:0;
+  return '<span class="vs-stars">'+Array.from({length:5},(_,k)=>`<span class="${k<full?'s-full':(k===full&&partial?'s-part':'s-empty')}">★</span>`).join('')+'</span>';
+}
+function renderHsStepper(){
+  const wrap=$('hsStepper');if(!wrap)return;
+  const a=+$('hsf').value,b=+$('hst').value,n=+$('hsn').value;
+  const aLbl=a?HSS[a-1].n:'Not recruited', bLbl=HSS[b-1].n;
+  const stepCost=a<b?HSS.slice(a,b).reduce((x,y)=>x+y.v,0):0;
+  wrap.innerHTML=`
+    <div class="vs-row">
+      <div class="vs-box">
+        <div class="vs-lbl"><span>Current</span><span>Stage ${a}/${HSS.length}</span></div>
+        <div class="vs-ctrl">
+          <span class="vs-ico"><img src="./assets/icons/hero-star.jpg" alt="Hero Star"></span>
+          <button type="button" class="vs-btn" id="hsCurDn" ${a<=0?'disabled':''}>‹</button>
+          <div class="vs-val"><strong>${aLbl}</strong>${hsStarsHtml(a)}</div>
+          <button type="button" class="vs-btn" id="hsCurUp" ${a>=HSS.length-1?'disabled':''}>›</button>
+        </div>
+      </div>
+      <div class="vs-arrow">»</div>
+      <div class="vs-box tgt">
+        <div class="vs-lbl"><span>Target</span><span>${fmtN(stepCost)} / hero</span></div>
+        <div class="vs-ctrl">
+          <span class="vs-ico"><img src="./assets/icons/hero-star.jpg" alt="Hero Star"></span>
+          <button type="button" class="vs-btn" id="hsTgtDn" ${b<=1?'disabled':''}>‹</button>
+          <div class="vs-val"><strong>${bLbl}</strong>${hsStarsHtml(b)}</div>
+          <button type="button" class="vs-btn" id="hsTgtUp" ${b>=HSS.length?'disabled':''}>›</button>
+        </div>
+      </div>
+    </div>
+    <div class="vs-meta">
+      <div class="vs-qty">
+        <span class="lbl">Heroes</span>
+        <button type="button" class="qbtn" id="hsNDn">−</button><strong class="qnum">${n}</strong><button type="button" class="qbtn" id="hsNUp">+</button>
+        <span class="note" style="margin-left:8px;font:600 .72rem 'JetBrains Mono',monospace">${fmtN(stepCost*n)} total shards</span>
+      </div>
+      <button type="button" class="vs-max" id="hsMax">Max 5★</button>
+    </div>`;
+  $('hsCurDn').onclick=()=>{if(a>0){$('hsf').value=a-1;calcHs()}};
+  $('hsCurUp').onclick=()=>{if(a<HSS.length-1){$('hsf').value=a+1;if(+$('hst').value<=a+1)$('hst').value=Math.min(HSS.length,a+2);calcHs()}};
+  $('hsTgtDn').onclick=()=>{if(b>1){$('hst').value=b-1;if(+$('hsf').value>=b-1)$('hsf').value=Math.max(0,b-2);calcHs()}};
+  $('hsTgtUp').onclick=()=>{if(b<HSS.length){$('hst').value=b+1;calcHs()}};
+  $('hsNDn').onclick=()=>{if(n>1){$('hsn').value=n-1;calcHs()}};
+  $('hsNUp').onclick=()=>{if(n<10){$('hsn').value=n+1;calcHs()}};
+  $('hsMax').onclick=()=>{$('hst').value=HSS.length;calcHs()};
+}
+function calcHs(){
+  renderHsStepper();
+  const a=+$('hsf').value,b=+$('hst').value,n=+$('hsn').value;
+  if(b<=a){LASTP['hstar']={title:'',items:[]};$('hso').innerHTML="<p class='bad'>Target stage must be later than the stage you finished.</p>";return}
+  let shards=0;for(let i=a;i<b;i++)shards+=HSS[i].v*n;
+  const have=parseAmt($('hs0').value),need=Math.max(0,shards-have);
+  let h=`<p>${a?HSS[a-1].n:'Not recruited'} to ${HSS[b-1].n}, ${n} ${n>1?'heroes':'hero'}</p><p class='big'>${fmtN(shards)}</p><p>Hero Shards</p>`;
+  if(have)h+=need?`<p class='bad'><strong>Still needed: ${fmtN(need)} Hero Shards.</strong></p>`:"<p class='ok'><strong>You have enough.</strong></p>";
+  $('hso').innerHTML=h;
+  planSet('hstar','Hero Star '+(a?HSS[a-1].n:'Not recruited')+' to '+HSS[b-1].n+', '+n+(n>1?' heroes':' hero'),[['Hero Shards',shards]]);
+}
+fillHs();
+
+/* VIP: data from Nick #368's VIP EXP & Diamond Requirements and VIP Guide (Lv. 1-12). 1 VIP point = 2 Diamonds. */
+const VPL=[
+  {lv:1,exp:0,neu:'Inventory +200K · Factory Profits +2%',buffs:'Starting level'},
+  {lv:2,exp:4980,neu:'',buffs:'Inventory +300K · Factory Profits +4%'},
+  {lv:3,exp:9980,neu:'Max Upgrade (room facilities)',buffs:'Inventory +400K · Factory Profits +6%'},
+  {lv:4,exp:24000,neu:'Construction Speed +12%',buffs:'Inventory +600K · Factory Profits +8%'},
+  {lv:5,exp:59000,neu:'Troop Formation +1',buffs:'Construction Speed +12% · Inventory +800K · Factory Profits +10%'},
+  {lv:6,exp:82000,neu:'March Queue +1 · Skin (Steel Torrent)',buffs:'Troop Formation +2 · Construction Speed +12% · Inventory +1M · Factory Profits +12%'},
+  {lv:7,exp:119000,neu:'',buffs:'Inventory +1.2M · Factory Profits +14% · March Queue +1 · Troop Formation +2 · Construction Speed +12%'},
+  {lv:8,exp:201000,neu:'Formations +1',buffs:'Inventory +1.4M · Factory Profits +16% · Construction Speed +12% · March Queue +1 · Troop Formation +2'},
+  {lv:9,exp:698000,neu:'Troops DEF +11%',buffs:'Construction Speed +22% · Inventory +1.6M · Factory Profits +18% · March Queue +1 · Troop Formation +2'},
+  {lv:10,exp:1202000,neu:'Troops ATK +13% · Avatar Cooldown −40h',buffs:'Troops DEF +13% · Formations +2 · Construction Speed +22% · Inventory +1.8M · Factory Profits +20%'},
+  {lv:11,exp:2380000,neu:'Troops HP +15%',buffs:'Troops ATK / DEF +15% · Construction Speed +22% · March Queue +1 · Inventory +2M · Factory Profits +22%'},
+  {lv:12,exp:4820000,neu:'Troops Lethality +17% · 5 Skins',buffs:'Troops ATK / DEF / HP +17% · Construction Speed +22% · Inventory +2.2M · Factory Profits +24%'}
+];
+const VSK=[
+  ['Steel Torrent','VIP 6','March','March Speed vs Field +6%'],
+  ['Honored VIP','VIP 12','Avatar Frame','Troops DEF +3%'],
+  ['Honor Goblet','VIP 12','Prison','Troops Lethality +3%'],
+  ['Future Racer','VIP 12','March','March Speed vs Field +6%'],
+  ['Victory Signal','VIP 12','Relocation','Troops HP +3%'],
+  ['Golden Medal','VIP 12','Nameplate','Cosmetic']
+];
+function fillVip(){
+  let f='',t='';
+  for(let l=1;l<=12;l++){if(l<12)f+=`<option value='${l}'>VIP ${l}</option>`;if(l>1)t+=`<option value='${l}'>VIP ${l}</option>`}
+  $('vpf').innerHTML=f;$('vpt').innerHTML=t;$('vpt').value=12;
+  let r='<tr><th>VIP</th><th>EXP to reach</th><th>Diamonds</th><th>New unlock</th><th>Buffs</th></tr>',tot=0;
+  VPL.forEach(v=>{
+    tot+=v.exp;
+    r+=`<tr><td><strong>VIP ${v.lv}</strong></td><td>${v.exp?fmtN(v.exp):'–'}</td><td>${v.exp?fmtN(v.exp*2):'–'}</td><td style='text-align:left;white-space:normal;min-width:140px'>${v.neu||'–'}</td><td style='text-align:left;white-space:normal;min-width:220px'>${v.buffs}</td></tr>`;
+  });
+  r+=`<tr><th>Total</th><th>${fmtN(tot)}</th><th>${fmtN(tot*2)}</th><th></th><th></th></tr>`;
+  $('vpref').innerHTML=r;
+  let s='<tr><th>Skin</th><th>Unlock</th><th>Slot</th><th>Buff</th></tr>';
+  VSK.forEach(k=>{s+=`<tr><td><strong>${k[0]}</strong></td><td style='text-align:left'>${k[1]}</td><td style='text-align:left'>${k[2]}</td><td style='text-align:left'>${k[3]}</td></tr>`});
+  $('vpskins').innerHTML=s;
+  ['vpf','vpt','vpm'].forEach(i=>$(i).onchange=calcVip);
+  ['vp0','vp1'].forEach(i=>$(i).oninput=calcVip);
+  calcVip();
+}
+function calcVip(){
+  const a=+$('vpf').value,b=+$('vpt').value,mode=$('vpm').value;
+  if(b<=a){LASTP['vip']={title:'',items:[]};$('vpo').innerHTML="<p class='bad'>Target VIP level must be higher than current VIP level.</p>";return}
+  let exp=0;for(let l=a+1;l<=b;l++)exp+=VPL[l-1].exp;
+  const dia=exp*2;
+  const ownExp=parseAmt($('vp0').value),ownDia=parseAmt($('vp1').value);
+  const remExp=Math.max(0,exp-ownExp),remDia=Math.max(0,remExp*2-ownDia);
+  const tv=VPL[b-1];
+  let h=`<p>VIP ${a} to VIP ${b}</p><div class='grid' style='margin-top:8px'><div><p class='big'>${fmtN(exp)}</p><p>VIP Points</p></div><div><p class='big'>${fmtN(dia)}</p><p>Diamonds (if buying)</p></div></div>`;
+  if(ownExp||ownDia){
+    if(remDia>0)h+=`<p class='bad'><strong>Still needed: ${fmtN(remExp)} VIP Points (or ${fmtN(remDia)} more Diamonds).</strong></p>`;
+    else h+="<p class='ok'><strong>You have enough.</strong></p>";
+  }
+  h+=`<p style='margin-top:12px'><strong>VIP ${b} highlights:</strong> ${tv.neu?tv.neu+' · ':''}${tv.buffs}</p>`;
+  $('vpo').innerHTML=h;
+  planSet('vip','VIP '+a+' to VIP '+b,[mode==='exp'?['VIP Points',exp]:['Diamonds',dia]]);
+}
+fillVip();
+
+/* Home tiles with custom original inline SVG icons, category filters, and search */
+const ICO={
+  fort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 21V9l4-2v4h8V7l4 2v12H4z"/><path d="M4 5h2v2H4zM11 3h2v4h-2zM18 5h2v2h-2z"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg>',
+  lab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>',
+  sat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M3 7l4-4 3 3-4 4zM17 14l4 4-4 4-4-4zM9 15l-4 4M15 9l4-4"/></svg>',
+  col:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 19 8 12 22 5 8 12 2"/><path d="M5 8h14M12 2v20"/></svg>',
+  hq:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L8 21H3v-5L14.5 4.5z"/><path d="M12 7l5 5"/></svg>',
+  hstar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
+  eqp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9c0 .7.4 1.3 1 1.5H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+  tom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4V4zM20 4h-6a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h7V4z"/></svg>',
+  arm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>',
+  vip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 18l2-10 4 4 3-6 3 6 4-4 2 10H3z"/><path d="M3 21h18"/></svg>',
+  upg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M5 21h14"/></svg>',
+  spd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  res:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  chk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>',
+  plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'
+};
+const TL=[
+  ['fort','Forticlad','Cores for FC 1 to FC 10 buildings','base','Buildings & Tech','#ff7a29'],
+  ['lab','FC Lab','Hyperalloy and resources, tiers 1 to 5','base','Buildings & Tech','#38d9e8'],
+  ['sat','Satellites','Data Disks and Planet Coins','gear','Gear & Tech','#9775fa'],
+  ['col','Collection','Trove coins, Uncommon to Exotic T4','gear','Gear & Collection','#f06595'],
+  ['hq','Hero Equip','Levels 100 to 200 (Bolts, Magnets, Coils)','hero','Heroes & VIP','#ffa94d'],
+  ['hstar','Hero Star','Shards to recruit and reach 5★ (1,075 total)','hero','Heroes & VIP','#ffd43b'],
+  ['eqp','Equipment','Gears and Magnets, levels 1 to 20','gear','Gear & Collection','#74c0fc'],
+  ['tom','Tome','Seals of Wisdom and Knowledge','gear','Gear & Collection','#63e6be'],
+  ['arm','Armor','Prisoner armor, levels 1 to 100','gear','Gear & Collection','#51cf66'],
+  ['vip','VIP','EXP, Diamonds, unlocks and skins, 1 to 12','hero','Heroes & VIP','#ffd43b'],
+  ['upg','Upgrade cost','Any upgrade, with your own numbers','util','Utilities','#ff7a29'],
+  ['spd','Speed-ups','Check your speed-up stash','util','Utilities','#38d9e8'],
+  ['res','Resource goal','How long until you can afford it','util','Utilities','#51cf66'],
+  ['chk','Checklist','Daily and weekly tasks','util','Utilities','#9775fa'],
+  ['plan','My Plan','Your combined shopping list','util','Plan','#ff4da6']
+];
+const TOOL_IMG={
+  fort:'./assets/icons/forticlad.jpg',
+  lab:'./assets/icons/fc-lab.jpg',
+  sat:'./assets/icons/satellite.jpg',
+  col:'./assets/icons/collection.jpg',
+  hq:'./assets/icons/hero-equip.jpg',
+  hstar:'./assets/icons/hero-star.jpg',
+  eqp:'./assets/icons/equipment.jpg',
+  tom:'./assets/icons/tome.jpg',
+  arm:'./assets/icons/armor.jpg',
+  vip:'./assets/icons/vip.jpg'
+};
+const toolIcon=k=>TOOL_IMG[k]?`<img src="${TOOL_IMG[k]}" alt="" loading="lazy">`:(ICO[k]||ICO.plan);
+let activeToolCat='all';
+function renderToolTiles(){
+  const q=($('toolSearch')?$('toolSearch').value:'').trim().toLowerCase();
+  const list=TL.filter(t=>(activeToolCat==='all'||t[3]===activeToolCat)&&(!q||(t[1]+' '+t[2]+' '+t[4]).toLowerCase().includes(q)));
+  $('tiles').innerHTML=list.length?list.map(t=>`<button class='tile' type='button' data-go='${t[0]}' style='--tc:${t[5]}'><div class='tile-top'><span class='tile-ico'>${toolIcon(t[0])}</span><span class='tile-cat'>${t[4]}</span></div><strong>${t[1]}</strong><span class='tdesc'>${t[2]}</span></button>`).join(''):`<p class='note' style='grid-column:1/-1;text-align:center;padding:24px'>No matching tools found.</p>`;
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{show(b.dataset.go);window.scrollTo(0,0)});
+}
+/* Add matching 3D icon badge next to each calculator section heading */
+TL.forEach(t=>{
+  const sec=$(t[0]);if(!sec)return;
+  const h2=sec.querySelector(':scope > h2');if(!h2)return;
+  const sub=sec.querySelector(':scope > p.sub');
+  const wrap=document.createElement('div');wrap.className='sec-head';
+  const ico=document.createElement('span');ico.className='sec-ico';ico.style.borderColor=t[5]+'55';ico.style.color=t[5];ico.innerHTML=toolIcon(t[0]);
+  const txt=document.createElement('div');txt.className='sec-htxt';
+  h2.parentNode.insertBefore(wrap,h2);
+  txt.appendChild(h2);if(sub)txt.appendChild(sub);
+  wrap.append(ico,txt);
+});
+renderToolTiles();
+document.querySelectorAll('#toolCats .tchip').forEach(ch=>ch.onclick=()=>{
+  document.querySelectorAll('#toolCats .tchip').forEach(x=>x.classList.remove('active'));
+  ch.classList.add('active');activeToolCat=ch.dataset.cat;renderToolTiles();
+});
+if($('toolSearch'))$('toolSearch').oninput=renderToolTiles;
+let PLAN=[];
+try{const p=JSON.parse(localStorage.getItem('loj-plan')||'[]');if(Array.isArray(p))PLAN=p}catch(e){}
+const pf=x=>x>=1e6?fmtC(x):fmtN(x);
+function planSave(){try{localStorage.setItem('loj-plan',JSON.stringify(PLAN))}catch(e){}}
+function drawPlan(){
+  const tot={};PLAN.forEach(p=>p.items.forEach(it=>tot[it[0]]=(tot[it[0]]||0)+it[1]));
+  const names=Object.keys(tot);
+  $('plantot').innerHTML=names.length?'<table><tr><th>Resource</th><th>Total</th></tr>'+names.map(n=>`<tr><td>${n}</td><td>${pf(tot[n])}</td></tr>`).join('')+'</table>':"<p class='note'>Nothing here yet. Open a tool, then tap Add to my plan under its result.</p>";
+  const ul=$('planlist');ul.innerHTML='';
+  PLAN.forEach((p,i)=>{
+    const li=document.createElement('li'),sp=document.createElement('span'),x=document.createElement('button');
+    sp.textContent=p.title+': '+p.items.map(it=>pf(it[1])+' '+it[0]).join(', ');
+    x.className='x';x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+p.title);
+    x.onclick=()=>{PLAN.splice(i,1);planSave();drawPlan()};
+    li.append(sp,x);ul.append(li);
+  });
+  if(!PLAN.length)ul.innerHTML="<li class='note'>No items yet.</li>";
+  document.querySelector('#tabs [data-t=plan]').textContent='My Plan'+(PLAN.length?' ('+PLAN.length+')':'');
+}
+$('planclear').onclick=()=>{PLAN=[];planSave();drawPlan()};
+const PT={fort:'fo',sat:'sao',lab:'labo',col:'co',hq:'hqo',hstar:'hso',eqp:'eqo',tom:'tmo',arm:'amo',vip:'vpo'};
+/* BEST DAY TO SPEND banner driven by official Server 248 7-day calendar (loj-s248-official-cal-v1) */
+const BEST_MAP={
+  fort:['Prestige Warden','Alliance Duel'],
+  lab:['Prestige Warden','Alliance Duel'],
+  tom:['Prestige Warden','Alliance Duel'],
+  col:['Prestige Warden','Alliance Duel'],
+  hstar:['Alliance Duel','Hero Training Program','Prestige Warden'],
+  hq:['Prestige Warden','Alliance Duel'],
+  eqp:['Prestige Warden','Alliance Duel'],
+  arm:['Prestige Warden','Alliance Duel'],
+  sat:['Prestige Warden','Alliance Duel'],
+  vip:['Gator Stash','Alliance Duel']
+};
+const FALLBACK_CAL={
+  startDate:'2026-12-17',
+  events:[
+    {name:'Gator Stash',start:0,span:3},
+    {name:'Hero Training Program',start:0,span:7},
+    {name:'Prestige Warden',start:4,span:3},
+    {name:'Alliance Duel',start:0,span:4}
+  ]
+};
+function bestDayHtml(toolKey){
+  let cal=FALLBACK_CAL;
+  try{const r=JSON.parse(localStorage.getItem('loj-s248-official-cal-v1')||'null');if(r&&r.startDate&&Array.isArray(r.events))cal=r}catch(e){}
+  const base=new Date(cal.startDate+'T00:00:00Z');
+  const now=new Date(),todayUtc=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
+  const todayIdx=Math.floor((todayUtc-base.getTime())/86400000);
+  const targets=BEST_MAP[toolKey]||['Alliance Duel'];
+  let best=null;
+  targets.forEach(tn=>{
+    cal.events.filter(e=>String(e.name||'').toLowerCase().includes(tn.toLowerCase())).forEach(e=>{
+      const s=+e.start||0,end=s+(+e.span||1)-1;
+      let diff=null,evDay=1;
+      if(todayIdx>=s&&todayIdx<=end){diff=0;evDay=todayIdx-s+1}
+      else if(s>todayIdx){diff=s-todayIdx;evDay=1}
+      if(diff!==null&&(!best||diff<best.diff)){
+        const dt=new Date(base.getTime()+(s+(diff===0?evDay-1:0))*86400000);
+        best={name:e.name,diff,evDay,dateStr:dt.toLocaleDateString('en-US',{weekday:'short',month:'numeric',day:'numeric',timeZone:'UTC'})};
+      }
+    });
+  });
+  if(!best){
+    return `<div class="best-day"><span class="bd-badge">📅</span><div class="bd-txt"><div class="bd-kicker">Best Day to Spend</div><div class="bd-title">Save for ${targets[0]}</div><div class="bd-sub">Check Server 248 calendar for next rotation</div></div><a class="bd-link" href="./index.html#hub">Calendar →</a></div>`;
+  }
+  const live=best.diff===0;
+  return `<div class="best-day ${live?'live':''}"><span class="bd-badge">${live?'🔥':'⏳'}</span><div class="bd-txt"><div class="bd-kicker">${live?'Active Today · Spend Now':'Best Chance · In '+best.diff+' Day'+(best.diff===1?'':'s')}</div><div class="bd-title">${best.name} · D${best.evDay}</div><div class="bd-sub">${best.dateStr} · Server 248 Calendar</div></div><a class="bd-link" href="./index.html#hub">Calendar →</a></div>`;
+}
+Object.keys(PT).forEach(k=>{
+  const bd=document.createElement('div');bd.innerHTML=bestDayHtml(k);
+  const b=document.createElement('button');b.className='btn alt';b.type='button';b.textContent='Add to my plan';b.style.marginTop='14px';
+  b.onclick=()=>{const l=LASTP[k];if(!l||!l.items.length)return;PLAN.push({title:l.title,items:l.items});planSave();drawPlan();b.textContent='Added to my plan';setTimeout(()=>b.textContent='Add to my plan',1500)};
+  $(PT[k]).insertAdjacentElement('afterend',b);
+  b.insertAdjacentElement('afterend',bd.firstElementChild);
+});
+drawPlan();
+
+/* Keep app always visible (index.html is the single official hub/intro) */
+show('home');
+(function(){
+  const PK='loj-s248-profile';
+  const load=()=>{try{const p=JSON.parse(localStorage.getItem(PK)||'null');if(p&&p.name)return{name:String(p.name).trim().slice(0,24)||'S248 Player',tag:String(p.tag||'').trim().slice(0,6),style:p.style||'F2P'}}catch(e){}return{name:'S248 Player',tag:'',style:'F2P'}};
+  const sync=()=>{const p=load();$('gpProfLbl').textContent=p.tag?`[${p.tag}] ${p.name}`:p.name};
+  $('gpProfBtn').onclick=()=>{
+    const p=load(),n=prompt('In-game name (shared across Server 248 hub):',p.name==='S248 Player'?'':p.name);
+    if(n===null)return;
+    const t=prompt('Alliance tag (optional):',p.tag||'');
+    if(t===null)return;
+    try{localStorage.setItem(PK,JSON.stringify({name:n.trim().slice(0,24)||'S248 Player',tag:t.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase(),style:p.style,server:'248'}))}catch(e){}
+    sync();
+  };
+  sync();
+})();
+
+calcUpg();calcSpd();calcRes();draw();
+</script>
+</body>
+</html>

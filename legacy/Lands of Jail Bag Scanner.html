@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bag Scanner &amp; Inventory · Server 248</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--panel:#11141d;--panel2:#181d2a;--ink:#f2eee6;--muted:#939cb0;--line:#232a3b;
+  --acc:#ff7a29;--acc-ink:#0b0e14;--gold:#f3c46b;--cyan:#38d9e8;--ok:#51cf66;--warn:#ffd43b;--bad:#ff6b6b;--violet:#b17bff;
+  --ok-bg:#132a1b;--warn-bg:#2d250f;--bad-bg:#31161c;--info-bg:#112636;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(243,196,107,.08) 0,transparent 38%),radial-gradient(circle at 88% 12%,rgba(81,207,102,.06) 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font:900 1.45rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.gn{display:flex;gap:14px;overflow-x:auto;margin-left:auto;align-items:center;scrollbar-width:none}
+.gn::-webkit-scrollbar{display:none}
+.gn a{text-decoration:none;font:600 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.gn a:hover{color:var(--gold)}
+.gn a.cur{color:var(--gold);border-bottom-color:var(--gold)}
+.prof-pill{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;font:700 .7rem "JetBrains Mono",monospace;cursor:pointer;white-space:nowrap}
+.prof-pill:hover{border-color:var(--cyan);color:var(--cyan)}
+
+main,header.hero,footer{max-width:1120px;margin:0 auto;padding:0 16px}
+header.hero{padding-top:26px;padding-bottom:8px}
+h1{font:900 clamp(2.8rem,7vw,4.6rem)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 8px;letter-spacing:.01em;text-transform:uppercase;background:linear-gradient(180deg,#fce7a2 0%,#e0a444 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:800 1.5rem/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+h3{font:700 1.05rem/1.2 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 8px;letter-spacing:.03em;text-transform:uppercase;color:var(--gold)}
+.sub{color:var(--muted);margin:0 0 16px;max-width:72ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px;padding-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 .82rem "IBM Plex Sans",sans-serif;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--gold);color:#090b10;border-color:var(--gold);font-weight:700}
+[hidden]{display:none !important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card.glow{border-color:rgba(81,207,102,.32);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+label{display:block;font-size:.76rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+textarea{min-height:80px;resize:vertical}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:7px;font:700 .88rem "IBM Plex Sans",sans-serif;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.ok{background:var(--ok);color:#0b0e14}
+.btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.sm{padding:5px 10px;font-size:.8rem}
+.btn.danger{background:none;color:var(--bad);border:1px solid rgba(255,107,107,.5)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.note{font-size:.83rem;color:var(--muted)}
+.dropzone{border:2px dashed #344466;border-radius:10px;padding:18px;text-align:center;background:#0e1420;cursor:pointer}
+.dropzone:hover,.dropzone.drag{border-color:var(--ok);background:#12241b}
+.dropzone input{display:none}
+.preview{max-height:260px;max-width:100%;border-radius:8px;border:1px solid var(--line);display:block;margin:10px auto 0}
+.bar{height:10px;border-radius:999px;overflow:hidden;background:var(--bg);border:1px solid var(--line);margin-top:4px}
+.bar > div{height:100%;background:var(--ok);transition:width .25s}
+.bar.low > div{background:var(--warn)}.bar.bad > div{background:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ok-txt{color:var(--ok)}.bad-txt{color:var(--bad)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:8px;font-weight:700;font-size:.86rem;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.empty{padding:24px 12px;text-align:center;color:var(--muted)}
+footer{padding:16px 16px 36px;color:var(--muted);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./index.html#hub">S248<small>COMMAND<br>SERVER 248</small></a>
+    <nav class="gn" aria-label="Main navigation">
+      <a href="./index.html#hub">TODAY</a>
+      <a href="./Lands%20of%20Jail%20Heroes.html">HEROES</a>
+      <a href="./Lands%20of%20Jail%20Hero%20Teams.html">TEAMS</a>
+      <a href="./Lands%20of%20Jail%20Growth%20Planner.html">TOOLS</a>
+      <a href="./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html">POINTS</a>
+      <a href="./Lands%20of%20Jail%20Guide.html#events">GUIDES</a>
+      <a href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed">REPORTS</a>
+      <a href="./Lands%20of%20Jail%20War%20Room.html">WAR ROOM</a>
+      <a href="./Lands%20of%20Jail%20Server%20Hub.html">SERVER 248</a>
+      <a class="cur" href="./Lands%20of%20Jail%20Bag%20Scanner.html">BAG SCAN</a>
+    </nav>
+    <button class="prof-pill" id="profBtn" type="button">@<span id="profLbl">S248 Player</span></button>
+  </div>
+</div>
+
+<header class="hero">
+  <h1>BAG SCANNER.</h1>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="scan" aria-selected="true">📷 Scan &amp; Inventory</button>
+    <button role="tab" data-t="gaps" aria-selected="false">🎯 My Plan Gap Check</button>
+    <button role="tab" data-t="history" aria-selected="false">📈 Snapshots &amp; Diff</button>
+  </div>
+</header>
+
+<main>
+  <!-- SCAN & INVENTORY -->
+  <section id="scan">
+    <div class="card glow">
+      <div class="row-between" style="margin-bottom:10px">
+        <div>
+          <h2>Screenshot bag scanner</h2>
+          <p class="note" style="margin:0">Drop a bag screenshot to keep it beside your fields, or run optional in-browser OCR (requires internet for Tesseract.js CDN; manual entry always works offline).</p>
+        </div>
+        <div class="row">
+          <button class="btn ok sm" id="bsOcrBtn" type="button" disabled>Run OCR Scan</button>
+          <button class="btn alt sm" id="bsSaveSnapBtn" type="button">Save Snapshot</button>
+          <button class="btn alt sm" id="bsExportBtn" type="button">Export JSON</button>
+          <label class="btn alt sm" style="margin:0;cursor:pointer">Import<input id="bsImportInp" type="file" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+      <div class="dropzone" id="bsDrop">
+        <input id="bsFile" type="file" accept="image/*">
+        <strong>Drop bag / inventory screenshot here</strong>
+        <span class="note">or click to choose PNG / JPG / WebP</span>
+      </div>
+      <img id="bsPreview" class="preview" alt="Bag screenshot preview" hidden>
+      <div id="bsOcrBox" hidden style="margin-top:12px">
+        <label for="bsOcrText">Detected OCR text (check &amp; auto-fill)</label>
+        <textarea id="bsOcrText"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button class="btn sm" id="bsAutoFillBtn" type="button">Auto-fill matching numbers</button>
+          <span class="note" id="bsOcrStatus"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <h2>Your current bag inventory</h2>
+        <button class="btn danger sm" id="bsClearBtn" type="button">Clear values</button>
+      </div>
+      <div id="bsGroups"></div>
+    </div>
+  </section>
+
+  <!-- MY PLAN GAP CHECK -->
+  <section id="gaps" hidden>
+    <div class="card glow">
+      <div class="row-between">
+        <div>
+          <h2>Bag vs Growth Planner “My Plan”</h2>
+          <p class="note" style="margin:0">Automatically reads your saved <strong>My Plan</strong> list from <em>Growth Planner</em> and shows what you already cover vs what's still missing.</p>
+        </div>
+        <a class="btn alt sm" href="./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner">Edit My Plan ↗</a>
+      </div>
+      <div id="bsGapsOut" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- SNAPSHOT HISTORY & DIFF -->
+  <section id="history" hidden>
+    <div class="card glow">
+      <div class="row-between" style="margin-bottom:10px">
+        <h2>Saved bag snapshots</h2>
+        <button class="btn ok sm" id="bsSaveSnapBtn2" type="button">+ Save Current Bag</button>
+      </div>
+      <div class="scroll" id="bsHistOut"></div>
+    </div>
+    <div class="card" id="bsDiffCard" hidden>
+      <h2 id="bsDiffTitle">Snapshot diff</h2>
+      <div class="scroll" id="bsDiffOut"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Bag Scanner · Server 248 · Unofficial fan toolkit · Stays 100% local in your browser unless you trigger optional OCR CDN loading.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const parseAmt=s=>{const m=String(s??'').trim().replace(/,/g,'').match(/^(\d*\.?\d+)\s*([kmb])?$/i);return m?parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1):0};
+const fmtN=n=>Math.round(n||0).toLocaleString('en-US');
+const fmtC=n=>{const a=Math.abs(n||0),t=(x,d)=>String(+x.toFixed(d));return a>=1e9?t(n/1e9,2)+'B':a>=1e6?t(n/1e6,2)+'M':a>=1e3?t(n/1e3,1)+'K':String(Math.round(n||0))};
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2100)}
+
+/* Shared Profile */
+const PK='loj-s248-profile';
+let PROF={name:'S248 Player',tag:'',style:'F2P'};
+try{const p=JSON.parse(localStorage.getItem(PK)||'null');if(p&&p.name)PROF={name:String(p.name).trim().slice(0,24)||'S248 Player',tag:String(p.tag||'').trim().slice(0,6),style:p.style||'F2P'}}catch(e){}
+const profLbl=()=>PROF.tag?`[${PROF.tag}] ${PROF.name}`:PROF.name;
+$('profLbl').textContent=profLbl();
+$('profBtn').onclick=()=>{
+  const n=prompt('In-game name (shared across Server 248):',PROF.name==='S248 Player'?'':PROF.name);if(n===null)return;
+  const t=prompt('Alliance tag (optional):',PROF.tag||'');if(t===null)return;
+  PROF={name:n.trim().slice(0,24)||'S248 Player',tag:t.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase(),style:PROF.style};
+  try{localStorage.setItem(PK,JSON.stringify({...PROF,server:'248'}))}catch(e){}
+  $('profLbl').textContent=profLbl();toast('Profile updated');
+};
+
+/* Inventory schema matching exact resource names in Growth Planner's My Plan! */
+const GROUPS=[
+  {title:'Cores & FC Lab',items:['Forticlad Cores','Advanced Cores','Hyperalloy']},
+  {title:'Heroes & VIP',items:['Hero Shards','Diamonds','VIP Points']},
+  {title:'Satellites & Equipment',items:['Data Disks','Planet Coins','Gears','Magnets','Bolts','Potential Coils']},
+  {title:'Collection, Tomes & Armor',items:['Common coins','Rare coins','Precious coins','Legendary coins','Seal of Wisdom','Seal of Knowledge','Lightning Card','Blue Battery','Green Battery']},
+  {title:'Base Resources',items:['Food','Wood','Steel','Gasoline','Gold Card']}
+];
+const ALL_KEYS=GROUPS.flatMap(g=>g.items);
+
+const LS='loj-s248-bag-v1';
+let ST={inv:{},snaps:[]};
+try{
+  const r=JSON.parse(localStorage.getItem(LS)||'null');
+  if(r&&typeof r==='object')ST={inv:r.inv&&typeof r.inv==='object'?r.inv:{},snaps:Array.isArray(r.snaps)?r.snaps:[]};
+}catch(e){}
+const save=()=>localStorage.setItem(LS,JSON.stringify(ST));
+
+/* Tabs */
+const TABS=['scan','gaps','history'];
+function showTab(t){
+  if(!TABS.includes(t))t='scan';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  TABS.forEach(id=>$(id).hidden=id!==t);
+  if(t==='gaps')renderGaps();
+  if(t==='history')renderHistory();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+window.addEventListener('hashchange',()=>showTab(location.hash.replace(/^#/,'')));
+
+/* Render inventory inputs */
+function renderGroups(){
+  $('bsGroups').innerHTML=GROUPS.map(g=>`<div style="margin-bottom:16px">
+    <h3>${esc(g.title)}</h3>
+    <div class="grid">${g.items.map(k=>{
+      const id='bi_'+k.replace(/\W+/g,'_');
+      return `<div><label for="${id}">${esc(k)}</label><input id="${id}" data-key="${esc(k)}" type="text" inputmode="decimal" placeholder="0" value="${ST.inv[k]?esc(ST.inv[k]):''}"></div>`;
+    }).join('')}</div>
+  </div>`).join('');
+  $('bsGroups').querySelectorAll('input[data-key]').forEach(inp=>inp.oninput=()=>{
+    ST.inv[inp.dataset.key]=parseAmt(inp.value);
+    save();
+  });
+}
+renderGroups();
+$('bsClearBtn').onclick=()=>{if(!confirm('Clear all bag values?'))return;ST.inv={};save();renderGroups();toast('Bag cleared')};
+
+/* Dropzone & optional OCR */
+let curFile=null,curUrl=null;
+const dz=$('bsDrop'),fi=$('bsFile');
+dz.onclick=()=>fi.click();
+['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('drag')}));
+['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('drag')}));
+dz.addEventListener('drop',e=>{if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])});
+fi.onchange=()=>{if(fi.files[0])loadFile(fi.files[0]);fi.value=''};
+function loadFile(f){
+  if(!f.type.startsWith('image/')){toast('Choose an image file.');return}
+  curFile=f;
+  if(curUrl)URL.revokeObjectURL(curUrl);
+  curUrl=URL.createObjectURL(f);
+  $('bsPreview').src=curUrl;$('bsPreview').hidden=false;
+  $('bsOcrBtn').disabled=false;
+  toast('Screenshot loaded — enter values or try OCR Scan');
+}
+$('bsOcrBtn').onclick=async()=>{
+  if(!curFile)return;
+  $('bsOcrBox').hidden=false;
+  $('bsOcrStatus').textContent='Loading OCR engine (requires internet)…';
+  try{
+    if(!window.Tesseract){
+      await new Promise((res,rej)=>{
+        const s=document.createElement('script');
+        s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload=res;s.onerror=()=>rej(new Error('Offline or CDN blocked'));
+        document.head.appendChild(s);
+      });
+    }
+    $('bsOcrStatus').textContent='Scanning screenshot…';
+    const res=await window.Tesseract.recognize(curFile,'eng');
+    $('bsOcrText').value=res.data.text||'';
+    $('bsOcrStatus').textContent='Done! Review text then click Auto-fill.';
+  }catch(e){
+    $('bsOcrStatus').textContent='OCR unavailable offline — enter values manually above.';
+  }
+};
+$('bsAutoFillBtn').onclick=()=>{
+  const txt=$('bsOcrText').value;let hits=0;
+  ALL_KEYS.forEach(k=>{
+    const pat=new RegExp(k.replace(/\s+/g,'\\s+')+'[^0-9]{0,12}([0-9][0-9.,]*\\s*[kmbKMB]?)','i');
+    const m=txt.match(pat);
+    if(m){ST.inv[k]=parseAmt(m[1]);hits++}
+  });
+  save();renderGroups();
+  toast(hits?`Auto-filled ${hits} item${hits>1?'s':''}!`:'No exact labels matched.');
+};
+
+/* Save Snapshot */
+function saveSnapshot(){
+  const nonZero={};ALL_KEYS.forEach(k=>{if(ST.inv[k]>0)nonZero[k]=ST.inv[k]});
+  if(!Object.keys(nonZero).length){toast('Enter at least one bag value first.');return}
+  ST.snaps.unshift({id:uid(),date:new Date().toISOString().slice(0,16).replace('T',' '),inv:nonZero});
+  save();toast('Bag snapshot saved!');renderHistory();
+}
+$('bsSaveSnapBtn').onclick=saveSnapshot;$('bsSaveSnapBtn2').onclick=saveSnapshot;
+
+/* Gap check vs Growth Planner My Plan */
+function renderGaps(){
+  let plan=[];
+  try{const p=JSON.parse(localStorage.getItem('loj-plan')||'[]');if(Array.isArray(p))plan=p}catch(e){}
+  const need={};plan.forEach(p=>(p.items||[]).forEach(it=>need[it[0]]=(need[it[0]]||0)+it[1]));
+  const keys=Object.keys(need);
+  if(!keys.length){
+    $('bsGapsOut').innerHTML='<div class="empty">Your Growth Planner <strong>My Plan</strong> is empty. Open any calculator, tap <strong>Add to my plan</strong>, then come back here!</div>';
+    return;
+  }
+  $('bsGapsOut').innerHTML=`<div class="scroll"><table><tr><th>Resource</th><th>Needed (Plan)</th><th>In Bag</th><th>Still Needed</th><th>Progress</th></tr>`+
+    keys.map(k=>{
+      const n=need[k],have=ST.inv[k]||0,gap=Math.max(0,n-have),pct=n>0?Math.min(100,have/n*100):100;
+      const bCls=pct>=100?'':(pct>=50?'low':'bad');
+      return `<tr><td><strong>${esc(k)}</strong></td><td>${n>=1e6?fmtC(n):fmtN(n)}</td><td>${have>=1e6?fmtC(have):fmtN(have)}</td><td class="${gap?'bad-txt':'ok-txt'}">${gap?(gap>=1e6?fmtC(gap):fmtN(gap)):'Covered ✓'}</td><td style="min-width:130px"><div class="bar ${bCls}"><div style="width:${pct.toFixed(1)}%"></div></div><span class="note">${pct.toFixed(0)}%</span></td></tr>`;
+    }).join('')+`</table></div>`;
+}
+
+/* Snapshots & Diff */
+function renderHistory(){
+  if(!ST.snaps.length){$('bsHistOut').innerHTML='<div class="empty">No saved snapshots yet.</div>';return}
+  $('bsHistOut').innerHTML=`<table><tr><th>Date</th><th>Items Tracked</th><th>Top Items</th><th>Actions</th></tr>`+
+    ST.snaps.map((s,idx)=>{
+      const ks=Object.keys(s.inv);
+      const preview=ks.slice(0,3).map(k=>`${k}: ${fmtC(s.inv[k])}`).join(' · ');
+      return `<tr><td><strong>${esc(s.date)}</strong></td><td>${ks.length}</td><td class="note" style="text-align:left">${esc(preview)}</td>
+        <td><div class="row" style="justify-content:flex-end">
+          ${idx<ST.snaps.length-1?`<button class="btn alt sm" type="button" data-diff="${idx}">Diff vs Prev</button>`:''}
+          <button class="btn danger sm" type="button" data-sdel="${esc(s.id)}">Del</button>
+        </div></td></tr>`;
+    }).join('')+`</table>`;
+  $('bsHistOut').querySelectorAll('[data-diff]').forEach(btn=>btn.onclick=()=>{
+    const i=+btn.dataset.diff,cur=ST.snaps[i],prev=ST.snaps[i+1];if(!cur||!prev)return;
+    const keys=[...new Set([...Object.keys(cur.inv),...Object.keys(prev.inv)])];
+    $('bsDiffTitle').textContent=`Diff: ${prev.date} → ${cur.date}`;
+    $('bsDiffOut').innerHTML=`<table><tr><th>Resource</th><th>Before</th><th>After</th><th>Change</th></tr>`+
+      keys.map(k=>{
+        const a=prev.inv[k]||0,b=cur.inv[k]||0,d=b-a;
+        return `<tr><td><strong>${esc(k)}</strong></td><td>${fmtC(a)}</td><td>${fmtC(b)}</td><td class="${d>0?'ok-txt':(d<0?'bad-txt':'')}">${d>0?'+':''}${fmtC(d)}</td></tr>`;
+      }).join('')+`</table>`;
+    $('bsDiffCard').hidden=false;
+  });
+  $('bsHistOut').querySelectorAll('[data-sdel]').forEach(btn=>btn.onclick=()=>{
+    ST.snaps=ST.snaps.filter(x=>x.id!==btn.dataset.sdel);save();renderHistory();
+  });
+}
+
+/* Export / Import JSON */
+$('bsExportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(ST,null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='loj-s248-bag.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  toast('Bag exported');
+};
+$('bsImportInp').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(j.inv)ST.inv={...ST.inv,...j.inv};
+    if(Array.isArray(j.snaps))ST.snaps=[...j.snaps,...ST.snaps];
+    save();renderGroups();toast('Bag imported');
+  }catch(err){toast('Invalid JSON file')}
+  e.target.value='';
+};
+
+showTab(location.hash.replace(/^#/,'')||'scan');
+</script>
+</body>
+</html>

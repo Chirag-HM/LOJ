@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Event Points &amp; My Scores · Server 248</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--panel:#10131a;--panel2:#151923;--ink:#f2eee6;--muted:#8f98ab;
+  --line:#232a3a;--gold:#f3c46b;--gold2:#e0a444;--cyan:#38d9e8;--ok:#51cf66;--bad:#ff6b6b;--acc:#ff7a29;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 14% 0%,rgba(243,196,107,.08) 0,transparent 38%),radial-gradient(circle at 86% 10%,rgba(81,207,102,.05) 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+.s248-bar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.s248-bar-in{max-width:1320px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.s248-brand{font:900 1.45rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.s248-brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.s248-gn{display:flex;gap:12px;overflow-x:auto;margin-left:auto;align-items:center;scrollbar-width:none}
+.s248-gn::-webkit-scrollbar{display:none}
+.s248-gn a{text-decoration:none;font:600 .7rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.s248-gn a:hover{color:var(--gold)}
+.s248-gn a.cur{color:var(--gold);border-bottom-color:var(--gold)}
+.prof-btn{background:#182032;color:var(--ink);border:1px solid var(--line);font:700 .7rem "JetBrains Mono",monospace;padding:5px 10px;border-radius:6px;cursor:pointer}
+.prof-btn:hover{border-color:var(--gold);color:var(--gold)}
+header.ep-head,main,footer{max-width:1320px;margin:0 auto;padding:0 18px}
+header.ep-head{padding-top:24px;padding-bottom:10px}
+.kicker{font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:4px}
+h1{font:900 clamp(2.5rem,6.5vw,4.3rem)/.92 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 8px;letter-spacing:.015em;text-transform:uppercase;color:#f6f0e4}
+h1 em{font-style:normal;background:linear-gradient(180deg,#fce7a2 0%,#e0a444 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ttab{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 16px;font:700 .76rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .14s}
+.ttab:hover{color:var(--ink);border-color:rgba(243,196,107,.5)}
+.ttab.active{background:var(--gold);color:#090b10;border-color:var(--gold)}
+section[hidden]{display:none}
+/* Big 3 selector cards */
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+@media (max-width:700px){.big3{grid-template-columns:1fr}}
+.b3{background:linear-gradient(160deg,#141822,#0c0f15);border:1px solid #262e3f;border-radius:12px;padding:18px 14px;cursor:pointer;color:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .14s;font:inherit}
+.b3:hover{border-color:rgba(243,196,107,.55);transform:translateY(-2px)}
+.b3.active{border-color:var(--gold);background:linear-gradient(165deg,#211b11,#0e1015);box-shadow:0 0 0 1px rgba(243,196,107,.28),0 12px 26px rgba(0,0,0,.42)}
+.b3 .b3-ico{font-size:1.85rem;line-height:1}
+.b3 strong{font:900 1.65rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.035em;text-transform:uppercase;color:#f6f0e4}
+.b3.active strong{color:var(--gold)}
+.b3 span.b3-sub{font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.b3 span.b3-sub.live{color:var(--ok)}
+/* Panels */
+.board{background:#0c0f15;border:1px solid #242b3b;border-radius:14px;padding:16px;margin-bottom:20px}
+.notice{border:1px solid rgba(255,107,107,.35);background:rgba(255,107,107,.06);border-radius:9px;padding:9px 13px;font-size:.82rem;color:#e6c7c7;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.notice.info{border-color:rgba(243,196,107,.35);background:rgba(243,196,107,.06);color:#e6d9b8}
+.tot-bar{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 14px;border-radius:10px;background:#11151e;border:1px solid #252c3d;margin-bottom:14px}
+.tot-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tot-main span.lbl{font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tot-main strong{font:800 2.2rem/1 "JetBrains Mono",monospace;color:var(--gold);font-variant-numeric:tabular-nums}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pill{background:#151a25;border:1px solid #283042;color:var(--muted);border-radius:7px;padding:6px 11px;font:700 .68rem "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.pill:hover{color:var(--ink);border-color:rgba(243,196,107,.5)}
+.pill.gold{background:var(--gold);color:#090b10;border-color:var(--gold)}
+.pill.active{background:rgba(243,196,107,.16);color:var(--gold);border-color:var(--gold)}
+/* Stock item grid */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px}
+.scard{background:linear-gradient(165deg,#121620,#0b0d12);border:1px solid #242b3b;border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;transition:border-color .12s}
+.scard.has-val{border-color:rgba(243,196,107,.6);background:linear-gradient(165deg,#1c1912,#0c0e13)}
+.scard-ico{width:40px;height:40px;border-radius:8px;overflow:hidden;background:#11151e;border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.scard-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.scard-name{font:700 .7rem/1.15 "IBM Plex Sans",sans-serif;color:#efe9dc;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+.scard input.qty{width:100%;text-align:center;background:#080a0f;border:1px solid #2c3547;border-radius:6px;padding:5px 6px;color:var(--ink);font:700 .8rem "JetBrains Mono",monospace}
+.scard input.qty:focus{outline:none;border-color:var(--gold)}
+.scard .rate{font:600 .6rem/1.2 "JetBrains Mono",monospace;color:var(--muted)}
+.scard .rate-in{width:76px;text-align:center;background:#0a0d12;border:1px solid #353f55;border-radius:4px;padding:2px 4px;color:var(--cyan);font:700 .64rem "JetBrains Mono",monospace}
+.scard .pts-sub{font:700 .68rem "JetBrains Mono",monospace;color:var(--gold)}
+.scard .bag-tag{font:600 .56rem "JetBrains Mono",monospace;text-transform:uppercase;color:var(--ok);letter-spacing:.04em}
+/* My Scores hero entry panel */
+.sc-top{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin-bottom:14px}
+@media (max-width:860px){.sc-top{grid-template-columns:1fr}}
+.sc-entry{background:linear-gradient(160deg,#181510,#0c0f15);border:1px solid rgba(243,196,107,.45);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sc-entry-lbl{display:flex;justify-content:space-between;align-items:center;font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
+.sc-input-row{display:flex;gap:10px;align-items:stretch}
+.sc-input-row input#scVal{flex:1;min-width:0;background:#07090d;border:1px solid #343d50;border-radius:9px;padding:14px 16px;color:#f6f0e4;font:800 clamp(1.5rem,3.6vw,2.3rem)/1 "JetBrains Mono",monospace;letter-spacing:.03em}
+.sc-input-row input#scVal:focus{outline:none;border-color:var(--gold)}
+.sc-save{background:linear-gradient(180deg,#fce7a2,#d69b3d);color:#090b10;border:0;border-radius:9px;padding:0 24px;font:900 1.25rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.sc-save:hover{filter:brightness(1.07)}
+.sc-meta-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font:600 .68rem "JetBrains Mono",monospace;color:var(--muted)}
+.sc-meta-row input[type=date]{background:#0b0e14;border:1px solid #2b3346;border-radius:6px;padding:5px 8px;color:var(--ink);font:600 .72rem "JetBrains Mono",monospace}
+/* 4 KPI cards */
+.sc-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#0f131b;border:1px solid #242b3b;border-radius:11px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
+.kpi span{font:600 .64rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.kpi strong{font:800 1.9rem/1.15 "JetBrains Mono",monospace;color:#f6f0e4;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.best strong{color:var(--gold)}
+/* 14-day bar chart */
+.chart-box{background:#0b0e14;border:1px solid #222938;border-radius:12px;padding:16px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.chart-head span{font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.min-wrap{display:inline-flex;align-items:center;gap:7px;font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.min-wrap input{width:110px;background:#080a0f;border:1px solid #2c3547;border-radius:6px;padding:5px 8px;color:var(--gold);font:700 .74rem "JetBrains Mono",monospace;text-align:right}
+.bars{position:relative;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;height:185px;align-items:end;padding:14px 4px 24px;border-bottom:1px solid #242b3b}
+.min-line{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,122,41,.8);pointer-events:none;z-index:2}
+.min-line span{position:absolute;right:4px;top:-15px;font:700 .58rem "JetBrains Mono",monospace;color:#ff9b42;background:#0b0e14;padding:0 4px}
+.bcol{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:pointer;background:transparent;border:0;padding:0;color:inherit;font:inherit}
+.bfill{width:100%;max-width:44px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#f3c46b,#b87d28);min-height:3px;transition:height .25s ease,filter .12s}
+.bfill.ok{background:linear-gradient(180deg,#69db7c,#2f9e44)}
+.bfill.empty{background:#1b202c;height:3px}
+.bcol:hover .bfill{filter:brightness(1.2)}
+.bval{font:700 .56rem "JetBrains Mono",monospace;color:#d6d0c4;margin-bottom:3px;white-space:nowrap}
+.blbl{position:absolute;bottom:-22px;font:600 .56rem "JetBrains Mono",monospace;color:var(--muted);white-space:nowrap}
+.empty-msg{text-align:center;color:var(--muted);padding:26px 12px;font:600 .78rem "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+/* History table */
+.htbl{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:14px;font-variant-numeric:tabular-nums}
+.htbl th,.htbl td{padding:8px 10px;border-bottom:1px solid #1d2331;text-align:left}
+.htbl th{font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.htbl td.num,.htbl th.num{text-align:right}
+.del-x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.1rem}.del-x:hover{color:var(--bad)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#19202e;border:1px solid var(--gold);color:var(--gold);padding:8px 16px;border-radius:8px;font:700 .75rem "JetBrains Mono",monospace;z-index:120;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+footer{padding:10px 18px 34px;color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="s248-bar">
+  <div class="s248-bar-in">
+    <a class="s248-brand" href="./index.html#hub">S248<small>COMMAND<br>SERVER 248</small></a>
+    <nav class="s248-gn" aria-label="Main navigation">
+      <a href="./index.html#hub">TODAY</a>
+      <a href="./Lands%20of%20Jail%20Heroes.html">HEROES</a>
+      <a href="./Lands%20of%20Jail%20Hero%20Teams.html">TEAMS</a>
+      <a href="./Lands%20of%20Jail%20Growth%20Planner.html">TOOLS</a>
+      <a class="cur" href="./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html">POINTS</a>
+      <a href="./Lands%20of%20Jail%20Guide.html#events">GUIDES</a>
+      <a href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed">REPORTS</a>
+      <a href="./Lands%20of%20Jail%20War%20Room.html">WAR ROOM</a>
+      <a href="./Lands%20of%20Jail%20Server%20Hub.html">SERVER 248</a>
+      <a href="./Lands%20of%20Jail%20Bag%20Scanner.html">BAG SCAN</a>
+    </nav>
+    <button class="prof-btn" id="profBtn" type="button">@<span id="profLbl">S248 Player</span></button>
+  </div>
+</div>
+
+<header class="ep-head">
+  <div class="kicker">Server 248 · Planning &amp; Performance</div>
+  <h1>EVENT <em>POINTS</em> &amp; MY SCORES.</h1>
+  <div class="top-tabs" role="tablist">
+    <button class="ttab active" type="button" data-tab="points">Event Points</button>
+    <button class="ttab" type="button" data-tab="scores">My Scores</button>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== EVENT POINTS ==================== -->
+  <section id="secPoints">
+    <div class="big3" id="evCards"></div>
+
+    <div class="board">
+      <div class="notice info">
+        <span>ⓘ</span>
+        <span>Point values per item vary slightly across event rotations &amp; patches. Defaults below are editable estimates — click <strong>Edit Rates</strong> to match your in-game scoring chart. Stock syncs directly with <a href="./Lands%20of%20Jail%20Bag%20Scanner.html" style="color:var(--gold)">Bag Scanner</a> (<code>loj-s248-bag-v1</code>).</span>
+      </div>
+
+      <div class="tot-bar">
+        <div class="tot-main">
+          <span class="lbl">Your stock in <span id="evTotLbl">Alliance Duel</span></span>
+          <strong id="evGrandTot">0</strong>
+          <span class="lbl">est. points</span>
+        </div>
+        <div class="btn-row">
+          <button class="pill" type="button" id="btnSyncBag">↻ Sync From Bag</button>
+          <button class="pill" type="button" id="btnEditRates">Edit Rates</button>
+          <button class="pill" type="button" id="btnToggleZero">Show Active Only</button>
+          <button class="pill" type="button" id="btnClearStock">Clear</button>
+        </div>
+      </div>
+
+      <div id="stockGrid" class="sgrid"></div>
+      <p style="margin:12px 0 0;color:var(--muted);font-size:.76rem;font-family:'JetBrains Mono',monospace">SPEED-UPS: type minutes (e.g. <code>120</code>), hours (<code>2h</code>), or days (<code>3d</code>). Universal speed-ups score whenever spent on building, research, or training. Other inputs accept <code>K</code> / <code>M</code> / <code>B</code>.</p>
+    </div>
+  </section>
+
+  <!-- ==================== MY SCORES ==================== -->
+  <section id="secScores" hidden>
+    <div class="big3" id="scCards"></div>
+
+    <div class="board">
+      <div class="sc-top">
+        <div class="sc-entry">
+          <div class="sc-entry-lbl">
+            <span id="scEntryTitle">TODAY · TRIAL CAGE</span>
+            <span id="scEntryHint">Type 1.2M or 1200000</span>
+          </div>
+          <div class="sc-input-row">
+            <input id="scVal" type="text" inputmode="decimal" placeholder="POINTS">
+            <button class="sc-save" id="scSaveBtn" type="button">Save</button>
+          </div>
+          <div class="sc-meta-row">
+            <span>Tap any chart bar below to edit that day's score.</span>
+            <label style="display:inline-flex;align-items:center;gap:6px">DAY <input id="scDate" type="date"></label>
+          </div>
+        </div>
+
+        <div class="sc-kpis">
+          <div class="kpi best"><span>Best</span><strong id="kBest">—</strong></div>
+          <div class="kpi"><span>Last</span><strong id="kLast">—</strong></div>
+          <div class="kpi"><span>Days Logged</span><strong id="kDays">0</strong></div>
+          <div class="kpi"><span>Average</span><strong id="kAvg">—</strong></div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-head">
+          <span>Last 14 entries · tap a bar to edit</span>
+          <label class="min-wrap">Alliance Min
+            <input id="scMin" type="text" inputmode="decimal" placeholder="0">
+          </label>
+        </div>
+        <div id="scChart"></div>
+      </div>
+
+      <div id="scHistWrap"></div>
+
+      <div class="btn-row" style="margin-top:14px">
+        <button class="pill" type="button" id="scExport">Export Backup JSON</button>
+        <label class="pill" style="cursor:pointer">Import JSON<input id="scImport" type="file" accept=".json" hidden></label>
+        <button class="pill" type="button" id="scClearMode">Clear This Mode</button>
+      </div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:.72rem;font-family:'JetBrains Mono',monospace">Scores live locally in this browser (<code>loj-s248-scores-v1</code>). Use Export Backup JSON before clearing browser data.</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<footer>Server 248 Command Suite · Unofficial fan utility · Event Points &amp; My Scores stay 100% local in your browser.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const toast=msg=>{const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1800)};
+const fmtN=n=>Math.round(n||0).toLocaleString('en-US');
+const fmtC=n=>{const a=Math.abs(n||0),t=(x,d)=>String(+x.toFixed(d));return a>=1e9?t(n/1e9,2)+'B':a>=1e6?t(n/1e6,2)+'M':a>=1e3?t(n/1e3,1)+'K':String(Math.round(n||0))};
+const parseAmt=s=>{const m=String(s??'').trim().replace(/,/g,'').match(/^(\d*\.?\d+)\s*([kmb])?$/i);return m?parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1):0};
+const parseMins=s=>{
+  const str=String(s??'').trim().replace(/,/g,'').toLowerCase();
+  const m=str.match(/^(\d*\.?\d+)\s*(d|h|m)?$/);
+  if(!m)return 0;
+  const v=parseFloat(m[1]);
+  return m[2]==='d'?v*1440:m[2]==='h'?v*60:v;
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* Shared Profile */
+const PK='loj-s248-profile';
+(function(){
+  const load=()=>{try{const p=JSON.parse(localStorage.getItem(PK)||'null');if(p&&p.name)return{name:String(p.name).trim().slice(0,24)||'S248 Player',tag:String(p.tag||'').trim().slice(0,6),style:p.style||'F2P'}}catch(e){}return{name:'S248 Player',tag:'',style:'F2P'}};
+  const sync=()=>{const p=load();$('profLbl').textContent=p.tag?`[${p.tag}] ${p.name}`:p.name};
+  $('profBtn').onclick=()=>{
+    const p=load(),n=prompt('In-game name (shared across Server 248 hub):',p.name==='S248 Player'?'':p.name);if(n===null)return;
+    const t=prompt('Alliance tag (optional):',p.tag||'');if(t===null)return;
+    try{localStorage.setItem(PK,JSON.stringify({name:n.trim().slice(0,24)||'S248 Player',tag:t.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase(),style:p.style,server:'248'}))}catch(e){}
+    sync();toast('Profile updated');
+  };
+  sync();
+})();
+
+/* Tabs */
+function showTab(t){
+  const tab=t==='scores'?'scores':'points';
+  document.querySelectorAll('.ttab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  $('secPoints').hidden=tab!=='points';
+  $('secScores').hidden=tab!=='scores';
+}
+document.querySelectorAll('.ttab').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab;showTab(b.dataset.tab)});
+window.addEventListener('hashchange',()=>showTab(location.hash.replace(/^#/,'')));
+
+/* ==================== EVENT POINTS ==================== */
+const BAG_KEY='loj-s248-bag-v1';
+const EP_KEY='loj-s248-evpts-v1';
+const CAL_KEY='loj-s248-official-cal-v1';
+
+const EVENTS=[
+  {id:'svs',name:'SvS Prep',icon:'⚔️',match:'SvS',fallback:'Every 4 weeks'},
+  {id:'duel',name:'Alliance Duel',icon:'🛡️',match:'Alliance Duel',fallback:'Rotation'},
+  {id:'prestige',name:'Prestige',icon:'👑',match:'Prestige Warden',fallback:'Weekly'}
+];
+
+/* Stock items mapped cleanly to Bag Scanner keys + original generated icons where available */
+const EP_ITEMS=[
+  {id:'fc',name:'Forticlad Core',bag:'Forticlad Cores',img:'./assets/icons/core-normal.jpg',rates:{svs:1500,duel:1500,prestige:1500}},
+  {id:'afc',name:'Advanced Core',bag:'Advanced Cores',img:'./assets/icons/core-adv.jpg',rates:{svs:30000,duel:30000,prestige:30000}},
+  {id:'hyp',name:'Hyperalloy',bag:'Hyperalloy',img:'./assets/icons/fc-lab.jpg',rates:{svs:900,duel:900,prestige:900}},
+  {id:'spd_b',name:'Building Speed-up',unit:'min',icon:'🏗️',rates:{svs:40,duel:40,prestige:40}},
+  {id:'spd_r',name:'Research Speed-up',unit:'min',icon:'🔬',rates:{svs:40,duel:40,prestige:40}},
+  {id:'spd_t',name:'Training Speed-up',unit:'min',icon:'🪖',rates:{svs:40,duel:40,prestige:40}},
+  {id:'spd_u',name:'Universal Speed-up',unit:'min',icon:'⚡',rates:{svs:40,duel:40,prestige:40}},
+  {id:'sh_r',name:'Rare Hero Shard',icon:'🔹',rates:{svs:500,duel:500,prestige:500}},
+  {id:'sh_e',name:'Epic Hero Shard',icon:'🟣',rates:{svs:2000,duel:2000,prestige:2000}},
+  {id:'sh_l',name:'Legendary Hero Shard',bag:'Hero Shards',img:'./assets/icons/hero-star.jpg',rates:{svs:4500,duel:4500,prestige:4500}},
+  {id:'gears',name:'Gears',bag:'Gears',img:'./assets/icons/equipment.jpg',rates:{svs:2250,duel:2250,prestige:2250}},
+  {id:'mags',name:'Magnets',bag:'Magnets',icon:'🧲',rates:{svs:1125,duel:1125,prestige:1125}},
+  {id:'coils',name:'Potential Coils',bag:'Potential Coils',img:'./assets/icons/hero-equip.jpg',rates:{svs:12000,duel:12000,prestige:12000}},
+  {id:'disks',name:'Data Disks',bag:'Data Disks',img:'./assets/icons/satellite.jpg',rates:{svs:100,duel:100,prestige:100}},
+  {id:'pcoins',name:'Planet Coins',bag:'Planet Coins',icon:'🪐',rates:{svs:4500,duel:4500,prestige:4500}},
+  {id:'wisdom',name:'Seal of Wisdom',bag:'Seal of Wisdom',img:'./assets/icons/tome.jpg',rates:{svs:100,duel:100,prestige:100}},
+  {id:'know',name:'Seal of Knowledge',bag:'Seal of Knowledge',icon:'📜',rates:{svs:100,duel:100,prestige:100}},
+  {id:'lcoins',name:'Legendary Coins',bag:'Legendary coins',img:'./assets/icons/collection.jpg',rates:{svs:500,duel:500,prestige:500}},
+  {id:'lcard',name:'Lightning Card',bag:'Lightning Card',img:'./assets/icons/armor.jpg',rates:{svs:50,duel:50,prestige:50}}
+];
+
+let epState={ev:'duel',qty:{},rates:{},editRates:false,onlyActive:false};
+try{
+  const s=JSON.parse(localStorage.getItem(EP_KEY)||'null');
+  if(s&&typeof s==='object')epState={...epState,...s,qty:s.qty||{},rates:s.rates||{}};
+}catch(e){}
+const saveEp=()=>{try{localStorage.setItem(EP_KEY,JSON.stringify(epState))}catch(e){}};
+const getRate=(it,ev)=>{
+  const k=ev+':'+it.id;
+  return epState.rates[k]!==undefined?Number(epState.rates[k]):it.rates[ev];
+};
+const loadBag=()=>{try{const b=JSON.parse(localStorage.getItem(BAG_KEY)||'null');return (b&&b.inv&&typeof b.inv==='object')?b.inv:{}}catch(e){return{}}};
+
+function syncFromBag(silent){
+  const inv=loadBag();
+  let n=0;
+  EP_ITEMS.forEach(it=>{
+    if(it.bag&&inv[it.bag]!==undefined&&inv[it.bag]!==null&&inv[it.bag]!==''){
+      const v=parseAmt(inv[it.bag]);
+      epState.qty[it.id]=v;
+      if(v>0)n++;
+    }
+  });
+  saveEp();renderEp();
+  if(!silent)toast(n?`Synced ${n} stocked item(s) from Bag Scanner`:'Bag Scanner empty — enter numbers manually');
+}
+// Auto-populate once if user has never typed stock here yet
+if(!Object.keys(epState.qty).length)syncFromBag(true);
+
+function calStatus(ev){
+  let cal={startDate:'2026-12-17',events:[{name:'Prestige Warden',start:4,span:3},{name:'Alliance Duel',start:0,span:4}]};
+  try{const r=JSON.parse(localStorage.getItem(CAL_KEY)||'null');if(r&&r.startDate&&Array.isArray(r.events))cal=r}catch(e){}
+  const base=new Date(cal.startDate+'T00:00:00Z');
+  const now=new Date(),todayUtc=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
+  const todayIdx=Math.floor((todayUtc-base.getTime())/86400000);
+  const hits=cal.events.filter(e=>String(e.name||'').toLowerCase().includes(ev.match.toLowerCase()));
+  for(const e of hits){
+    const s=+e.start||0,end=s+(+e.span||1)-1;
+    if(todayIdx>=s&&todayIdx<=end)return{text:`DAY ${todayIdx-s+1} · NOW`,live:true};
+    if(s>todayIdx)return{text:`IN ${s-todayIdx} DAY${s-todayIdx===1?'':'S'}`,live:false};
+  }
+  return{text:ev.fallback,live:false};
+}
+
+function renderEvCards(){
+  $('evCards').innerHTML=EVENTS.map(ev=>{
+    const st=calStatus(ev);
+    return `<button class="b3 ${epState.ev===ev.id?'active':''}" type="button" data-ev="${ev.id}">
+      <span class="b3-ico">${ev.icon}</span>
+      <strong>${ev.name}</strong>
+      <span class="b3-sub ${st.live?'live':''}">${st.text}</span>
+    </button>`;
+  }).join('');
+  $('evCards').querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{epState.ev=b.dataset.ev;saveEp();renderEp()});
+}
+
+function renderEp(){
+  renderEvCards();
+  const evObj=EVENTS.find(e=>e.id===epState.ev)||EVENTS[1];
+  $('evTotLbl').textContent=evObj.name;
+  $('btnEditRates').classList.toggle('active',epState.editRates);
+  $('btnToggleZero').classList.toggle('active',epState.onlyActive);
+  let total=0;
+  const bag=loadBag();
+  const items=EP_ITEMS.filter(it=>!epState.onlyActive||(epState.qty[it.id]||0)>0);
+  $('stockGrid').innerHTML=items.length?items.map(it=>{
+    const q=Number(epState.qty[it.id])||0;
+    const rate=getRate(it,epState.ev);
+    const pts=q*rate;
+    total+=pts;
+    const ico=it.img?`<img src="${it.img}" alt="">`:`<span>${it.icon||'📦'}</span>`;
+    const fromBag=it.bag&&bag[it.bag]>0;
+    return `<div class="scard ${q>0?'has-val':''}">
+      <span class="scard-ico">${ico}</span>
+      <span class="scard-name">${it.name}</span>
+      <input class="qty" type="text" inputmode="decimal" data-qid="${it.id}" value="${q?q:''}" placeholder="0" aria-label="${it.name}">
+      ${epState.editRates
+        ? `<div class="rate"><input class="rate-in" type="number" min="0" step="1" data-rid="${it.id}" value="${rate}"> pts${it.unit?'/m':''}</div>`
+        : `<span class="rate">${fmtN(rate)} pts${it.unit?'/min':''}</span>`}
+      ${q>0?`<span class="pts-sub">+${fmtC(pts)} pts</span>`:`<span class="pts-sub" style="color:transparent">—</span>`}
+      ${fromBag?'<span class="bag-tag">Bag Linked</span>':''}
+    </div>`;
+  }).join(''):`<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted)">No stocked items yet. Turn off <strong>Show Active Only</strong> or sync from Bag Scanner.</div>`;
+
+  $('evGrandTot').textContent=fmtC(total);
+  $('evGrandTot').title=fmtN(total)+' points';
+
+  $('stockGrid').querySelectorAll('[data-qid]').forEach(inp=>{
+    inp.onchange=()=>{
+      const id=inp.dataset.qid,it=EP_ITEMS.find(x=>x.id===id);
+      const val=it&&it.unit==='min'?parseMins(inp.value):parseAmt(inp.value);
+      epState.qty[id]=Math.max(0,val);
+      // Mirror back to Bag Scanner if mapped
+      if(it&&it.bag){
+        try{
+          const b=JSON.parse(localStorage.getItem(BAG_KEY)||'null')||{inv:{},snaps:[]};
+          if(!b.inv)b.inv={};b.inv[it.bag]=epState.qty[id];
+          localStorage.setItem(BAG_KEY,JSON.stringify(b));
+        }catch(e){}
+      }
+      saveEp();renderEp();
+    };
+  });
+  $('stockGrid').querySelectorAll('[data-rid]').forEach(inp=>{
+    inp.onchange=()=>{
+      epState.rates[epState.ev+':'+inp.dataset.rid]=Math.max(0,parseFloat(inp.value)||0);
+      saveEp();renderEp();
+    };
+  });
+}
+
+$('btnSyncBag').onclick=()=>syncFromBag(false);
+$('btnEditRates').onclick=()=>{epState.editRates=!epState.editRates;saveEp();renderEp()};
+$('btnToggleZero').onclick=()=>{epState.onlyActive=!epState.onlyActive;saveEp();renderEp()};
+$('btnClearStock').onclick=()=>{if(!confirm('Clear all quantities in Event Points? (Does not erase Bag Scanner)'))return;epState.qty={};saveEp();renderEp();toast('Cleared')};
+
+/* ==================== MY SCORES ==================== */
+const SC_KEY='loj-s248-scores-v1';
+const SC_MODES=[
+  {id:'svs',name:'SvS',icon:'⚔️'},
+  {id:'gorilla',name:'Gorilla',icon:'🦍'},
+  {id:'cage',name:'Trial Cage',icon:'🏆'}
+];
+let scState={mode:'cage',data:{svs:[],gorilla:[],cage:[]},mins:{svs:0,gorilla:0,cage:0}};
+try{
+  const s=JSON.parse(localStorage.getItem(SC_KEY)||'null');
+  if(s&&s.data)scState={mode:s.mode||'cage',data:{svs:s.data.svs||[],gorilla:s.data.gorilla||[],cage:s.data.cage||[]},mins:s.mins||{svs:0,gorilla:0,cage:0}};
+}catch(e){}
+const saveSc=()=>{try{localStorage.setItem(SC_KEY,JSON.stringify(scState))}catch(e){}};
+$('scDate').value=todayIso();
+
+function renderScores(){
+  $('scCards').innerHTML=SC_MODES.map(m=>{
+    const arr=scState.data[m.id]||[];
+    const best=arr.length?Math.max(...arr.map(x=>x.pts)):0;
+    return `<button class="b3 ${scState.mode===m.id?'active':''}" type="button" data-sm="${m.id}">
+      <span class="b3-ico">${m.icon}</span>
+      <strong>${m.name}</strong>
+      <span class="b3-sub">${arr.length?`BEST ${fmtC(best)}`:'NO SCORES YET'}</span>
+    </button>`;
+  }).join('');
+  $('scCards').querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{scState.mode=b.dataset.sm;saveSc();renderScores()});
+
+  const mObj=SC_MODES.find(m=>m.id===scState.mode)||SC_MODES[2];
+  $('scEntryTitle').textContent=`${$('scDate').value===todayIso()?'TODAY':'ENTRY'} · ${mObj.name.toUpperCase()}`;
+  const minVal=Number(scState.mins[scState.mode])||0;
+  if(document.activeElement!==$('scMin'))$('scMin').value=minVal?fmtN(minVal):'';
+
+  const arr=[...(scState.data[scState.mode]||[])].sort((a,b)=>a.date.localeCompare(b.date));
+  const best=arr.length?Math.max(...arr.map(x=>x.pts)):0;
+  const last=arr.length?arr[arr.length-1].pts:0;
+  const avg=arr.length?arr.reduce((a,x)=>a+x.pts,0)/arr.length:0;
+
+  $('kBest').textContent=arr.length?fmtC(best):'—';
+  $('kLast').textContent=arr.length?fmtC(last):'—';
+  $('kDays').textContent=String(arr.length);
+  $('kAvg').textContent=arr.length?fmtC(avg):'—';
+
+  if(!arr.length){
+    $('scChart').innerHTML='<div class="empty-msg">Save your first score above ↑</div>';
+    $('scHistWrap').innerHTML='';
+    return;
+  }
+
+  const last14=arr.slice(-14);
+  const pad=Math.max(0,14-last14.length);
+  const maxY=Math.max(minVal*1.15,...last14.map(x=>x.pts),1);
+  const minLineHtml=minVal>0?`<div class="min-line" style="bottom:${Math.min(96,24+((minVal/maxY)*146))}px"><span>MIN ${fmtC(minVal)}</span></div>`:'';
+
+  const cols=last14.map(x=>{
+    const hPct=Math.max(3,Math.round((x.pts/maxY)*100));
+    const ok=minVal>0&&x.pts>=minVal;
+    const shortD=x.date.slice(5).replace('-','/');
+    return `<button class="bcol" type="button" data-ed="${esc(x.date)}" data-pv="${x.pts}" title="${x.date}: ${fmtN(x.pts)} pts (tap to edit)">
+      <span class="bval">${fmtC(x.pts)}</span>
+      <span class="bfill ${ok?'ok':''}" style="height:${hPct}%"></span>
+      <span class="blbl">${shortD}</span>
+    </button>`;
+  }).join('')+Array.from({length:pad},()=>`<div class="bcol" style="cursor:default"><span class="bfill empty"></span></div>`).join('');
+
+  $('scChart').innerHTML=`<div class="bars">${minLineHtml}${cols}</div>`;
+  $('scChart').querySelectorAll('[data-ed]').forEach(btn=>btn.onclick=()=>{
+    $('scDate').value=btn.dataset.ed;
+    $('scVal').value=btn.dataset.pv;
+    $('scVal').focus();
+    toast(`Editing ${btn.dataset.ed} — click Save to update`);
+  });
+
+  const rows=[...arr].reverse().slice(0,20).map(x=>`<tr>
+    <td>${esc(x.date)}</td>
+    <td class="num"><strong>${fmtN(x.pts)}</strong> <span style="color:var(--muted);font-size:.75rem">(${fmtC(x.pts)})</span></td>
+    <td class="num">${minVal>0?(x.pts>=minVal?'<span style="color:var(--ok)">✓ Met</span>':'<span style="color:var(--gold)">Below</span>'):'—'}</td>
+    <td class="num"><button class="del-x" type="button" data-del="${esc(x.date)}" title="Delete">×</button></td>
+  </tr>`).join('');
+  $('scHistWrap').innerHTML=`<table class="htbl"><thead><tr><th>Date</th><th class="num">Points</th><th class="num">vs Min</th><th class="num"></th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('scHistWrap').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    scState.data[scState.mode]=(scState.data[scState.mode]||[]).filter(x=>x.date!==b.dataset.del);
+    saveSc();renderScores();toast('Entry deleted');
+  });
+}
+
+$('scSaveBtn').onclick=()=>{
+  const pts=parseAmt($('scVal').value);
+  const date=$('scDate').value||todayIso();
+  if(!pts||pts<=0){toast('Enter a valid score (e.g. 1.2M)');return}
+  const arr=scState.data[scState.mode]||(scState.data[scState.mode]=[]);
+  const idx=arr.findIndex(x=>x.date===date);
+  if(idx>=0)arr[idx].pts=pts;else arr.push({date,pts});
+  $('scVal').value='';
+  saveSc();renderScores();toast(`Saved ${fmtC(pts)} for ${date}`);
+};
+$('scVal').onkeydown=e=>{if(e.key==='Enter')$('scSaveBtn').click()};
+$('scDate').onchange=renderScores;
+$('scMin').oninput=()=>{scState.mins[scState.mode]=parseAmt($('scMin').value);saveSc();renderScores()};
+$('scExport').onclick=()=>{
+  const blob=new Blob([JSON.stringify(scState,null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='loj-s248-scores.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+$('scImport').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const p=JSON.parse(r.result);
+      if(p&&p.data){scState={mode:p.mode||'cage',data:{svs:p.data.svs||[],gorilla:p.data.gorilla||[],cage:p.data.cage||[]},mins:p.mins||{svs:0,gorilla:0,cage:0}};saveSc();renderScores();toast('Scores restored!')}
+      else toast('Invalid backup file');
+    }catch(err){toast('Could not read JSON file')}
+  };
+  r.readAsText(f);
+};
+$('scClearMode').onclick=()=>{
+  if(!confirm('Clear all saved scores for this mode?'))return;
+  scState.data[scState.mode]=[];saveSc();renderScores();toast('Cleared');
+};
+
+renderEp();
+renderScores();
+showTab(location.hash.replace(/^#/,''));
+</script>
+</body>
+</html>

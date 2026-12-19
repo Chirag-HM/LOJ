@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lands of Jail Reports · Feed &amp; Analyzer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--panel:#11141d;--panel2:#181d2a;--ink:#f2eee6;--muted:#939cb0;--line:#232a3b;
+  --acc:#ff7a29;--acc-ink:#0b0e14;--gold:#f3c46b;--acc2:#38d9e8;--ok:#51cf66;--warn:#ffd43b;--bad:#ff6b6b;
+  --ok-bg:#132a1b;--warn-bg:#2d250f;--bad-bg:#31161c;--info-bg:#112636;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark
+}
+.s248-bar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.s248-bar-in{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.s248-brand{font:900 1.45rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.s248-brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.s248-gn{display:flex;gap:14px;overflow-x:auto;margin-left:auto;align-items:center;border:0;margin-bottom:0;padding:0;scrollbar-width:none}
+.s248-gn::-webkit-scrollbar{display:none}
+.s248-gn a{text-decoration:none;font:600 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.s248-gn a:hover{color:var(--gold)}
+.s248-gn a.cur{color:var(--gold);border-bottom-color:var(--gold)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(243,196,107,.08) 0,transparent 38%),radial-gradient(circle at 88% 12%,rgba(255,77,166,.06) 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+header,main,footer{max-width:1120px;margin:0 auto;padding:0 16px}
+header{padding-top:26px}
+h1{font:900 clamp(2.9rem,7.5vw,4.8rem)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 8px;letter-spacing:.01em;text-transform:uppercase;background:linear-gradient(180deg,#fce7a2 0%,#e0a444 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:800 1.45rem/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+h3{font:700 1.1rem/1.2 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+.sub{color:var(--muted);margin:0 0 16px;max-width:68ch}
+.top-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.top-links a{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:20px}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 .8rem "IBM Plex Sans",sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section[hidden],div[hidden]{display:none !important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:6px;padding:12px 14px}
+.kpi.blue{border-left-color:var(--acc2)}
+.kpi.ok{border-left-color:var(--ok)}
+.kpi.bad{border-left-color:var(--bad)}
+.kpi .lbl{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .val{font:800 1.85rem/1.1 "Big Shoulders Display",sans-serif;margin-top:3px;font-variant-numeric:tabular-nums;color:#f3ecdf}
+.kpi .hint{font-size:.8rem;color:var(--muted);margin-top:2px}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px;font-weight:500}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:8px 10px}
+textarea{min-height:92px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.85rem}
+select{appearance:auto}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:5px;font:600 .9rem "IBM Plex Sans",sans-serif;padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:.82rem}
+.btn.danger{background:none;color:var(--bad);border:1px solid var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.note{font-size:.84rem;color:var(--muted)}
+.ok-txt{color:var(--ok)}.bad-txt{color:var(--bad)}.warn-txt{color:var(--warn)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.badge.win,.badge.pass{background:var(--ok-bg);color:var(--ok)}
+.badge.loss,.badge.zero{background:var(--bad-bg);color:var(--bad)}
+.badge.low{background:var(--warn-bg);color:var(--warn)}
+.badge.info{background:var(--info-bg);color:var(--acc2)}
+.badge.cat{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.dropzone{border:2px dashed var(--line);border-radius:8px;padding:20px 16px;text-align:center;background:var(--panel2);cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover,.dropzone.drag{border-color:var(--acc);background:var(--info-bg)}
+.dropzone input[type=file]{display:none}
+.dropzone strong{display:block;font-size:1rem;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th.l,td.l{text-align:left}
+tr.hl td{background:var(--panel2)}
+.thumb{width:76px;height:54px;object-fit:cover;border-radius:4px;border:1px solid var(--line);cursor:pointer;background:var(--panel2)}
+.preview-box{border:1px solid var(--line);border-radius:6px;background:var(--panel2);min-height:170px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
+.preview-box img{max-width:100%;max-height:280px;object-fit:contain;border-radius:4px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.tile{text-align:left;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:6px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.tile strong{display:block;font:700 1.1rem "Archivo Narrow","Arial Narrow",sans-serif}
+.tile span{color:var(--muted);font-size:.84rem}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.gcard .gimg{height:160px;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.gcard .gimg img{width:100%;height:100%;object-fit:cover}
+.gcard .gbody{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.gcard .gtitle{font-weight:600;font-size:.92rem;word-break:break-word}
+.gcard .gmeta{font-size:.78rem;color:var(--muted)}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:12px}
+.cmp-slot{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px}
+.cmp-slot img{width:100%;max-height:360px;object-fit:contain;border-radius:4px;background:var(--bg)}
+.chart-wrap{width:100%;overflow-x:auto;padding:6px 0}
+.chart-wrap svg{display:block;max-width:100%;height:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-inner{background:var(--panel);border-radius:8px;max-width:min(1100px,96vw);max-height:92vh;overflow:auto;padding:16px;position:relative;color:var(--ink)}
+.modal-inner img{max-width:100%;max-height:74vh;display:block;margin:0 auto;border-radius:4px}
+.bar-row{display:grid;grid-template-columns:minmax(110px,170px) 1fr auto;gap:10px;align-items:center;margin:6px 0;font-size:.86rem}
+.bar-track{height:14px;background:var(--panel2);border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.bar-fill{height:100%;background:var(--acc);border-radius:3px}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:6px;font-size:.88rem;font-weight:500;z-index:120;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.empty{padding:24px 12px;text-align:center;color:var(--muted)}
+footer{padding-top:8px;padding-bottom:32px;color:var(--muted);font-size:.8rem}
+
+/* Top-level Reports Hub switcher & Analyzer sub-nav */
+.mode-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.mode-btn{
+  border:2px solid var(--line);background:var(--panel);color:var(--ink);
+  font:700 .98rem "Archivo Narrow","Arial Narrow",sans-serif;letter-spacing:.02em;
+  padding:9px 18px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+}
+.mode-btn[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.mode-btn .sub-pill{font:600 .7rem "IBM Plex Sans",sans-serif;padding:2px 6px;border-radius:999px;background:rgba(0,0,0,.14)}
+nav.subnav{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow:visible}
+nav.subnav button{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 .8rem "IBM Plex Sans",sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;margin:0;white-space:nowrap}
+nav.subnav button[aria-selected="true"]{background:var(--gold);color:#090b10;border-color:var(--gold);font-weight:700}
+.analyzer-banner{font-size:.82rem;color:var(--muted);margin:-4px 0 8px}
+
+/* TikTok-style vertical Report Feed */
+.feed-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:1;min-width:200px;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.feed-stage{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:14px}
+.feed-scroller{
+  width:100%;max-width:460px;height:clamp(540px,calc(100vh - 200px),780px);
+  overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;
+  border-radius:16px;background:#0a0b12;border:1px solid var(--line);
+  box-shadow:0 12px 32px rgba(0,0,0,.22);scrollbar-width:none;
+}
+.feed-scroller::-webkit-scrollbar{display:none}
+.tk-card{
+  position:relative;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;
+  overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+  color:#fff;background:linear-gradient(155deg,#181d2c 0%,#0f1220 55%,#24122b 100%);
+}
+.tk-card.win-bg{background:linear-gradient(160deg,#112621 0%,#0b1318 55%,#13283d 100%)}
+.tk-card.loss-bg{background:linear-gradient(160deg,#30131e 0%,#120c18 55%,#25142d 100%)}
+.tk-card.ev-bg{background:linear-gradient(160deg,#14203b 0%,#0d1122 55%,#1d1740 100%)}
+.tk-media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:0}
+.tk-media img.tk-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(22px) brightness(.45);transform:scale(1.1)}
+.tk-media img.tk-fg{position:relative;max-width:100%;max-height:100%;object-fit:contain;z-index:1;cursor:zoom-in}
+.tk-poster{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 72px 170px 22px;text-align:center;z-index:0;gap:10px;
+}
+.tk-poster .tk-big{font:700 clamp(2.3rem,9vw,3.4rem)/1 "Archivo Narrow","Arial Narrow",sans-serif;letter-spacing:.02em;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+.tk-poster .tk-big.ok{color:#69db7c}.tk-poster .tk-big.bad{color:#ff8787}.tk-poster .tk-big.info{color:#74c0fc}
+.tk-poster .tk-grid{display:grid;grid-template-columns:repeat(2,minmax(95px,135px));gap:10px;margin-top:8px}
+.tk-poster .tk-stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);border-radius:10px;padding:10px 8px}
+.tk-poster .tk-stat b{display:block;font:700 1.25rem/1.1 "Archivo Narrow","Arial Narrow",sans-serif}
+.tk-poster .tk-stat span{font-size:.72rem;color:rgba(255,255,255,.72);text-transform:uppercase;letter-spacing:.04em}
+.tk-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,transparent 22%,transparent 48%,rgba(0,0,0,.86) 100%);pointer-events:none;z-index:1}
+.tk-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:3}
+.tk-author{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.tk-avatar{width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font:700 .95rem "Archivo Narrow",sans-serif;border:2px solid rgba(255,255,255,.75);flex:0 0 auto}
+.tk-tags-top{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.tk-pill{padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.28);color:#fff;white-space:nowrap}
+.tk-pill.win{background:rgba(43,138,62,.85);border-color:#69db7c}
+.tk-pill.loss{background:rgba(201,42,42,.85);border-color:#ff8787}
+.tk-pill.sample{background:rgba(255,193,7,.22);border-color:#ffd43b;color:#ffd43b}
+.tk-bottom{position:relative;z-index:3;padding:16px 76px 18px 16px;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+.tk-title{font:700 1.25rem/1.2 "Archivo Narrow","Arial Narrow",sans-serif;margin:0 0 4px}
+.tk-cap{font-size:.9rem;color:rgba(255,255,255,.92);margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tk-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tk-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 7px;font-size:.75rem;font-weight:600}
+.tk-rail{position:absolute;right:10px;bottom:18px;display:flex;flex-direction:column;gap:12px;align-items:center;z-index:4}
+.tk-act{background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.74rem;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8);padding:2px}
+.tk-act .ico{width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.46);border:1px solid rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;font-size:1.18rem;transition:transform .14s,background .14s,border-color .14s}
+.tk-act:hover .ico{transform:scale(1.08);background:rgba(0,0,0,.7)}
+.tk-act.liked .ico{background:rgba(255,62,102,.28);border-color:#ff4d79;color:#ff4d79;animation:pop .24s ease}
+.tk-act.saved .ico{background:rgba(255,212,59,.25);border-color:#ffd43b;color:#ffd43b}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.26)}100%{transform:scale(1)}}
+.feed-nav-col{display:flex;flex-direction:column;gap:8px;position:sticky;top:24px;margin-top:auto;margin-bottom:auto}
+.feed-nav-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.feed-nav-btn:hover{border-color:var(--acc);color:var(--acc)}
+@media (max-width:600px){.feed-nav-col{display:none}.feed-scroller{height:calc(100vh - 185px);min-height:480px;border-radius:12px}}
+
+/* Comments drawer */
+.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:105;display:flex;justify-content:flex-end;align-items:stretch}
+.drawer{width:min(420px,100vw);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+.drawer-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.drawer-body{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.cmt{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.cmt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin-bottom:3px}
+.cmt-head strong{color:var(--ink);font-size:.84rem}
+.cmt-text{font-size:.9rem;margin:0;white-space:pre-wrap;word-break:break-word}
+.drawer-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.drawer-bg.left-side{justify-content:flex-start}
+.drawer-bg.left-side .drawer{border-left:0;border-right:1px solid var(--line)}
+.tk-card{touch-action:pan-y;transition:transform .22s ease;cursor:grab}
+.tk-card.swiping{transition:none;cursor:grabbing}
+.tk-author-btn{background:none;border:0;color:#fff;padding:0;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;font:inherit}
+.tk-author-btn:hover .tk-avatar{border-color:var(--acc)}
+.tk-swipe-ind{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:6;pointer-events:none;
+  padding:8px 14px;border-radius:999px;font:700 .86rem "Archivo Narrow",sans-serif;letter-spacing:.03em;
+  background:rgba(0,0,0,.76);border:2px solid #fff;color:#fff;opacity:0;transition:opacity .1s;
+  box-shadow:0 4px 18px rgba(0,0,0,.45);
+}
+.tk-swipe-ind.ind-prof{left:16px;border-color:#74c0fc;color:#74c0fc}
+.tk-swipe-ind.ind-ana{right:16px;border-color:#69db7c;color:#69db7c}
+.prof-hero{display:flex;align-items:center;gap:12px;padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.prof-ava-lg{width:54px;height:54px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font:700 1.6rem "Archivo Narrow",sans-serif;flex:0 0 auto}
+.prof-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pstat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 8px;text-align:center}
+.pstat b{display:block;font:700 1.2rem/1.1 "Archivo Narrow",sans-serif}
+.pstat span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mini-post{display:flex;gap:10px;align-items:center;padding:9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.mini-post:hover{border-color:var(--acc)}
+.trade-bar{height:16px;border-radius:999px;overflow:hidden;display:flex;background:var(--panel2);border:1px solid var(--line);margin:8px 0 4px}
+.trade-kill{background:var(--ok);height:100%}
+.trade-loss{background:var(--bad);height:100%}
+.ana-kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.ana-kv:last-child{border-bottom:0}
+.swipe-hint{display:flex;justify-content:space-between;max-width:460px;margin:8px auto 0;font-size:.78rem;color:var(--muted);padding:0 6px}
+.swipe-hint button{background:none;border:0;color:var(--muted);cursor:pointer;font:600 .78rem "IBM Plex Sans",sans-serif;padding:2px 4px}
+.swipe-hint button:hover{color:var(--acc)}
+/* 4-Column Graveyard Grid View (matches sc_018) */
+.gv-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:10px 12px;background:#0e121a;border:1px solid #242b3b;border-radius:10px}
+.gv-search{flex:1;min-width:190px;max-width:440px;background:#07090d;border:1px solid #2c3547;border-radius:7px;padding:7px 11px;color:var(--ink);font:inherit;font-size:.86rem}
+.gv-search:focus{outline:none;border-color:var(--gold,#f3c46b)}
+.gv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+@media (max-width:1050px){.gv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:740px){.gv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.gv-grid{grid-template-columns:1fr}}
+.gv-tile{position:relative;aspect-ratio:4/4.3;border-radius:11px;overflow:hidden;border:1px solid #283042;background:linear-gradient(155deg,#151b28,#0b0d12);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:0;color:inherit;font:inherit;transition:transform .14s,border-color .14s,box-shadow .14s}
+.gv-tile:hover{transform:translateY(-3px);border-color:#f3c46b;box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.gv-tile img.gv-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.gv-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;gap:4px}
+.gv-poster.win{background:radial-gradient(circle at 50% 35%,rgba(81,207,102,.2),#0d1214 75%)}
+.gv-poster.loss{background:radial-gradient(circle at 50% 35%,rgba(255,107,107,.22),#140d10 75%)}
+.gv-poster strong.gp-big{font:900 1.65rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;color:#f3c46b}
+.gv-poster.win strong.gp-big{color:#51cf66}.gv-poster.loss strong.gp-big{color:#ff6b6b}
+.gv-poster small{font:600 .7rem "JetBrains Mono",monospace;color:#c9d0dc}
+.gv-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,transparent 35%,rgba(0,0,0,.86) 100%);pointer-events:none}
+.gv-top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 9px;gap:6px}
+.gv-bot{position:relative;z-index:2;padding:9px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.gv-bot strong{display:block;font:800 1rem/1.05 "Big Shoulders Display",sans-serif;letter-spacing:.025em;color:#f6f0e4;text-transform:uppercase}
+.gv-bot small{display:block;font:600 .66rem "JetBrains Mono",monospace;color:#b8c0cf}
+.gv-rx{display:flex;align-items:center;gap:6px;font:700 .68rem "JetBrains Mono",monospace;color:#f3c46b;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="s248-bar">
+  <div class="s248-bar-in">
+    <a class="s248-brand" href="./index.html#hub">S248<small>COMMAND<br>SERVER 248</small></a>
+    <nav class="s248-gn" aria-label="Main navigation">
+      <a href="./index.html#hub">TODAY</a>
+      <a href="./Lands%20of%20Jail%20Heroes.html">HEROES</a>
+      <a href="./Lands%20of%20Jail%20Hero%20Teams.html">TEAMS</a>
+      <a href="./Lands%20of%20Jail%20Growth%20Planner.html">TOOLS</a>
+      <a href="./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html">POINTS</a>
+      <a href="./Lands%20of%20Jail%20Guide.html#events">GUIDES</a>
+      <a class="cur" href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed">REPORTS</a>
+      <a href="./Lands%20of%20Jail%20War%20Room.html">WAR ROOM</a>
+      <a href="./Lands%20of%20Jail%20Server%20Hub.html">SERVER 248</a>
+      <a href="./Lands%20of%20Jail%20Bag%20Scanner.html">BAG SCAN</a>
+    </nav>
+    <span class="note" id="storageBadge" style="font:600 .66rem 'JetBrains Mono',monospace"></span>
+  </div>
+</div>
+<header>
+  <h1>REPORTS.</h1>
+  <div class="mode-bar" role="tablist" aria-label="Reports sections">
+    <button class="mode-btn" type="button" id="modeFeedBtn" aria-selected="true">📱 Report Feed</button>
+    <button class="mode-btn" type="button" id="modeAnalyzerBtn" aria-selected="false">📊 Report Analyzer</button>
+  </div>
+  <nav class="subnav" role="tablist" id="tabs" hidden>
+    <button role="tab" data-t="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-t="battle" aria-selected="false">Battle Reports</button>
+    <button role="tab" data-t="alliance" aria-selected="false">Alliance Events</button>
+    <button role="tab" data-t="power" aria-selected="false">Power Tracker</button>
+    <button role="tab" data-t="vault" aria-selected="false">Screenshot Vault</button>
+  </nav>
+</header>
+
+<main>
+  <!-- REPORT FEED (TIKTOK-STYLE) -->
+  <section id="feed">
+    <div class="feed-toolbar">
+      <div class="chip-row" id="feedChips">
+        <button class="chip active" type="button" data-fcat="all">For You</button>
+        <button class="chip" type="button" data-fcat="Battle">Battle</button>
+        <button class="chip" type="button" data-fcat="Rally">Rally</button>
+        <button class="chip" type="button" data-fcat="Defense">Defense</button>
+        <button class="chip" type="button" data-fcat="Scout">Scout</button>
+        <button class="chip" type="button" data-fcat="Alliance">Alliance</button>
+        <button class="chip" type="button" data-fcat="saved">🔖 Saved</button>
+      </div>
+      <div class="row">
+        <button class="btn alt sm" id="feedProfileBtn" type="button" title="Set your display name for posts and comments">@<span id="profileNameLbl">S248 Player</span></button>
+        <button class="btn sm" id="feedPostOpenBtn" type="button">+ Post Report</button>
+      </div>
+    </div>
+
+    <div class="gv-bar">
+      <input class="gv-search" id="feedSearch" type="text" placeholder="Search player, title, or tag…">
+      <div class="row" style="gap:6px">
+        <button class="chip active" type="button" data-fsort="new">Newest</button>
+        <button class="chip" type="button" data-fsort="top">🔥 Top</button>
+        <span style="width:1px;height:20px;background:#262e3f;margin:0 2px"></span>
+        <button class="chip active" type="button" data-fview="feed">📱 Feed</button>
+        <button class="chip" type="button" data-fview="grid">🧱 Grid</button>
+      </div>
+    </div>
+
+    <div class="feed-stage" id="feedStage">
+      <div class="feed-scroller" id="feedScroller" tabindex="0" aria-label="Scrollable report feed"></div>
+      <div class="feed-nav-col" aria-label="Feed navigation">
+        <button class="feed-nav-btn" id="feedPrevBtn" type="button" title="Previous report (↑ / K)" aria-label="Previous report">▲</button>
+        <span class="note" id="feedCounter" style="text-align:center;font-weight:600">0/0</span>
+        <button class="feed-nav-btn" id="feedNextBtn" type="button" title="Next report (↓ / J)" aria-label="Next report">▼</button>
+      </div>
+    </div>
+    <div class="gv-grid" id="graveGrid" hidden aria-label="Battle reports grid"></div>
+    <div class="swipe-hint" aria-label="Swipe shortcuts">
+      <button type="button" id="hintProfBtn">→ Swipe right: @Profile</button>
+      <button type="button" id="hintAnaBtn">Swipe left: Analyze ←</button>
+    </div>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section id="overview" hidden>
+    <div class="kpis" id="ovKpis"></div>
+    <div class="tiles">
+      <button class="tile" type="button" data-go="battle"><strong>Battle &amp; Rally Reports</strong><span>Upload screenshots, log stats, calculate K/D &amp; compare side-by-side</span></button>
+      <button class="tile" type="button" data-go="alliance"><strong>Alliance Events</strong><span>Import CSV/TSV or pasted tables, rank members &amp; compare events</span></button>
+      <button class="tile" type="button" data-go="power"><strong>Power Tracker</strong><span>Track player power snapshots over time with growth charts &amp; deltas</span></button>
+      <button class="tile" type="button" data-go="vault"><strong>Screenshot Vault</strong><span>Drag-and-drop archive of any report image with tags &amp; comparison</span></button>
+    </div>
+    <div class="card">
+      <div class="row-between">
+        <h2>Recent activity</h2>
+        <div class="row">
+          <button class="btn alt sm" id="exportAllBtn" type="button">Export JSON backup</button>
+          <label class="btn alt sm" style="margin:0;cursor:pointer">Import backup<input id="importAllInput" type="file" accept=".json,application/json" hidden></label>
+          <button class="btn danger sm" id="clearAllBtn" type="button">Clear all data</button>
+        </div>
+      </div>
+      <div class="scroll" id="ovRecent" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- BATTLE REPORTS -->
+  <section id="battle" hidden>
+    <div class="card">
+      <div class="row-between">
+        <h2 id="btFormTitle">Add battle / rally / scout report</h2>
+        <button class="btn alt sm" id="btResetBtn" type="button">Reset form</button>
+      </div>
+      <div class="grid-2" style="margin-top:10px">
+        <div>
+          <div class="dropzone" id="btDrop">
+            <input id="btFile" type="file" accept="image/*">
+            <strong>Drop report screenshot here</strong>
+            <span class="note">or click to choose PNG / JPG / WebP (optional)</span>
+          </div>
+          <div class="preview-box" id="btPreview" style="margin-top:10px">
+            <span class="note">No screenshot attached yet</span>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn alt sm" id="btRemoveImgBtn" type="button" hidden>Remove screenshot</button>
+          </div>
+          <div style="margin-top:14px">
+            <label for="btRaw">Optional: paste raw report text to auto-fill numbers</label>
+            <textarea id="btRaw" placeholder="Example:&#10;Victory vs PlayerX&#10;Your Power: 42.5M | Enemy Power: 38.1M&#10;Your Losses: 12,400 | Enemy Losses: 28,900&#10;Your Injured: 8,200 | Enemy Injured: 15,000"></textarea>
+            <button class="btn alt sm" id="btParseBtn" type="button" style="margin-top:6px">Auto-fill from text</button>
+          </div>
+        </div>
+        <div>
+          <div class="grid">
+            <div><label for="btTitle">Title</label><input id="btTitle" type="text" placeholder="e.g. Fortress Rally #3"></div>
+            <div><label for="btDate">Date</label><input id="btDate" type="date"></div>
+            <div><label for="btType">Report type</label><select id="btType"><option>Battle</option><option>Rally</option><option>Defense</option><option>Scout</option><option>Other</option></select></div>
+            <div><label for="btOutcome">Outcome</label><select id="btOutcome"><option>Win</option><option>Loss</option><option>Scout / Info</option></select></div>
+            <div><label for="btOpponent">Opponent / Target</label><input id="btOpponent" type="text" placeholder="Player or alliance"></div>
+            <div><label for="btTag">Tag (optional)</label><input id="btTag" type="text" placeholder="e.g. SvS, Event"></div>
+            <div><label for="btMyPower">Your power</label><input id="btMyPower" type="text" inputmode="decimal" placeholder="e.g. 42.5M"></div>
+            <div><label for="btEnPower">Enemy power</label><input id="btEnPower" type="text" inputmode="decimal" placeholder="e.g. 38.1M"></div>
+            <div><label for="btMyTroops">Your troops</label><input id="btMyTroops" type="text" inputmode="decimal" placeholder="0"></div>
+            <div><label for="btEnTroops">Enemy troops</label><input id="btEnTroops" type="text" inputmode="decimal" placeholder="0"></div>
+            <div><label for="btMyLoss">Your losses (dead)</label><input id="btMyLoss" type="text" inputmode="decimal" placeholder="0"></div>
+            <div><label for="btEnLoss">Enemy losses (kills)</label><input id="btEnLoss" type="text" inputmode="decimal" placeholder="0"></div>
+            <div><label for="btMyInj">Your injured / lightly wounded</label><input id="btMyInj" type="text" inputmode="decimal" placeholder="0"></div>
+            <div><label for="btEnInj">Enemy injured / lightly wounded</label><input id="btEnInj" type="text" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div style="margin-top:10px">
+            <label for="btNotes">Notes</label>
+            <textarea id="btNotes" style="min-height:66px;font-family:inherit" placeholder="Hero lineup, buffs, formations, lessons learned…"></textarea>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="btSaveBtn" type="button">Save battle report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpis" id="btKpis"></div>
+
+    <div class="card" id="btCompareCard" hidden>
+      <div class="row-between">
+        <h2>Side-by-side comparison</h2>
+        <button class="btn alt sm" id="btClearCmpBtn" type="button">Close comparison</button>
+      </div>
+      <div class="cmp-grid" id="btCmpImages"></div>
+      <div class="scroll" id="btCmpTable" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <h2>Saved battle reports</h2>
+        <div class="row">
+          <select id="btFilterType" style="width:auto"><option value="all">All types</option><option>Battle</option><option>Rally</option><option>Defense</option><option>Scout</option><option>Other</option></select>
+          <select id="btFilterOut" style="width:auto"><option value="all">All outcomes</option><option>Win</option><option>Loss</option><option>Scout / Info</option></select>
+          <input id="btSearch" type="text" placeholder="Search title, opponent, tag…" style="width:190px">
+          <button class="btn alt sm" id="btCompareBtn" type="button" disabled>Compare selected (0/2)</button>
+          <button class="btn alt sm" id="btExportBtn" type="button">Export CSV</button>
+        </div>
+      </div>
+      <div class="scroll" id="btTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ALLIANCE EVENTS -->
+  <section id="alliance" hidden>
+    <div class="card">
+      <h2>Import alliance event / activity report</h2>
+      <p class="note" style="margin-top:0">Upload a <strong>CSV, TSV, TXT, or JSON</strong> file, or paste rows copied directly from Excel, Google Sheets, or Discord. Supported formats include comma, tab, semicolon, or pipe-separated tables.</p>
+      <div class="grid" style="margin-bottom:10px">
+        <div><label for="alName">Event name</label><input id="alName" type="text" placeholder="e.g. Alliance Mobilization Week 12"></div>
+        <div><label for="alDate">Event date</label><input id="alDate" type="date"></div>
+        <div><label for="alTarget">Min target score (optional)</label><input id="alTarget" type="text" inputmode="decimal" placeholder="e.g. 50K"></div>
+        <div><label for="alDelim">Delimiter</label><select id="alDelim"><option value="auto">Auto-detect</option><option value=",">Comma (,)</option><option value="&#9;">Tab</option><option value="|">Pipe (|)</option><option value=";">Semicolon (;)</option></select></div>
+      </div>
+      <div class="dropzone" id="alDrop">
+        <input id="alFile" type="file" accept=".csv,.tsv,.txt,.json,.log">
+        <strong>Drop CSV / TSV / TXT / JSON report here</strong>
+        <span class="note">or click to choose a file</span>
+      </div>
+      <div style="margin-top:10px">
+        <label for="alText">Or paste table rows</label>
+        <textarea id="alText" placeholder="Player, Score, Kills, Power, Rank&#10;WardenAlex, 125400, 42000, 48.2M, 1&#10;ShadowFox, 98200, 31500, 41.0M, 2&#10;IronGuard, 12000, 5000, 29.4M, 3"></textarea>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="alParseBtn" type="button">Parse &amp; preview</button>
+        <button class="btn alt sm" id="alSampleBtn" type="button">Load sample data</button>
+        <label style="display:flex;gap:6px;align-items:center;margin:0;margin-left:auto"><input id="alHasHeader" type="checkbox" checked style="width:auto"> First row is headers</label>
+      </div>
+      <div id="alMapWrap" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <h3>Confirm columns</h3>
+        <div class="grid">
+          <div><label for="alColName">Player / Name</label><select id="alColName"></select></div>
+          <div><label for="alColScore">Score / Contribution</label><select id="alColScore"></select></div>
+          <div><label for="alColKills">Kills / Damage (optional)</label><select id="alColKills"></select></div>
+          <div><label for="alColPower">Power (optional)</label><select id="alColPower"></select></div>
+          <div><label for="alColRank">Rank (optional)</label><select id="alColRank"></select></div>
+          <div><label for="alColNote">Notes / Status (optional)</label><select id="alColNote"></select></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="alSaveBtn" type="button">Save &amp; analyze event</button>
+          <button class="btn alt sm" id="alCancelMapBtn" type="button">Cancel</button>
+          <span class="note" id="alPreviewCount"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="alViewCard" hidden>
+      <div class="row-between" style="margin-bottom:10px">
+        <div>
+          <label for="alSelect" style="margin-bottom:2px">Viewing saved event</label>
+          <div class="row">
+            <select id="alSelect" style="width:auto;min-width:220px"></select>
+            <button class="btn alt sm" id="alExportBtn" type="button">Export CSV</button>
+            <button class="btn danger sm" id="alDeleteBtn" type="button">Delete event</button>
+          </div>
+        </div>
+        <div>
+          <label for="alSearch" style="margin-bottom:2px">Filter players</label>
+          <input id="alSearch" type="text" placeholder="Search player…" style="width:190px">
+        </div>
+      </div>
+      <div class="kpis" id="alKpis"></div>
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;background:var(--panel2)">
+          <h3>Top 10 contributors</h3>
+          <div id="alBars"></div>
+        </div>
+        <div class="card" style="margin-bottom:0;background:var(--panel2)">
+          <h3>Compare with another event</h3>
+          <div class="row" style="margin-bottom:8px">
+            <select id="alCompareSelect" style="flex:1"></select>
+            <button class="btn alt sm" id="alCompareBtn" type="button">Compare</button>
+          </div>
+          <div class="scroll" id="alCompareOut"><p class="note">Save at least 2 alliance events to compare member deltas (gained, dropped, joined, missed).</p></div>
+        </div>
+      </div>
+      <div class="scroll" id="alTableWrap" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- POWER TRACKER -->
+  <section id="power" hidden>
+    <div class="card">
+      <h2>Add power snapshot</h2>
+      <div class="grid">
+        <div><label for="pwDate">Date</label><input id="pwDate" type="date"></div>
+        <div><label for="pwPlayer">Player name</label><input id="pwPlayer" type="text" placeholder="Me" value="Me"></div>
+        <div><label for="pwTotal">Total power</label><input id="pwTotal" type="text" inputmode="decimal" placeholder="e.g. 52.4M"></div>
+        <div><label for="pwTroop">Troop power</label><input id="pwTroop" type="text" inputmode="decimal" placeholder="optional"></div>
+        <div><label for="pwHero">Hero power</label><input id="pwHero" type="text" inputmode="decimal" placeholder="optional"></div>
+        <div><label for="pwTech">Tech power</label><input id="pwTech" type="text" inputmode="decimal" placeholder="optional"></div>
+        <div><label for="pwBuild">Building power</label><input id="pwBuild" type="text" inputmode="decimal" placeholder="optional"></div>
+        <div><label for="pwKills">Total kills</label><input id="pwKills" type="text" inputmode="decimal" placeholder="optional"></div>
+      </div>
+      <div style="margin-top:10px"><label for="pwNotes">Notes (optional)</label><input id="pwNotes" type="text" placeholder="e.g. Post-SvS, unlocked T11, upgraded FC 6"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="pwSaveBtn" type="button">Save snapshot</button>
+        <button class="btn alt sm" id="pwToggleBulkBtn" type="button">Bulk import CSV / text</button>
+      </div>
+      <div id="pwBulkWrap" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+        <p class="note" style="margin-top:0">Paste CSV or TSV rows with columns: <code>Date, Player, Total Power, Troop Power, Hero Power, Tech Power, Building Power, Kills, Notes</code> (first row can be headers).</p>
+        <textarea id="pwBulkText" placeholder="Date, Player, Total Power, Troop Power, Kills, Notes&#10;2026-12-01, Me, 48.2M, 26.1M, 12.4M, Before event&#10;2026-12-10, Me, 51.8M, 28.0M, 14.1M, After FC upgrade&#10;2026-12-19, Me, 54.6M, 29.9M, 15.2M, Current"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" id="pwBulkImportBtn" type="button">Import rows</button>
+          <label class="btn alt sm" style="margin:0;cursor:pointer">Upload CSV<input id="pwBulkFile" type="file" accept=".csv,.tsv,.txt" hidden></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <h2>Power growth analysis</h2>
+        <div class="row">
+          <select id="pwFilterPlayer" style="width:auto;min-width:150px"></select>
+          <select id="pwChartMetric" style="width:auto">
+            <option value="total">Total Power</option>
+            <option value="troop">Troop Power</option>
+            <option value="hero">Hero Power</option>
+            <option value="tech">Tech Power</option>
+            <option value="build">Building Power</option>
+            <option value="kills">Kills</option>
+          </select>
+          <button class="btn alt sm" id="pwExportBtn" type="button">Export CSV</button>
+        </div>
+      </div>
+      <div class="kpis" id="pwKpis"></div>
+      <div class="chart-wrap" id="pwChart"></div>
+      <div class="scroll" id="pwTableWrap" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOT VAULT -->
+  <section id="vault" hidden>
+    <div class="card">
+      <h2>Upload report screenshots</h2>
+      <div class="grid" style="margin-bottom:10px">
+        <div><label for="vlCat">Default category</label><select id="vlCat"><option>Battle</option><option>Rally</option><option>Scout</option><option>Alliance Event</option><option>Power Snapshot</option><option>Other</option></select></div>
+        <div><label for="vlTag">Default tag (optional)</label><input id="vlTag" type="text" placeholder="e.g. SvS, Week 12"></div>
+        <div><label for="vlDate">Date</label><input id="vlDate" type="date"></div>
+      </div>
+      <div class="dropzone" id="vlDrop">
+        <input id="vlFile" type="file" accept="image/*" multiple>
+        <strong>Drop one or more screenshots here</strong>
+        <span class="note">or click to choose PNG / JPG / WebP files — stored locally in IndexedDB</span>
+      </div>
+    </div>
+
+    <div class="card" id="vlCmpCard" hidden>
+      <div class="row-between">
+        <h2>Side-by-side screenshot comparison</h2>
+        <button class="btn alt sm" id="vlClearCmpBtn" type="button">Close comparison</button>
+      </div>
+      <div class="cmp-grid" id="vlCmpGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:12px">
+        <h2>Saved screenshots</h2>
+        <div class="row">
+          <select id="vlFilterCat" style="width:auto"><option value="all">All categories</option><option>Battle</option><option>Rally</option><option>Scout</option><option>Alliance Event</option><option>Power Snapshot</option><option>Other</option></select>
+          <input id="vlSearch" type="text" placeholder="Search title, tag, notes…" style="width:190px">
+          <button class="btn alt sm" id="vlCmpBtn" type="button" disabled>Compare selected (0/2)</button>
+        </div>
+      </div>
+      <div id="vlGallery"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="imgModal" hidden>
+  <div class="modal-inner">
+    <div class="row-between" style="margin-bottom:10px">
+      <strong id="modalTitle">Screenshot</strong>
+      <div class="row">
+        <a class="btn alt sm" id="modalDownload" download="report.png">Download</a>
+        <button class="btn alt sm" id="modalClose" type="button">Close (Esc)</button>
+      </div>
+    </div>
+    <img id="modalImg" alt="Report screenshot preview">
+    <p class="note" id="modalCaption" style="margin:10px 0 0"></p>
+  </div>
+</div>
+
+<!-- Post Report modal for TikTok Feed -->
+<div class="modal" id="postModal" hidden>
+  <div class="modal-inner" style="width:min(540px,95vw)">
+    <div class="row-between" style="margin-bottom:10px">
+      <strong style="font:700 1.25rem 'Archivo Narrow',sans-serif">Post to Report Feed</strong>
+      <button class="btn alt sm" id="postModalClose" type="button">Close</button>
+    </div>
+    <div class="dropzone" id="fpDrop" style="padding:14px">
+      <input id="fpFile" type="file" accept="image/*">
+      <strong>Attach report screenshot (optional)</strong>
+      <span class="note">PNG / JPG / WebP — or leave blank for a stat poster card</span>
+    </div>
+    <div class="preview-box" id="fpPreview" style="min-height:110px;margin-top:8px" hidden></div>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="fpTitle">Title</label><input id="fpTitle" type="text" placeholder="e.g. Massive Defense Hold!"></div>
+      <div><label for="fpType">Category</label><select id="fpType"><option>Battle</option><option>Rally</option><option>Defense</option><option>Scout</option><option>Alliance</option><option>Other</option></select></div>
+      <div><label for="fpOutcome">Outcome</label><select id="fpOutcome"><option>Win</option><option>Loss</option><option>Info</option></select></div>
+      <div><label for="fpOpponent">Opponent / Event</label><input id="fpOpponent" type="text" placeholder="optional"></div>
+      <div><label for="fpKills">Enemy losses / Kills</label><input id="fpKills" type="text" inputmode="decimal" placeholder="e.g. 45K"></div>
+      <div><label for="fpLosses">Your losses</label><input id="fpLosses" type="text" inputmode="decimal" placeholder="e.g. 18K"></div>
+    </div>
+    <div style="margin-top:10px">
+      <label for="fpTag">Tags (comma-separated)</label>
+      <input id="fpTag" type="text" placeholder="e.g. S248, SvS, Rally">
+    </div>
+    <div style="margin-top:10px">
+      <label for="fpCaption">Caption</label>
+      <textarea id="fpCaption" style="min-height:72px;font-family:inherit" placeholder="Share what happened, troop setup, hero combo, or tips…"></textarea>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;color:var(--ink)"><input id="fpSyncBattle" type="checkbox" checked style="width:auto"> Also log this in <strong>Report Analyzer → Battle Reports</strong></label>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="fpSubmitBtn" type="button">Post to Feed</button>
+      <button class="btn alt sm" id="fpClearImgBtn" type="button" hidden>Remove image</button>
+    </div>
+  </div>
+</div>
+
+<!-- Comments Slide-Over Drawer -->
+<div class="drawer-bg" id="cmtDrawer" hidden>
+  <div class="drawer" role="dialog" aria-label="Comments">
+    <div class="drawer-head">
+      <div>
+        <strong id="cmtDrawerTitle">Comments</strong>
+        <div class="note" id="cmtDrawerSub"></div>
+      </div>
+      <button class="btn alt sm" id="cmtDrawerClose" type="button">Close</button>
+    </div>
+    <div class="drawer-body" id="cmtList"></div>
+    <div class="drawer-foot">
+      <div class="note">Commenting as <strong id="cmtAsName">@S248 Player</strong> · <button type="button" class="btn alt sm" id="cmtRenameBtn" style="padding:2px 7px;font-size:.74rem">Change</button></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="cmtInput" type="text" placeholder="Add a comment…" aria-label="Write a comment">
+        <button class="btn sm" id="cmtSendBtn" type="button">Post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- User Profile Drawer (Swipe Right) -->
+<div class="drawer-bg left-side" id="profDrawer" hidden>
+  <div class="drawer" role="dialog" aria-label="User Profile">
+    <div class="drawer-head">
+      <div>
+        <strong>Player Profile</strong>
+        <div class="note">Swipe right · Server 248</div>
+      </div>
+      <button class="btn alt sm" id="profDrawerClose" type="button">Close</button>
+    </div>
+    <div class="drawer-body" id="profDrawerBody"></div>
+  </div>
+</div>
+
+<!-- Quick Report Analysis Drawer (Swipe Left) -->
+<div class="drawer-bg" id="anaDrawer" hidden>
+  <div class="drawer" role="dialog" aria-label="Report Quick Analysis">
+    <div class="drawer-head">
+      <div>
+        <strong>Report Analysis</strong>
+        <div class="note">Swipe left · Quick breakdown</div>
+      </div>
+      <button class="btn alt sm" id="anaDrawerClose" type="button">Close</button>
+    </div>
+    <div class="drawer-body" id="anaDrawerBody"></div>
+    <div class="drawer-foot">
+      <button class="btn" id="anaFullBtn" type="button" style="justify-content:center">Open in Full Analyzer →</button>
+    </div>
+  </div>
+</div>
+
+<footer>Unofficial fan tool. Not affiliated with Singapore Just Game Technology Pte. Ltd. All uploaded reports and screenshots stay inside your browser.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parseAmt=s=>{
+  const m=String(s??'').trim().replace(/,/g,'').match(/^(-?\d*\.?\d+)\s*([kmb])?$/i);
+  if(!m)return 0;
+  return parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1);
+};
+const fmtN=n=>Math.round(n||0).toLocaleString('en-US');
+const fmtC=n=>{
+  const a=Math.abs(n||0),t=(x,d)=>String(+x.toFixed(d));
+  if(a>=1e9)return t(n/1e9,2)+'B';
+  if(a>=1e6)return t(n/1e6,2)+'M';
+  if(a>=1e3)return t(n/1e3,1)+'K';
+  return String(Math.round(n||0));
+};
+const fmtPct=n=>(n*100).toFixed(1)+'%';
+function toast(msg){
+  const el=document.createElement('div');
+  el.className='toast';el.textContent=msg;document.body.appendChild(el);
+  setTimeout(()=>el.remove(),2200);
+}
+function downloadFile(name,content,type='text/csv;charset=utf-8'){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function toCsv(headers,rows){
+  const cell=v=>{
+    const s=String(v??'');
+    return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  };
+  return [headers.map(cell).join(','),...rows.map(r=>r.map(cell).join(','))].join('\r\n');
+}
+
+/* IndexedDB image store */
+const IDB_NAME='loj-reports-media',IDB_STORE='images';
+let idbPromise=null;
+const imgCache=new Map();
+function openMediaDB(){
+  if(idbPromise)return idbPromise;
+  idbPromise=new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return}
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(IDB_STORE))req.result.createObjectStore(IDB_STORE)};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return idbPromise;
+}
+async function putImage(id,blob,name){
+  const db=await openMediaDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).put({blob,name:name||'report.png',ts:Date.now()},id);
+    tx.oncomplete=()=>{imgCache.delete(id);resolve(id)};
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function getImageUrl(id){
+  if(!id)return null;
+  if(imgCache.has(id))return imgCache.get(id);
+  try{
+    const db=await openMediaDB();
+    const rec=await new Promise((res,rej)=>{
+      const tx=db.transaction(IDB_STORE,'readonly');
+      const r=tx.objectStore(IDB_STORE).get(id);
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>rej(r.error);
+    });
+    if(!rec||!rec.blob)return null;
+    const url=URL.createObjectURL(rec.blob);
+    imgCache.set(id,{url,name:rec.name||'report.png'});
+    return imgCache.get(id);
+  }catch(e){return null}
+}
+async function deleteImage(id){
+  if(!id)return;
+  const cached=imgCache.get(id);
+  if(cached){URL.revokeObjectURL(cached.url);imgCache.delete(id)}
+  try{
+    const db=await openMediaDB();
+    await new Promise((res,rej)=>{
+      const tx=db.transaction(IDB_STORE,'readwrite');
+      tx.objectStore(IDB_STORE).delete(id);
+      tx.oncomplete=()=>res();
+      tx.onerror=()=>rej(tx.error);
+    });
+  }catch(e){}
+}
+async function clearAllImages(){
+  imgCache.forEach(v=>URL.revokeObjectURL(v.url));
+  imgCache.clear();
+  try{
+    const db=await openMediaDB();
+    await new Promise((res,rej)=>{
+      const tx=db.transaction(IDB_STORE,'readwrite');
+      tx.objectStore(IDB_STORE).clear();
+      tx.oncomplete=()=>res();
+      tx.onerror=()=>rej(tx.error);
+    });
+  }catch(e){}
+}
+async function hydrateImages(root){
+  const imgs=root.querySelectorAll('img[data-imgid]');
+  for(const img of imgs){
+    const id=img.getAttribute('data-imgid');
+    const info=await getImageUrl(id);
+    if(info){img.src=info.url;img.dataset.filename=info.name}
+    else img.alt='Image missing';
+  }
+}
+
+/* Shared Player Profile (synced with index.html & other pages) */
+const PROF_KEY='loj-s248-profile';
+function readSharedProfile(){
+  try{
+    const p=JSON.parse(localStorage.getItem(PROF_KEY)||'null');
+    if(p&&typeof p==='object'&&typeof p.name==='string'&&p.name.trim()){
+      const tag=typeof p.tag==='string'?p.tag.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase():'';
+      return {name:p.name.trim().slice(0,24),tag,style:p.style||'F2P',server:'248'};
+    }
+  }catch(e){}
+  return null;
+}
+function writeSharedProfile(name,tag='',style='F2P'){
+  const clean=String(name||'').trim().slice(0,24)||'S248 Player';
+  const cleanTag=String(tag||'').trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase();
+  try{localStorage.setItem(PROF_KEY,JSON.stringify({name:clean,tag:cleanTag,style,server:'248'}))}catch(e){}
+  return cleanTag?`[${cleanTag}] ${clean}`:clean;
+}
+
+/* Data store (localStorage) */
+const LS_KEY='loj-report-analyzer-v1';
+let DB={battles:[],events:[],power:[],vault:[],feed:[],social:{},profile:'S248 Player',seeded:false};
+const SAMPLE_POSTS=[
+  {
+    id:'sample-1',ts:1766000300000,date:'2026-12-18',author:'WardenAlex',type:'Rally',outcome:'Win',
+    title:'[Sample] Fortress Rally Hold vs Rivals',opponent:'RivalAlliance',
+    enLoss:142500,myLoss:51200,myPower:64200000,enPower:58900000,
+    tag:'S248, Fortress, T11',sample:true,
+    caption:'Clean 2.78x trade with T11 frontline and full 6-tome Lv 9 set. Timing reinforcement fillers 3s before impact saved huge losses!'
+  },
+  {
+    id:'sample-2',ts:1766000200000,date:'2026-12-17',author:'ShadowFox',type:'Defense',outcome:'Win',
+    title:'[Sample] Zeroed Incoming Solo Attack',opponent:'Raider99',
+    enLoss:68400,myLoss:19800,myPower:48100000,enPower:52400000,
+    tag:'S248, Defense, F2P',sample:true,
+    caption:'Proof that F2P focus pays off! Single maxed march + VIP 6 buffs held against a higher-power attacker.'
+  },
+  {
+    id:'sample-3',ts:1766000100000,date:'2026-12-16',author:'S248 Command',type:'Alliance',outcome:'Info',
+    title:'[Sample] Weekly Event Leaderboard Posted',opponent:'Alliance Mobilization',
+    enLoss:0,myLoss:0,myPower:0,enPower:0,
+    tag:'S248, Event, Rewards',sample:true,
+    caption:'Check the Report Analyzer → Alliance Events tab to import your weekly CSV and spot top contributors & target misses!'
+  }
+];
+function ensureSocial(id){
+  if(!DB.social[id])DB.social[id]={likes:0,liked:false,saved:false,comments:[]};
+  return DB.social[id];
+}
+function loadDB(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(raw){
+      const parsed=JSON.parse(raw);
+      DB={
+        battles:Array.isArray(parsed.battles)?parsed.battles:[],
+        events:Array.isArray(parsed.events)?parsed.events:[],
+        power:Array.isArray(parsed.power)?parsed.power:[],
+        vault:Array.isArray(parsed.vault)?parsed.vault:[],
+        feed:Array.isArray(parsed.feed)?parsed.feed:[],
+        social:parsed.social&&typeof parsed.social==='object'?parsed.social:{},
+        profile:typeof parsed.profile==='string'&&parsed.profile.trim()?parsed.profile.trim():'S248 Player',
+        seeded:!!parsed.seeded
+      };
+    }
+  }catch(e){console.warn('Could not load saved reports',e)}
+  const sp=readSharedProfile();
+  if(sp){
+    DB.profile=sp.tag?`[${sp.tag}] ${sp.name}`:sp.name;
+  }else if(DB.profile&&DB.profile!=='S248 Player'){
+    writeSharedProfile(DB.profile,'','F2P');
+  }
+  if(!DB.seeded&&!DB.feed.length&&!DB.battles.length){
+    DB.feed=SAMPLE_POSTS.map(p=>({...p}));
+    DB.social['sample-1']={likes:24,liked:false,saved:false,comments:[
+      {id:'sc-1',author:'IronGuard',text:'Huge trade! Drop the hero combo next time 🔥',ts:1766000400000,likes:5,liked:false},
+      {id:'sc-2',author:'CopperKey',text:'2.78x K/D is insane for a fortress push',ts:1766000500000,likes:2,liked:false}
+    ]};
+    DB.social['sample-2']={likes:19,liked:false,saved:false,comments:[
+      {id:'sc-3',author:'NightOwl',text:'F2P squad representing S248!',ts:1766000600000,likes:3,liked:false}
+    ]};
+    DB.social['sample-3']={likes:12,liked:false,saved:false,comments:[]};
+    DB.seeded=true;
+    saveDB();
+  }
+}
+function saveDB(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(DB))}
+  catch(e){toast('Storage limit reached — export a backup or delete old records.')}
+  updateStorageBadge();
+}
+function updateStorageBadge(){
+  const total=DB.battles.length+DB.events.length+DB.power.length+DB.vault.length+DB.feed.length;
+  $('storageBadge').textContent=`${total} saved item${total===1?'':'s'} · Stored locally`;
+  if($('profileNameLbl'))$('profileNameLbl').textContent=DB.profile;
+  if($('cmtAsName'))$('cmtAsName').textContent='@'+DB.profile;
+}
+
+/* Top-level mode & Analyzer sub-tabs */
+const ANALYZER_TABS=['overview','battle','alliance','power','vault'];
+const ALL_TABS=['feed',...ANALYZER_TABS];
+function showTab(t){
+  if(!ALL_TABS.includes(t))t='feed';
+  const isFeed=t==='feed';
+  $('modeFeedBtn').setAttribute('aria-selected',String(isFeed));
+  $('modeAnalyzerBtn').setAttribute('aria-selected',String(!isFeed));
+  $('tabs').hidden=isFeed;
+  ALL_TABS.forEach(id=>$(id).hidden=id!==t);
+  if(!isFeed){
+    document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  }
+  if(t==='feed')renderFeed();
+  if(t==='overview')renderOverview();
+  if(t==='battle')renderBattles();
+  if(t==='alliance')renderAllianceView();
+  if(t==='power')renderPower();
+  if(t==='vault')renderVault();
+}
+$('modeFeedBtn').onclick=()=>{location.hash='feed'};
+$('modeAnalyzerBtn').onclick=()=>{location.hash='overview'};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+document.querySelectorAll('#overview .tile').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+window.addEventListener('hashchange',()=>showTab(location.hash.replace(/^#/,'')));
+
+/* Lightbox modal */
+async function openModal(imgId,title,caption,directUrl){
+  let url=directUrl||'',name='report.png';
+  if(imgId){
+    const info=await getImageUrl(imgId);
+    if(!info){toast('Screenshot not found in browser storage.');return}
+    url=info.url;name=info.name;
+  }
+  if(!url)return;
+  $('modalTitle').textContent=title||'Screenshot';
+  $('modalImg').src=url;
+  $('modalCaption').textContent=caption||'';
+  $('modalDownload').href=url;
+  $('modalDownload').download=name;
+  $('imgModal').hidden=false;
+}
+function closeModal(){$('imgModal').hidden=true;$('modalImg').removeAttribute('src')}
+$('modalClose').onclick=closeModal;
+$('imgModal').onclick=e=>{if(e.target===$('imgModal'))closeModal()};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!$('imgModal').hidden)closeModal();
+    else if(!$('cmtDrawer').hidden)closeComments();
+    else if(!$('profDrawer').hidden)closeProfDrawer();
+    else if(!$('anaDrawer').hidden)closeAnaDrawer();
+    else if(!$('postModal').hidden)closePostModal();
+  }
+});
+
+/* Dropzone helper */
+function wireDropzone(zoneId,inputId,onFiles){
+  const z=$(zoneId),inp=$(inputId);
+  z.onclick=()=>inp.click();
+  inp.onchange=()=>{if(inp.files.length)onFiles([...inp.files]);inp.value=''};
+  ['dragenter','dragover'].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.add('drag')}));
+  ['dragleave','drop'].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.remove('drag')}));
+  z.addEventListener('drop',e=>{
+    if(e.dataTransfer&&e.dataTransfer.files.length)onFiles([...e.dataTransfer.files]);
+  });
+}
+
+/* ==================== OVERVIEW ==================== */
+function renderOverview(){
+  const b=DB.battles;
+  const wins=b.filter(x=>x.outcome==='Win').length;
+  const losses=b.filter(x=>x.outcome==='Loss').length;
+  const myLoss=b.reduce((a,x)=>a+(x.myLoss||0),0);
+  const enLoss=b.reduce((a,x)=>a+(x.enLoss||0),0);
+  const kd=myLoss>0?(enLoss/myLoss).toFixed(2)+'x':(enLoss>0?'∞':'–');
+  const winRate=(wins+losses)>0?fmtPct(wins/(wins+losses)):'–';
+  const totalMembers=DB.events.reduce((a,e)=>a+e.rows.length,0);
+  const sortedPw=[...DB.power].filter(x=>x.player==='Me').sort((x,y)=>x.date.localeCompare(y.date));
+  const usePw=sortedPw.length?sortedPw:[...DB.power].sort((x,y)=>x.date.localeCompare(y.date));
+  const latestPw=usePw.length?usePw[usePw.length-1].total:0;
+  const gainPw=usePw.length>1?usePw[usePw.length-1].total-usePw[0].total:0;
+  const mediaCount=DB.vault.length+b.filter(x=>x.imgId).length;
+  $('ovKpis').innerHTML=`
+    <div class="kpi"><div class="lbl">Battle Reports</div><div class="val">${b.length}</div><div class="hint">${wins}W / ${losses}L (${winRate})</div></div>
+    <div class="kpi ok"><div class="lbl">Overall K/D Ratio</div><div class="val">${kd}</div><div class="hint">${fmtC(enLoss)} kills · ${fmtC(myLoss)} lost</div></div>
+    <div class="kpi blue"><div class="lbl">Alliance Events</div><div class="val">${DB.events.length}</div><div class="hint">${totalMembers} total member rows</div></div>
+    <div class="kpi"><div class="lbl">Power Snapshots</div><div class="val">${DB.power.length}</div><div class="hint">${latestPw?`Latest ${fmtC(latestPw)} (${gainPw>=0?'+':''}${fmtC(gainPw)})`:'No snapshots yet'}</div></div>
+    <div class="kpi blue"><div class="lbl">Screenshots Stored</div><div class="val">${mediaCount}</div><div class="hint">${DB.vault.length} in vault</div></div>`;
+  const feed=[
+    ...b.map(x=>({date:x.date||'',ts:x.ts||0,kind:'Battle',tab:'battle',title:x.title||`${x.type} vs ${x.opponent||'?'}`,detail:`${x.outcome} · K/D ${x.myLoss>0?(x.enLoss/x.myLoss).toFixed(2)+'x':'–'}`})),
+    ...DB.events.map(x=>({date:x.date||'',ts:x.ts||0,kind:'Alliance',tab:'alliance',title:x.name,detail:`${x.rows.length} players · Total ${fmtC(x.rows.reduce((a,r)=>a+r.score,0))}`})),
+    ...DB.power.map(x=>({date:x.date||'',ts:x.ts||0,kind:'Power',tab:'power',title:`${x.player} snapshot`,detail:`${fmtC(x.total)}${x.notes?' · '+x.notes:''}`})),
+    ...DB.vault.map(x=>({date:x.date||'',ts:x.ts||0,kind:'Vault',tab:'vault',title:x.title,detail:x.category+(x.tag?' · '+x.tag:'')}))
+  ].sort((a,b)=>(b.date.localeCompare(a.date)||(b.ts-a.ts))).slice(0,12);
+  $('ovRecent').innerHTML=feed.length
+    ?`<table><tr><th class="l">Date</th><th class="l">Section</th><th class="l">Item</th><th class="l">Summary</th><th></th></tr>`+
+      feed.map(f=>`<tr><td class="l">${esc(f.date||'–')}</td><td class="l"><span class="badge cat">${esc(f.kind)}</span></td><td class="l">${esc(f.title)}</td><td class="l">${esc(f.detail)}</td><td><button class="btn alt sm" type="button" onclick="location.hash='${f.tab}'">Open</button></td></tr>`).join('')+`</table>`
+    :`<div class="empty">Nothing uploaded yet. Start by adding a battle report, importing an alliance event CSV, logging a power snapshot, or dropping screenshots into the Vault.</div>`;
+}
+
+$('exportAllBtn').onclick=()=>{
+  const payload={version:1,exportedAt:new Date().toISOString(),data:DB};
+  downloadFile(`loj-reports-backup-${today()}.json`,JSON.stringify(payload,null,2),'application/json');
+  toast('JSON backup exported');
+};
+$('importAllInput').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const text=await file.text();
+    const parsed=JSON.parse(text);
+    const src=parsed.data||parsed;
+    if(!src||typeof src!=='object')throw new Error('Invalid format');
+    if(!confirm('Merge imported records into your existing data?'))return;
+    const mergeArr=(dst,inc,keyFn)=>{
+      const seen=new Set(dst.map(keyFn));
+      (Array.isArray(inc)?inc:[]).forEach(item=>{const k=keyFn(item);if(!seen.has(k)){dst.push(item);seen.add(k)}});
+    };
+    mergeArr(DB.battles,src.battles,x=>x.id);
+    mergeArr(DB.events,src.events,x=>x.id);
+    mergeArr(DB.power,src.power,x=>x.id);
+    mergeArr(DB.vault,src.vault,x=>x.id);
+    mergeArr(DB.feed,src.feed,x=>x.id);
+    if(src.social&&typeof src.social==='object'){
+      Object.keys(src.social).forEach(k=>{if(!DB.social[k])DB.social[k]=src.social[k]});
+    }
+    saveDB();renderOverview();toast('Backup imported');
+  }catch(err){toast('Import failed: invalid JSON file.')}
+  e.target.value='';
+};
+$('clearAllBtn').onclick=async()=>{
+  if(!confirm('Delete ALL saved feed posts, comments, battle reports, alliance events, power snapshots, and screenshots from this browser?'))return;
+  DB={battles:[],events:[],power:[],vault:[],feed:[],social:{},profile:DB.profile||'S248 Player',seeded:true};
+  saveDB();await clearAllImages();
+  btCmpSet.clear();vlCmpSet.clear();
+  showTab('overview');toast('All data cleared');
+};
+
+/* ==================== TIKTOK-STYLE REPORT FEED ==================== */
+let feedCat='all',feedSort='new',feedView='feed',feedQuery='',activeCmtPostId=null,fpPendingBlob=null,fpPendingName='',fpPreviewUrl=null;
+
+function promptProfileName(){
+  const cur=readSharedProfile();
+  const n=prompt('In-game name (shared across Server 248 hub):',cur?cur.name:DB.profile);
+  if(n===null)return;
+  const t=prompt('Alliance tag (optional, e.g. S248):',cur?cur.tag:'');
+  if(t===null)return;
+  const label=writeSharedProfile(n,t,cur?cur.style:'F2P');
+  DB.profile=label;saveDB();
+  if($('pwPlayer')&&(!$('pwPlayer').value||$('pwPlayer').value==='Me'))$('pwPlayer').value=label;
+  toast(`Profile saved: @${label}`);
+}
+$('feedProfileBtn').onclick=promptProfileName;
+$('cmtRenameBtn').onclick=promptProfileName;
+
+function buildFeedItems(){
+  const items=[];
+  // Standalone feed posts
+  DB.feed.forEach(p=>items.push({
+    id:p.id,source:'feed',ts:p.ts||0,date:p.date||today(),
+    author:p.author||'S248 Player',type:p.type||'Other',outcome:p.outcome||'Info',
+    title:p.title||'Untitled Report',opponent:p.opponent||'',caption:p.caption||'',
+    tag:p.tag||'',enLoss:p.enLoss||0,myLoss:p.myLoss||0,myPower:p.myPower||0,enPower:p.enPower||0,
+    imgId:p.imgId||null,sample:!!p.sample,targetTab:p.type==='Alliance'?'alliance':'battle'
+  }));
+  // Battle reports automatically appear in the feed
+  DB.battles.forEach(b=>items.push({
+    id:'bt:'+b.id,rawId:b.id,source:'battle',ts:b.ts||0,date:b.date||today(),
+    author:DB.profile||'S248 Player',type:b.type||'Battle',outcome:b.outcome==='Scout / Info'?'Info':(b.outcome||'Win'),
+    title:b.title||`${b.type} vs ${b.opponent||'?'}`,opponent:b.opponent||'',caption:b.notes||'',
+    tag:b.tag||'',enLoss:b.enLoss||0,myLoss:b.myLoss||0,myPower:b.myPower||0,enPower:b.enPower||0,
+    imgId:b.imgId||null,sample:false,targetTab:'battle'
+  }));
+  // Screenshot Vault uploads also appear in the feed
+  DB.vault.forEach(v=>items.push({
+    id:'vl:'+v.id,rawId:v.id,source:'vault',ts:v.ts||0,date:v.date||today(),
+    author:DB.profile||'S248 Player',type:v.category==='Alliance Event'?'Alliance':(v.category||'Other'),outcome:'Info',
+    title:v.title||'Screenshot Report',opponent:'',caption:v.notes||'',
+    tag:v.tag||'',enLoss:0,myLoss:0,myPower:0,enPower:0,
+    imgId:v.imgId||null,sample:false,targetTab:'vault'
+  }));
+  const filtered=items.filter(it=>{
+    if(feedCat==='saved'&&!ensureSocial(it.id).saved)return false;
+    if(feedCat!=='all'&&feedCat!=='saved'&&it.type!==feedCat)return false;
+    if(feedQuery){
+      const hay=`${it.author} ${it.title} ${it.opponent} ${it.caption} ${it.tag} ${it.type}`.toLowerCase();
+      if(!hay.includes(feedQuery))return false;
+    }
+    return true;
+  });
+  return filtered.sort((a,b)=>{
+    if(feedSort==='top'){
+      const sa=ensureSocial(a.id),sb=ensureSocial(b.id);
+      const pa=(sa.likes||0)+sa.comments.length*2,pb=(sb.likes||0)+sb.comments.length*2;
+      if(pb!==pa)return pb-pa;
+    }
+    return (b.ts-a.ts)||b.date.localeCompare(a.date);
+  });
+}
+
+function renderGraveGrid(list){
+  const gg=$('graveGrid');if(!gg)return;
+  if(!list.length){
+    gg.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);border:1px dashed #2a3142;border-radius:11px">No matching reports. Try another search or post a report!</div>';
+    return;
+  }
+  gg.innerHTML=list.map(it=>{
+    const soc=ensureSocial(it.id);
+    const kd=it.myLoss>0?(it.enLoss/it.myLoss).toFixed(2)+'x':'';
+    const cls=it.outcome==='Win'?'win':(it.outcome==='Loss'?'loss':'');
+    const body=it.imgId
+      ? `<img class="gv-shot" data-imgid="${esc(it.imgId)}" alt="${esc(it.title)}">`
+      : `<div class="gv-poster ${cls}"><strong class="gp-big">${it.outcome==='Win'?'VICTORY':(it.outcome==='Loss'?'DEFEAT':esc(it.type.toUpperCase()))}</strong><small>${esc(it.opponent?'vs '+it.opponent:(kd?'K/D '+kd:it.title))}</small>${it.enLoss||it.myLoss?`<small>${fmtC(it.enLoss)} / ${fmtC(it.myLoss)}</small>`:''}</div>`;
+    return `<button class="gv-tile" type="button" data-gopen="${esc(it.id)}" title="${esc(it.title)}">
+      ${body}<div class="gv-scrim"></div>
+      <div class="gv-top"><span class="tk-pill ${cls}">${esc(it.outcome==='Info'?it.type.toUpperCase():it.outcome.toUpperCase())}</span>${it.sample?'<span class="tk-pill sample">SAMPLE</span>':''}</div>
+      <div class="gv-bot"><div><strong>${esc(it.author)}</strong><small>${esc(it.date)}${kd?' · '+kd:''}</small></div><span class="gv-rx">❤${soc.likes||0} 💬${soc.comments.length}</span></div>
+    </button>`;
+  }).join('');
+  hydrateImages(gg);
+  gg.querySelectorAll('[data-gopen]').forEach(btn=>btn.onclick=()=>{
+    const it=list.find(x=>x.id===btn.dataset.gopen);
+    if(it)openReportAnalysis(it);
+  });
+}
+
+function renderFeed(){
+  const list=buildFeedItems();
+  const isGrid=feedView==='grid';
+  if($('feedStage'))$('feedStage').hidden=isGrid;
+  if($('graveGrid'))$('graveGrid').hidden=!isGrid;
+  if(isGrid){renderGraveGrid(list);$('feedCounter').textContent=list.length+'/'+list.length;return}
+  const sc=$('feedScroller');
+  if(!list.length){
+    sc.innerHTML=`<div class="tk-card" style="justify-content:center;align-items:center;text-align:center;padding:30px">
+      <div style="font-size:2.4rem">📭</div>
+      <h2 style="margin:8px 0 4px;color:#fff">No reports in this view</h2>
+      <p style="color:rgba(255,255,255,.72);margin:0 0 14px">Post a battle screenshot or switch filters to keep scrolling.</p>
+      <button class="btn sm" type="button" id="feedEmptyPostBtn">+ Post Report</button>
+    </div>`;
+    const btn=$('feedEmptyPostBtn');if(btn)btn.onclick=openPostModal;
+    $('feedCounter').textContent='0/0';
+    return;
+  }
+  sc.innerHTML=list.map((it,idx)=>{
+    const soc=ensureSocial(it.id);
+    const kd=it.myLoss>0?(it.enLoss/it.myLoss).toFixed(2)+'x':(it.enLoss>0?'∞':'');
+    const bgCls=it.outcome==='Win'?'win-bg':(it.outcome==='Loss'?'loss-bg':(it.type==='Alliance'?'ev-bg':''));
+    const outPill=it.outcome==='Win'?'<span class="tk-pill win">WIN</span>':(it.outcome==='Loss'?'<span class="tk-pill loss">LOSS</span>':`<span class="tk-pill">${esc(it.type.toUpperCase())}</span>`);
+    const tags=it.tag?it.tag.split(',').map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tk-chip">#${esc(t)}</span>`).join(''):'';
+    const statChips=[
+      it.enLoss?`<span class="tk-chip">Kills ${fmtC(it.enLoss)}</span>`:'',
+      it.myLoss?`<span class="tk-chip">Lost ${fmtC(it.myLoss)}</span>`:'',
+      kd?`<span class="tk-chip">K/D ${kd}</span>`:'',
+      it.myPower?`<span class="tk-chip">Pwr ${fmtC(it.myPower)}</span>`:''
+    ].filter(Boolean).join('');
+    const posterHtml=!it.imgId?`<div class="tk-poster">
+      <div class="tk-big ${it.outcome==='Win'?'ok':(it.outcome==='Loss'?'bad':'info')}">${it.outcome==='Win'?'VICTORY':(it.outcome==='Loss'?'DEFEAT':esc(it.type.toUpperCase()))}</div>
+      ${it.opponent?`<div style="font-size:1rem;color:rgba(255,255,255,.82)">vs ${esc(it.opponent)}</div>`:''}
+      ${(it.enLoss||it.myLoss||kd||it.myPower)?`<div class="tk-grid">
+        ${it.enLoss?`<div class="tk-stat"><b>${fmtC(it.enLoss)}</b><span>Enemy Lost</span></div>`:''}
+        ${it.myLoss?`<div class="tk-stat"><b>${fmtC(it.myLoss)}</b><span>Your Lost</span></div>`:''}
+        ${kd?`<div class="tk-stat"><b>${kd}</b><span>K/D Ratio</span></div>`:''}
+        ${it.myPower?`<div class="tk-stat"><b>${fmtC(it.myPower)}</b><span>Your Power</span></div>`:''}
+      </div>`:`<div style="font-size:.95rem;color:rgba(255,255,255,.68);max-width:26ch;margin-top:6px">No screenshot attached — tap Analyze to dive into stats!</div>`}
+    </div>`:`<div class="tk-media">
+      <img class="tk-bg" data-imgid="${esc(it.imgId)}" alt="" aria-hidden="true">
+      <img class="tk-fg" data-imgid="${esc(it.imgId)}" data-fopen="${esc(it.id)}" alt="${esc(it.title)}">
+    </div>`;
+    return `<article class="tk-card ${bgCls}" data-fid="${esc(it.id)}" data-idx="${idx}">
+      ${posterHtml}
+      <div class="tk-scrim"></div>
+      <div class="tk-swipe-ind ind-prof">→ 👤 @${esc(it.author)}</div>
+      <div class="tk-swipe-ind ind-ana">📊 Analyze ←</div>
+      <div class="tk-top">
+        <div class="tk-author">
+          <button class="tk-author-btn" type="button" data-fprof="${esc(it.id)}" aria-label="Open profile for ${esc(it.author)}">
+            <div class="tk-avatar">${esc((it.author||'S')[0].toUpperCase())}</div>
+            <div><div>@${esc(it.author)}</div><div style="font-size:.74rem;color:rgba(255,255,255,.72);font-weight:400">${esc(it.date)} · ${esc(it.type)}</div></div>
+          </button>
+        </div>
+        <div class="tk-tags-top">
+          ${it.sample?'<span class="tk-pill sample">SAMPLE</span>':''}
+          ${outPill}
+        </div>
+      </div>
+      <div class="tk-rail">
+        <button class="tk-act ${soc.liked?'liked':''}" type="button" data-flike="${esc(it.id)}" aria-label="Like report">
+          <span class="ico">${soc.liked?'❤':'🤍'}</span><span>${soc.likes||0}</span>
+        </button>
+        <button class="tk-act" type="button" data-fcmt="${esc(it.id)}" aria-label="Open comments">
+          <span class="ico">💬</span><span>${soc.comments.length}</span>
+        </button>
+        <button class="tk-act ${soc.saved?'saved':''}" type="button" data-fsave="${esc(it.id)}" aria-label="Save report">
+          <span class="ico">🔖</span><span>${soc.saved?'Saved':'Save'}</span>
+        </button>
+        <button class="tk-act" type="button" data-fana="${esc(it.id)}" aria-label="Quick analyze report">
+          <span class="ico">📊</span><span>Analyze</span>
+        </button>
+        <button class="tk-act" type="button" data-fshare="${esc(it.id)}" aria-label="Copy report summary">
+          <span class="ico">↗</span><span>Share</span>
+        </button>
+        ${it.source==='feed'?`<button class="tk-act" type="button" data-fdel="${esc(it.id)}" aria-label="Delete post"><span class="ico" style="font-size:1rem">🗑</span><span>Del</span></button>`:''}
+      </div>
+      <div class="tk-bottom">
+        <h3 class="tk-title">${esc(it.title)}</h3>
+        ${it.caption?`<p class="tk-cap">${esc(it.caption)}</p>`:''}
+        ${statChips||tags?`<div class="tk-chips">${statChips}${tags}</div>`:''}
+      </div>
+    </article>`;
+  }).join('');
+
+  hydrateImages(sc);
+  updateFeedCounter();
+
+  // Action listeners
+  sc.querySelectorAll('img[data-fopen]').forEach(img=>img.onclick=()=>{
+    const it=list.find(x=>x.id===img.dataset.fopen);
+    if(it)openModal(it.imgId,it.title,`@${it.author} · ${it.date} · ${it.caption}`);
+  });
+  sc.querySelectorAll('[data-flike]').forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.flike,soc=ensureSocial(id);
+    soc.liked=!soc.liked;
+    soc.likes=Math.max(0,(soc.likes||0)+(soc.liked?1:-1));
+    btn.classList.toggle('liked',soc.liked);
+    btn.querySelector('.ico').textContent=soc.liked?'❤':'🤍';
+    btn.querySelector('span:last-child').textContent=soc.likes;
+    saveDB();
+  });
+  sc.querySelectorAll('[data-fsave]').forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.fsave,soc=ensureSocial(id);
+    soc.saved=!soc.saved;
+    btn.classList.toggle('saved',soc.saved);
+    btn.querySelector('span:last-child').textContent=soc.saved?'Saved':'Save';
+    saveDB();toast(soc.saved?'Saved to bookmarks':'Removed from saved');
+    if(feedCat==='saved'&&!soc.saved)renderFeed();
+  });
+  sc.querySelectorAll('[data-fcmt]').forEach(btn=>btn.onclick=()=>openComments(btn.dataset.fcmt));
+  sc.querySelectorAll('[data-fprof]').forEach(btn=>btn.onclick=()=>{
+    const it=list.find(x=>x.id===btn.dataset.fprof);
+    if(it)openAuthorProfile(it.author);
+  });
+  sc.querySelectorAll('[data-fana]').forEach(btn=>btn.onclick=()=>{
+    const it=list.find(x=>x.id===btn.dataset.fana);
+    if(it)openReportAnalysis(it);
+  });
+
+  // Swipe right => User profile, Swipe left => Analyze report
+  sc.querySelectorAll('.tk-card').forEach(card=>{
+    const it=list.find(x=>x.id===card.dataset.fid);if(!it)return;
+    const indProf=card.querySelector('.ind-prof'),indAna=card.querySelector('.ind-ana');
+    let sx=0,sy=0,dx=0,active=false,horiz=false;
+    card.addEventListener('pointerdown',e=>{
+      if(e.target.closest('button,a,input,select,textarea'))return;
+      sx=e.clientX;sy=e.clientY;dx=0;active=true;horiz=false;
+    });
+    card.addEventListener('pointermove',e=>{
+      if(!active)return;
+      const mx=e.clientX-sx,my=e.clientY-sy;
+      if(!horiz){
+        if(Math.abs(my)>12&&Math.abs(my)>Math.abs(mx)){active=false;return}
+        if(Math.abs(mx)>12){horiz=true;card.classList.add('swiping')}
+      }
+      if(!horiz)return;
+      dx=mx;
+      const clamped=Math.max(-130,Math.min(130,dx));
+      card.style.transform=`translateX(${clamped}px) rotate(${clamped*0.025}deg)`;
+      const amt=Math.min(1,Math.abs(dx)/72);
+      if(indProf)indProf.style.opacity=dx>14?amt:0;
+      if(indAna)indAna.style.opacity=dx<-14?amt:0;
+    });
+    const endSwipe=()=>{
+      if(!active)return;
+      const wasHoriz=horiz,finalDx=dx;
+      active=false;horiz=false;dx=0;
+      card.classList.remove('swiping');
+      card.style.transform='';
+      if(indProf)indProf.style.opacity=0;
+      if(indAna)indAna.style.opacity=0;
+      if(wasHoriz&&finalDx>62)openAuthorProfile(it.author);
+      else if(wasHoriz&&finalDx<-62)openReportAnalysis(it);
+    };
+    card.addEventListener('pointerup',endSwipe);
+    card.addEventListener('pointercancel',endSwipe);
+    card.addEventListener('pointerleave',endSwipe);
+  });
+  sc.querySelectorAll('[data-fshare]').forEach(btn=>btn.onclick=async()=>{
+    const it=list.find(x=>x.id===btn.dataset.fshare);if(!it)return;
+    const kd=it.myLoss>0?(it.enLoss/it.myLoss).toFixed(2)+'x':'–';
+    const txt=`[Server 248 · ${it.type}] ${it.title} (${it.outcome}) | Kills: ${fmtC(it.enLoss)} | Lost: ${fmtC(it.myLoss)} | K/D: ${kd}${it.caption?' — '+it.caption:''}`;
+    try{await navigator.clipboard.writeText(txt);toast('Report summary copied!')}
+    catch(e){toast('Summary ready: '+txt.slice(0,60)+'…')}
+  });
+  sc.querySelectorAll('[data-fdel]').forEach(btn=>btn.onclick=async()=>{
+    const id=btn.dataset.fdel,p=DB.feed.find(x=>x.id===id);if(!p)return;
+    if(!confirm(`Delete feed post "${p.title}"?`))return;
+    if(p.imgId)await deleteImage(p.imgId);
+    DB.feed=DB.feed.filter(x=>x.id!==id);
+    delete DB.social[id];
+    saveDB();renderFeed();toast('Post deleted');
+  });
+}
+
+function updateFeedCounter(){
+  const sc=$('feedScroller'),cards=sc.querySelectorAll('.tk-card');
+  if(!cards.length){$('feedCounter').textContent='0/0';return}
+  const idx=Math.min(cards.length,Math.max(1,Math.round(sc.scrollTop/Math.max(1,sc.clientHeight))+1));
+  $('feedCounter').textContent=`${idx}/${cards.length}`;
+}
+$('feedScroller').addEventListener('scroll',updateFeedCounter,{passive:true});
+function stepFeed(dir){
+  const sc=$('feedScroller');
+  sc.scrollBy({top:dir*sc.clientHeight,behavior:'smooth'});
+}
+$('feedPrevBtn').onclick=()=>stepFeed(-1);
+$('feedNextBtn').onclick=()=>stepFeed(1);
+function getActiveFeedItem(){
+  const list=buildFeedItems();if(!list.length)return null;
+  const sc=$('feedScroller');
+  const idx=Math.min(list.length-1,Math.max(0,Math.round(sc.scrollTop/Math.max(1,sc.clientHeight))));
+  return list[idx];
+}
+$('hintProfBtn').onclick=()=>{const it=getActiveFeedItem();if(it)openAuthorProfile(it.author)};
+$('hintAnaBtn').onclick=()=>{const it=getActiveFeedItem();if(it)openReportAnalysis(it)};
+document.addEventListener('keydown',e=>{
+  if($('feed').hidden||!$('cmtDrawer').hidden||!$('profDrawer').hidden||!$('anaDrawer').hidden||!$('postModal').hidden||!$('imgModal').hidden)return;
+  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+  if(e.key==='ArrowDown'||e.key==='j'||e.key==='J'){e.preventDefault();stepFeed(1)}
+  if(e.key==='ArrowUp'||e.key==='k'||e.key==='K'){e.preventDefault();stepFeed(-1)}
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){const it=getActiveFeedItem();if(it){e.preventDefault();openAuthorProfile(it.author)}}
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){const it=getActiveFeedItem();if(it){e.preventDefault();openReportAnalysis(it)}}
+});
+
+/* User Profile Drawer (Swipe Right) */
+function closeProfDrawer(){$('profDrawer').hidden=true}
+$('profDrawerClose').onclick=closeProfDrawer;
+$('profDrawer').onclick=e=>{if(e.target===$('profDrawer'))closeProfDrawer()};
+function openAuthorProfile(author){
+  const all=buildFeedItems().filter(x=>x.author.toLowerCase()===String(author||'').toLowerCase());
+  const isMe=String(author||'').toLowerCase()===String(DB.profile||'').toLowerCase();
+  const sp=isMe?readSharedProfile():null;
+  const wins=all.filter(x=>x.outcome==='Win').length;
+  const losses=all.filter(x=>x.outcome==='Loss').length;
+  const enLoss=all.reduce((a,x)=>a+(x.enLoss||0),0);
+  const myLoss=all.reduce((a,x)=>a+(x.myLoss||0),0);
+  const likes=all.reduce((a,x)=>a+(ensureSocial(x.id).likes||0),0);
+  const kd=myLoss>0?(enLoss/myLoss).toFixed(2)+'x':(enLoss>0?'∞':'–');
+  const wr=(wins+losses)>0?fmtPct(wins/(wins+losses)):'–';
+  const latestPw=all.reduce((m,x)=>Math.max(m,x.myPower||0),0);
+  $('profDrawerBody').innerHTML=`
+    <div class="prof-hero">
+      <div class="prof-ava-lg">${esc((author||'S')[0].toUpperCase())}</div>
+      <div style="flex:1;min-width:0">
+        <strong style="font:700 1.25rem/1.15 'Archivo Narrow',sans-serif;display:block">@${esc(author)}</strong>
+        <div class="note">Server 248${sp&&sp.style?' · '+esc(sp.style):''}${isMe?' · You':''}</div>
+        ${isMe?'<button class="btn alt sm" type="button" id="profEditMeBtn" style="margin-top:6px">Edit my profile</button>':''}
+      </div>
+    </div>
+    <div class="prof-stats">
+      <div class="pstat"><b>${all.length}</b><span>Reports</span></div>
+      <div class="pstat"><b>${wr}</b><span>Win Rate</span></div>
+      <div class="pstat"><b>${kd}</b><span>Avg K/D</span></div>
+      <div class="pstat"><b>${fmtC(enLoss)}</b><span>Total Kills</span></div>
+      <div class="pstat"><b>${fmtC(myLoss)}</b><span>Total Lost</span></div>
+      <div class="pstat"><b>${likes}</b><span>Likes</span></div>
+    </div>
+    ${latestPw?`<div class="note" style="margin:-4px 0 6px">Peak reported power: <strong>${fmtC(latestPw)}</strong></div>`:''}
+    <h3 style="margin:6px 0 2px">Posts by @${esc(author)}</h3>
+    ${all.map(p=>`<button class="mini-post" type="button" data-pjump="${esc(p.id)}">
+      <span class="badge ${p.outcome==='Win'?'win':(p.outcome==='Loss'?'loss':'info')}">${esc(p.outcome)}</span>
+      <span style="flex:1;min-width:0">
+        <strong style="display:block;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}</strong>
+        <span class="note">${esc(p.date)} · ${esc(p.type)}${p.myLoss>0?` · K/D ${(p.enLoss/p.myLoss).toFixed(2)}x`:''}</span>
+      </span>
+      <span class="note">→</span>
+    </button>`).join('')||'<div class="empty">No reports found.</div>'}`;
+  const editBtn=$('profEditMeBtn');
+  if(editBtn)editBtn.onclick=()=>{promptProfileName();openAuthorProfile(DB.profile)};
+  $('profDrawerBody').querySelectorAll('[data-pjump]').forEach(btn=>btn.onclick=()=>{
+    const it=all.find(x=>x.id===btn.dataset.pjump);
+    closeProfDrawer();
+    if(it)openReportAnalysis(it);
+  });
+  $('profDrawer').hidden=false;
+}
+
+/* Quick Report Analysis Drawer (Swipe Left) */
+let activeAnaTarget='battle';
+function closeAnaDrawer(){$('anaDrawer').hidden=true}
+$('anaDrawerClose').onclick=closeAnaDrawer;
+$('anaDrawer').onclick=e=>{if(e.target===$('anaDrawer'))closeAnaDrawer()};
+$('anaFullBtn').onclick=()=>{closeAnaDrawer();location.hash=activeAnaTarget||'overview'};
+function openReportAnalysis(it){
+  activeAnaTarget=it.targetTab||'battle';
+  $('anaFullBtn').textContent=`Open in ${activeAnaTarget==='alliance'?'Alliance Events':(activeAnaTarget==='vault'?'Screenshot Vault':'Battle Analyzer')} →`;
+  const totalCas=(it.enLoss||0)+(it.myLoss||0);
+  const killPct=totalCas>0?(it.enLoss/totalCas*100):50;
+  const kdNum=it.myLoss>0?(it.enLoss/it.myLoss):(it.enLoss>0?Infinity:0);
+  const kdTxt=it.myLoss>0?kdNum.toFixed(2)+'x':(it.enLoss>0?'∞':'–');
+  let verdict='Info Report',vCls='info',takeaway='Open the full Report Analyzer to log exact troop numbers, compare screenshots, or attach CSV event tables.';
+  if(it.myLoss>0||it.enLoss>0){
+    if(kdNum>=2.0){verdict='Dominant Trade';vCls='win';takeaway='Outstanding efficiency — you inflicted at least 2× more losses than you took. Strong rally timing or counter matchup.'}
+    else if(kdNum>=1.15){verdict='Favorable Trade';vCls='win';takeaway='Positive K/D trade. Worth saving this lineup & hero combo for future rallies/defenses.'}
+    else if(kdNum>=0.85){verdict='Even Trade';vCls='low';takeaway='Close exchange. Compare buffs, tome levels, or reinforcement timing to tilt the next clash in your favor.'}
+    else{verdict='Costly Trade';vCls='loss';takeaway='Heavy losses relative to enemy dead. Check troop counter, hero star gap, or enemy rally buffs before re-engaging.'}
+  }
+  const pwrDiff=(it.myPower&&it.enPower)?(it.myPower-it.enPower):null;
+  const pwrGapTxt=pwrDiff!==null?`${pwrDiff>=0?'+':''}${fmtC(pwrDiff)} (${pwrDiff>=0?'+':''}${((pwrDiff/it.enPower)*100).toFixed(1)}%)`:'–';
+  if(pwrDiff!==null&&pwrDiff<0&&it.outcome==='Win')takeaway='Upset win! You beat a higher-power opponent — solid formation, buffs, or filler timing.';
+  $('anaDrawerBody').innerHTML=`
+    <div>
+      <div class="row" style="margin-bottom:6px">
+        <span class="badge ${vCls}">${verdict}</span>
+        <span class="badge cat">${esc(it.type)}</span>
+        ${it.sample?'<span class="badge low">Sample</span>':''}
+      </div>
+      <h2 style="margin:0 0 2px">${esc(it.title)}</h2>
+      <div class="note">@${esc(it.author)} · ${esc(it.date)}${it.opponent?' · vs '+esc(it.opponent):''}</div>
+    </div>
+    ${totalCas>0?`<div>
+      <div class="row-between" style="font-size:.82rem">
+        <span class="ok-txt"><strong>Enemy Lost: ${fmtN(it.enLoss)}</strong></span>
+        <span class="bad-txt"><strong>Your Lost: ${fmtN(it.myLoss)}</strong></span>
+      </div>
+      <div class="trade-bar" role="img" aria-label="Trade ratio bar">
+        <div class="trade-kill" style="width:${killPct.toFixed(1)}%"></div>
+        <div class="trade-loss" style="width:${(100-killPct).toFixed(1)}%"></div>
+      </div>
+      <div class="note">K/D ratio: <strong>${kdTxt}</strong> (${killPct.toFixed(0)}% enemy casualties)</div>
+    </div>`:''}
+    <div style="background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 12px">
+      <div class="ana-kv"><span class="note">Outcome</span><strong>${esc(it.outcome)}</strong></div>
+      <div class="ana-kv"><span class="note">K/D Trade Ratio</span><strong>${kdTxt}</strong></div>
+      <div class="ana-kv"><span class="note">Your Power</span><strong>${it.myPower?fmtC(it.myPower):'–'}</strong></div>
+      <div class="ana-kv"><span class="note">Enemy Power</span><strong>${it.enPower?fmtC(it.enPower):'–'}</strong></div>
+      <div class="ana-kv"><span class="note">Power Gap</span><strong>${pwrGapTxt}</strong></div>
+      <div class="ana-kv"><span class="note">Engagement</span><strong>${ensureSocial(it.id).likes||0} likes · ${ensureSocial(it.id).comments.length} comments</strong></div>
+    </div>
+    <div style="background:var(--info-bg);border-left:4px solid var(--acc2);border-radius:6px;padding:10px 12px">
+      <strong style="font-size:.85rem;display:block;margin-bottom:3px">Takeaway</strong>
+      <p style="margin:0;font-size:.88rem">${esc(takeaway)}</p>
+    </div>
+    ${it.caption?`<div class="note"><strong>Notes:</strong> ${esc(it.caption)}</div>`:''}
+    <div class="row">
+      <button class="btn alt sm" type="button" id="anaOpenProfBtn">View @${esc(it.author)}'s profile</button>
+      <button class="btn alt sm" type="button" id="anaOpenCmtBtn">Open comments</button>
+    </div>`;
+  $('anaOpenProfBtn').onclick=()=>{closeAnaDrawer();openAuthorProfile(it.author)};
+  $('anaOpenCmtBtn').onclick=()=>{closeAnaDrawer();openComments(it.id)};
+  $('anaDrawer').hidden=false;
+}
+document.querySelectorAll('#feedChips .chip').forEach(ch=>ch.onclick=()=>{
+  document.querySelectorAll('#feedChips .chip').forEach(x=>x.classList.remove('active'));
+  ch.classList.add('active');feedCat=ch.dataset.fcat;
+  $('feedScroller').scrollTop=0;renderFeed();
+});
+document.querySelectorAll('[data-fsort]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-fsort]').forEach(x=>x.classList.toggle('active',x===b));
+  feedSort=b.dataset.fsort;renderFeed();
+});
+document.querySelectorAll('[data-fview]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-fview]').forEach(x=>x.classList.toggle('active',x===b));
+  feedView=b.dataset.fview;renderFeed();
+});
+if($('feedSearch'))$('feedSearch').oninput=()=>{feedQuery=$('feedSearch').value.trim().toLowerCase();renderFeed()};
+
+/* Post modal */
+function openPostModal(){$('postModal').hidden=false;$('fpTitle').focus()}
+function closePostModal(){
+  $('postModal').hidden=true;
+  fpPendingBlob=null;fpPendingName='';
+  if(fpPreviewUrl){URL.revokeObjectURL(fpPreviewUrl);fpPreviewUrl=null}
+  $('fpPreview').hidden=true;$('fpPreview').innerHTML='';
+  $('fpClearImgBtn').hidden=true;
+}
+$('feedPostOpenBtn').onclick=openPostModal;
+$('postModalClose').onclick=closePostModal;
+$('postModal').onclick=e=>{if(e.target===$('postModal'))closePostModal()};
+wireDropzone('fpDrop','fpFile',files=>{
+  const f=files.find(x=>x.type.startsWith('image/'));
+  if(!f){toast('Please select an image file.');return}
+  fpPendingBlob=f;fpPendingName=f.name||'post.png';
+  if(fpPreviewUrl)URL.revokeObjectURL(fpPreviewUrl);
+  fpPreviewUrl=URL.createObjectURL(f);
+  $('fpPreview').innerHTML=`<img src="${esc(fpPreviewUrl)}" alt="Preview" style="max-height:180px">`;
+  $('fpPreview').hidden=false;$('fpClearImgBtn').hidden=false;
+});
+$('fpClearImgBtn').onclick=()=>{
+  fpPendingBlob=null;fpPendingName='';
+  if(fpPreviewUrl){URL.revokeObjectURL(fpPreviewUrl);fpPreviewUrl=null}
+  $('fpPreview').hidden=true;$('fpPreview').innerHTML='';$('fpClearImgBtn').hidden=true;
+};
+$('fpSubmitBtn').onclick=async()=>{
+  const title=$('fpTitle').value.trim();
+  const caption=$('fpCaption').value.trim();
+  if(!title&&!fpPendingBlob&&!caption){toast('Add a title, caption, or screenshot first.');return}
+  let imgId=null;
+  if(fpPendingBlob){
+    imgId='img-'+uid();
+    try{await putImage(imgId,fpPendingBlob,fpPendingName)}
+    catch(e){imgId=null;toast('Could not save screenshot to storage.')}
+  }
+  const type=$('fpType').value,outcome=$('fpOutcome').value;
+  const enLoss=parseAmt($('fpKills').value),myLoss=parseAmt($('fpLosses').value);
+  const opponent=$('fpOpponent').value.trim(),tag=$('fpTag').value.trim();
+  const syncBt=$('fpSyncBattle').checked&&['Battle','Rally','Defense','Scout'].includes(type);
+  const finalTitle=title||`${type}${opponent?' vs '+opponent:''}`;
+  if(syncBt){
+    const btRec={
+      id:uid(),ts:Date.now(),title:finalTitle,date:today(),type,
+      outcome:outcome==='Info'?'Scout / Info':outcome,
+      opponent,tag,myPower:0,enPower:0,myTroops:0,enTroops:0,
+      myLoss,enLoss,myInj:0,enInj:0,notes:caption,imgId
+    };
+    DB.battles.push(btRec);
+    ensureSocial('bt:'+btRec.id);
+  }else{
+    const p={
+      id:'fp-'+uid(),ts:Date.now(),date:today(),author:DB.profile||'S248 Player',
+      type,outcome,title:finalTitle,opponent,enLoss,myLoss,myPower:0,enPower:0,tag,caption,imgId,sample:false
+    };
+    DB.feed.unshift(p);
+    ensureSocial(p.id);
+  }
+  ['fpTitle','fpOpponent','fpKills','fpLosses','fpTag','fpCaption'].forEach(i=>$(i).value='');
+  saveDB();closePostModal();feedCat='all';
+  document.querySelectorAll('#feedChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.fcat==='all'));
+  renderFeed();$('feedScroller').scrollTop=0;
+  toast(syncBt?'Posted to Feed & Battle Analyzer!':'Posted to Report Feed!');
+};
+
+/* Comments drawer */
+function openComments(postId){
+  activeCmtPostId=postId;
+  const it=buildFeedItems().find(x=>x.id===postId);
+  $('cmtDrawerTitle').textContent=it?`Comments · ${it.title.slice(0,26)}`:'Comments';
+  renderComments();
+  $('cmtDrawer').hidden=false;
+  $('cmtInput').focus();
+}
+function closeComments(){$('cmtDrawer').hidden=true;activeCmtPostId=null}
+$('cmtDrawerClose').onclick=closeComments;
+$('cmtDrawer').onclick=e=>{if(e.target===$('cmtDrawer'))closeComments()};
+function renderComments(){
+  if(!activeCmtPostId)return;
+  const soc=ensureSocial(activeCmtPostId);
+  $('cmtDrawerSub').textContent=`${soc.comments.length} comment${soc.comments.length===1?'':'s'}`;
+  $('cmtList').innerHTML=soc.comments.length?soc.comments.map(c=>`<div class="cmt">
+    <div class="cmt-head">
+      <span><strong>@${esc(c.author)}</strong> · ${new Date(c.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span>
+      <div class="row" style="gap:4px">
+        <button class="btn alt sm" type="button" data-clike="${esc(c.id)}" style="padding:2px 7px;font-size:.74rem">${c.liked?'❤':'🤍'} ${c.likes||0}</button>
+        <button class="btn alt sm" type="button" data-cdel="${esc(c.id)}" style="padding:2px 7px;font-size:.74rem">×</button>
+      </div>
+    </div>
+    <p class="cmt-text">${esc(c.text)}</p>
+  </div>`).join(''):'<div class="empty">No comments yet — be the first to react!</div>';
+  $('cmtList').querySelectorAll('[data-clike]').forEach(btn=>btn.onclick=()=>{
+    const c=soc.comments.find(x=>x.id===btn.dataset.clike);if(!c)return;
+    c.liked=!c.liked;c.likes=Math.max(0,(c.likes||0)+(c.liked?1:-1));
+    saveDB();renderComments();
+  });
+  $('cmtList').querySelectorAll('[data-cdel]').forEach(btn=>btn.onclick=()=>{
+    soc.comments=soc.comments.filter(x=>x.id!==btn.dataset.cdel);
+    saveDB();renderComments();updateFeedCommentCount(activeCmtPostId,soc.comments.length);
+  });
+}
+function updateFeedCommentCount(postId,count){
+  const el=document.querySelector(`[data-fcmt="${CSS.escape(postId)}"] span:last-child`);
+  if(el)el.textContent=count;
+}
+function sendComment(){
+  if(!activeCmtPostId)return;
+  const text=$('cmtInput').value.trim();if(!text)return;
+  const soc=ensureSocial(activeCmtPostId);
+  soc.comments.push({id:uid(),author:DB.profile||'S248 Player',text,ts:Date.now(),likes:0,liked:false});
+  $('cmtInput').value='';
+  saveDB();renderComments();updateFeedCommentCount(activeCmtPostId,soc.comments.length);
+  $('cmtList').scrollTop=$('cmtList').scrollHeight;
+}
+$('cmtSendBtn').onclick=sendComment;
+$('cmtInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendComment()}});
+
+/* ==================== BATTLE REPORTS ==================== */
+let btEditId=null,btPendingBlob=null,btPendingName='',btExistingImgId=null,btPreviewUrl=null,btRemoveExisting=false;
+const btCmpSet=new Set();
+let btSort={col:'date',dir:-1};
+
+$('btDate').value=today();
+function setBtPreview(url,name){
+  if(btPreviewUrl&&btPreviewUrl.startsWith('blob:')&&btPreviewUrl!==url)URL.revokeObjectURL(btPreviewUrl);
+  btPreviewUrl=url;
+  if(url){
+    $('btPreview').innerHTML=`<img src="${esc(url)}" alt="Preview">`;
+    $('btPreview').querySelector('img').onclick=()=>openModal(null,name||'Report screenshot','',url);
+    $('btRemoveImgBtn').hidden=false;
+  }else{
+    $('btPreview').innerHTML='<span class="note">No screenshot attached yet</span>';
+    $('btRemoveImgBtn').hidden=true;
+  }
+}
+wireDropzone('btDrop','btFile',files=>{
+  const f=files.find(x=>x.type.startsWith('image/'));
+  if(!f){toast('Please select an image file.');return}
+  btPendingBlob=f;btPendingName=f.name||'battle.png';btRemoveExisting=false;
+  setBtPreview(URL.createObjectURL(f),btPendingName);
+});
+$('btRemoveImgBtn').onclick=()=>{
+  btPendingBlob=null;btPendingName='';btRemoveExisting=true;
+  setBtPreview(null);
+};
+function resetBtForm(){
+  btEditId=null;btPendingBlob=null;btPendingName='';btExistingImgId=null;btRemoveExisting=false;
+  $('btFormTitle').textContent='Add battle / rally / scout report';
+  $('btSaveBtn').textContent='Save battle report';
+  ['btTitle','btOpponent','btTag','btMyPower','btEnPower','btMyTroops','btEnTroops','btMyLoss','btEnLoss','btMyInj','btEnInj','btNotes','btRaw'].forEach(i=>$(i).value='');
+  $('btDate').value=today();$('btType').value='Battle';$('btOutcome').value='Win';
+  setBtPreview(null);
+}
+$('btResetBtn').onclick=resetBtForm;
+
+$('btParseBtn').onclick=()=>{
+  const raw=$('btRaw').value;
+  if(!raw.trim()){toast('Paste report text first.');return}
+  const grab=re=>{const m=raw.match(re);return m?m[1].trim():''};
+  if(/\b(defeat|lost|loss|failed)\b/i.test(raw)&&!/\b(victory|won|win)\b/i.test(raw))$('btOutcome').value='Loss';
+  else if(/\b(victory|won|win)\b/i.test(raw))$('btOutcome').value='Win';
+  else if(/\b(scout|recon)\b/i.test(raw))$('btOutcome').value='Scout / Info';
+  if(/\brally\b/i.test(raw))$('btType').value='Rally';
+  else if(/\bdefen[cs]e\b/i.test(raw))$('btType').value='Defense';
+  else if(/\bscout\b/i.test(raw))$('btType').value='Scout';
+  const opp=grab(/(?:vs\.?|opponent|target|enemy)\s*[:\-]?\s*([A-Za-z0-9_\[\]\- ]{2,28})/i);
+  if(opp&&!$('btOpponent').value)$('btOpponent').value=opp;
+  const numPat='([0-9][0-9.,]*\\s*[kmbKMB]?)';
+  const map=[
+    ['btMyPower',new RegExp('(?:your|my|attacker)\\s+power\\s*[:=]?\\s*'+numPat,'i')],
+    ['btEnPower',new RegExp('(?:enemy|defender|target|their)\\s+power\\s*[:=]?\\s*'+numPat,'i')],
+    ['btMyTroops',new RegExp('(?:your|my|attacker)\\s+troops?\\s*[:=]?\\s*'+numPat,'i')],
+    ['btEnTroops',new RegExp('(?:enemy|defender|target|their)\\s+troops?\\s*[:=]?\\s*'+numPat,'i')],
+    ['btMyLoss',new RegExp('(?:your|my|attacker)\\s+(?:losses?|dead|lost|killed)\\s*[:=]?\\s*'+numPat,'i')],
+    ['btEnLoss',new RegExp('(?:enemy|defender|target|their)\\s+(?:losses?|dead|lost)\\s*[:=]?\\s*'+numPat,'i')],
+    ['btEnLoss',new RegExp('\\bkills?\\s*[:=]\\s*'+numPat,'i')],
+    ['btMyInj',new RegExp('(?:your|my|attacker)\\s+(?:injured|wounded)\\s*[:=]?\\s*'+numPat,'i')],
+    ['btEnInj',new RegExp('(?:enemy|defender|target|their)\\s+(?:injured|wounded)\\s*[:=]?\\s*'+numPat,'i')]
+  ];
+  let hits=0;
+  map.forEach(([id,re])=>{const v=grab(re);if(v&&!$(id).value){$(id).value=v;hits++}});
+  toast(hits?`Auto-filled ${hits} field${hits>1?'s':''} — double-check before saving.`:'No matching numbers found; enter them manually.');
+};
+
+$('btSaveBtn').onclick=async()=>{
+  const rec={
+    id:btEditId||uid(),
+    ts:Date.now(),
+    title:$('btTitle').value.trim()||`${$('btType').value} ${$('btOpponent').value.trim()?'vs '+$('btOpponent').value.trim():$('btDate').value}`,
+    date:$('btDate').value||today(),
+    type:$('btType').value,
+    outcome:$('btOutcome').value,
+    opponent:$('btOpponent').value.trim(),
+    tag:$('btTag').value.trim(),
+    myPower:parseAmt($('btMyPower').value),
+    enPower:parseAmt($('btEnPower').value),
+    myTroops:parseAmt($('btMyTroops').value),
+    enTroops:parseAmt($('btEnTroops').value),
+    myLoss:parseAmt($('btMyLoss').value),
+    enLoss:parseAmt($('btEnLoss').value),
+    myInj:parseAmt($('btMyInj').value),
+    enInj:parseAmt($('btEnInj').value),
+    notes:$('btNotes').value.trim(),
+    imgId:btExistingImgId||null
+  };
+  if(btPendingBlob){
+    const newId='img-'+uid();
+    try{
+      await putImage(newId,btPendingBlob,btPendingName);
+      if(btExistingImgId)await deleteImage(btExistingImgId);
+      rec.imgId=newId;
+    }catch(e){toast('Could not save screenshot to browser storage.')}
+  }else if(btRemoveExisting&&btExistingImgId){
+    await deleteImage(btExistingImgId);
+    rec.imgId=null;
+  }
+  if(btEditId){
+    const idx=DB.battles.findIndex(x=>x.id===btEditId);
+    if(idx>=0)DB.battles[idx]=rec;
+    toast('Battle report updated');
+  }else{
+    DB.battles.push(rec);
+    toast('Battle report saved');
+  }
+  saveDB();resetBtForm();renderBattles();
+};
+
+function filteredBattles(){
+  const ft=$('btFilterType').value,fo=$('btFilterOut').value,q=$('btSearch').value.trim().toLowerCase();
+  return DB.battles.filter(x=>{
+    if(ft!=='all'&&x.type!==ft)return false;
+    if(fo!=='all'&&x.outcome!==fo)return false;
+    if(q&&!(`${x.title} ${x.opponent} ${x.tag} ${x.notes}`.toLowerCase().includes(q)))return false;
+    return true;
+  }).sort((a,b)=>{
+    const c=btSort.col,av=a[c]??'',bv=b[c]??'';
+    if(typeof av==='number'||typeof bv==='number')return ((+av||0)-(+bv||0))*btSort.dir;
+    return String(av).localeCompare(String(bv))*btSort.dir;
+  });
+}
+
+function renderBattles(){
+  const all=filteredBattles();
+  const wins=all.filter(x=>x.outcome==='Win').length;
+  const losses=all.filter(x=>x.outcome==='Loss').length;
+  const myLoss=all.reduce((a,x)=>a+(x.myLoss||0),0);
+  const enLoss=all.reduce((a,x)=>a+(x.enLoss||0),0);
+  const myInj=all.reduce((a,x)=>a+(x.myInj||0),0);
+  const kd=myLoss>0?(enLoss/myLoss).toFixed(2)+'x':(enLoss>0?'∞':'–');
+  const wr=(wins+losses)>0?fmtPct(wins/(wins+losses)):'–';
+  $('btKpis').innerHTML=`
+    <div class="kpi"><div class="lbl">Shown Reports</div><div class="val">${all.length}</div><div class="hint">${wins}W · ${losses}L · ${all.length-wins-losses} Info</div></div>
+    <div class="kpi ok"><div class="lbl">Win Rate</div><div class="val">${wr}</div><div class="hint">Decided battles only</div></div>
+    <div class="kpi blue"><div class="lbl">K/D Trade Ratio</div><div class="val">${kd}</div><div class="hint">Enemy dead ÷ Your dead</div></div>
+    <div class="kpi"><div class="lbl">Enemy Losses</div><div class="val">${fmtC(enLoss)}</div><div class="hint">Your losses: ${fmtC(myLoss)}</div></div>
+    <div class="kpi bad"><div class="lbl">Your Injured</div><div class="val">${fmtC(myInj)}</div><div class="hint">Avg/report: ${all.length?fmtC(myInj/all.length):'0'}</div></div>`;
+
+  // Clean cmp set
+  [...btCmpSet].forEach(id=>{if(!DB.battles.some(x=>x.id===id))btCmpSet.delete(id)});
+  $('btCompareBtn').textContent=`Compare selected (${btCmpSet.size}/2)`;
+  $('btCompareBtn').disabled=btCmpSet.size!==2;
+
+  if(!all.length){
+    $('btTableWrap').innerHTML='<div class="empty">No battle reports match. Add one above!</div>';
+    return;
+  }
+  const arrow=c=>btSort.col===c?(btSort.dir===1?' ▲':' ▼'):'';
+  $('btTableWrap').innerHTML=`<table>
+    <tr>
+      <th class="l">Cmp</th>
+      <th class="l">Shot</th>
+      <th class="l" data-bsort="date">Date${arrow('date')}</th>
+      <th class="l" data-bsort="title">Title / Opponent${arrow('title')}</th>
+      <th class="l" data-bsort="type">Type${arrow('type')}</th>
+      <th class="l" data-bsort="outcome">Result${arrow('outcome')}</th>
+      <th data-bsort="enLoss">Kills${arrow('enLoss')}</th>
+      <th data-bsort="myLoss">Lost${arrow('myLoss')}</th>
+      <th>K/D</th>
+      <th class="l">Actions</th>
+    </tr>`+
+    all.map(x=>{
+      const r=x.myLoss>0?(x.enLoss/x.myLoss).toFixed(2)+'x':(x.enLoss>0?'∞':'–');
+      const bc=x.outcome==='Win'?'win':(x.outcome==='Loss'?'loss':'info');
+      const checked=btCmpSet.has(x.id)?'checked':'';
+      return `<tr>
+        <td class="l"><input type="checkbox" data-btcmp="${esc(x.id)}" ${checked} style="width:auto" aria-label="Select ${esc(x.title)} for comparison"></td>
+        <td class="l">${x.imgId?`<img class="thumb" data-imgid="${esc(x.imgId)}" data-open="${esc(x.id)}" alt="Report">`:'<span class="note">–</span>'}</td>
+        <td class="l">${esc(x.date)}</td>
+        <td class="l"><strong>${esc(x.title)}</strong>${x.opponent?`<div class="note">vs ${esc(x.opponent)}${x.tag?' · '+esc(x.tag):''}</div>`:(x.tag?`<div class="note">${esc(x.tag)}</div>`:'')}</td>
+        <td class="l"><span class="badge cat">${esc(x.type)}</span></td>
+        <td class="l"><span class="badge ${bc}">${esc(x.outcome)}</span></td>
+        <td>${fmtC(x.enLoss)}</td>
+        <td>${fmtC(x.myLoss)}</td>
+        <td>${r}</td>
+        <td class="l"><div class="row" style="flex-wrap:nowrap">
+          <button class="btn alt sm" type="button" data-btedit="${esc(x.id)}">Edit</button>
+          <button class="btn danger sm" type="button" data-btdel="${esc(x.id)}">Del</button>
+        </div></td>
+      </tr>`;
+    }).join('')+`</table>`;
+
+  $('btTableWrap').querySelectorAll('th[data-bsort]').forEach(th=>th.onclick=()=>{
+    const c=th.dataset.bsort;
+    btSort=btSort.col===c?{col:c,dir:-btSort.dir}:{col:c,dir:c==='date'||c==='enLoss'||c==='myLoss'?-1:1};
+    renderBattles();
+  });
+  $('btTableWrap').querySelectorAll('input[data-btcmp]').forEach(cb=>cb.onchange=()=>{
+    const id=cb.dataset.btcmp;
+    if(cb.checked){
+      if(btCmpSet.size>=2){cb.checked=false;toast('Select up to 2 reports to compare.');return}
+      btCmpSet.add(id);
+    }else btCmpSet.delete(id);
+    $('btCompareBtn').textContent=`Compare selected (${btCmpSet.size}/2)`;
+    $('btCompareBtn').disabled=btCmpSet.size!==2;
+  });
+  $('btTableWrap').querySelectorAll('img[data-open]').forEach(img=>img.onclick=()=>{
+    const x=DB.battles.find(b=>b.id===img.dataset.open);
+    if(x)openModal(x.imgId,x.title,`${x.date} · ${x.type} · ${x.outcome}${x.notes?' — '+x.notes:''}`);
+  });
+  $('btTableWrap').querySelectorAll('button[data-btedit]').forEach(btn=>btn.onclick=async()=>{
+    const x=DB.battles.find(b=>b.id===btn.dataset.btedit);if(!x)return;
+    btEditId=x.id;btExistingImgId=x.imgId;btPendingBlob=null;btRemoveExisting=false;
+    $('btFormTitle').textContent='Edit battle report';
+    $('btSaveBtn').textContent='Update report';
+    $('btTitle').value=x.title||'';$('btDate').value=x.date||today();
+    $('btType').value=x.type||'Battle';$('btOutcome').value=x.outcome||'Win';
+    $('btOpponent').value=x.opponent||'';$('btTag').value=x.tag||'';
+    $('btMyPower').value=x.myPower||'';$('btEnPower').value=x.enPower||'';
+    $('btMyTroops').value=x.myTroops||'';$('btEnTroops').value=x.enTroops||'';
+    $('btMyLoss').value=x.myLoss||'';$('btEnLoss').value=x.enLoss||'';
+    $('btMyInj').value=x.myInj||'';$('btEnInj').value=x.enInj||'';
+    $('btNotes').value=x.notes||'';
+    if(x.imgId){const info=await getImageUrl(x.imgId);setBtPreview(info?info.url:null,info?info.name:'report.png')}
+    else setBtPreview(null);
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  $('btTableWrap').querySelectorAll('button[data-btdel]').forEach(btn=>btn.onclick=async()=>{
+    const x=DB.battles.find(b=>b.id===btn.dataset.btdel);if(!x)return;
+    if(!confirm(`Delete "${x.title}"?`))return;
+    if(x.imgId)await deleteImage(x.imgId);
+    DB.battles=DB.battles.filter(b=>b.id!==x.id);
+    btCmpSet.delete(x.id);
+    saveDB();renderBattles();toast('Battle report deleted');
+  });
+  hydrateImages($('btTableWrap'));
+}
+['btFilterType','btFilterOut'].forEach(id=>$(id).onchange=renderBattles);
+$('btSearch').oninput=renderBattles;
+
+$('btCompareBtn').onclick=async()=>{
+  const [a,b]=[...btCmpSet].map(id=>DB.battles.find(x=>x.id===id)).filter(Boolean);
+  if(!a||!b)return;
+  $('btCompareCard').hidden=false;
+  $('btCmpImages').innerHTML=[a,b].map(x=>`<div class="cmp-slot">
+    <strong>${esc(x.title)}</strong> <span class="note">(${esc(x.date)})</span>
+    <div style="margin-top:8px">${x.imgId?`<img data-imgid="${esc(x.imgId)}" alt="${esc(x.title)}">`:'<div class="empty">No screenshot attached</div>'}</div>
+  </div>`).join('');
+  const rows=[
+    ['Type',a.type,b.type,'–'],
+    ['Outcome',a.outcome,b.outcome,'–'],
+    ['Your Power',fmtN(a.myPower),fmtN(b.myPower),fmtN(b.myPower-a.myPower)],
+    ['Enemy Power',fmtN(a.enPower),fmtN(b.enPower),fmtN(b.enPower-a.enPower)],
+    ['Your Troops',fmtN(a.myTroops),fmtN(b.myTroops),fmtN(b.myTroops-a.myTroops)],
+    ['Enemy Troops',fmtN(a.enTroops),fmtN(b.enTroops),fmtN(b.enTroops-a.enTroops)],
+    ['Your Losses (dead)',fmtN(a.myLoss),fmtN(b.myLoss),fmtN(b.myLoss-a.myLoss)],
+    ['Enemy Losses (kills)',fmtN(a.enLoss),fmtN(b.enLoss),fmtN(b.enLoss-a.enLoss)],
+    ['Your Injured',fmtN(a.myInj),fmtN(b.myInj),fmtN(b.myInj-a.myInj)],
+    ['K/D Ratio',a.myLoss?(a.enLoss/a.myLoss).toFixed(2)+'x':'–',b.myLoss?(b.enLoss/b.myLoss).toFixed(2)+'x':'–','–']
+  ];
+  $('btCmpTable').innerHTML=`<table><tr><th class="l">Metric</th><th>${esc(a.title)}</th><th>${esc(b.title)}</th><th>Diff (B − A)</th></tr>`+
+    rows.map(r=>`<tr><td class="l">${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')+`</table>`;
+  hydrateImages($('btCmpImages'));
+  $('btCompareCard').scrollIntoView({behavior:'smooth'});
+};
+$('btClearCmpBtn').onclick=()=>{$('btCompareCard').hidden=true};
+$('btExportBtn').onclick=()=>{
+  const rows=filteredBattles().map(x=>[x.date,x.title,x.type,x.outcome,x.opponent,x.tag,x.myPower,x.enPower,x.myTroops,x.enTroops,x.myLoss,x.enLoss,x.myInj,x.enInj,x.myLoss?(x.enLoss/x.myLoss).toFixed(2):'',x.notes]);
+  downloadFile(`loj-battle-reports-${today()}.csv`,toCsv(['Date','Title','Type','Outcome','Opponent','Tag','MyPower','EnemyPower','MyTroops','EnemyTroops','MyLosses','EnemyLosses','MyInjured','EnemyInjured','KD','Notes'],rows));
+  toast('Battle reports exported as CSV');
+};
+
+/* ==================== ALLIANCE EVENTS ==================== */
+$('alDate').value=today();
+let alParsed=null,alActiveId=null,alSort={col:'score',dir:-1};
+
+function splitDelimitedLine(line,delim){
+  const out=[];let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){
+      if(inQ&&line[i+1]==='"'){cur+='"';i++}
+      else inQ=!inQ;
+    }else if(ch===delim&&!inQ){out.push(cur.trim());cur=''}
+    else cur+=ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+function detectDelimiter(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim()).slice(0,5);
+  const cands=['\t',',','|',';'];
+  let best=',',bestScore=0;
+  cands.forEach(d=>{
+    const counts=lines.map(l=>splitDelimitedLine(l,d).length);
+    const min=Math.min(...counts),avg=counts.reduce((a,b)=>a+b,0)/counts.length;
+    if(min>=2&&avg>bestScore){bestScore=avg;best=d}
+  });
+  return best;
+}
+function parseTableInput(text,delimPref,hasHeader){
+  const trimmed=text.trim();
+  if(!trimmed)return null;
+  // JSON array support
+  if(trimmed.startsWith('[')||trimmed.startsWith('{')){
+    try{
+      const j=JSON.parse(trimmed);
+      const arr=Array.isArray(j)?j:(j.rows||j.data||j.members||[]);
+      if(Array.isArray(arr)&&arr.length&&typeof arr[0]==='object'){
+        const headers=[...new Set(arr.flatMap(o=>Object.keys(o)))];
+        return {headers,rows:arr.map(o=>headers.map(h=>o[h]??''))};
+      }
+    }catch(e){}
+  }
+  const delim=delimPref==='auto'?detectDelimiter(trimmed):delimPref;
+  const lines=trimmed.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length)return null;
+  const matrix=lines.map(l=>{
+    let cells=splitDelimitedLine(l,delim);
+    if(delim==='|'&&cells.length>2&&cells[0]===''&&cells[cells.length-1]==='')cells=cells.slice(1,-1);
+    return cells;
+  }).filter(r=>!r.every(c=>/^[\-: ]+$/.test(c)));
+  if(!matrix.length)return null;
+  const width=Math.max(...matrix.map(r=>r.length));
+  const norm=matrix.map(r=>[...r,...Array(Math.max(0,width-r.length)).fill('')]);
+  if(hasHeader&&norm.length>1)return {headers:norm[0].map((h,i)=>h||`Col ${i+1}`),rows:norm.slice(1)};
+  return {headers:Array.from({length:width},(_,i)=>`Col ${i+1}`),rows:norm};
+}
+wireDropzone('alDrop','alFile',async files=>{
+  const f=files[0];if(!f)return;
+  $('alText').value=await f.text();
+  if(!$('alName').value)$('alName').value=f.name.replace(/\.[^.]+$/,'');
+  toast(`Loaded ${f.name} — click Parse & preview.`);
+});
+$('alSampleBtn').onclick=()=>{
+  $('alName').value='Alliance Mobilization (Sample)';
+  $('alTarget').value='50K';
+  $('alText').value=[
+    'Player, Score, Kills, Power, Rank',
+    'WardenAlex, 125400, 42000, 48.2M, 1',
+    'ShadowFox, 98200, 31500, 41.0M, 2',
+    'BrickBreaker, 76500, 28100, 39.8M, 3',
+    'NightOwl, 61000, 19400, 35.1M, 4',
+    'CopperKey, 52300, 15200, 33.0M, 5',
+    'IronGuard, 28400, 9100, 29.4M, 6',
+    'DustDevil, 0, 0, 24.5M, 7'
+  ].join('\n');
+  toast('Sample data loaded — click Parse & preview.');
+};
+function fillColSelect(id,headers,allowNone,patterns){
+  const sel=$(id);
+  sel.innerHTML=(allowNone?'<option value="-1">(None)</option>':'')+headers.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');
+  let pick=allowNone?-1:0;
+  for(const pat of patterns){
+    const idx=headers.findIndex(h=>pat.test(h));
+    if(idx>=0){pick=idx;break}
+  }
+  sel.value=String(pick);
+}
+$('alParseBtn').onclick=()=>{
+  const parsed=parseTableInput($('alText').value,$('alDelim').value,$('alHasHeader').checked);
+  if(!parsed||!parsed.rows.length){toast('Could not find any rows to parse.');return}
+  alParsed=parsed;
+  const h=parsed.headers;
+  fillColSelect('alColName',h,false,[/player|name|member|nick|user/i]);
+  fillColSelect('alColScore',h,false,[/score|point|contrib|damage|total|amount/i]);
+  fillColSelect('alColKills',h,true,[/kill|merit|dmg|damage/i]);
+  fillColSelect('alColPower',h,true,[/power|might|bp/i]);
+  fillColSelect('alColRank',h,true,[/rank|pos|#/i]);
+  fillColSelect('alColNote',h,true,[/note|status|remark|comment|tier/i]);
+  $('alPreviewCount').textContent=`${parsed.rows.length} rows detected · ${h.length} columns`;
+  $('alMapWrap').hidden=false;
+};
+$('alCancelMapBtn').onclick=()=>{alParsed=null;$('alMapWrap').hidden=true};
+$('alSaveBtn').onclick=()=>{
+  if(!alParsed)return;
+  const cN=+$('alColName').value,cS=+$('alColScore').value,cK=+$('alColKills').value,cP=+$('alColPower').value,cR=+$('alColRank').value,cT=+$('alColNote').value;
+  const rows=alParsed.rows.map((r,i)=>({
+    player:String(r[cN]||'').trim()||`Row ${i+1}`,
+    score:parseAmt(r[cS]),
+    kills:cK>=0?parseAmt(r[cK]):0,
+    power:cP>=0?parseAmt(r[cP]):0,
+    rank:cR>=0?(parseInt(String(r[cR]).replace(/\D/g,''))||0):0,
+    note:cT>=0?String(r[cT]||'').trim():''
+  }));
+  const ev={
+    id:uid(),
+    ts:Date.now(),
+    name:$('alName').value.trim()||`Event ${$('alDate').value||today()}`,
+    date:$('alDate').value||today(),
+    target:parseAmt($('alTarget').value),
+    rows
+  };
+  DB.events.push(ev);
+  alActiveId=ev.id;
+  alParsed=null;$('alMapWrap').hidden=true;$('alText').value='';
+  saveDB();renderAllianceView();toast(`Saved "${ev.name}" (${rows.length} players)`);
+};
+
+function renderAllianceView(){
+  if(!DB.events.length){$('alViewCard').hidden=true;return}
+  $('alViewCard').hidden=false;
+  if(!alActiveId||!DB.events.some(e=>e.id===alActiveId))alActiveId=DB.events[DB.events.length-1].id;
+  $('alSelect').innerHTML=DB.events.map(e=>`<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.date)})</option>`).join('');
+  $('alSelect').value=alActiveId;
+  const others=DB.events.filter(e=>e.id!==alActiveId);
+  $('alCompareSelect').innerHTML=others.length?others.map(e=>`<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.date)})</option>`).join(''):'<option value="">No other events</option>';
+  $('alCompareBtn').disabled=!others.length;
+
+  const ev=DB.events.find(e=>e.id===alActiveId);
+  const scores=ev.rows.map(r=>r.score).sort((a,b)=>a-b);
+  const total=scores.reduce((a,b)=>a+b,0);
+  const avg=scores.length?total/scores.length:0;
+  const med=scores.length?(scores.length%2?scores[scores.length>>1]:(scores[(scores.length>>1)-1]+scores[scores.length>>1])/2):0;
+  const top=[...ev.rows].sort((a,b)=>b.score-a.score)[0];
+  const hit=ev.target>0?ev.rows.filter(r=>r.score>=ev.target).length:ev.rows.filter(r=>r.score>0).length;
+  const zero=ev.rows.filter(r=>r.score<=0).length;
+  $('alKpis').innerHTML=`
+    <div class="kpi"><div class="lbl">Members</div><div class="val">${ev.rows.length}</div><div class="hint">${zero} at zero score</div></div>
+    <div class="kpi blue"><div class="lbl">Total Score</div><div class="val">${fmtC(total)}</div><div class="hint">Avg ${fmtC(avg)} · Median ${fmtC(med)}</div></div>
+    <div class="kpi ok"><div class="lbl">Top Contributor</div><div class="val">${top?esc(top.player):'–'}</div><div class="hint">${top?fmtN(top.score):''}</div></div>
+    <div class="kpi ${ev.target>0?'':'blue'}"><div class="lbl">${ev.target>0?`Hit Target (${fmtC(ev.target)})`:'Active (> 0)'}</div><div class="val">${hit}/${ev.rows.length}</div><div class="hint">${ev.rows.length?fmtPct(hit/ev.rows.length):'0%'} participation</div></div>`;
+
+  // Top 10 bars
+  const top10=[...ev.rows].sort((a,b)=>b.score-a.score).slice(0,10);
+  const maxS=top10.length?Math.max(1,top10[0].score):1;
+  $('alBars').innerHTML=top10.map(r=>`<div class="bar-row"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.player)}</span><div class="bar-track"><div class="bar-fill" style="width:${(r.score/maxS*100).toFixed(1)}%"></div></div><span>${fmtC(r.score)}</span></div>`).join('')||'<p class="note">No rows.</p>';
+
+  // Table
+  const q=$('alSearch').value.trim().toLowerCase();
+  const rows=ev.rows.filter(r=>!q||r.player.toLowerCase().includes(q)||r.note.toLowerCase().includes(q))
+    .sort((a,b)=>{
+      const c=alSort.col,av=a[c]??'',bv=b[c]??'';
+      if(typeof av==='number'||typeof bv==='number')return ((+av||0)-(+bv||0))*alSort.dir;
+      return String(av).localeCompare(String(bv))*alSort.dir;
+    });
+  const arr=c=>alSort.col===c?(alSort.dir===1?' ▲':' ▼'):'';
+  $('alTableWrap').innerHTML=`<table>
+    <tr>
+      <th class="l" data-asort="player">Player${arr('player')}</th>
+      <th data-asort="score">Score${arr('score')}</th>
+      <th>Share</th>
+      <th data-asort="kills">Kills${arr('kills')}</th>
+      <th data-asort="power">Power${arr('power')}</th>
+      <th data-asort="rank">Rank${arr('rank')}</th>
+      <th class="l">Status</th>
+      <th class="l">Notes</th>
+    </tr>`+
+    rows.map(r=>{
+      const status=r.score<=0?'<span class="badge zero">Zero</span>':(ev.target>0?(r.score>=ev.target?'<span class="badge pass">Pass</span>':'<span class="badge low">Below</span>'):'<span class="badge pass">Active</span>');
+      return `<tr>
+        <td class="l"><strong>${esc(r.player)}</strong></td>
+        <td>${fmtN(r.score)}</td>
+        <td>${total>0?(r.score/total*100).toFixed(1)+'%':'0%'}</td>
+        <td>${r.kills?fmtN(r.kills):'–'}</td>
+        <td>${r.power?fmtC(r.power):'–'}</td>
+        <td>${r.rank||'–'}</td>
+        <td class="l">${status}</td>
+        <td class="l">${esc(r.note||'')}</td>
+      </tr>`;
+    }).join('')+`</table>`;
+  $('alTableWrap').querySelectorAll('th[data-asort]').forEach(th=>th.onclick=()=>{
+    const c=th.dataset.asort;
+    alSort=alSort.col===c?{col:c,dir:-alSort.dir}:{col:c,dir:c==='player'||c==='rank'?1:-1};
+    renderAllianceView();
+  });
+}
+$('alSelect').onchange=()=>{alActiveId=$('alSelect').value;$('alCompareOut').innerHTML='<p class="note">Select an event and click Compare.</p>';renderAllianceView()};
+$('alSearch').oninput=renderAllianceView;
+$('alDeleteBtn').onclick=()=>{
+  const ev=DB.events.find(e=>e.id===alActiveId);if(!ev)return;
+  if(!confirm(`Delete event "${ev.name}"?`))return;
+  DB.events=DB.events.filter(e=>e.id!==ev.id);alActiveId=null;
+  saveDB();renderAllianceView();toast('Event deleted');
+};
+$('alExportBtn').onclick=()=>{
+  const ev=DB.events.find(e=>e.id===alActiveId);if(!ev)return;
+  const rows=ev.rows.map(r=>[r.player,r.score,r.kills,r.power,r.rank,r.note]);
+  downloadFile(`${ev.name.replace(/[^\w\-]+/g,'_')}.csv`,toCsv(['Player','Score','Kills','Power','Rank','Notes'],rows));
+  toast('Event exported as CSV');
+};
+$('alCompareBtn').onclick=()=>{
+  const cur=DB.events.find(e=>e.id===alActiveId);
+  const prev=DB.events.find(e=>e.id===$('alCompareSelect').value);
+  if(!cur||!prev)return;
+  const mapA=new Map(prev.rows.map(r=>[r.player.toLowerCase(),r]));
+  const mapB=new Map(cur.rows.map(r=>[r.player.toLowerCase(),r]));
+  const keys=[...new Set([...mapA.keys(),...mapB.keys()])];
+  const diffs=keys.map(k=>{
+    const a=mapA.get(k),b=mapB.get(k);
+    const name=(b||a).player,sA=a?a.score:null,sB=b?b.score:null;
+    const tag=!a?'New':(!b?'Missed':(sB>sA?'Up':(sB<sA?'Down':'Same')));
+    return {name,sA,sB,diff:(sB??0)-(sA??0),tag};
+  }).sort((x,y)=>Math.abs(y.diff)-Math.abs(x.diff));
+  $('alCompareOut').innerHTML=`<table><tr><th class="l">Player</th><th>${esc(prev.name.slice(0,12))}</th><th>${esc(cur.name.slice(0,12))}</th><th>Delta</th><th class="l">Status</th></tr>`+
+    diffs.slice(0,30).map(d=>{
+      const cls=d.diff>0?'ok-txt':(d.diff<0?'bad-txt':'');
+      return `<tr><td class="l">${esc(d.name)}</td><td>${d.sA===null?'–':fmtC(d.sA)}</td><td>${d.sB===null?'–':fmtC(d.sB)}</td><td class="${cls}">${d.diff>0?'+':''}${fmtC(d.diff)}</td><td class="l">${d.tag}</td></tr>`;
+    }).join('')+`</table>`;
+};
+
+/* ==================== POWER TRACKER ==================== */
+$('pwDate').value=today();
+$('pwToggleBulkBtn').onclick=()=>{$('pwBulkWrap').hidden=!$('pwBulkWrap').hidden};
+$('pwSaveBtn').onclick=()=>{
+  const total=parseAmt($('pwTotal').value);
+  if(!total){toast('Enter a Total Power value.');return}
+  DB.power.push({
+    id:uid(),ts:Date.now(),
+    date:$('pwDate').value||today(),
+    player:$('pwPlayer').value.trim()||'Me',
+    total,
+    troop:parseAmt($('pwTroop').value),
+    hero:parseAmt($('pwHero').value),
+    tech:parseAmt($('pwTech').value),
+    build:parseAmt($('pwBuild').value),
+    kills:parseAmt($('pwKills').value),
+    notes:$('pwNotes').value.trim()
+  });
+  ['pwTotal','pwTroop','pwHero','pwTech','pwBuild','pwKills','pwNotes'].forEach(i=>$(i).value='');
+  saveDB();renderPower();toast('Power snapshot saved');
+};
+$('pwBulkFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('pwBulkText').value=await f.text();
+  e.target.value='';
+};
+$('pwBulkImportBtn').onclick=()=>{
+  const parsed=parseTableInput($('pwBulkText').value,'auto',true);
+  if(!parsed||!parsed.rows.length){toast('No rows found to import.');return}
+  const h=parsed.headers;
+  const findCol=pat=>h.findIndex(x=>pat.test(x));
+  const cDate=findCol(/date|day|time/i);
+  const cPlayer=findCol(/player|name|member/i);
+  const cTotal=findCol(/total|power|might/i);
+  const cTroop=findCol(/troop/i);
+  const cHero=findCol(/hero/i);
+  const cTech=findCol(/tech|research/i);
+  const cBuild=findCol(/build/i);
+  const cKills=findCol(/kill/i);
+  const cNotes=findCol(/note|remark/i);
+  let added=0;
+  parsed.rows.forEach(r=>{
+    const total=parseAmt(r[cTotal>=0?cTotal:2]);
+    if(!total)return;
+    DB.power.push({
+      id:uid(),ts:Date.now(),
+      date:(cDate>=0&&r[cDate])?String(r[cDate]).trim():today(),
+      player:(cPlayer>=0&&r[cPlayer])?String(r[cPlayer]).trim():'Me',
+      total,
+      troop:cTroop>=0?parseAmt(r[cTroop]):0,
+      hero:cHero>=0?parseAmt(r[cHero]):0,
+      tech:cTech>=0?parseAmt(r[cTech]):0,
+      build:cBuild>=0?parseAmt(r[cBuild]):0,
+      kills:cKills>=0?parseAmt(r[cKills]):0,
+      notes:cNotes>=0?String(r[cNotes]||'').trim():''
+    });
+    added++;
+  });
+  if(added){$('pwBulkText').value='';saveDB();renderPower();toast(`Imported ${added} snapshots`)}
+  else toast('No valid rows found (check Total Power column).');
+};
+
+function renderLineChart(container,points,label){
+  if(points.length<2){
+    container.innerHTML='<div class="empty">Add at least 2 snapshots to see the growth chart.</div>';
+    return;
+  }
+  const W=780,H=230,padL=64,padR=24,padT=20,padB=38;
+  const vals=points.map(p=>p.val);
+  let minV=Math.min(...vals),maxV=Math.max(...vals);
+  if(minV===maxV){minV=minV*0.9;maxV=maxV*1.1||1}
+  const pad=(maxV-minV)*0.12;minV=Math.max(0,minV-pad);maxV+=pad;
+  const xAt=i=>padL+(i/(points.length-1))*(W-padL-padR);
+  const yAt=v=>padT+(1-(v-minV)/(maxV-minV))*(H-padT-padB);
+  const lineD=points.map((p,i)=>`${i?'L':'M'}${xAt(i).toFixed(1)},${yAt(p.val).toFixed(1)}`).join(' ');
+  const areaD=`${lineD} L${xAt(points.length-1).toFixed(1)},${H-padB} L${xAt(0).toFixed(1)},${H-padB} Z`;
+  const yTicks=4;
+  let grid='';
+  for(let i=0;i<=yTicks;i++){
+    const v=minV+(i/yTicks)*(maxV-minV),y=yAt(v);
+    grid+=`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <text x="${padL-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${fmtC(v)}</text>`;
+  }
+  const stepX=Math.max(1,Math.ceil(points.length/8));
+  let xLabels='';
+  points.forEach((p,i)=>{
+    if(i===0||i===points.length-1||i%stepX===0){
+      xLabels+=`<text x="${xAt(i).toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(p.date)}</text>`;
+    }
+  });
+  const dots=points.map((p,i)=>`<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.val).toFixed(1)}" r="4.5" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"><title>${esc(p.date)}: ${fmtN(p.val)}</title></circle>`).join('');
+  container.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)} growth chart">
+    ${grid}
+    <path d="${areaD}" fill="var(--acc)" fill-opacity="0.12"/>
+    <path d="${lineD}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${dots}
+    ${xLabels}
+  </svg>`;
+}
+
+function renderPower(){
+  const players=[...new Set(DB.power.map(x=>x.player))].sort();
+  const prevSel=$('pwFilterPlayer').value;
+  $('pwFilterPlayer').innerHTML=players.length?players.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join(''):'<option value="Me">Me</option>';
+  if(players.includes(prevSel))$('pwFilterPlayer').value=prevSel;
+  const selPlayer=$('pwFilterPlayer').value;
+  const metric=$('pwChartMetric').value;
+  const list=DB.power.filter(x=>x.player===selPlayer).sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts);
+  if(!list.length){
+    $('pwKpis').innerHTML='<div class="kpi"><div class="lbl">Snapshots</div><div class="val">0</div><div class="hint">Add your first snapshot above</div></div>';
+    $('pwChart').innerHTML='';
+    $('pwTableWrap').innerHTML='<div class="empty">No power snapshots yet.</div>';
+    return;
+  }
+  const first=list[0],last=list[list.length-1];
+  const gain=last.total-first.total;
+  const days=Math.max(0,(new Date(last.date)-new Date(first.date))/86400000);
+  const perDay=days>0?gain/days:0;
+  const pct=first.total>0?(gain/first.total):0;
+  $('pwKpis').innerHTML=`
+    <div class="kpi"><div class="lbl">Latest Power</div><div class="val">${fmtC(last.total)}</div><div class="hint">${esc(last.date)}</div></div>
+    <div class="kpi ${gain>=0?'ok':'bad'}"><div class="lbl">Total Gain</div><div class="val">${gain>=0?'+':''}${fmtC(gain)}</div><div class="hint">${gain>=0?'+':''}${fmtPct(pct)} over ${Math.round(days)}d</div></div>
+    <div class="kpi blue"><div class="lbl">Avg Gain / Day</div><div class="val">${perDay>=0?'+':''}${fmtC(perDay)}</div><div class="hint">${list.length} snapshots</div></div>
+    <div class="kpi"><div class="lbl">Latest Kills</div><div class="val">${fmtC(last.kills||0)}</div><div class="hint">${last.kills&&first.kills?`+${fmtC(last.kills-first.kills)} since start`:'Optional'}</div></div>`;
+
+  const chartPts=list.map(x=>({date:x.date,val:x[metric]||0})).filter(p=>metric==='total'||p.val>0);
+  renderLineChart($('pwChart'),chartPts,$('pwChartMetric').selectedOptions[0].text);
+
+  $('pwTableWrap').innerHTML=`<table>
+    <tr><th class="l">Date</th><th>Total Power</th><th>Change</th><th>Per Day</th><th>Troops</th><th>Hero</th><th>Tech</th><th>Kills</th><th class="l">Notes</th><th></th></tr>`+
+    [...list].reverse().map((x,revIdx)=>{
+      const i=list.length-1-revIdx;
+      const prev=i>0?list[i-1]:null;
+      const d=prev?x.total-prev.total:0;
+      const dd=prev?Math.max(0,(new Date(x.date)-new Date(prev.date))/86400000):0;
+      const pd=prev&&dd>0?d/dd:0;
+      const cls=d>0?'ok-txt':(d<0?'bad-txt':'');
+      return `<tr>
+        <td class="l">${esc(x.date)}</td>
+        <td><strong>${fmtN(x.total)}</strong></td>
+        <td class="${cls}">${prev?(d>=0?'+':'')+fmtC(d):'–'}</td>
+        <td class="${cls}">${prev&&dd>0?(pd>=0?'+':'')+fmtC(pd):'–'}</td>
+        <td>${x.troop?fmtC(x.troop):'–'}</td>
+        <td>${x.hero?fmtC(x.hero):'–'}</td>
+        <td>${x.tech?fmtC(x.tech):'–'}</td>
+        <td>${x.kills?fmtC(x.kills):'–'}</td>
+        <td class="l">${esc(x.notes||'')}</td>
+        <td><button class="btn danger sm" type="button" data-pwdel="${esc(x.id)}">Del</button></td>
+      </tr>`;
+    }).join('')+`</table>`;
+  $('pwTableWrap').querySelectorAll('button[data-pwdel]').forEach(btn=>btn.onclick=()=>{
+    DB.power=DB.power.filter(x=>x.id!==btn.dataset.pwdel);
+    saveDB();renderPower();toast('Snapshot deleted');
+  });
+}
+$('pwFilterPlayer').onchange=renderPower;
+$('pwChartMetric').onchange=renderPower;
+$('pwExportBtn').onclick=()=>{
+  const rows=DB.power.map(x=>[x.date,x.player,x.total,x.troop,x.hero,x.tech,x.build,x.kills,x.notes]);
+  downloadFile(`loj-power-snapshots-${today()}.csv`,toCsv(['Date','Player','TotalPower','TroopPower','HeroPower','TechPower','BuildingPower','Kills','Notes'],rows));
+  toast('Power snapshots exported as CSV');
+};
+
+/* ==================== SCREENSHOT VAULT ==================== */
+$('vlDate').value=today();
+const vlCmpSet=new Set();
+wireDropzone('vlDrop','vlFile',async files=>{
+  const imgs=files.filter(f=>f.type.startsWith('image/'));
+  if(!imgs.length){toast('Please drop image files (PNG/JPG/WebP).');return}
+  let added=0;
+  for(const f of imgs){
+    const imgId='img-'+uid();
+    try{
+      await putImage(imgId,f,f.name||'report.png');
+      DB.vault.push({
+        id:uid(),ts:Date.now(),imgId,
+        title:f.name.replace(/\.[^.]+$/,'')||'Screenshot',
+        category:$('vlCat').value,
+        tag:$('vlTag').value.trim(),
+        date:$('vlDate').value||today(),
+        notes:''
+      });
+      added++;
+    }catch(e){toast(`Could not save ${f.name}`)}
+  }
+  saveDB();renderVault();toast(`Uploaded ${added} screenshot${added===1?'':'s'}`);
+});
+
+function renderVault(){
+  const fc=$('vlFilterCat').value,q=$('vlSearch').value.trim().toLowerCase();
+  const list=DB.vault.filter(x=>{
+    if(fc!=='all'&&x.category!==fc)return false;
+    if(q&&!(`${x.title} ${x.tag} ${x.notes} ${x.category}`.toLowerCase().includes(q)))return false;
+    return true;
+  }).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  [...vlCmpSet].forEach(id=>{if(!DB.vault.some(x=>x.id===id))vlCmpSet.delete(id)});
+  $('vlCmpBtn').textContent=`Compare selected (${vlCmpSet.size}/2)`;
+  $('vlCmpBtn').disabled=vlCmpSet.size!==2;
+
+  if(!list.length){
+    $('vlGallery').innerHTML='<div class="empty">No screenshots in the vault yet. Drag and drop any report image above!</div>';
+    return;
+  }
+  $('vlGallery').innerHTML=`<div class="gallery">`+list.map(x=>`<div class="gcard">
+    <div class="gimg" data-vlopen="${esc(x.id)}"><img data-imgid="${esc(x.imgId)}" alt="${esc(x.title)}"></div>
+    <div class="gbody">
+      <div class="gtitle">${esc(x.title)}</div>
+      <div class="gmeta"><span class="badge cat">${esc(x.category)}</span> ${esc(x.date)}${x.tag?' · '+esc(x.tag):''}</div>
+      ${x.notes?`<div class="note">${esc(x.notes)}</div>`:''}
+      <div class="row" style="margin-top:auto;padding-top:6px">
+        <label style="display:flex;gap:5px;align-items:center;margin:0;font-size:.78rem"><input type="checkbox" data-vlcmp="${esc(x.id)}" ${vlCmpSet.has(x.id)?'checked':''} style="width:auto"> Compare</label>
+        <button class="btn alt sm" type="button" data-vlnote="${esc(x.id)}" style="margin-left:auto">Edit</button>
+        <button class="btn danger sm" type="button" data-vldel="${esc(x.id)}">Del</button>
+      </div>
+    </div>
+  </div>`).join('')+`</div>`;
+  $('vlGallery').querySelectorAll('[data-vlopen]').forEach(el=>el.onclick=()=>{
+    const x=DB.vault.find(v=>v.id===el.dataset.vlopen);
+    if(x)openModal(x.imgId,x.title,`${x.category} · ${x.date}${x.tag?' · '+x.tag:''}${x.notes?' — '+x.notes:''}`);
+  });
+  $('vlGallery').querySelectorAll('input[data-vlcmp]').forEach(cb=>cb.onchange=()=>{
+    const id=cb.dataset.vlcmp;
+    if(cb.checked){
+      if(vlCmpSet.size>=2){cb.checked=false;toast('Select up to 2 screenshots to compare.');return}
+      vlCmpSet.add(id);
+    }else vlCmpSet.delete(id);
+    $('vlCmpBtn').textContent=`Compare selected (${vlCmpSet.size}/2)`;
+    $('vlCmpBtn').disabled=vlCmpSet.size!==2;
+  });
+  $('vlGallery').querySelectorAll('button[data-vlnote]').forEach(btn=>btn.onclick=()=>{
+    const x=DB.vault.find(v=>v.id===btn.dataset.vlnote);if(!x)return;
+    const nt=prompt('Title:',x.title);if(nt===null)return;
+    const tg=prompt('Tag:',x.tag||'');if(tg===null)return;
+    const nn=prompt('Notes:',x.notes||'');if(nn===null)return;
+    x.title=nt.trim()||x.title;x.tag=tg.trim();x.notes=nn.trim();
+    saveDB();renderVault();toast('Screenshot updated');
+  });
+  $('vlGallery').querySelectorAll('button[data-vldel]').forEach(btn=>btn.onclick=async()=>{
+    const x=DB.vault.find(v=>v.id===btn.dataset.vldel);if(!x)return;
+    if(!confirm(`Delete screenshot "${x.title}"?`))return;
+    await deleteImage(x.imgId);
+    DB.vault=DB.vault.filter(v=>v.id!==x.id);
+    vlCmpSet.delete(x.id);saveDB();renderVault();toast('Screenshot deleted');
+  });
+  hydrateImages($('vlGallery'));
+}
+$('vlFilterCat').onchange=renderVault;
+$('vlSearch').oninput=renderVault;
+$('vlCmpBtn').onclick=()=>{
+  const [a,b]=[...vlCmpSet].map(id=>DB.vault.find(x=>x.id===id)).filter(Boolean);
+  if(!a||!b)return;
+  $('vlCmpCard').hidden=false;
+  $('vlCmpGrid').innerHTML=[a,b].map(x=>`<div class="cmp-slot">
+    <strong>${esc(x.title)}</strong> <span class="note">(${esc(x.category)} · ${esc(x.date)})</span>
+    <div style="margin-top:8px"><img data-imgid="${esc(x.imgId)}" alt="${esc(x.title)}"></div>
+    ${x.notes?`<p class="note" style="margin:6px 0 0">${esc(x.notes)}</p>`:''}
+  </div>`).join('');
+  hydrateImages($('vlCmpGrid'));
+  $('vlCmpCard').scrollIntoView({behavior:'smooth'});
+};
+$('vlClearCmpBtn').onclick=()=>{$('vlCmpCard').hidden=true};
+
+/* Init */
+loadDB();
+if(DB.profile&&DB.profile!=='S248 Player'&&$('pwPlayer'))$('pwPlayer').value=DB.profile;
+updateStorageBadge();
+showTab(location.hash.replace(/^#/,'')||'feed');
+</script>
+</body>
+</html>

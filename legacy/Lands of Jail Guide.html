@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guides · Lands of Jail Server 248</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--panel:#11141d;--panel2:#181d2a;--ink:#f2eee6;--muted:#939cb0;--line:#232a3b;
+  --acc:#ff7a29;--acc-ink:#0b0e14;--gold:#f3c46b;--gold2:#b98332;--cyan:#38d9e8;
+  --f2p:#51cf66;--f2p-bg:#132a1b;--avg:#4aa3ff;--avg-bg:#112636;--whl:#b17bff;--whl-bg:#231b3d;
+  --warn:#ffd43b;--warn-bg:#2d250f;--bad:#ff6b6b;--bad-bg:#31161c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{
+  margin:0;color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh;
+  background:
+    radial-gradient(circle at 12% 0%,rgba(243,196,107,.08) 0,transparent 38%),
+    radial-gradient(circle at 88% 12%,rgba(177,123,255,.06) 0,transparent 36%),
+    var(--bg);
+}
+/* Unified top bar */
+.s248-bar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.s248-bar-in{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.s248-brand{font:900 1.45rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.s248-brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.s248-gn{display:flex;gap:14px;overflow-x:auto;margin-left:auto;align-items:center;scrollbar-width:none}
+.s248-gn::-webkit-scrollbar{display:none}
+.s248-gn a{text-decoration:none;font:600 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.s248-gn a:hover{color:var(--gold)}
+.s248-gn a.cur{color:var(--gold);border-bottom-color:var(--gold)}
+.prof-pill{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 .8rem "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.prof-pill:hover{border-color:var(--gold);color:var(--gold)}
+
+main,header.hero,footer{max-width:1120px;margin:0 auto;padding:0 16px}
+header.hero{padding-top:28px;padding-bottom:8px}
+.mast-title{
+  font:900 clamp(3rem,9vw,5.4rem)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;
+  margin:0;letter-spacing:.01em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fce7a2 0%,#e0a444 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.mast-sub{color:var(--muted);margin:8px 0 18px;max-width:64ch;font-size:.96rem}
+
+/* Playstyle / Events primary switcher */
+.deck-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.dtab{
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  border-radius:999px;padding:8px 16px;font:700 .86rem "IBM Plex Sans",sans-serif;
+  cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .14s;
+}
+.dtab:hover{color:var(--ink);border-color:#3a4560}
+.dtab svg{width:15px;height:15px}
+.dtab.active[data-mode="events"]{background:rgba(243,196,107,.16);color:var(--gold);border-color:var(--gold)}
+.dtab.active[data-mode="f2p"]{background:var(--f2p-bg);color:var(--f2p);border-color:var(--f2p)}
+.dtab.active[data-mode="average"]{background:var(--avg-bg);color:var(--avg);border-color:var(--avg)}
+.dtab.active[data-mode="whale"]{background:var(--whl-bg);color:var(--whl);border-color:var(--whl)}
+.dtab.active[data-mode="compare"],.dtab.active[data-mode="matrix"],.dtab.active[data-mode="notes"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Live snapshot bar */
+.live-strip{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+  border-radius:10px;padding:11px 14px;margin-bottom:20px;font-size:.85rem;
+}
+.live-items{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.live-items span b{color:var(--gold);font-family:"JetBrains Mono",monospace;margin-left:4px}
+
+/* ========== CINEMATIC VISUAL GUIDE CARD GRID (MATCHING REFERENCE LAYOUT) ========== */
+.gdeck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+@media (max-width:860px){.gdeck{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.gdeck{grid-template-columns:1fr}}
+
+.gcard{
+  position:relative;aspect-ratio:16/9.6;border-radius:12px;overflow:hidden;cursor:pointer;
+  border:1px solid rgba(255,255,255,.08);text-align:left;color:#f5f0e6;
+  background:radial-gradient(circle at 75% 18%,var(--g-glow,rgba(243,196,107,.24)) 0%,transparent 56%),linear-gradient(155deg,var(--g-top,#262420) 0%,#0b0d12 88%);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:18px;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+  box-shadow:0 10px 26px rgba(0,0,0,.38);
+}
+.gcard::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--g-bar,var(--gold));z-index:4;
+}
+.gcard:hover{transform:translateY(-3px);border-color:var(--g-bar,var(--gold));box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.gcard.drag{outline:3px dashed var(--gold);outline-offset:-4px}
+.gcard img.gcover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:transform .35s ease}
+.gcard:hover img.gcover{transform:scale(1.04)}
+.gcard .gscrim{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.08) 38%,rgba(0,0,0,.84) 100%);
+}
+.gcard .gup{
+  position:absolute;top:10px;right:10px;z-index:5;border:1px solid rgba(255,255,255,.25);
+  background:rgba(0,0,0,.58);color:#fff;border-radius:999px;padding:4px 9px;
+  font:600 .68rem "IBM Plex Sans",sans-serif;cursor:pointer;opacity:.78;transition:opacity .15s,border-color .15s;
+}
+.gcard:hover .gup,.gcard .gup:focus-visible{opacity:1;border-color:var(--g-bar,var(--gold))}
+.gcard .gfoot{position:relative;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.gcard .gtitle{
+  font:900 clamp(1.55rem,2.6vw,2.15rem)/.92 "Big Shoulders Display","Arial Narrow",sans-serif;
+  text-transform:uppercase;letter-spacing:.01em;margin:0;text-shadow:0 3px 12px rgba(0,0,0,.65);
+}
+.gcard .gmeta{font:600 .66rem "JetBrains Mono",monospace;color:var(--g-bar,var(--gold));text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;opacity:.92}
+.gcard .garrow{
+  width:34px;height:34px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  border:1px solid color-mix(in srgb,var(--g-bar,var(--gold)) 70%,transparent);
+  color:var(--g-bar,var(--gold));background:rgba(0,0,0,.45);font-size:1rem;transition:transform .16s,background .16s;
+}
+.gcard:hover .garrow{transform:translateX(3px);background:rgba(0,0,0,.78)}
+
+/* Panels & Checklists */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card.f2p{border-left:4px solid var(--f2p)}.card.avg{border-left:4px solid var(--avg)}.card.whl{border-left:4px solid var(--whl)}
+h2{font:800 1.45rem/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+h3{font:700 1.1rem/1.2 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;text-transform:uppercase;color:#f3ecdf}
+.note{font-size:.83rem;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:7px;font:700 .86rem "IBM Plex Sans",sans-serif;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--gold);color:var(--gold)}
+.btn.sm{padding:5px 10px;font-size:.8rem}
+.btn.danger{background:none;color:var(--bad);border:1px solid rgba(255,107,107,.5)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge.f2p{background:var(--f2p-bg);color:var(--f2p)}.badge.avg{background:var(--avg-bg);color:var(--avg)}.badge.whl{background:var(--whl-bg);color:var(--whl)}
+.badge.s{background:var(--bad-bg);color:var(--bad)}.badge.a{background:var(--warn-bg);color:var(--warn)}.badge.b{background:var(--avg-bg);color:var(--avg)}.badge.gen{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+label{display:block;font-size:.76rem;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+textarea{min-height:80px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
+.checklist{list-style:none;padding:0;margin:8px 0 0}
+.checklist li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:var(--acc)}
+.checklist li.done span{text-decoration:line-through;color:var(--muted)}
+.progress{height:8px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-top:6px}
+.progress > div{height:100%;background:var(--acc);transition:width .2s}
+.progress.f2p > div{background:var(--f2p)}.progress.avg > div{background:var(--avg)}.progress.whl > div{background:var(--whl)}
+.steps{margin:6px 0 0;padding-left:20px}.steps li{margin:5px 0}
+.note-card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+[hidden]{display:none !important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Guide Reader Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{width:min(760px,96vw);max-height:92vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.mhero{
+  position:relative;min-height:190px;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:radial-gradient(circle at 80% 20%,var(--g-glow,rgba(243,196,107,.24)) 0%,transparent 60%),linear-gradient(155deg,var(--g-top,#262420) 0%,#0b0d12 90%);
+  border-bottom:3px solid var(--g-bar,var(--gold));overflow:hidden;
+}
+.mhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.mhero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.84));z-index:1}
+.mhero .mclose{position:absolute;top:14px;right:14px;z-index:4}
+.mhero .mhead{position:relative;z-index:3}
+.mhero h2{font:900 clamp(2rem,5vw,2.9rem)/.94 "Big Shoulders Display",sans-serif;margin:4px 0 0;color:#fff}
+.mbody{padding:20px;display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--gold);color:#090b10;padding:10px 14px;border-radius:8px;font-weight:700;font-size:.86rem;z-index:130;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+/* Accordion Playbooks (matches reference frames 13, 15, 16) */
+.acc{border:1px solid #2a3040;border-radius:10px;background:#0d1016;overflow:hidden;margin-bottom:9px}
+.acc.open{border-color:rgba(243,196,107,.5)}
+.acc-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#121620;border:0;color:#f3ecdf;font:800 1.08rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;text-align:left}
+.acc.open .acc-btn{color:var(--gold);background:#171510;border-bottom:1px solid rgba(243,196,107,.22)}
+.acc-btn span.pm{width:22px;height:22px;border-radius:5px;border:1px solid rgba(243,196,107,.35);display:inline-flex;align-items:center;justify-content:center;font:700 .95rem/1 "JetBrains Mono",monospace;color:var(--gold);flex:0 0 auto}
+.acc-body{padding:12px 14px;display:none}
+.acc.open .acc-body{display:block}
+.rule-list{display:flex;flex-direction:column;gap:6px}
+.rule-item{display:flex;align-items:flex-start;gap:9px;padding:8px 11px;border-radius:7px;font-size:.85rem;line-height:1.4}
+.rule-item.do{background:rgba(81,207,102,.1);border:1px solid rgba(81,207,102,.3);color:#d7f2dc}
+.rule-item.dont{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);color:#f5d0d0}
+.rule-item b.rk{flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:900 .7rem/1 "IBM Plex Sans",sans-serif;margin-top:1px}
+.rule-item.do b.rk{background:#51cf66;color:#061209}
+.rule-item.dont b.rk{background:#ff6b6b;color:#1a0707}
+.role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.role-grid{grid-template-columns:1fr}}
+.role-card{background:#0b1411;border:1px solid rgba(81,207,102,.32);border-radius:8px;padding:11px 10px;text-align:center}
+.role-card strong{display:block;font:800 1.05rem/1 "Big Shoulders Display",sans-serif;color:#51cf66;letter-spacing:.04em;margin-top:4px;text-transform:uppercase}
+.role-card small{display:block;font-size:.76rem;color:#b8d4be;margin-top:3px}
+.sched-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.sched-cell{background:#0a0c11;border:1px solid #242b3b;border-radius:8px;padding:8px 10px}
+.sched-cell small{display:block;font:600 .58rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.sched-cell strong{display:block;font:800 1.15rem/1.1 "Big Shoulders Display",sans-serif;color:var(--gold);margin-top:2px}
+.tz-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.tz-toggle button{padding:7px 10px;border-radius:7px;background:#0a0c11;border:1px solid #283042;color:var(--muted);font:700 .66rem "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase;cursor:pointer}
+.tz-toggle button.active{background:rgba(243,196,107,.16);color:var(--gold);border-color:var(--gold)}
+.step-cards{display:flex;flex-direction:column;gap:6px}
+.step-card{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;background:#16130e;border:1px solid rgba(243,196,107,.24);font-size:.86rem;color:#f3ecdf}
+.step-card i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#090b10;font:800 .74rem/1 "JetBrains Mono",monospace;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.avoid-row{display:flex;gap:10px;flex-wrap:wrap}
+.avoid-chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;border-radius:8px;background:#1c0f11;border:1px solid rgba(255,107,107,.45);width:76px;text-align:center}
+.avoid-chip img{width:52px;height:52px;border-radius:6px;object-fit:cover;object-position:top}
+.avoid-chip span{font:700 .64rem "JetBrains Mono",monospace;text-transform:uppercase;color:#ffb4b4}
+.g-ratio-row{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:center;padding:3px 0}
+.g-ratio-row span.gd{font:700 .66rem "JetBrains Mono",monospace;color:var(--muted)}
+.g-ratio-row span.gd.cur{color:var(--gold)}
+.g-ratio-bar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:#151923}
+.g-ratio-bar i{font-style:normal;display:flex;align-items:center;justify-content:center;font:700 .56rem "JetBrains Mono",monospace;color:#090b10;white-space:nowrap}
+.g-ratio-bar i.b{background:#f59f00}.g-ratio-bar i.s{background:#4dabf7}
+.acc-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:11px 14px;border-radius:9px;background:rgba(243,196,107,.08);border:1px solid rgba(243,196,107,.35);color:var(--gold);text-decoration:none;font:800 1.05rem/1 "Big Shoulders Display",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.acc-cta:hover{background:rgba(243,196,107,.16)}
+footer{padding:20px 16px 36px;color:var(--muted);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="s248-bar">
+  <div class="s248-bar-in">
+    <a class="s248-brand" href="./index.html#hub">S248<small>COMMAND<br>SERVER 248</small></a>
+    <nav class="s248-gn" aria-label="Main navigation">
+      <a href="./index.html#hub">TODAY</a>
+      <a href="./Lands%20of%20Jail%20Heroes.html">HEROES</a>
+      <a href="./Lands%20of%20Jail%20Hero%20Teams.html">TEAMS</a>
+      <a href="./Lands%20of%20Jail%20Growth%20Planner.html">TOOLS</a>
+      <a href="./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html">POINTS</a>
+      <a class="cur" href="./Lands%20of%20Jail%20Guide.html#events">GUIDES</a>
+      <a href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed">REPORTS</a>
+      <a href="./Lands%20of%20Jail%20War%20Room.html">WAR ROOM</a>
+      <a href="./Lands%20of%20Jail%20Server%20Hub.html">SERVER 248</a>
+      <a href="./Lands%20of%20Jail%20Bag%20Scanner.html">BAG SCAN</a>
+    </nav>
+    <button class="prof-pill" id="gdProfBtn" type="button" style="border-radius:6px;font:700 .7rem 'JetBrains Mono',monospace">@<span id="gdProfLbl">S248 Player</span></button>
+  </div>
+</div>
+
+<header class="hero">
+  <h1 class="mast-title" id="guideTitle">GUIDES.</h1>
+  <p class="mast-sub" id="guideSub">Tap a card to open. Drag/drop your own image onto any card.</p>
+
+  <div class="deck-bar" role="tablist" aria-label="Guide sections">
+    <button class="dtab" type="button" data-mode="f2p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V6l8-4z"/></svg> F2P</button>
+    <button class="dtab" type="button" data-mode="average"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg> Average Spender</button>
+    <button class="dtab" type="button" data-mode="whale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 18l2-10 4 4 3-6 3 6 4-4 2 10H3z"/><path d="M3 21h18"/></svg> Whale</button>
+    <button class="dtab" type="button" data-mode="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Events (10)</button>
+    <button class="dtab" type="button" data-mode="compare" style="margin-left:auto">Compare All 3</button>
+    <button class="dtab" type="button" data-mode="matrix">Breakpoints</button>
+    <button class="dtab" type="button" data-mode="notes">Notes</button>
+  </div>
+</header>
+
+<main>
+  <!-- Compact live snapshot reading user's own browser data -->
+  <div class="live-strip">
+    <div class="live-items" id="liveSnapItems"></div>
+    <div class="row">
+      <a class="btn alt sm" href="./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner">Planner ↗</a>
+      <a class="btn alt sm" href="./Lands%20of%20Jail%20Bag%20Scanner.html#gaps">Bag Gaps ↗</a>
+    </div>
+  </div>
+
+  <!-- DECK VIEWS (Events, F2P, Average Spender, Whale) -->
+  <section id="deckView">
+    <div class="gdeck" id="gDeck"></div>
+    <div id="deckExtra"></div>
+  </section>
+
+  <!-- COMPARE ALL 3 -->
+  <section id="compare" hidden>
+    <div class="card">
+      <h2>F2P vs Average Spender vs Whale</h2>
+      <div class="scroll"><table id="cmpTable"></table></div>
+    </div>
+  </section>
+
+  <!-- BREAKPOINTS -->
+  <section id="matrix" hidden>
+    <div class="card">
+      <h2>Key verified breakpoints (from your Growth Planner)</h2>
+      <div class="scroll">
+        <table>
+          <tr><th>System</th><th>Breakpoint</th><th>Exact details</th><th>Target</th></tr>
+          <tr><td><strong>VIP</strong></td><td>VIP 3 / 4 / 6</td><td>VIP 3: Max Upgrade · VIP 4: +12% Construction · VIP 6: March Queue +1 + Steel Torrent skin</td><td><span class="badge f2p">F2P</span> <span class="badge avg">Avg</span> <span class="badge whl">Whale</span></td></tr>
+          <tr><td><strong>VIP</strong></td><td>VIP 9 / 10 / 12</td><td>VIP 9: +11% DEF (+22% Const.) · VIP 10: +13% ATK · VIP 12: +17% Lethality + 5 skins (9.6M EXP / 19.2M Diamonds)</td><td><span class="badge avg">9–10</span> <span class="badge whl">12</span></td></tr>
+          <tr><td><strong>Hero Star</strong></td><td>Recruit → 5★</td><td>1★: 20 · 2★: 40 · 3★: 115 · 4★: 300 · 5★: 600 (<strong>1,075 total</strong> per hero)</td><td><span class="badge f2p">1 Trio</span> <span class="badge avg">5★ Lead</span> <span class="badge whl">All</span></td></tr>
+          <tr><td><strong>Forticlad</strong></td><td>FC 1–5 vs 6–10</td><td>5 steps/level · <strong>Advanced Cores start at FC 6</strong></td><td><span class="badge f2p">FC 5</span> <span class="badge avg">6–8</span> <span class="badge whl">10</span></td></tr>
+          <tr><td><strong>FC Lab</strong></td><td>Lv 2 → Lv 5</td><td>Lv 2: T1/T2 3→4 · Lv 3: T2 7→8 · Lv 4: T3 · <strong>Lv 5: T4 (T11 Bastion unlock)</strong></td><td><span class="badge f2p">1 Troop</span> <span class="badge avg">1–2</span> <span class="badge whl">All 3</span></td></tr>
+          <tr><td><strong>Hyperalloy</strong></td><td>Daily exchange</td><td>265,000 Gold Cards = 50 Hyperalloy · 2,500 Forticlad Cores = 3,000 Hyperalloy</td><td><span class="badge f2p">Careful</span> <span class="badge whl">Active</span></td></tr>
+          <tr><td><strong>Tome Trove</strong></td><td>Lv 3 / 6 / 9 / 12</td><td>6-tome bonus: Lv 3 (+12%), Lv 6 (+23%), Lv 9 (+34%), Lv 12 (+45%)</td><td><span class="badge f2p">3–6</span> <span class="badge avg">6–9</span> <span class="badge whl">12</span></td></tr>
+          <tr><td><strong>Equipment</strong></td><td>Lv 11 → Lv 20</td><td>Gears only 1–10; <strong>Magnets start at Lv 11+</strong> (shared with Hero Equip 100–200)</td><td><span class="badge f2p">10</span> <span class="badge avg">11–15</span> <span class="badge whl">20</span></td></tr>
+          <tr><td><strong>Satellites</strong></td><td>BT10 → BT90</td><td>R (40), SR (60), SSR (90). <strong>Planet Coins</strong> required every 10 levels</td><td><span class="badge f2p">R/SR</span> <span class="badge avg">1 SSR</span> <span class="badge whl">SSR 90</span></td></tr>
+          <tr><td><strong>Collection</strong></td><td>Exotic → T4</td><td><strong>Legendary trove coins start at Exotic</strong> (6 pieces total)</td><td><span class="badge f2p">Slow</span> <span class="badge whl">Exotic T4</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALLIANCE NOTES -->
+  <section id="notes" hidden>
+    <div class="card">
+      <div class="row-between">
+        <h2>Add custom note / rule</h2>
+        <div class="row">
+          <button class="btn alt sm" id="exportNotesBtn" type="button">Export JSON</button>
+          <label class="btn alt sm" style="margin:0;cursor:pointer">Import JSON<input id="importNotesInput" type="file" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <div><label for="ntTitle">Title</label><input id="ntTitle" type="text" placeholder="e.g. Cage Times for S248"></div>
+        <div><label for="ntCat">Audience</label><select id="ntCat"><option>General</option><option>F2P</option><option>Average Spender</option><option>Whale</option><option>Events</option></select></div>
+        <div><label for="ntAuthor">Author</label><input id="ntAuthor" type="text" placeholder="@Leader"></div>
+      </div>
+      <div style="margin-top:10px"><label for="ntBody">Details</label><textarea id="ntBody" placeholder="Write Server 248 strategies, schedules, or notes…"></textarea></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="ntSaveBtn" type="button">Save Note</button>
+        <button class="btn alt sm" id="ntCancelBtn" type="button" hidden>Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <h2>Saved notes</h2>
+        <div class="row">
+          <select id="ntFilter" style="width:auto"><option value="all">All</option><option>General</option><option>F2P</option><option>Average Spender</option><option>Whale</option><option>Events</option></select>
+          <input id="ntSearch" type="text" placeholder="Search…" style="width:180px">
+        </div>
+      </div>
+      <div id="ntList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Hidden single image picker for cards -->
+<input id="coverFileInp" type="file" accept="image/*" hidden>
+
+<!-- Guide Reader Modal -->
+<div class="modal" id="guideModal" hidden>
+  <div class="modal-box" role="dialog" aria-label="Guide details">
+    <div class="mhero" id="mHero">
+      <img id="mHeroImg" alt="" hidden>
+      <div class="scrim"></div>
+      <button class="btn alt sm mclose" id="mCloseBtn" type="button">Close (Esc)</button>
+      <div class="mhead">
+        <div id="mTag" style="font:700 .72rem 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em"></div>
+        <h2 id="mTitle"></h2>
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="row">
+        <button class="btn alt sm" id="mUploadBtn" type="button">📷 Upload / Change Cover Image</button>
+        <button class="btn danger sm" id="mRemoveImgBtn" type="button" hidden>Remove Cover</button>
+        <a class="btn sm" id="mToolLink" href="#" hidden style="margin-left:auto">Open Related Tool →</a>
+      </div>
+      <div id="mContent"></div>
+      <div style="border-top:1px solid var(--line);padding-top:12px">
+        <label for="mNoteInp">Your custom Server 248 notes for this card (auto-saved locally)</label>
+        <textarea id="mNoteInp" placeholder="Add your own timings, troop ratios, hero swaps, or alliance instructions here…"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="mSaveNoteBtn" type="button">Save Card Note</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Server 248 Guides · Custom card artwork is stored locally in IndexedDB · Unofficial fan toolkit.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const fmtS=n=>{const a=Math.abs(n||0),t=(x,d)=>String(+x.toFixed(d));return a>=1e9?t(n/1e9,2)+'B':a>=1e6?t(n/1e6,2)+'M':a>=1e3?t(n/1e3,1)+'K':String(Math.round(n||0))};
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2100)}
+
+/* Shared Profile */
+const PK='loj-s248-profile';
+let PROF={name:'S248 Player',tag:'',style:'F2P'};
+try{const p=JSON.parse(localStorage.getItem(PK)||'null');if(p&&p.name)PROF={name:String(p.name).trim().slice(0,24)||'S248 Player',tag:String(p.tag||'').trim().slice(0,6),style:p.style||'F2P'}}catch(e){}
+const profLbl=()=>PROF.tag?`[${PROF.tag}] ${PROF.name}`:PROF.name;
+function syncProf(){$('gdProfLbl').textContent=profLbl();if($('ntAuthor')&&!$('ntAuthor').value&&PROF.name!=='S248 Player')$('ntAuthor').value=profLbl()}
+$('gdProfBtn').onclick=()=>{
+  const n=prompt('In-game name (shared across Server 248):',PROF.name==='S248 Player'?'':PROF.name);if(n===null)return;
+  const t=prompt('Alliance tag (optional):',PROF.tag||'');if(t===null)return;
+  PROF={name:n.trim().slice(0,24)||'S248 Player',tag:t.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase(),style:PROF.style};
+  try{localStorage.setItem(PK,JSON.stringify({...PROF,server:'248'}))}catch(e){}
+  syncProf();toast('Profile updated');
+};
+
+/* IndexedDB for custom user-uploaded card cover images */
+const IDB_NAME='loj-guide-covers',IDB_STORE='covers';
+let idbP=null;const coverUrls=new Map();
+function openCoverDB(){
+  if(idbP)return idbP;
+  idbP=new Promise((res,rej)=>{
+    if(!window.indexedDB){rej(new Error('No IDB'));return}
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(IDB_STORE))r.result.createObjectStore(IDB_STORE)};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+  });
+  return idbP;
+}
+async function saveCover(key,blob){
+  const db=await openCoverDB();
+  await new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(blob,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+  const prev=coverUrls.get(key);if(prev)URL.revokeObjectURL(prev);
+  coverUrls.set(key,URL.createObjectURL(blob));
+}
+async function getCover(key){
+  if(coverUrls.has(key))return coverUrls.get(key);
+  try{
+    const db=await openCoverDB();
+    const blob=await new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readonly');const r=tx.objectStore(IDB_STORE).get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+    if(!blob)return null;
+    const u=URL.createObjectURL(blob);coverUrls.set(key,u);return u;
+  }catch(e){return null}
+}
+async function delCover(key){
+  const prev=coverUrls.get(key);if(prev){URL.revokeObjectURL(prev);coverUrls.delete(key)}
+  try{const db=await openCoverDB();await new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).delete(key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}
+}
+
+/* State (checklists, custom card notes, alliance notes) */
+const LS='loj-guide-v1';
+let STATE={f2pDone:{},avgDone:{},whlDone:{},notes:[],cardNotes:{}};
+try{
+  const r=JSON.parse(localStorage.getItem(LS)||'null');
+  if(r&&typeof r==='object')STATE={
+    f2pDone:r.f2pDone||{},avgDone:r.avgDone||{},whlDone:r.whlDone||{},
+    notes:Array.isArray(r.notes)?r.notes:[],
+    cardNotes:r.cardNotes&&typeof r.cardNotes==='object'?r.cardNotes:{}
+  };
+}catch(e){}
+const save=()=>localStorage.setItem(LS,JSON.stringify(STATE));
+
+/* ==================== ALL GUIDE CARDS (EVENTS = ALL 10 FROM IMAGE + F2P + AVG + WHALE) ==================== */
+const CARDS={
+  events:[
+    {id:'ev-cage',title:'CAGE',meta:'Event Guide',bar:'#f3c46b',top:'#3a2d1c',glow:'rgba(243,196,107,.28)',link:'./Lands%20of%20Jail%20Server%20Hub.html#events',linkTxt:'Events Calendar',
+      summary:'Coordinate timing, buffs, and participation around your alliance schedule. Upload your Cage cover image and add Server 248’s exact instructions below.',
+      tips:['F2P: Join every active rally/defense wave and save stamina/boosts for reward thresholds.','Average Spender: Stack pass/event pickups only when Cage lines up with spending milestones.','Whale: Lead main waves with buffs active; log key outcomes in the Report Analyzer.']},
+    {id:'ev-turmoil',title:'TURMOIL SURGE',meta:'Event Guide',bar:'#ff5a36',top:'#431a12',glow:'rgba(255,90,54,.30)',link:'./Lands%20of%20Jail%20War%20Room.html#warroom',linkTxt:'War Room',
+      summary:'High-intensity clash event. Focus on rally timing, troop readiness, and minimizing unnecessary hospital overflow.',
+      tips:['F2P: Keep hospital cleared and fill lead rallies with clean troop ratios rather than soloing stronger targets.','Average Spender: Use targeted ATK/DEF buffs before peak waves and heal in steady batches.','Whale: Coordinate synchronized rallies via War Room UTC clock and track K/D ratios afterward.']},
+    {id:'ev-svs-prep',title:'SVS PREP',meta:'Event Guide',bar:'#f3c46b',top:'#322818',glow:'rgba(243,196,107,.24)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'Growth Planner',
+      summary:'Preparation phase decides war leverage. Save upgrades, cores, shards, and speed-ups to match each scoring day instead of spending early.',
+      tips:['F2P: Hoard Forticlad Cores, Hero Shards, and Speed-ups between SvS cycles and spend on matching days.','Average Spender: Time weekly/event pack openings during Prep Week for double rewards.','Whale: Pre-calculate FC 6–10 Advanced Cores, T11 Lab pushes, and VIP bursts in My Plan before day 1.']},
+    {id:'ev-svs-war',title:'SVS WAR',meta:'Event Guide',bar:'#e53935',top:'#3a1216',glow:'rgba(229,57,53,.30)',link:'./Lands%20of%20Jail%20War%20Room.html#warroom',linkTxt:'SvS War Room',
+      summary:'Cross-server battle day. Discipline, bubble checks, and synchronized rallies beat raw chaotic power every time.',
+      tips:['F2P: Protect unshielded gatherers, keep peace shields ready when offline, and reinforce garrison anchors.','Average Spender: Run clean filler ratios and help clear enemy secondary rallies/outposts.','Whale: Anchor Citadel/Gate rallies, monitor Reports K/D live, and adjust Hero Formations fast.']},
+    {id:'ev-crystal',title:'CRYSTAL CLASH',meta:'Event Guide',bar:'#3ddc6e',top:'#10301b',glow:'rgba(61,220,110,.28)',link:'./Lands%20of%20Jail%20War%20Room.html#formations',linkTxt:'Hero Formations',
+      summary:'Alliance-vs-alliance tactical objective match. Map awareness, fast rotations, and crystal control win tight games.',
+      tips:['F2P: Grab unguarded nodes, reinforce contested points, and communicate timers clearly.','Average Spender: Contest mid-priority objectives and pivot lanes quickly when leads move.','Whale: Hold major choke points and anchor key crystal rallies with maxed troop buffs.']},
+    {id:'ev-sandsea',title:'SANDSEA CONQUEST',meta:'Event Guide',bar:'#f3c46b',top:'#332516',glow:'rgba(243,196,107,.24)',link:'./Lands%20of%20Jail%20War%20Room.html#sandsea',linkTxt:'Sandsea Practice',
+      summary:'Practice lane control, AP efficiency, Citadel timing, and Fort captures using our built-in interactive Sandsea simulator.',
+      tips:['F2P: Prioritize Oases and Outposts to keep points ticking without burning AP on losing duels.','Average Spender: Help capture Forts to open lanes for your alliance’s Citadel push.','Whale: Break high-garrison Forts & Citadel early, then hold defensive reinforcements.']},
+    {id:'ev-gorilla',title:'GORILLA LEGION',meta:'Event Guide',bar:'#5ee05e',top:'#15331a',glow:'rgba(94,224,94,.22)',link:'./Lands%20of%20Jail%20Server%20Hub.html#events',linkTxt:'Events Calendar',
+      summary:'Dedicated Server 248 guide slot for Gorilla Legion. Add your own cover artwork and alliance boss/wave strategy notes below.',
+      tips:['F2P: Show up on time to hit every alliance participation reward threshold.','Average Spender: Use DPS-focused formations (like Boss preset 10/20/70 in War Room) for higher score ranks.','Whale: Coordinate rally order & optimal hero setups so the whole alliance maximizes chest rewards.']},
+    {id:'ev-duel',title:'ALLIANCE DUEL',meta:'Event Guide',bar:'#4aa3ff',top:'#12263d',glow:'rgba(74,163,255,.26)',link:'./Lands%20of%20Jail%20Report%20Analyzer.html#alliance',linkTxt:'Alliance Events CSV',
+      summary:'Daily/weekly matchup event rewarding synchronized spending and full alliance participation. Track scores in Reports → Alliance Events.',
+      tips:['F2P: Push strictly on matching daily themes to hit personal chests without wasting resources.','Average Spender: Coordinate pushes on close duel days where your alliance is within striking distance.','Whale: Hold peak bursts for decisive final-hour swings instead of overkilling blowout days.']},
+    {id:'ev-prestige',title:'PRESTIGE WARDEN',meta:'Event Guide',bar:'#b17bff',top:'#26193b',glow:'rgba(177,123,255,.26)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'VIP & Planner',
+      summary:'Dedicated guide card for Prestige Warden milestones and server rules. Upload your cover artwork and customize Server 248 policies below.',
+      tips:['F2P: Focus on steady daily tasks and long-term prestige growth.','Average Spender: Target clean milestone brackets rather than chasing oversaturated top spots.','Whale: Coordinate prestige timing and buffs with your server’s leadership rotation.']},
+    {id:'ev-moving',title:'MOVING SERVERS',meta:'Transfer Guide',bar:'#cfd8e3',top:'#242932',glow:'rgba(207,216,227,.20)',link:'./Lands%20of%20Jail%20Server%20Hub.html#server',linkTxt:'Server 248 Rules',
+      summary:'Server transfer checklist, power caps, pass planning, and recruitment tips for welcoming new players to Server 248 or preparing a move.',
+      tips:['Review NAP rules, timezone alignment, and alliance activity before committing.','Check your Recruiting card in Server 248 Hub to copy ready-made invites.','Take a Bag Scanner & Power Tracker snapshot before transferring to preserve your history.']}
+  ],
+  f2p:[
+    {id:'f2p-early',title:'EARLY LV 1–30',meta:'F2P · Phase 1',bar:'#51cf66',top:'#122d1a',glow:'rgba(81,207,102,.25)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'VIP & Planner',
+      summary:'Build momentum fast without wasting scarce Diamonds or builders.',
+      tips:['Rush Warden Office and Barracks prerequisites straight to Lv 30.','Push VIP 3 (Max Upgrade) and VIP 4 (+12% Construction Speed) early.','Keep builders, research, and gathering running 24/7.','Join an active top alliance for daily chests, help, and rallies.']},
+    {id:'f2p-mid',title:'FC 1–5 PUSH',meta:'F2P · Phase 2',bar:'#51cf66',top:'#143322',glow:'rgba(81,207,102,.22)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'Forticlad Calc',
+      summary:'Concentrate cores and shards into one lane — never split thin.',
+      tips:['Push VIP 6 for March Queue +1 and permanent Steel Torrent skin (+6% March Speed vs Field).','FC 1–5 use Forticlad Cores only (Advanced Cores start at FC 6). Focus Warden Office + 1 main Barracks.','Commit to 1 core hero trio: a single 5★ hero takes 1,075 shards (4★→5★ alone is 600).','Start FC Lab Tiers 1–2 for your 1 main troop type.']},
+    {id:'f2p-late',title:'FC 6+ & T11 PREP',meta:'F2P · Phase 3',bar:'#3ddc6e',top:'#0f2818',glow:'rgba(61,220,110,.24)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'FC Lab Calc',
+      summary:'Long-term efficiency toward T11 Bastion and full 6-tome bonuses.',
+      tips:['Hoard Forticlad & Advanced Cores strictly for scoring events (SvS Prep, Alliance Duel).','Plan FC Lab Lv 5 → Tier 4 (T11 Bastion unlock) carefully in My Plan & Bag Scanner.','Do NOT burn Forticlad Cores on Hyperalloy exchange (2,500 Cores = 3,000 Hyperalloy) while buildings need them.','Level all 6 tomes of your main troop type together to hit Lv 3 (+12%) & Lv 6 (+23%).']},
+    {id:'f2p-traps',title:'TRAPS TO AVOID',meta:'F2P · Discipline',bar:'#ffd43b',top:'#30250f',glow:'rgba(255,212,59,.22)',link:'./Lands%20of%20Jail%20Bag%20Scanner.html#gaps',linkTxt:'Bag Gap Check',
+      summary:'The biggest mistakes that stall F2P accounts for months.',
+      tips:['Spreading Hero Shards across 5+ heroes instead of maxing 1 core trio.','Spending speed-ups outside milestone/ranking events.','Stalling on SSR Satellites when Planet Coins are pack-gated (build R & SR steadily).','Burning Gold Cards blindly in Hyperalloy exchange (265,000 Gold Cards = 50 Hyperalloy).']}
+  ],
+  average:[
+    {id:'avg-early',title:'EARLY VALUE',meta:'Avg Spender · Phase 1',bar:'#4aa3ff',top:'#12263d',glow:'rgba(74,163,255,.26)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'VIP Calculator',
+      summary:'Get permanent compounding value per dollar right from day 1.',
+      tips:['Hit VIP 4 (+12% Const.) and VIP 6 (+1 March Queue + Steel Torrent skin) early via recurring passes.','Concentrate on 1 main troop type and 1 core hero trio — mid-spend shines when focused.','Always stack pack purchases with active spending/milestone events.']},
+    {id:'avg-mid',title:'MID-GAME PASSES',meta:'Avg Spender · Phase 2',bar:'#38d9e8',top:'#102a38',glow:'rgba(56,217,232,.24)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'Hero Star Calc',
+      summary:'Cross FC 5 → FC 6 smoothly and build a killer primary march.',
+      tips:['Build a reserve of Advanced Cores before hitting FC 6 on Warden Office & Barracks.','Max 1 core hero to 5★ (1,075 shards) and supporting trio heroes to 4★ (475 each).','Use Satellite Weekly Pass only if committing to 1 SSR satellite long-term.']},
+    {id:'avg-late',title:'T11 & VIP 9–10',meta:'Avg Spender · Phase 3',bar:'#4aa3ff',top:'#11233a',glow:'rgba(74,163,255,.25)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'FC Lab Calc',
+      summary:'Become an elite joiner and secondary rally lead for Server 248.',
+      tips:['Target VIP 9 (+11% DEF, +22% Const.) and work steadily toward VIP 10 (+13% ATK, −40h Avatar CD).','Unlock FC Lab Lv 5 → T11 Bastion on your primary troop type first.','Hit Tome Trove 6-set bonuses Lv 6 (+23%) → Lv 9 (+34%) and Equipment Lv 11–15.']},
+    {id:'avg-value',title:'BUY / SKIP LIST',meta:'Avg Spender · ROI',bar:'#ffd43b',top:'#30250f',glow:'rgba(255,212,59,.22)',link:'./Lands%20of%20Jail%20Bag%20Scanner.html#gaps',linkTxt:'Bag Gap Check',
+      summary:'Where low–mid spend beats whale-trap packs.',
+      tips:['BEST BUY: VIP 6–9/10 passes, Hyperalloy/T11 prep, Main Trio Hero Shards.','SELECTIVE: Advanced Cores (FC 6+), 1 SSR Satellite Weekly Pass, Tome Lv 6/9 pushes.','SKIP: Panic full-price instant speed-ups, rushing VIP 12 (19.2M Diamonds total), spreading across all 3 troop types.']}
+  ],
+  whale:[
+    {id:'whl-launch',title:'LAUNCH & RUSH',meta:'Whale · Phase 1',bar:'#b17bff',top:'#26193b',glow:'rgba(177,123,255,.28)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'Growth Planner',
+      summary:'Establish rally leadership with permanent multipliers from day 1.',
+      tips:['Rush Warden Office Lv 30 and VIP 6 → VIP 9 immediately (+22% Const. Speed, +11% DEF).','Max primary rally hero trio to 5★ (3,225 total shards).','Stack construction/research buffs BEFORE burning large speed-up banks.']},
+    {id:'whl-mid',title:'VIP 12 & T11 LEAD',meta:'Whale · Phase 2',bar:'#b17bff',top:'#2d1942',glow:'rgba(177,123,255,.30)',link:'./Lands%20of%20Jail%20Growth%20Planner.html#growth-planner',linkTxt:'VIP 1–12 Calc',
+      summary:'Multiply your entire alliance’s rally troops with permanent stats.',
+      tips:['Hit VIP 12 (9.6M EXP / 19.2M Diamonds) for +17% ATK/DEF/HP/Lethality + 5 permanent skins.','Rush FC Lab Lv 5 → T11 Bastion + max Tier 2 combat stats.','Push Warden Office & Barracks to FC 6–10 (Advanced Cores bottleneck).','Watch shared Magnets across Equipment (11–20) and Hero Equip (100–200).']},
+    {id:'whl-end',title:'ENDGAME MIN-MAX',meta:'Whale · Phase 3',bar:'#d0a6ff',top:'#241638',glow:'rgba(208,166,255,.24)',link:'./Lands%20of%20Jail%20Report%20Analyzer.html#feed',linkTxt:'Report Analyzer',
+      summary:'Finish the rare endgame edges that separate top rally leads.',
+      tips:['Max SSR Satellites to Lv 90 (collect Planet Coins via Promo/Weekly Pass/Space Project/Cosmic Exploration).','Push Collection Exotic → Exotic T4 (Legendary trove coins) across all 6 pieces.','Take Tome Trove to Lv 12 across all 18 tomes (+45% 6-tome bonus) & Prisoner Armor Lv 100.','Log rally reports to tune counter lineups and K/D ratios.']},
+    {id:'whl-roi',title:'S / A / B TIERS',meta:'Whale · Priority',bar:'#ff5a36',top:'#38161a',glow:'rgba(255,90,54,.24)',link:'./Lands%20of%20Jail%20War%20Room.html#formations',linkTxt:'Formations',
+      summary:'Clean spending priority order from highest permanent ROI down.',
+      tips:['S-TIER: VIP 12 + 5 permanent skins, FC Lab T11 + Tier 2 stats, Core Rally Trio 5★.','A-TIER: Forticlad FC 10, Hero Equip 100–200 & Equipment 11–20 (shared Magnets), Tome Lv 12.','B-TIER: SSR Satellites Lv 90, Collection Exotic T4, Prisoner Armor Lv 100.']}
+  ]
+};
+
+const CHECKLISTS={
+  f2p:{key:'f2pDone',cls:'f2p',title:'F2P Milestone Checklist',items:['Join an active top alliance','Reach Warden Office Lv 30','Hit VIP 3 (Max Upgrade) & VIP 4 (+12% Const.)','Hit VIP 6 (March Queue +1 & Steel Torrent)','Commit FC Lab to 1 main troop type','First core hero to 4★ (475) / 5★ (1,075)','Push Warden + main Barracks to FC 5','Hit 6-tome bonus Lv 3 (+12%) & Lv 6 (+23%)','Plan FC Lab Lv 5 → T11 Bastion','Spend cores/shards/speed-ups only on events']},
+  average:{key:'avgDone',cls:'avg',title:'Average Spender Checklist',items:['Hit VIP 6 early (March Queue +1 & skin)','Reach VIP 9 (+11% DEF, +22% Const.)','Commit to 1 main troop type first','Lead hero 5★ (1,075) & trio 4★ (475 each)','Push Warden + Barracks to FC 6–8','Unlock T11 Bastion on main troop type','Hit 6-tome bonus Lv 6 (+23%) → Lv 9 (+34%)','Track shared Magnets (Equip 11–15 + Hero Equip)','Stack packs with active spending events','Work toward VIP 10 (+13% ATK) long-term']},
+  whale:{key:'whlDone',cls:'whl',title:'Whale Milestone Checklist',items:['Hit VIP 9 early (+11% DEF, +22% Const.)','Hit VIP 12 (9.6M EXP / 19.2M Diamonds + 5 skins)','Max core rally trio to 5★ (3,225 shards)','Unlock T11 Bastion & max Tier 2 stats','Push Warden + Barracks to FC 10','Balance shared Magnets (Equip 20 + Hero Equip 200)','Complete Tome Trove Lv 12 (+45% bonus)','Max SSR Satellites to Lv 90','Finish Collection Exotic T4 (6 pieces)','Track rally K/D in Report Analyzer']}
+};
+
+const CMP=[
+  ['Main goal','Steady compounding growth','Best value per dollar','Rally lead & max multipliers'],
+  ['VIP target','VIP 3 → 4 → 6','VIP 6 → 9 → 10','VIP 9 → 12 (+5 skins)'],
+  ['Forticlad','FC 5 (then FC 6+ slowly)','FC 6–8 (plan Adv. Cores)','FC 10 core buildings'],
+  ['FC Lab / T11','1 main troop → T11','1–2 troops → T11 + T2','Main troops → T11 + T2/T5'],
+  ['Hero Stars','1 core trio (1,075 each)','Lead 5★ + trio 4★ (475)','Core trio 5★ early'],
+  ['Gear & Magnets','Selective (avoid drought)','Equip 11–15 + targeted','Equip 20 + Hero Equip 200'],
+  ['Satellites','R & SR smoothly','R/SR + 1 committed SSR','SSR Lv 90 (Planet Coins)'],
+  ['Tome Trove','6-set Lv 3 → Lv 6','6-set Lv 6 → Lv 9','Full 18-tome Lv 12 (+45%)'],
+  ['Collection','Rare → Legendary','Legendary → early Exotic','Exotic → Exotic T4']
+];
+
+/* Live snapshot reading user's own localStorage data */
+function renderLiveSnap(){
+  let plan=[],bag={},battles=[];
+  try{const p=JSON.parse(localStorage.getItem('loj-plan')||'[]');if(Array.isArray(p))plan=p}catch(e){}
+  try{const b=JSON.parse(localStorage.getItem('loj-s248-bag-v1')||'null');if(b&&b.inv)bag=b.inv}catch(e){}
+  try{const r=JSON.parse(localStorage.getItem('loj-report-analyzer-v1')||'null');if(r)battles=r.battles||[]}catch(e){}
+  const need={};plan.forEach(p=>(p.items||[]).forEach(it=>need[it[0]]=(need[it[0]]||0)+it[1]));
+  const ks=Object.keys(need),cov=ks.filter(k=>(bag[k]||0)>=need[k]).length;
+  const ml=battles.reduce((a,x)=>a+(x.myLoss||0),0),el=battles.reduce((a,x)=>a+(x.enLoss||0),0);
+  const kd=ml>0?(el/ml).toFixed(2)+'x':(el>0?'∞':'–');
+  $('liveSnapItems').innerHTML=`
+    <span>Style:<b>${esc(PROF.style)}</b></span>
+    <span>My Plan:<b>${plan.length}</b></span>
+    <span>Bag Covered:<b>${ks.length?`${cov}/${ks.length}`:'–'}</b></span>
+    <span>Battle K/D:<b>${kd}</b></span>`;
+}
+
+/* Mode Switching */
+const MODES=['f2p','average','whale','events','compare','matrix','notes'];
+const META={
+  events:{title:'EVENTS.',sub:'All 10 event & transfer guides. Tap any card to read/edit strategies, or click 📷 / drag an image onto a card to set custom cover art.'},
+  f2p:{title:'F2P GUIDE.',sub:'Focused strictly on Free-to-Play progression — zero clutter. Upload your own cover art onto any card.'},
+  average:{title:'AVG SPENDER.',sub:'Focused strictly on smart low–mid spend progression — best passes, clean breakpoints, zero whale traps.'},
+  whale:{title:'WHALE GUIDE.',sub:'Focused strictly on heavy-spend multipliers, VIP 12, T11 dominance, and rally leadership.'},
+  compare:{title:'COMPARE ALL 3.',sub:'Side-by-side summary across F2P, Average Spender, and Whale targets.'},
+  matrix:{title:'BREAKPOINTS.',sub:'Exact cost walls and unlock levels pulled from your Growth Planner.'},
+  notes:{title:'NOTES.',sub:'Custom Server 248 strategies, schedules, and alliance rules saved in your browser.'}
+};
+let curMode='events',pendingUploadKey=null,activeCard=null;
+
+function showMode(m,persistStyle=false){
+  if(!MODES.includes(m))m='events';
+  curMode=m;
+  document.querySelectorAll('.deck-bar .dtab').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  $('guideTitle').textContent=META[m].title;
+  $('guideSub').textContent=META[m].sub;
+  const isDeck=!!CARDS[m];
+  $('deckView').hidden=!isDeck;
+  $('compare').hidden=m!=='compare';
+  $('matrix').hidden=m!=='matrix';
+  $('notes').hidden=m!=='notes';
+  if(isDeck){
+    renderDeck(m);
+    if(persistStyle&&m!=='events'){
+      PROF.style=m==='whale'?'Whale':(m==='average'?'Average Spender':'F2P');
+      try{localStorage.setItem(PK,JSON.stringify({...PROF,server:'248'}))}catch(e){}
+      renderLiveSnap();
+    }
+  }
+  if(m==='notes')renderNotes();
+}
+document.querySelectorAll('.deck-bar .dtab').forEach(b=>b.onclick=()=>{
+  const m=b.dataset.mode;
+  showMode(m,true);
+  if(location.hash!=='#'+m)history.replaceState(null,'','#'+m);
+});
+window.addEventListener('hashchange',()=>showMode(location.hash.replace(/^#/,'')));
+
+/* Render Visual Card Deck */
+async function renderDeck(mode){
+  const list=CARDS[mode]||[];
+  $('gDeck').innerHTML=list.map(c=>`
+    <div class="gcard" role="button" tabindex="0" data-cid="${esc(c.id)}" style="--g-bar:${c.bar};--g-top:${c.top};--g-glow:${c.glow}">
+      <img class="gcover" data-cov="${esc(c.id)}" alt="" hidden>
+      <div class="gscrim"></div>
+      <button class="gup" type="button" data-up="${esc(c.id)}" title="Upload cover image">📷 Image</button>
+      <div class="gfoot">
+        <div>
+          <div class="gmeta">${esc(c.meta)}</div>
+          <h3 class="gtitle">${esc(c.title)}</h3>
+        </div>
+        <span class="garrow" aria-hidden="true">→</span>
+      </div>
+    </div>`).join('');
+
+  // Hydrate saved IndexedDB covers
+  for(const c of list){
+    const u=await getCover(c.id);
+    const img=$('gDeck').querySelector(`img[data-cov="${CSS.escape(c.id)}"]`);
+    if(img&&u){img.src=u;img.hidden=false}
+  }
+  // Bind click, keyboard, image button, and drag-and-drop upload
+  $('gDeck').querySelectorAll('.gcard').forEach(el=>{
+    const cid=el.dataset.cid,card=list.find(x=>x.id===cid);
+    el.onclick=e=>{if(e.target.closest('[data-up]'))return;openCardModal(card)};
+    el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('[data-up]')){e.preventDefault();openCardModal(card)}};
+    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});
+    el.addEventListener('dragleave',()=>el.classList.remove('drag'));
+    el.addEventListener('drop',async e=>{
+      e.preventDefault();el.classList.remove('drag');
+      const f=e.dataTransfer&&e.dataTransfer.files[0];
+      if(!f||!f.type.startsWith('image/')){toast('Drop an image file (PNG/JPG/WebP).');return}
+      await applyCoverFile(cid,f);
+    });
+  });
+  $('gDeck').querySelectorAll('[data-up]').forEach(btn=>btn.onclick=e=>{
+    e.stopPropagation();pendingUploadKey=btn.dataset.up;$('coverFileInp').click();
+  });
+
+  // Render matching milestone checklist under F2P / Avg / Whale
+  const cl=CHECKLISTS[mode];
+  if(cl){
+    const map=STATE[cl.key];let done=0;
+    const rows=cl.items.map((lbl,i)=>{const ck=!!map['m'+i];if(ck)done++;return `<li class="${ck?'done':''}"><input type="checkbox" ${ck?'checked':''} data-ck="m${i}"><span>${esc(lbl)}</span></li>`}).join('');
+    $('deckExtra').innerHTML=`<div class="card ${cl.cls}">
+      <div class="row-between">
+        <div><h2>${cl.title}</h2><div class="note">${done} / ${cl.items.length} completed</div></div>
+        <button class="btn alt sm" id="clrDeckChk" type="button">Untick all</button>
+      </div>
+      <div class="progress ${cl.cls}" style="margin:8px 0 10px"><div style="width:${(done/cl.items.length*100).toFixed(0)}%"></div></div>
+      <ul class="checklist">${rows}</ul>
+    </div>`;
+    $('deckExtra').querySelectorAll('[data-ck]').forEach(cb=>cb.onchange=()=>{map[cb.dataset.ck]=cb.checked;save();renderDeck(mode)});
+    $('clrDeckChk').onclick=()=>{STATE[cl.key]={};save();renderDeck(mode)};
+  }else{
+    $('deckExtra').innerHTML='';
+  }
+}
+
+async function applyCoverFile(key,file){
+  try{
+    await saveCover(key,file);
+    toast('Cover image saved!');
+    if(CARDS[curMode])renderDeck(curMode);
+    if(activeCard&&activeCard.id===key){
+      const u=await getCover(key);
+      if(u){$('mHeroImg').src=u;$('mHeroImg').hidden=false;$('mRemoveImgBtn').hidden=false}
+    }
+  }catch(e){toast('Could not save image in browser storage.')}
+}
+$('coverFileInp').onchange=async e=>{
+  const f=e.target.files[0];if(!f||!pendingUploadKey)return;
+  if(!f.type.startsWith('image/')){toast('Choose an image file.');return}
+  await applyCoverFile(pendingUploadKey,f);
+  e.target.value='';
+};
+
+/* Rich accordion playbooks for Event Guide cards (Server Time / My Time toggle, Do/Don't rules, Gorilla ratios) */
+let useMyTime=false;
+const fmtUtcSlot=hhmm=>{
+  if(!useMyTime||!/^\d{2}:\d{2}$/.test(hhmm))return hhmm+' UTC';
+  const [h,m]=hhmm.split(':').map(Number);
+  const d=new Date();d.setUTCHours(h,m,0,0);
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+};
+const GORILLA_RATIOS=[['MON',18,82],['TUE',11,89],['WED',0,100],['THU',6,94],['FRI',8,92],['SAT',21,79],['SUN',23,77]];
+const PLAYBOOKS={
+  'ev-cage':{
+    lead:['Set your strongest PvE rally lead (e.g. Flameborne, Tyronn, Rex) with buffs popped before opening.','Call Cage 1 / Cage 2 launch time in alliance chat 5 minutes early so fillers line up cleanly.','Use War Room clocks to stay synced across timezones.'],
+    join:['Bring your assigned rally joiner skill (e.g. Boogie, Tyronn, Lofili) — never fill blindly with random gathers.','Fill marches to cap without over-sending Shields past your lead’s recommended split.'],
+    avoid:[{id:'mia',name:'Mia',img:'./lands-of-jail-heroes/lands-of-jail-heroes/images/mia.png'},{id:'flora',name:'Flora',img:'./lands-of-jail-heroes/lands-of-jail-heroes/images/flora.png'}],
+    sched:{when:'Every other day',slots:[['Cage 1','12:00'],['Cage 2','18:00']],extra:'30 min',steps:['Pick Cage 1 or Cage 2.','Build your troops for the rally.','Join the rally — not at random.']},
+    cta:{label:'Open Hero Teams · Cage Preset',href:'./Lands%20of%20Jail%20Hero%20Teams.html'}
+  },
+  'ev-sandsea':{
+    marches:[['⚔️','Strongest','Attacks contested objectives & breaks garrisons.'],['🛡','2nd','Defends your Vessel Station & key choke points.'],['📍','Weakest','Holds nearby uncontested support buildings.']],
+    objectives:[['🏰','A1–A31','Hold lane buildings for steady point ticks.'],['🚢','8 Vessel Stations','Protect all — these are your entry points.'],['🗼','Lighthouse','Capture & pressure the enemy side.'],['🛢️','Drilling Platform','Take it together — Squads C + D priority.']],
+    roster:['Confirm Legion 1 vs Legion 2 attendance 30 min prior to lock.','Assign clear roles: Rally Leads, Garrison Anchors, Support Fillers.'],
+    tactician:['Call rotations 60–90s before Lighthouse & Drilling Platform unlock.','Shift weak marches onto open back-lane nodes instead of feeding rallies.'],
+    lead:['Rally leaders teleport next to key Forts & Citadel objectives and call timings in chat.','Prioritize opening lanes early before holding defensive reinforcements.'],
+    join:['Warriors + Engineers join rallies, then stay near captured buildings and mines to garrison.','Keep reading alliance chat for sudden lane swaps or counter-rallies.'],
+    roles:[['⛏️','Mine','Nonstop, all match.'],['📍','Teleport','Next to the mines.'],['🚩','Targeted?','Ask for help in chat.']],
+    rules:[
+      ['do','Only rally leaders teleport next to contested buildings.'],
+      ['do','Warriors: garrison and attack from base or a hidden spot.'],
+      ['do','Keep enough teleports saved to relocate instantly.'],
+      ['dont','Warriors sitting next to buildings without reinforcements.'],
+      ['dont','Bankrupting yourself on emergency diamond teleports.']
+    ],
+    sched:{when:'Every other Sun',slots:[['Legion 1','14:00'],['Legion 2','19:00']],extra:'S · +25 seats',steps:['Pick your legion.','Take your lane assignment.','Follow rally calls live.']},
+    cta:{label:'Open Sandsea Route Planner',href:'./Lands%20of%20Jail%20War%20Room.html#maps'}
+  },
+  'ev-gorilla':{
+    lead:['Coordinate alliance boss order and share your highest-tier daily march ratios from Hero Teams.'],
+    join:['5 attacks a day — 3 unlock the daily reward chest. System troops match your highest tier, so your own soldiers stay home.'],
+    gorilla:true,
+    cta:{label:'Open Gorilla Daily Hero Teams',href:'./Lands%20of%20Jail%20Hero%20Teams.html'}
+  },
+  'ev-svs-war':{
+    rules:[
+      ['do','Bubble up before leaving offline — zero unshielded cities.'],
+      ['do','Recall gatherers from contested tiles before war phase opens.'],
+      ['do','Fill synchronized Citadel & Gate rallies on lead’s countdown.'],
+      ['dont','Solo-attacking stronger enemy garrison anchors.'],
+      ['dont','Leaving hospital full during peak wave pushes.']
+    ],
+    sched:{when:'SvS Saturday',slots:[['War Start','10:00'],['Prison','12:00']],extra:'Full Day',steps:['Check bubbles & hospital.','Pick rally or garrison role.','Track K/D in Report Analyzer.']},
+    cta:{label:'Open SvS War Room',href:'./Lands%20of%20Jail%20War%20Room.html#warroom'}
+  },
+  'ev-svs-prep':{
+    rules:[
+      ['do','Match Forticlad Cores, Shards, and Speed-ups strictly to their scoring day.'],
+      ['do','Check Event Points before spending to hit clean chest thresholds.'],
+      ['dont','Spending universal speed-ups outside prep scoring windows.'],
+      ['dont','Overkilling blowout days after already locking top rank.']
+    ],
+    cta:{label:'Open Event Points Converter',href:'./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html#points'}
+  },
+  'ev-duel':{
+    rules:[
+      ['do','Push on matching daily themes to unlock personal chests efficiently.'],
+      ['do','Save bursts for close final-hour matchups when your alliance can win.'],
+      ['dont','Burning cores or shards on off-day themes for low points.']
+    ],
+    cta:{label:'Open Event Points Converter',href:'./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html#points'}
+  },
+  'ev-prestige':{
+    rules:[
+      ['do','Combine Forticlad upgrades with Prestige Warden scoring windows.'],
+      ['do','Pre-calculate FC 1–10 steps in Growth Planner → Forticlad.'],
+      ['dont','Upgrading random secondary buildings before your main Barracks.']
+    ],
+    cta:{label:'Open Forticlad Planner',href:'./Lands%20of%20Jail%20Growth%20Planner.html'}
+  },
+  'ev-crystal':{
+    roles:[['🛡️','Hold','Anchor key crystal nodes.'],['⚡','Rotate','Pivot lanes fast with leads.'],['📡','Call','Share timers in chat.']],
+    sched:{when:'Every other week',slots:[['Legion 1','14:00'],['Legion 2','19:00']],extra:'Crystal Map',steps:['Confirm assigned lane.','Capture unguarded nodes first.','Reinforce contested crystals.']},
+    cta:{label:'Open Hero Formations',href:'./Lands%20of%20Jail%20War%20Room.html#formations'}
+  }
+};
+function accHtml(title,body,open){
+  return `<div class="acc ${open?'open':''}"><button class="acc-btn" type="button"><span>${esc(title)}</span><span class="pm">${open?'−':'+'}</span></button><div class="acc-body">${body}</div></div>`;
+}
+function renderModalContent(card){
+  const pb=PLAYBOOKS[card.id];
+  const parts=[`<p style="margin:0 0 12px;font-size:.95rem;color:#d8d2c7">${esc(card.summary)}</p>`];
+  if(pb){
+    if(pb.marches)parts.push(accHtml('Your 3 Marches',`<div class="role-grid">${pb.marches.map(r=>`<div class="role-card"><div style="font-size:1.25rem">${r[0]}</div><strong>${esc(r[1])}</strong><small>${esc(r[2])}</small></div>`).join('')}</div>`,true));
+    if(pb.objectives)parts.push(accHtml('Objectives',`<div class="role-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${pb.objectives.map(r=>`<div class="role-card" style="border-color:rgba(243,196,107,.35);background:#15120d"><div style="font-size:1.2rem">${r[0]}</div><strong style="color:var(--gold)">${esc(r[1])}</strong><small style="color:#d6cbb2">${esc(r[2])}</small></div>`).join('')}</div>`,true));
+    if(pb.roster)parts.push(accHtml('Roster',`<ul class="steps" style="margin:0">${pb.roster.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`,false));
+    if(pb.tactician)parts.push(accHtml('Tactician',`<ul class="steps" style="margin:0">${pb.tactician.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`,false));
+    if(pb.lead)parts.push(accHtml('If You Lead The Rally',`<ul class="steps" style="margin:0">${pb.lead.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`,false));
+    if(pb.join)parts.push(accHtml('If You Join',`<ul class="steps" style="margin:0">${pb.join.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`,false));
+    if(pb.avoid)parts.push(accHtml("Don't Bring",`<div class="avoid-row">${pb.avoid.map(h=>`<div class="avoid-chip"><img src="${h.img}" alt="${esc(h.name)}"><span>${esc(h.name)}</span></div>`).join('')}</div>`,true));
+    if(pb.roles)parts.push(accHtml('Key Roles',`<div class="role-grid">${pb.roles.map(r=>`<div class="role-card"><div style="font-size:1.25rem">${r[0]}</div><strong>${esc(r[1])}</strong><small>${esc(r[2])}</small></div>`).join('')}</div>`,true));
+    if(pb.rules)parts.push(accHtml(card.id==='ev-sandsea'?"Don't Get Zeroed":'Do & Don’t Rules',`<div class="rule-list">${pb.rules.map(r=>`<div class="rule-item ${r[0]}"><b class="rk">${r[0]==='do'?'✓':'✗'}</b><span>${esc(r[1])}</span></div>`).join('')}</div>`,true));
+    if(pb.gorilla){
+      const tIdx=(new Date().getDay()+6)%7;
+      const bars=GORILLA_RATIOS.map((g,i)=>`<div class="g-ratio-row"><span class="gd ${i===tIdx?'cur':''}">${g[0]}${i===tIdx?' •':''}</span><div class="g-ratio-bar">${g[1]?`<i class="b" style="width:${g[1]}%">${g[1]>=10?g[1]+'% B':g[1]+'%'}</i>`:''}<i class="s" style="width:${g[2]}%">${g[2]}% Shooters</i></div></div>`).join('');
+      parts.push(accHtml('Daily Troop Ratios (Mon–Sun)',`${bars}<p class="note" style="margin:8px 0 0">With Ada: bring ~1,000 Shields or her 2nd skill won't fire.</p>`,true));
+    }
+    if(pb.sched){
+      const s=pb.sched;
+      parts.push(accHtml('How Server 248 Plays It',`
+        <div class="sched-grid">
+          <div class="sched-cell"><small>When</small><strong>${esc(s.when)}</strong></div>
+          ${s.slots.map(sl=>`<div class="sched-cell"><small>${esc(sl[0])}</small><strong>${esc(fmtUtcSlot(sl[1]))}</strong></div>`).join('')}
+          <div class="sched-cell"><small>Notes</small><strong>${esc(s.extra)}</strong></div>
+        </div>
+        <div class="tz-toggle">
+          <button type="button" data-tz="utc" class="${!useMyTime?'active':''}">Server Time (UTC)</button>
+          <button type="button" data-tz="local" class="${useMyTime?'active':''}">My Time (Local)</button>
+        </div>
+        <div class="step-cards">${s.steps.map((st,i)=>`<div class="step-card"><i>${i+1}</i><span>${esc(st)}</span></div>`).join('')}</div>
+      `,true));
+    }
+    parts.push(accHtml('Quick Playbook Tips',`<ul class="steps" style="margin:0">${card.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`,false));
+    if(pb.cta)parts.push(`<a class="acc-cta" href="${pb.cta.href}"><span>${esc(pb.cta.label)}</span><span>→</span></a>`);
+  }else{
+    parts.push(accHtml('Key Playbook Tips',`<ul class="steps" style="margin:0">${card.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`,true));
+  }
+  $('mContent').innerHTML=parts.join('');
+  $('mContent').querySelectorAll('.acc-btn').forEach(btn=>btn.onclick=()=>{
+    const acc=btn.parentElement;
+    const isOpen=acc.classList.toggle('open');
+    btn.querySelector('.pm').textContent=isOpen?'−':'+';
+  });
+  $('mContent').querySelectorAll('[data-tz]').forEach(btn=>btn.onclick=()=>{
+    useMyTime=(btn.dataset.tz==='local');
+    renderModalContent(card);
+  });
+}
+
+/* Guide Reader Modal */
+async function openCardModal(card){
+  activeCard=card;
+  const hero=$('mHero');
+  hero.style.setProperty('--g-bar',card.bar);
+  hero.style.setProperty('--g-top',card.top);
+  hero.style.setProperty('--g-glow',card.glow);
+  $('mTag').style.color=card.bar;
+  $('mTag').textContent=card.meta;
+  $('mTitle').textContent=card.title;
+  const u=await getCover(card.id);
+  if(u){$('mHeroImg').src=u;$('mHeroImg').hidden=false;$('mRemoveImgBtn').hidden=false}
+  else{$('mHeroImg').hidden=true;$('mHeroImg').removeAttribute('src');$('mRemoveImgBtn').hidden=true}
+  if(card.link){$('mToolLink').href=card.link;$('mToolLink').textContent=(card.linkTxt||'Open Tool')+' →';$('mToolLink').hidden=false}
+  else $('mToolLink').hidden=true;
+  renderModalContent(card);
+  $('mNoteInp').value=STATE.cardNotes[card.id]||'';
+  $('guideModal').hidden=false;
+}
+function closeCardModal(){$('guideModal').hidden=true;activeCard=null}
+$('mCloseBtn').onclick=closeCardModal;
+$('guideModal').onclick=e=>{if(e.target===$('guideModal'))closeCardModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('guideModal').hidden)closeCardModal()});
+$('mUploadBtn').onclick=()=>{if(!activeCard)return;pendingUploadKey=activeCard.id;$('coverFileInp').click()};
+$('mRemoveImgBtn').onclick=async()=>{
+  if(!activeCard)return;await delCover(activeCard.id);
+  $('mHeroImg').hidden=true;$('mHeroImg').removeAttribute('src');$('mRemoveImgBtn').hidden=true;
+  if(CARDS[curMode])renderDeck(curMode);toast('Cover removed');
+};
+$('mSaveNoteBtn').onclick=()=>{
+  if(!activeCard)return;STATE.cardNotes[activeCard.id]=$('mNoteInp').value.trim();save();toast('Card note saved!');
+};
+
+/* Compare Table */
+$('cmpTable').innerHTML=`<tr><th>System</th><th><span class="badge f2p">F2P</span></th><th><span class="badge avg">Average Spender</span></th><th><span class="badge whl">Whale</span></th></tr>`+
+  CMP.map(r=>`<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+
+/* Custom Alliance Notes */
+let editNoteId=null;
+function resetNoteForm(){editNoteId=null;$('ntTitle').value='';$('ntBody').value='';$('ntCat').value='General';$('ntSaveBtn').textContent='Save Note';$('ntCancelBtn').hidden=true}
+$('ntCancelBtn').onclick=resetNoteForm;
+$('ntSaveBtn').onclick=()=>{
+  const title=$('ntTitle').value.trim(),body=$('ntBody').value.trim();if(!title||!body)return;
+  const rec={id:editNoteId||uid(),title,body,cat:$('ntCat').value,author:$('ntAuthor').value.trim(),date:new Date().toISOString().slice(0,10)};
+  if(editNoteId){const i=STATE.notes.findIndex(n=>n.id===editNoteId);if(i>=0)STATE.notes[i]=rec}
+  else STATE.notes.unshift(rec);
+  save();resetNoteForm();renderNotes();toast('Note saved');
+};
+function renderNotes(){
+  const cat=$('ntFilter').value,q=$('ntSearch').value.trim().toLowerCase();
+  const list=STATE.notes.filter(n=>(cat==='all'||n.cat===cat)&&(!q||`${n.title} ${n.body} ${n.author}`.toLowerCase().includes(q)));
+  $('ntList').innerHTML=list.length?list.map(n=>{
+    const bc=n.cat==='F2P'?'f2p':(n.cat==='Average Spender'?'avg':(n.cat==='Whale'?'whl':'gen'));
+    return `<div class="note-card"><div class="row-between"><div><span class="badge ${bc}">${esc(n.cat)}</span> <strong style="margin-left:6px">${esc(n.title)}</strong></div><div class="row"><button class="btn alt sm" type="button" data-ne="${esc(n.id)}">Edit</button><button class="btn danger sm" type="button" data-nd="${esc(n.id)}">Del</button></div></div><div class="note" style="margin:4px 0 6px">${esc(n.date)}${n.author?' · '+esc(n.author):''}</div><p style="margin:0;white-space:pre-wrap">${esc(n.body)}</p></div>`;
+  }).join(''):'<div class="empty">No notes yet.</div>';
+  $('ntList').querySelectorAll('[data-ne]').forEach(btn=>btn.onclick=()=>{
+    const n=STATE.notes.find(x=>x.id===btn.dataset.ne);if(!n)return;
+    editNoteId=n.id;$('ntTitle').value=n.title;$('ntCat').value=n.cat;$('ntAuthor').value=n.author||'';$('ntBody').value=n.body;
+    $('ntSaveBtn').textContent='Update Note';$('ntCancelBtn').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
+  });
+  $('ntList').querySelectorAll('[data-nd]').forEach(btn=>btn.onclick=()=>{if(!confirm('Delete note?'))return;STATE.notes=STATE.notes.filter(x=>x.id!==btn.dataset.nd);save();renderNotes()});
+}
+$('ntFilter').onchange=renderNotes;$('ntSearch').oninput=renderNotes;
+$('exportNotesBtn').onclick=()=>{const b=new Blob([JSON.stringify(STATE.notes,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='loj-guide-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('importNotesInput').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw new Error('bad');const seen=new Set(STATE.notes.map(n=>n.id));arr.forEach(n=>{if(n&&n.title&&n.body&&!seen.has(n.id)){STATE.notes.push(n);seen.add(n.id)}});save();renderNotes();toast('Imported!')}catch(err){toast('Invalid JSON')}
+  e.target.value='';
+};
+
+/* Init: honor hash or default to Events deck */
+syncProf();
+renderLiveSnap();
+const initHash=location.hash.replace(/^#/,'');
+if(MODES.includes(initHash))showMode(initHash,false);
+else showMode('events',false);
+</script>
+</body>
+</html>

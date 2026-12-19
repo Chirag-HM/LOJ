@@ -1,0 +1,21 @@
+# Dependencies & Next.js build outputs
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets & environment files (never commit!)
+.env
+.env.*
+!.env.example
+
+# Large reference media & archives
+reference.mp4
+*.zip
+WhatsApp Image *.jpeg
+
+# OS files
+.DS_Store
+Thumbs.db

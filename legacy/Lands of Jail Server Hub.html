@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Server 248 Hub · Events, Recruiting &amp; Town</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--panel:#11141d;--panel2:#181d2a;--ink:#f2eee6;--muted:#939cb0;--line:#232a3b;
+  --acc:#ff7a29;--acc-ink:#0b0e14;--gold:#f3c46b;--cyan:#38d9e8;--ok:#51cf66;--warn:#ffd43b;--bad:#ff6b6b;--violet:#b17bff;
+  --ok-bg:#132a1b;--warn-bg:#2d250f;--bad-bg:#31161c;--info-bg:#112636;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(243,196,107,.08) 0,transparent 38%),radial-gradient(circle at 88% 12%,rgba(56,217,232,.07) 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font:900 1.45rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.gn{display:flex;gap:14px;overflow-x:auto;margin-left:auto;align-items:center;scrollbar-width:none}
+.gn::-webkit-scrollbar{display:none}
+.gn a{text-decoration:none;font:600 .72rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.gn a:hover{color:var(--gold)}
+.gn a.cur{color:var(--gold);border-bottom-color:var(--gold)}
+.prof-pill{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 10px;font:700 .7rem "JetBrains Mono",monospace;cursor:pointer;white-space:nowrap}
+.prof-pill:hover{border-color:var(--cyan);color:var(--cyan)}
+
+main,header.hero,footer{max-width:1120px;margin:0 auto;padding:0 16px}
+header.hero{padding-top:26px;padding-bottom:8px}
+h1{font:900 clamp(2.8rem,7vw,4.6rem)/.9 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 8px;letter-spacing:.01em;text-transform:uppercase;background:linear-gradient(180deg,#fce7a2 0%,#e0a444 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:800 1.5rem/1.1 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+h3{font:700 1.12rem/1.2 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:#f3ecdf}
+.sub{color:var(--muted);margin:0 0 16px;max-width:72ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px;padding-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 .82rem "IBM Plex Sans",sans-serif;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--gold);color:#090b10;border-color:var(--gold);font-weight:700}
+[hidden]{display:none !important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card.glow{border-color:rgba(56,217,232,.36);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--cyan);border-radius:10px;padding:12px 14px}
+.kpi.acc{border-top-color:var(--acc)}.kpi.ok{border-top-color:var(--ok)}.kpi.violet{border-top-color:var(--violet)}
+.kpi .lbl{font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kpi .val{font:800 1.85rem/1.1 "Big Shoulders Display",sans-serif;margin-top:3px}
+.kpi .hint{font-size:.78rem;color:var(--muted);margin-top:2px}
+label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+textarea{min-height:76px;resize:vertical}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:7px;font:700 .88rem "IBM Plex Sans",sans-serif;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.sm{padding:5px 10px;font-size:.8rem}
+.btn.danger{background:none;color:var(--bad);border:1px solid rgba(255,107,107,.5)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.note{font-size:.83rem;color:var(--muted)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.info{background:var(--info-bg);color:var(--cyan)}
+.badge.violet{background:#231b3d;color:var(--violet)}
+
+/* Event cards */
+.ev-card{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:10px;padding:14px}
+.ev-card.soon{border-left-color:var(--warn)}
+.ev-cd{font:600 1.25rem/1 "JetBrains Mono",monospace;color:var(--cyan)}
+
+/* Town / Prison layout grid */
+.palette{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pal-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:6px 10px;font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.pal-btn.active{border-color:var(--acc);background:#2a1911;color:var(--acc)}
+.town-grid{display:grid;grid-template-columns:repeat(6,minmax(64px,1fr));gap:8px;padding:14px;background:#0d111a;border:2px solid var(--line);border-radius:12px;overflow-x:auto}
+.town-cell{
+  aspect-ratio:1/0.86;min-width:64px;border-radius:8px;border:1px dashed #32405e;background:#131926;
+  color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:4px;font-size:.68rem;transition:transform .1s,border-color .1s;
+}
+.town-cell:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.town-cell.filled{border-style:solid;background:linear-gradient(155deg,#1b263d,#131a2b);border-color:#3a5178}
+.town-cell.core{border-color:var(--acc);background:linear-gradient(155deg,#332018,#191624)}
+.town-cell .tc-ico{font-size:1.35rem;line-height:1}
+.town-cell .tc-nm{font-weight:700;line-height:1.1;margin-top:3px}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:8px;font-weight:700;font-size:.86rem;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.empty{padding:24px 12px;text-align:center;color:var(--muted)}
+/* NAP Wheel, Who Plays When & SvS Matchup Radar (sc_025, sc_026) */
+.nap-hero{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:center;margin-bottom:18px;padding:20px;border-radius:14px;background:radial-gradient(circle at 12% 50%,rgba(243,196,107,.1),#0d1016 65%);border:1px solid #262e3f}
+@media (max-width:780px){.nap-hero{grid-template-columns:1fr;text-align:center}.nap-wheel-wrap{margin:0 auto}}
+.nap-wheel-wrap{width:240px;height:240px}
+.nap-wheel-wrap svg{width:100%;height:100%;display:block}
+.nap-slice{cursor:pointer;transition:opacity .15s,filter .15s}
+.nap-slice:hover{filter:brightness(1.22)}
+.nap-kicker{font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:#f3c46b;margin-bottom:6px}
+.nap-h{font:900 clamp(1.9rem,4vw,2.9rem)/.95 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase;margin:0 0 12px;color:#f6f0e4}
+.nap-h em{font-style:normal;color:#f3c46b}
+.nap-rule{padding:10px 0;border-bottom:1px solid #232a3a;display:flex;gap:12px;align-items:baseline;font-size:.95rem}
+.nap-rule:last-of-type{border-bottom:0}
+.nap-rule span.num{font:700 .7rem "JetBrains Mono",monospace;color:#f3c46b;flex:0 0 auto}
+.nap-rule strong{font:800 1.25rem/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#f6f0e4}
+.nap-rule small{color:var(--muted);font-style:italic;margin-left:6px}
+.wpw-card{background:#0c0f15;border:1px solid #262e3f;border-radius:14px;padding:18px;margin-bottom:18px}
+.wpw-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.wpw-head h2{font:900 1.9rem/.95 "Big Shoulders Display",sans-serif;margin:0;color:#f6f0e4;text-transform:uppercase}
+.wpw-head h2 em{font-style:normal;color:#f3c46b}
+.tz-pills{display:flex;gap:5px}
+.tz-pill{background:#121722;border:1px solid #283042;color:var(--muted);border-radius:6px;padding:5px 11px;font:700 .66rem "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase;cursor:pointer}
+.tz-pill.active{background:#f3c46b;color:#090b10;border-color:#f3c46b}
+.wpw-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.wpw-tag{background:#11151e;border:1px solid #283042;color:var(--muted);border-radius:7px;padding:5px 11px;font:700 .72rem "JetBrains Mono",monospace;cursor:pointer}
+.wpw-tag.active{border-color:#f3c46b;color:#f3c46b;background:rgba(243,196,107,.12)}
+.wpw-next{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;border-radius:10px;border:1px solid rgba(243,196,107,.45);background:linear-gradient(90deg,rgba(243,196,107,.1),#11151e);margin-bottom:12px}
+.wpw-next strong{font:900 1.45rem/1 "Big Shoulders Display",sans-serif;color:#f6f0e4;text-transform:uppercase;letter-spacing:.03em}
+.wpw-next .cd{font:700 1.55rem/1 "JetBrains Mono",monospace;color:#f3c46b}
+.wpw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.wpw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.wpw-grid{grid-template-columns:1fr}}
+.wpw-ev{background:#10141d;border:1px solid #242c3c;border-top:3px solid var(--ec,#f3c46b);border-radius:9px;padding:12px}
+.wpw-ev strong.en{display:block;font:800 1.15rem/1 "Big Shoulders Display",sans-serif;color:#f6f0e4;text-transform:uppercase;margin-bottom:6px}
+.wpw-ev .times{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.wpw-ev .times span{font:800 1.1rem/1 "JetBrains Mono",monospace;color:#f3c46b;background:#0a0d12;border:1px solid #293142;padding:4px 7px;border-radius:5px}
+.wpw-ev small{display:block;font:600 .66rem "JetBrains Mono",monospace;color:var(--muted)}
+.radar-card{background:radial-gradient(circle at 50% 58%,rgba(243,196,107,.1),#090b10 68%);border:1px solid #262e3f;border-radius:14px;padding:18px;margin-bottom:18px}
+.radar-top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:12px}
+.radar-top h2{font:900 clamp(1.9rem,4vw,2.7rem)/.92 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0;color:#f6f0e4}
+.radar-top h2 em{font-style:normal;color:#ff5252}
+.radar-rec{display:flex;gap:18px;flex-wrap:wrap}
+.radar-rec div{text-align:center}
+.radar-rec small{display:block;font:600 .58rem "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.radar-rec strong{font:900 1.85rem/1 "Big Shoulders Display",sans-serif;color:#f6f0e4}
+.radar-rec strong.r{color:#ff5252}
+.radar-svg-wrap svg{width:100%;height:auto;max-height:360px;display:block}
+.radar-node{cursor:pointer}.radar-node:hover circle{stroke:#f3c46b;stroke-width:3}
+footer{padding:16px 16px 36px;color:var(--muted);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./index.html#hub">S248<small>COMMAND<br>SERVER 248</small></a>
+    <nav class="gn" aria-label="Main navigation">
+      <a href="./index.html#hub">TODAY</a>
+      <a href="./Lands%20of%20Jail%20Heroes.html">HEROES</a>
+      <a href="./Lands%20of%20Jail%20Hero%20Teams.html">TEAMS</a>
+      <a href="./Lands%20of%20Jail%20Growth%20Planner.html">TOOLS</a>
+      <a href="./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html">POINTS</a>
+      <a href="./Lands%20of%20Jail%20Guide.html#events">GUIDES</a>
+      <a href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed">REPORTS</a>
+      <a href="./Lands%20of%20Jail%20War%20Room.html">WAR ROOM</a>
+      <a class="cur" href="./Lands%20of%20Jail%20Server%20Hub.html">SERVER 248</a>
+      <a href="./Lands%20of%20Jail%20Bag%20Scanner.html">BAG SCAN</a>
+    </nav>
+    <button class="prof-pill" id="profBtn" type="button">@<span id="profLbl">S248 Player</span></button>
+  </div>
+</div>
+
+<header class="hero">
+  <h1>SERVER 248.</h1>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="events" aria-selected="true">📅 Events Calendar</button>
+    <button role="tab" data-t="server" aria-selected="false">🌐 Server 248</button>
+    <button role="tab" data-t="recruiting" aria-selected="false">📣 Recruiting</button>
+    <button role="tab" data-t="town" aria-selected="false">🏗 Town Layout</button>
+  </div>
+</header>
+
+<main>
+  <!-- EVENTS CALENDAR & PREP PLANNER -->
+  <section id="events">
+    <div class="card glow">
+      <h2>Add event / prep reminder</h2>
+      <div class="grid">
+        <div><label for="evName">Event name</label><input id="evName" type="text" placeholder="e.g. SvS Prep Week"></div>
+        <div><label for="evType">Category</label><select id="evType"><option>SvS / War</option><option>Alliance</option><option>Spending / Growth</option><option>Combat / Rally</option><option>Satellite / Tech</option></select></div>
+        <div><label for="evDate">Start date &amp; time (local)</label><input id="evDate" type="datetime-local"></div>
+        <div><label for="evSave">What to save / hold</label><input id="evSave" type="text" placeholder="e.g. Cores, Shards, Speed-ups"></div>
+      </div>
+      <div style="margin-top:10px"><label for="evNote">Strategy note</label><input id="evNote" type="text" placeholder="e.g. Push building upgrades Day 1, research Day 2…"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="evAddBtn" type="button">Add Event</button>
+        <button class="btn alt sm" id="evSeedBtn" type="button">Add Sample Cycle</button>
+      </div>
+    </div>
+
+    <div class="grid-2" id="evGrid"></div>
+  </section>
+
+  <!-- SERVER 248 OVERVIEW -->
+  <section id="server" hidden>
+    <div class="kpis" id="svKpis"></div>
+
+    <!-- Three Rules · Six Alliances NAP Wheel -->
+    <div class="nap-hero">
+      <div class="nap-wheel-wrap"><svg id="napWheel" viewBox="0 0 240 240" aria-label="Server 248 alliance wheel"></svg></div>
+      <div>
+        <div class="nap-kicker">Server 248 · Alliance Charter (click any wheel slice to edit tag)</div>
+        <h2 class="nap-h">THREE RULES. <em>SIX ALLIANCES.</em></h2>
+        <div class="nap-rule"><span class="num">01</span><span><strong>Ironholds, shared fairly.</strong><small>nobody hoards the map.</small></span></div>
+        <div class="nap-rule"><span class="num">02</span><span><strong>Supreme Prison rotates.</strong><small>everyone gets a turn on the throne.</small></span></div>
+        <div class="nap-rule"><span class="num">03</span><span><strong>Every alliance matters.</strong><small>big or small, same respect.</small></span></div>
+        <div id="napActiveTag" class="note" style="margin-top:10px;color:#f3c46b;font:600 .74rem 'JetBrains Mono',monospace"></div>
+      </div>
+    </div>
+
+    <!-- Who Plays When Live Schedule -->
+    <div class="wpw-card">
+      <div class="wpw-head">
+        <h2>WHO PLAYS <em>WHEN.</em></h2>
+        <div class="tz-pills">
+          <button type="button" class="tz-pill active" data-wpwtz="utc">Server Time (UTC)</button>
+          <button type="button" class="tz-pill" data-wpwtz="local">My Time (Local)</button>
+        </div>
+      </div>
+      <div class="wpw-tags" id="wpwTags"></div>
+      <div class="wpw-next">
+        <div>
+          <div class="note" id="wpwNextLbl" style="font:600 .64rem 'JetBrains Mono',monospace;text-transform:uppercase;color:#f3c46b">Next Up</div>
+          <strong id="wpwNextTitle">Cage · Run 1</strong>
+        </div>
+        <div class="cd" id="wpwCountdown">00:00:00</div>
+      </div>
+      <div class="wpw-grid" id="wpwGrid"></div>
+    </div>
+
+    <!-- SvS Matchup Radar -->
+    <div class="radar-card">
+      <div class="radar-top">
+        <div>
+          <div class="nap-kicker">Server 248 · SvS Matchup History</div>
+          <h2>WHEN SVS COMES, <em>248 FIGHTS AS ONE.</em></h2>
+        </div>
+        <div class="radar-rec" id="radarRec"></div>
+      </div>
+      <div class="radar-svg-wrap"><svg id="svsRadar" viewBox="0 0 820 330" aria-label="Server 248 SvS opponent radar"></svg></div>
+      <div class="row" style="margin-top:10px;justify-content:space-between;flex-wrap:wrap">
+        <div class="row" style="gap:6px">
+          <button class="btn sm" type="button" id="rdAddBtn">+ Log SvS Match</button>
+          <button class="btn alt sm" type="button" id="rdDemoBtn">Load Sample History</button>
+          <button class="btn alt sm" type="button" id="rdClrBtn">Clear Radar</button>
+        </div>
+        <span class="note" id="rdHint">Click any server node to toggle Win / Loss or remove.</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card glow">
+        <h2>Server 248 charter &amp; rules</h2>
+        <p class="note" style="margin-top:0">Edit your server's NAP, tile protection, fortress rotation, and SvS expectations (saved locally).</p>
+        <textarea id="svRules" style="min-height:190px" placeholder="Example:&#10;• NAP 10 applies to all alliance cities and banners.&#10;• No hitting gathering tiles during non-war days.&#10;• SvS prep starts Monday — hold speed-ups &amp; cores until matching day.&#10;• Citadel rotation coordinated by R5s in War Room."></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="svSaveRulesBtn" type="button">Save Rules</button>
+          <button class="btn alt sm" id="svCopyRulesBtn" type="button">Copy Rules</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Server milestones</h2>
+        <div class="grid" style="margin-bottom:10px">
+          <div><label for="svMsTitle">Milestone</label><input id="svMsTitle" type="text" placeholder="e.g. Won SvS #4"></div>
+          <div><label for="svMsDate">Date</label><input id="svMsDate" type="date"></div>
+        </div>
+        <button class="btn sm" id="svAddMsBtn" type="button">Add Milestone</button>
+        <div id="svMsList" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALLIANCE RECRUITING -->
+  <section id="recruiting" hidden>
+    <div class="card glow">
+      <h2>Post alliance recruitment card</h2>
+      <div class="grid">
+        <div><label for="rcTag">Alliance tag</label><input id="rcTag" type="text" maxlength="6" placeholder="e.g. S248"></div>
+        <div><label for="rcName">Alliance name</label><input id="rcName" type="text" placeholder="e.g. Iron Wardens"></div>
+        <div><label for="rcMinPow">Min power</label><input id="rcMinPow" type="text" placeholder="e.g. 25M+"></div>
+        <div><label for="rcTz">Timezone / Event time</label><input id="rcTz" type="text" placeholder="e.g. 18:00 UTC"></div>
+        <div><label for="rcLang">Language</label><input id="rcLang" type="text" placeholder="e.g. EN / Global"></div>
+        <div><label for="rcContact">Contact (R4/R5)</label><input id="rcContact" type="text" placeholder="@Leader"></div>
+      </div>
+      <div style="margin-top:10px"><label for="rcPitch">Why join us?</label><textarea id="rcPitch" placeholder="Active rallies, organized SvS, F2P/Whale friendly, Discord available…"></textarea></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="rcAddBtn" type="button">Save Alliance Card</button>
+      </div>
+    </div>
+
+    <div class="grid-2" id="rcList"></div>
+  </section>
+
+  <!-- TOWN / PRISON LAYOUT PLANNER -->
+  <section id="town" hidden>
+    <div class="card glow">
+      <div class="row-between" style="margin-bottom:10px">
+        <div>
+          <h2>Interactive prison / town grid</h2>
+          <p class="note" style="margin:0">Pick a building below and click any tile on the 6×5 layout to place or clear it.</p>
+        </div>
+        <div class="row">
+          <button class="btn alt sm" id="twPresetBtn" type="button">Load Default Layout</button>
+          <button class="btn danger sm" id="twClearBtn" type="button">Clear Grid</button>
+        </div>
+      </div>
+      <div class="palette" id="twPalette"></div>
+      <div class="town-grid" id="twGrid"></div>
+      <div class="row" id="twCounts" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Server 248 Hub · Unofficial fan toolkit · All data stored locally in your browser.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2100)}
+
+/* Shared Profile */
+const PK='loj-s248-profile';
+let PROF={name:'S248 Player',tag:'',style:'F2P'};
+try{const p=JSON.parse(localStorage.getItem(PK)||'null');if(p&&p.name)PROF={name:String(p.name).trim().slice(0,24)||'S248 Player',tag:String(p.tag||'').trim().slice(0,6),style:p.style||'F2P'}}catch(e){}
+const profLbl=()=>PROF.tag?`[${PROF.tag}] ${PROF.name}`:PROF.name;
+$('profLbl').textContent=profLbl();
+$('profBtn').onclick=()=>{
+  const n=prompt('In-game name (shared across Server 248):',PROF.name==='S248 Player'?'':PROF.name);if(n===null)return;
+  const t=prompt('Alliance tag (optional):',PROF.tag||'');if(t===null)return;
+  PROF={name:n.trim().slice(0,24)||'S248 Player',tag:t.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase(),style:PROF.style};
+  try{localStorage.setItem(PK,JSON.stringify({...PROF,server:'248'}))}catch(e){}
+  $('profLbl').textContent=profLbl();toast('Profile updated');
+};
+
+/* Storage */
+const LS='loj-s248-serverhub-v1';
+let ST={events:[],rules:'',milestones:[],recruits:[],town:{}};
+try{
+  const r=JSON.parse(localStorage.getItem(LS)||'null');
+  if(r&&typeof r==='object')ST={
+    events:Array.isArray(r.events)?r.events:[],
+    rules:typeof r.rules==='string'?r.rules:'',
+    milestones:Array.isArray(r.milestones)?r.milestones:[],
+    recruits:Array.isArray(r.recruits)?r.recruits:[],
+    town:r.town&&typeof r.town==='object'?r.town:{}
+  };
+}catch(e){}
+const save=()=>localStorage.setItem(LS,JSON.stringify(ST));
+
+/* Tabs */
+const TABS=['events','server','recruiting','town'];
+function showTab(t){
+  if(!TABS.includes(t))t='events';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  TABS.forEach(id=>$(id).hidden=id!==t);
+  if(t==='events')renderEvents();
+  if(t==='server')renderServer();
+  if(t==='recruiting')renderRecruits();
+  if(t==='town')renderTown();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+window.addEventListener('hashchange',()=>showTab(location.hash.replace(/^#/,'')));
+
+/* ==================== EVENTS CALENDAR ==================== */
+function fmtCd(ms){
+  if(ms<=0)return 'LIVE / PAST';
+  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60);
+  return (d?d+'d ':'')+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m';
+}
+$('evAddBtn').onclick=()=>{
+  const name=$('evName').value.trim();if(!name){toast('Enter an event name.');return}
+  ST.events.push({id:uid(),name,type:$('evType').value,date:$('evDate').value,save:$('evSave').value.trim(),note:$('evNote').value.trim()});
+  ['evName','evSave','evNote'].forEach(i=>$(i).value='');
+  save();renderEvents();toast('Event added');
+};
+$('evSeedBtn').onclick=()=>{
+  const addDays=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,16);
+  const samples=[
+    {id:uid(),name:'SvS Prep & Core Push',type:'SvS / War',date:addDays(2),save:'Forticlad Cores, Advanced Cores, Speed-ups',note:'Save all FC upgrades & big research completions for matching prep days.'},
+    {id:uid(),name:'Hero Shard / Recruitment Push',type:'Spending / Growth',date:addDays(5),save:'Hero Shards, Diamonds',note:'Hit milestone chests cleanly instead of spending off-event.'},
+    {id:uid(),name:'Sandsea Conquest Practice',type:'Combat / Rally',date:addDays(7),save:'Heal Speed-ups, Stamina',note:'Review lane assignments in War Room → Sandsea Practice.'}
+  ];
+  ST.events.push(...samples);save();renderEvents();toast('Added 3 sample events');
+};
+function renderEvents(){
+  const now=Date.now();
+  const list=[...ST.events].sort((a,b)=>String(a.date||'z').localeCompare(String(b.date||'z')));
+  $('evGrid').innerHTML=list.length?list.map(e=>{
+    const ms=e.date?new Date(e.date).getTime()-now:NaN;
+    const soon=!isNaN(ms)&&ms>0&&ms<48*3600000;
+    return `<div class="ev-card ${soon?'soon':''}">
+      <div class="row-between"><h3>${esc(e.name)}</h3><span class="badge ${soon?'warn':'info'}">${esc(e.type)}</span></div>
+      <div class="ev-cd" style="margin:6px 0">${isNaN(ms)?'No date set':fmtCd(ms)}</div>
+      <div class="note">${e.date?esc(e.date.replace('T',' ')):'Set a date to track countdown'}</div>
+      ${e.save?`<div style="margin-top:8px;font-size:.86rem"><strong>Save:</strong> ${esc(e.save)}</div>`:''}
+      ${e.note?`<div class="note" style="margin-top:4px">${esc(e.note)}</div>`:''}
+      <div class="row" style="margin-top:10px"><button class="btn danger sm" type="button" data-evdel="${esc(e.id)}">Del</button></div>
+    </div>`;
+  }).join(''):'<div class="card empty" style="grid-column:1/-1">No events scheduled yet. Click <strong>Add Sample Cycle</strong> or create your own!</div>';
+  $('evGrid').querySelectorAll('[data-evdel]').forEach(btn=>btn.onclick=()=>{ST.events=ST.events.filter(x=>x.id!==btn.dataset.evdel);save();renderEvents()});
+}
+setInterval(()=>{if(!$('events').hidden)renderEvents()},30000);
+
+/* ==================== SERVER 248 OVERVIEW ==================== */
+$('svMsDate').value=today();
+$('svSaveRulesBtn').onclick=()=>{ST.rules=$('svRules').value;save();toast('Server 248 rules saved')};
+$('svCopyRulesBtn').onclick=async()=>{
+  try{await navigator.clipboard.writeText('=== SERVER 248 RULES ===\n'+$('svRules').value);toast('Rules copied!')}catch(e){toast('Could not copy')}
+};
+$('svAddMsBtn').onclick=()=>{
+  const t=$('svMsTitle').value.trim();if(!t)return;
+  ST.milestones.unshift({id:uid(),title:t,date:$('svMsDate').value||today()});
+  $('svMsTitle').value='';save();renderServer();toast('Milestone added');
+};
+function renderServer(){
+  let rep=0,bt=0,fm=0;
+  try{const r=JSON.parse(localStorage.getItem('loj-report-analyzer-v1')||'null');if(r){bt=(r.battles||[]).length;rep=bt+(r.feed||[]).length+(r.vault||[]).length}}catch(e){}
+  try{const w=JSON.parse(localStorage.getItem('loj-s248-warroom-v1')||'null');if(w)fm=(w.formations||[]).length}catch(e){}
+  $('svKpis').innerHTML=`
+    <div class="kpi"><div class="lbl">Server</div><div class="val">S248</div><div class="hint">Command Hub</div></div>
+    <div class="kpi acc"><div class="lbl">Saved Reports</div><div class="val">${rep}</div><div class="hint">${bt} battle records</div></div>
+    <div class="kpi ok"><div class="lbl">Alliances Listed</div><div class="val">${ST.recruits.length}</div><div class="hint">Recruiting board</div></div>
+    <div class="kpi violet"><div class="lbl">Formations Built</div><div class="val">${fm}</div><div class="hint">In War Room</div></div>`;
+  if($('svRules').value!==ST.rules)$('svRules').value=ST.rules||'';
+  $('svMsList').innerHTML=ST.milestones.length?ST.milestones.map(m=>`<div class="row-between" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><strong>${esc(m.title)}</strong> <span class="note">· ${esc(m.date)}</span></span><button class="btn danger sm" type="button" data-msdel="${esc(m.id)}">×</button></div>`).join(''):'<p class="note">No milestones logged yet.</p>';
+  $('svMsList').querySelectorAll('[data-msdel]').forEach(btn=>btn.onclick=()=>{ST.milestones=ST.milestones.filter(x=>x.id!==btn.dataset.msdel);save();renderServer()});
+  renderHubExtras();
+}
+
+/* ==================== NAP WHEEL, WHO PLAYS WHEN & SVS RADAR ==================== */
+const EX_KEY='loj-s248-hub-extras-v1';
+const SLICE_COLS=['#3a6fa8','#9c812c','#9c3138','#7d293f','#2b6d67','#3f7255'];
+let EX={
+  tz:'utc',
+  selTag:0,
+  alliances:[
+    {tag:'AL1',name:'Alliance 1'},{tag:'AL2',name:'Alliance 2'},{tag:'AL3',name:'Alliance 3'},
+    {tag:'AL4',name:'Alliance 4'},{tag:'AL5',name:'Alliance 5'},{tag:'AL6',name:'Alliance 6'}
+  ],
+  svs:[]
+};
+try{
+  const r=JSON.parse(localStorage.getItem(EX_KEY)||'null');
+  if(r&&Array.isArray(r.alliances)&&r.alliances.length===6)EX={...EX,...r,svs:Array.isArray(r.svs)?r.svs:[]};
+}catch(e){}
+const saveEx=()=>{try{localStorage.setItem(EX_KEY,JSON.stringify(EX))}catch(e){}};
+const WPW_EVENTS=[
+  {name:'Cage',color:'#f3c46b',times:['12:00','18:00'],freq:'Every other day'},
+  {name:'Turmoil Surge',color:'#ff5a36',times:['12:00'],freq:'Every Thursday'},
+  {name:'Crystal Clash',color:'#4dabf7',times:['14:00','19:00'],freq:'Every other Sunday'},
+  {name:'Sandsea',color:'#51cf66',times:['14:00','19:00'],freq:'Every 4 weeks · Sat'}
+];
+const fmtSlot=hhmm=>{
+  if(EX.tz==='utc')return hhmm;
+  const [h,m]=hhmm.split(':').map(Number);const d=new Date();d.setUTCHours(h,m,0,0);
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+};
+function renderNapWheel(){
+  const svg=$('napWheel');if(!svg)return;
+  const cx=120,cy=120,rOut=108,rIn=50;
+  let html='';
+  for(let i=0;i<6;i++){
+    const a0=(i*60-120)*Math.PI/180,a1=((i+1)*60-120)*Math.PI/180;
+    const x0=cx+rOut*Math.cos(a0),y0=cy+rOut*Math.sin(a0),x1=cx+rOut*Math.cos(a1),y1=cy+rOut*Math.sin(a1);
+    const ix1=cx+rIn*Math.cos(a1),iy1=cy+rIn*Math.sin(a1),ix0=cx+rIn*Math.cos(a0),iy0=cy+rIn*Math.sin(a0);
+    const am=(a0+a1)/2,tx=cx+79*Math.cos(am),ty=cy+79*Math.sin(am);
+    const al=EX.alliances[i],sel=EX.selTag===i;
+    html+=`<g class="nap-slice" data-ns="${i}">
+      <path d="M${x0},${y0} A${rOut},${rOut} 0 0 1 ${x1},${y1} L${ix1},${iy1} A${rIn},${rIn} 0 0 0 ${ix0},${iy0} Z" fill="${SLICE_COLS[i]}" stroke="${sel?'#f3c46b':'#0b0d12'}" stroke-width="${sel?3.5:2}"/>
+      <text x="${tx}" y="${ty+4}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="800" fill="#fff">${esc(al.tag)}</text>
+    </g>`;
+  }
+  html+=`<circle cx="${cx}" cy="${cy}" r="${rIn-2}" fill="#0c0f15" stroke="#f3c46b" stroke-width="2.5"/>
+    <text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" font-size="34" font-weight="900" fill="#f3c46b">248</text>`;
+  svg.innerHTML=html;
+  svg.querySelectorAll('[data-ns]').forEach(g=>g.onclick=()=>{
+    const i=+g.dataset.ns,cur=EX.alliances[i];
+    if(EX.selTag!==i){EX.selTag=i;saveEx();renderHubExtras();return}
+    const nt=prompt(`Edit alliance tag #${i+1} (max 6 chars):`,cur.tag);if(nt===null)return;
+    const nn=prompt(`Alliance name for [${nt.trim()||cur.tag}]:`,cur.name);if(nn===null)return;
+    EX.alliances[i]={tag:nt.trim().toUpperCase().slice(0,6)||cur.tag,name:nn.trim()||cur.name};
+    saveEx();renderHubExtras();toast('Alliance updated');
+  });
+  const act=EX.alliances[EX.selTag]||EX.alliances[0];
+  $('napActiveTag').textContent=`Selected: [${act.tag}] ${act.name} · tap again to edit tag/name`;
+}
+function updateWpwClock(){
+  const now=new Date(),curMin=now.getUTCHours()*60+now.getUTCMinutes()+now.getUTCSeconds()/60;
+  let best=null;
+  WPW_EVENTS.forEach(ev=>ev.times.forEach((t,idx)=>{
+    const [h,m]=t.split(':').map(Number),evMin=h*60+m;
+    let diff=evMin-curMin;if(diff<0)diff+=1440;
+    if(!best||diff<best.diff)best={ev,t,idx,diff};
+  }));
+  if(!best)return;
+  const s=Math.max(0,Math.floor(best.diff*60));
+  const hh=String(Math.floor(s/3600)).padStart(2,'0'),mm=String(Math.floor((s%3600)/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');
+  const al=EX.alliances[EX.selTag]||EX.alliances[0];
+  if($('wpwNextLbl'))$('wpwNextLbl').textContent=`Next Up · [${al.tag}] · ${fmtSlot(best.t)} ${EX.tz==='utc'?'UTC':'Local'}`;
+  if($('wpwNextTitle'))$('wpwNextTitle').textContent=`${best.ev.name} · Run ${best.idx+1}`;
+  if($('wpwCountdown'))$('wpwCountdown').textContent=`${hh}:${mm}:${ss}`;
+}
+function renderWpw(){
+  document.querySelectorAll('[data-wpwtz]').forEach(b=>b.classList.toggle('active',b.dataset.wpwtz===EX.tz));
+  if($('wpwTags')){
+    $('wpwTags').innerHTML=EX.alliances.map((a,i)=>`<button type="button" class="wpw-tag ${EX.selTag===i?'active':''}" data-wt="${i}">${esc(a.tag)}</button>`).join('');
+    $('wpwTags').querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{EX.selTag=+b.dataset.wt;saveEx();renderHubExtras()});
+  }
+  if($('wpwGrid')){
+    $('wpwGrid').innerHTML=WPW_EVENTS.map(ev=>`<div class="wpw-ev" style="--ec:${ev.color}">
+      <strong class="en">${esc(ev.name)}</strong>
+      <div class="times">${ev.times.map(t=>`<span>${fmtSlot(t)}</span>`).join('')}</div>
+      <small>${esc(ev.freq)} · ${EX.tz==='utc'?'UTC':'Local'}</small>
+    </div>`).join('');
+  }
+  updateWpwClock();
+}
+function renderSvsRadar(){
+  const svg=$('svsRadar');if(!svg)return;
+  const list=EX.svs||[];
+  const wWar=list.filter(x=>x.war==='W').length,lWar=list.filter(x=>x.war==='L').length;
+  const wPrep=list.filter(x=>x.prep==='W').length,lPrep=list.filter(x=>x.prep==='L').length;
+  if($('radarRec'))$('radarRec').innerHTML=`
+    <div><small>SvS Fought</small><strong>${list.length}</strong></div>
+    <div><small>War Record</small><strong class="r">${wWar}–${lWar}</strong></div>
+    <div><small>Prep Record</small><strong>${wPrep}–${lPrep}</strong></div>`;
+  const cx=410,cy=165;
+  const slots=[[410,56],[225,95],[595,95],[155,215],[665,215],[290,278],[530,278],[410,285]];
+  const nodes=list.slice(0,8).map((m,i)=>{
+    const [x,y]=slots[i%slots.length];
+    const col=m.war==='W'?'#51cf66':'#ff5252';
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${col}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="4 4"/>
+      <g class="radar-node" data-rv="${i}">
+        <circle cx="${x}" cy="${y}" r="30" fill="#13161e" stroke="${col}" stroke-width="2.5"/>
+        <text x="${x}" y="${y-2}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#9fb0c8">SERVER</text>
+        <text x="${x}" y="${y+12}" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" font-size="18" font-weight="900" fill="${col}">#${esc(m.srv)}</text>
+      </g>`;
+  }).join('');
+  svg.innerHTML=`<circle cx="${cx}" cy="${cy}" r="115" fill="none" stroke="rgba(243,196,107,.14)" stroke-dasharray="3 6"/>
+    <circle cx="${cx}" cy="${cy}" r="158" fill="none" stroke="rgba(243,196,107,.08)"/>
+    ${nodes}
+    <circle cx="${cx}" cy="${cy}" r="48" fill="#0d1016" stroke="#f3c46b" stroke-width="3"/>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" font-size="42" font-weight="900" fill="#f3c46b">248</text>
+    ${!list.length?`<text x="${cx}" y="${cy+92}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#8f98ab">NO MATCHES LOGGED YET · CLICK + LOG SVS MATCH</text>`:''}`;
+  svg.querySelectorAll('[data-rv]').forEach(g=>g.onclick=()=>{
+    const i=+g.dataset.rv,m=EX.svs[i];if(!m)return;
+    const act=prompt(`Server #${m.srv} (War: ${m.war}, Prep: ${m.prep})\nType W to toggle War W/L, P to toggle Prep W/L, or D to delete:`,'W');
+    if(!act)return;
+    const c=act.trim().toUpperCase();
+    if(c==='D')EX.svs.splice(i,1);
+    else if(c==='P')m.prep=m.prep==='W'?'L':'W';
+    else m.war=m.war==='W'?'L':'W';
+    saveEx();renderSvsRadar();
+  });
+}
+function renderHubExtras(){renderNapWheel();renderWpw();renderSvsRadar()}
+document.querySelectorAll('[data-wpwtz]').forEach(b=>b.onclick=()=>{EX.tz=b.dataset.wpwtz;saveEx();renderWpw()});
+$('rdAddBtn').onclick=()=>{
+  const s=prompt('Opponent server number (e.g. 251):','');if(!s)return;
+  const w=(prompt('War result? (W or L)','W')||'W').trim().toUpperCase()==='L'?'L':'W';
+  const p=(prompt('Prep result? (W or L)','W')||'W').trim().toUpperCase()==='L'?'L':'W';
+  EX.svs.push({srv:s.replace(/[^0-9A-Za-z]/g,'').slice(0,5),war:w,prep:p});
+  saveEx();renderSvsRadar();toast(`Logged vs #${s}`);
+};
+$('rdDemoBtn').onclick=()=>{
+  EX.svs=[{srv:'249',war:'W',prep:'W'},{srv:'244',war:'W',prep:'L'},{srv:'252',war:'L',prep:'W'},{srv:'241',war:'W',prep:'W'}];
+  saveEx();renderSvsRadar();toast('Sample SvS radar loaded — replace with real results');
+};
+$('rdClrBtn').onclick=()=>{if(!confirm('Clear SvS matchup radar?'))return;EX.svs=[];saveEx();renderSvsRadar()};
+setInterval(()=>{if(!$('server').hidden)updateWpwClock()},1000);
+
+/* ==================== ALLIANCE RECRUITING ==================== */
+$('rcAddBtn').onclick=()=>{
+  const name=$('rcName').value.trim();if(!name){toast('Enter an alliance name.');return}
+  ST.recruits.unshift({
+    id:uid(),tag:$('rcTag').value.trim().toUpperCase().slice(0,6)||'S248',name,
+    minPow:$('rcMinPow').value.trim()||'Open',tz:$('rcTz').value.trim()||'Flexible',
+    lang:$('rcLang').value.trim()||'EN',contact:$('rcContact').value.trim()||profLbl(),pitch:$('rcPitch').value.trim()
+  });
+  ['rcTag','rcName','rcMinPow','rcTz','rcLang','rcContact','rcPitch'].forEach(i=>$(i).value='');
+  save();renderRecruits();toast('Alliance card saved');
+};
+function renderRecruits(){
+  $('rcList').innerHTML=ST.recruits.length?ST.recruits.map(a=>`<div class="card" style="margin:0;background:var(--panel2)">
+    <div class="row-between"><h3>[${esc(a.tag)}] ${esc(a.name)}</h3><span class="badge ok">Recruiting</span></div>
+    <div class="row" style="margin:6px 0 8px">
+      <span class="badge info">Power: ${esc(a.minPow)}</span>
+      <span class="badge violet">${esc(a.tz)}</span>
+      <span class="badge warn">${esc(a.lang)}</span>
+    </div>
+    ${a.pitch?`<p style="margin:0 0 8px;font-size:.9rem">${esc(a.pitch)}</p>`:''}
+    <div class="note" style="margin-bottom:10px">Contact: <strong>${esc(a.contact)}</strong></div>
+    <div class="row">
+      <button class="btn alt sm" type="button" data-rccopy="${esc(a.id)}">Copy Recruitment Ad</button>
+      <button class="btn danger sm" type="button" data-rcdel="${esc(a.id)}">Del</button>
+    </div>
+  </div>`).join(''):'<div class="card empty" style="grid-column:1/-1">No recruitment cards yet. Add your Server 248 alliance above!</div>';
+  $('rcList').querySelectorAll('[data-rccopy]').forEach(btn=>btn.onclick=async()=>{
+    const a=ST.recruits.find(x=>x.id===btn.dataset.rccopy);if(!a)return;
+    const ad=`[${a.tag}] ${a.name} — Server 248 Recruiting!\n• Min Power: ${a.minPow} | Timezone: ${a.tz} | Lang: ${a.lang}\n${a.pitch?`• ${a.pitch}\n`:''}• DM ${a.contact} to join!`;
+    try{await navigator.clipboard.writeText(ad);toast('Recruitment ad copied!')}catch(e){toast('Could not copy')}
+  });
+  $('rcList').querySelectorAll('[data-rcdel]').forEach(btn=>btn.onclick=()=>{ST.recruits=ST.recruits.filter(x=>x.id!==btn.dataset.rcdel);save();renderRecruits()});
+}
+
+/* ==================== TOWN / PRISON LAYOUT PLANNER ==================== */
+const BUILDINGS=[
+  {k:'warden',n:'Warden Office',i:'🏛',core:true},
+  {k:'shield',n:'Shield Barracks',i:'🛡',core:true},
+  {k:'bomber',n:'Bomber Barracks',i:'💣',core:true},
+  {k:'shooter',n:'Shooter Barracks',i:'🎯',core:true},
+  {k:'fclab',n:'FC Lab',i:'🧪',core:true},
+  {k:'comm',n:'Comm Center',i:'📡',core:false},
+  {k:'cmd',n:'Command Ctr',i:'🎖',core:false},
+  {k:'med',n:'Medical Stn',i:'🏥',core:false},
+  {k:'empty',n:'Clear',i:'✖',core:false}
+];
+let selBuild='warden';
+function loadDefaultTown(){
+  ST.town={2:'warden',8:'fclab',7:'shield',9:'bomber',14:'shooter',13:'comm',15:'cmd',20:'med'};
+  save();renderTown();toast('Default layout loaded');
+}
+$('twPresetBtn').onclick=loadDefaultTown;
+$('twClearBtn').onclick=()=>{ST.town={};save();renderTown()};
+function renderTown(){
+  $('twPalette').innerHTML=BUILDINGS.map(b=>`<button type="button" class="pal-btn ${selBuild===b.k?'active':''}" data-pk="${b.k}">${b.i} ${b.n}</button>`).join('');
+  $('twPalette').querySelectorAll('.pal-btn').forEach(btn=>btn.onclick=()=>{selBuild=btn.dataset.pk;renderTown()});
+  let cells='';const counts={};
+  for(let i=0;i<30;i++){
+    const k=ST.town[i];const b=BUILDINGS.find(x=>x.k===k);
+    if(b&&b.k!=='empty')counts[b.n]=(counts[b.n]||0)+1;
+    cells+=`<button type="button" class="town-cell ${b?'filled':''} ${b&&b.core?'core':''}" data-ci="${i}">
+      ${b?`<span class="tc-ico">${b.i}</span><span class="tc-nm">${b.n}</span>`:`<span class="note">${i+1}</span>`}
+    </button>`;
+  }
+  $('twGrid').innerHTML=cells;
+  $('twGrid').querySelectorAll('.town-cell').forEach(cell=>cell.onclick=()=>{
+    const idx=cell.dataset.ci;
+    if(selBuild==='empty')delete ST.town[idx];
+    else ST.town[idx]=selBuild;
+    save();renderTown();
+  });
+  $('twCounts').innerHTML=Object.keys(counts).map(n=>`<span class="badge info">${esc(n)}: ${counts[n]}</span>`).join('')||'<span class="note">Click tiles above to map your prison / town rooms.</span>';
+}
+
+/* Init */
+showTab(location.hash.replace(/^#/,'')||'events');
+</script>
+</body>
+</html>

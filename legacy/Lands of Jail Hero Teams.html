@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero Teams · Server 248</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090c;--panel:#10131a;--panel2:#151923;--ink:#f2eee6;--muted:#8f98ab;
+  --line:#232a3a;--gold:#f3c46b;--gold2:#e0a444;--cyan:#38d9e8;--ok:#51cf66;--bad:#ff6b6b;
+  --shield:#e87b35;--bomber:#f59f00;--shooter:#4dabf7;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(243,196,107,.09) 0,transparent 38%),radial-gradient(circle at 88% 12%,rgba(77,171,247,.06) 0,transparent 36%),var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+.s248-bar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.s248-bar-in{max-width:1320px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.s248-brand{font:900 1.45rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.s248-brand small{font:600 .58rem/1.15 "JetBrains Mono",monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block}
+.s248-gn{display:flex;gap:13px;overflow-x:auto;margin-left:auto;align-items:center;scrollbar-width:none}
+.s248-gn::-webkit-scrollbar{display:none}
+.s248-gn a{text-decoration:none;font:600 .71rem "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:4px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.s248-gn a:hover{color:var(--gold)}
+.s248-gn a.cur{color:var(--gold);border-bottom-color:var(--gold)}
+.prof-btn{background:#182032;color:var(--ink);border:1px solid var(--line);font:700 .7rem "JetBrains Mono",monospace;padding:5px 10px;border-radius:6px;cursor:pointer}
+.prof-btn:hover{border-color:var(--gold);color:var(--gold)}
+main,footer{display:block;max-width:1320px;margin:0 auto;padding:0 18px}
+header.ht-head{max-width:1320px;margin:0 auto;padding:24px 18px 12px}
+.kicker{font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:4px}
+.kicker a{color:var(--muted);text-decoration:none}.kicker a:hover{color:var(--gold)}
+h1{font:900 clamp(2.6rem,6.5vw,4.3rem)/.92 "Big Shoulders Display","Arial Narrow",sans-serif;margin:0 0 6px;letter-spacing:.015em;text-transform:uppercase;color:#f6f0e4}
+h1 em{font-style:normal;background:linear-gradient(180deg,#fce7a2 0%,#e0a444 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);margin:0;max-width:74ch;font-size:.92rem}
+.mode-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+@media (max-width:900px){.mode-row{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}
+.mcard{background:linear-gradient(160deg,#141822,#0d1016);border:1px solid #252c3c;border-radius:11px;padding:13px 12px;cursor:pointer;color:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .14s;font:inherit}
+.mcard:hover{border-color:rgba(243,196,107,.5);transform:translateY(-2px)}
+.mcard.active{border-color:var(--gold);background:linear-gradient(165deg,#211c12,#0f1116);box-shadow:0 0 0 1px rgba(243,196,107,.25),0 10px 24px rgba(0,0,0,.4)}
+.mcard .mico{font-size:1.45rem;line-height:1}
+.mcard strong{font:800 1.15rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#f6f0e4}
+.mcard.active strong{color:var(--gold)}
+.mcard span.msub{font:600 .6rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.board{background:#0c0f15;border:1px solid #242b3b;border-radius:14px;padding:16px;margin-bottom:22px}
+.ctrl-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:12px;border-bottom:1px solid #1e2433;margin-bottom:12px}
+.seg{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.pill{background:#121620;border:1px solid #262e3f;color:var(--muted);border-radius:7px;padding:6px 11px;font:700 .7rem "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:all .12s;white-space:nowrap}
+.pill:hover{color:var(--ink);border-color:rgba(243,196,107,.45)}
+.pill.active{background:var(--gold);color:#090b10;border-color:var(--gold)}
+.pill.mine.active{background:var(--ok);color:#061209;border-color:var(--ok)}
+.sel-wrap{display:inline-flex;align-items:center;gap:6px;font:600 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sel-wrap select{background:#121620;color:var(--ink);border:1px solid #262e3f;border-radius:7px;padding:6px 9px;font:700 .72rem "JetBrains Mono",monospace}
+.day-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:14px}
+@media (max-width:720px){.day-row{grid-template-columns:repeat(4,1fr)}}
+.dbtn{background:#11151e;border:1px solid #242b3b;border-radius:8px;padding:8px 6px;color:var(--muted);cursor:pointer;text-align:center;font:inherit;transition:all .12s}
+.dbtn:hover{border-color:rgba(243,196,107,.45);color:var(--ink)}
+.dbtn.active{background:linear-gradient(180deg,#fce7a2,#d69b3d);color:#090b10;border-color:var(--gold)}
+.dbtn strong{display:block;font:800 1.05rem/1 "Big Shoulders Display",sans-serif;letter-spacing:.04em}
+.dbtn small{display:block;font:600 .58rem/1.2 "JetBrains Mono",monospace;text-transform:uppercase;margin-top:2px;opacity:.85}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:1050px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.mgrid{grid-template-columns:1fr}}
+.march{background:linear-gradient(170deg,#121620,#0b0d12);border:1px solid #262e3f;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:11px}
+.march-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.march-h strong{font:700 .7rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--gold)}
+.march-h span{font:600 .62rem "JetBrains Mono",monospace;color:var(--muted)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{background:#0e121a;border:1px solid #252d3e;border-radius:10px;padding:7px 6px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;cursor:pointer;transition:border-color .14s,transform .12s;position:relative;color:inherit;font:inherit}
+.slot:hover{border-color:var(--gold);transform:translateY(-2px)}
+.slot-type{font:700 .58rem/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:4px;background:rgba(255,255,255,.05)}
+.slot-type.Shield{color:var(--shield);border:1px solid rgba(232,123,53,.35)}
+.slot-type.Bomber{color:var(--bomber);border:1px solid rgba(245,159,0,.35)}
+.slot-type.Shooter{color:var(--shooter);border:1px solid rgba(77,171,247,.35)}
+.slot-pic{width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#171c28;border:1px solid rgba(255,255,255,.08);position:relative}
+.slot-pic img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.slot-sn{position:absolute;top:4px;left:4px;background:rgba(7,8,12,.82);border:1px solid rgba(243,196,107,.45);color:var(--gold);font:700 .56rem/1 "JetBrains Mono",monospace;padding:2px 4px;border-radius:4px}
+.slot-own{position:absolute;top:4px;right:4px;background:rgba(81,207,102,.9);color:#061209;font:800 .56rem/1 "IBM Plex Sans",sans-serif;padding:2px 4px;border-radius:4px}
+.slot-name{font:800 1.05rem/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f6f0e4;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-empty{opacity:.45;cursor:default}
+.slot-empty:hover{transform:none;border-color:#252d3e}
+.reasons{display:flex;flex-direction:column;gap:6px;background:#0a0d12;border:1px solid #1d2331;border-radius:9px;padding:9px 10px}
+.rline{display:flex;align-items:flex-start;gap:8px;font-size:.77rem;line-height:1.35;color:#d6d0c4}
+.rline img{width:22px;height:22px;border-radius:5px;object-fit:cover;object-position:top;flex:0 0 auto;border:1px solid #2c3445;margin-top:1px}
+.rline b{color:var(--gold);font-weight:700}
+.rline span.rtxt{min-width:0}
+.swaps{display:flex;flex-direction:column;gap:5px}
+.sw-lbl{font:600 .58rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sw-row{display:flex;align-items:center;gap:8px;background:#0a0d12;border:1px solid #1f2635;border-radius:8px;padding:6px 8px}
+.sw-row img{width:24px;height:24px;border-radius:5px;object-fit:cover;object-position:top;border:1px solid #2c3445;flex:0 0 auto}
+.sw-row .sw-txt{flex:1;min-width:0;font:600 .72rem "IBM Plex Sans",sans-serif;color:#d6d0c4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-row .sw-txt small{color:var(--muted);font:500 .62rem "JetBrains Mono",monospace;margin-left:5px}
+.sw-btn{background:#181e2c;border:1px solid rgba(243,196,107,.45);color:var(--gold);border-radius:5px;padding:3px 9px;font:700 .62rem "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;flex:0 0 auto}
+.sw-btn:hover{background:var(--gold);color:#090b10}
+.ratio-box{margin-top:16px;padding:14px 16px;background:#090c11;border:1px solid #222938;border-radius:11px}
+.ratio-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ratio-head strong{font:700 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.ratio-head span{font:600 .68rem "JetBrains Mono",monospace;color:var(--gold)}
+.rbar{display:flex;width:100%;height:30px;border-radius:7px;overflow:hidden;background:#151923;border:1px solid #2a3142;font:700 .72rem "JetBrains Mono",monospace}
+.rseg{display:flex;align-items:center;justify-content:center;color:#090b10;white-space:nowrap;overflow:hidden;transition:width .25s ease}
+.rseg.Shield{background:linear-gradient(90deg,#e87b35,#f39c57)}
+.rseg.Bomber{background:linear-gradient(90deg,#f59f00,#fcc419)}
+.rseg.Shooter{background:linear-gradient(90deg,#339af0,#74c0fc)}
+.tips{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.tips li{background:#10141d;border:1px solid #1e2433;border-radius:7px;padding:8px 11px;font-size:.82rem;color:#c9c3b8;display:flex;gap:8px;align-items:flex-start}
+.tips li::before{content:'▸';color:var(--gold);font-weight:700}
+.g-matrix{margin-top:14px;background:#090c11;border:1px solid #222938;border-radius:11px;padding:14px 16px}
+.g-matrix h3{font:800 1.25rem/1 "Big Shoulders Display",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.gm-row{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;padding:5px 0}
+.gm-day{font:700 .7rem "JetBrains Mono",monospace;color:var(--muted)}
+.gm-day.cur{color:var(--gold)}
+.gm-bar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:#151923}
+.gm-bar span{display:flex;align-items:center;justify-content:center;font:700 .58rem "JetBrains Mono",monospace;color:#090b10;white-space:nowrap}
+.gm-bar .b{background:var(--bomber)}.gm-bar .s{background:var(--shooter)}
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(3,4,7,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-bg[hidden]{display:none}
+.modal{max-width:620px;width:100%;max-height:90vh;overflow-y:auto;background:#10141d;border:1px solid rgba(243,196,107,.5);border-radius:14px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.65);position:relative}
+.modal-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:7px;background:#181e2c;border:1px solid #2b3346;color:var(--ink);font-size:1.1rem;cursor:pointer}
+.modal-x:hover{border-color:var(--gold);color:var(--gold)}
+.mh{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.mh img{width:84px;height:84px;border-radius:10px;object-fit:cover;object-position:top;border:1px solid rgba(243,196,107,.45)}
+.mh h2{font:900 2.2rem/.95 "Big Shoulders Display",sans-serif;margin:0;text-transform:uppercase;color:#f6f0e4}
+.mh p{margin:3px 0 0;color:var(--muted);font-size:.86rem}
+.sk-box{background:#0b0e14;border:1px solid #202736;border-radius:9px;padding:10px 12px;margin-bottom:8px}
+.sk-box strong{font:700 .78rem "IBM Plex Sans",sans-serif;color:var(--gold);display:flex;align-items:center;gap:6px}
+.sk-box span.tag{font:700 .56rem "JetBrains Mono",monospace;text-transform:uppercase;background:rgba(243,196,107,.16);border:1px solid rgba(243,196,107,.4);color:var(--gold);padding:2px 5px;border-radius:4px}
+.sk-box p{margin:4px 0 0;font-size:.83rem;color:#d6d0c4}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#19202e;border:1px solid var(--gold);color:var(--gold);padding:8px 16px;border-radius:8px;font:700 .75rem "JetBrains Mono",monospace;z-index:120;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+/* Cage Lead/Join & Top 4 Joiners panel (sc_011) */
+.cage-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:9px 12px;border-radius:9px;background:#0e121a;border:1px solid rgba(243,196,107,.35)}
+.cage-note{font:600 .74rem "IBM Plex Sans",sans-serif;color:#e6d9b8}
+.joiner-box{margin-top:14px;background:#090c11;border:1px solid #232a3b;border-radius:11px;padding:14px}
+.joiner-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.joiner-head strong{font:700 .66rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--gold)}
+.joiner-head span{font:600 .62rem "JetBrains Mono",monospace;color:var(--muted)}
+.jgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.jgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.jgrid{grid-template-columns:1fr}}
+.jcard{background:linear-gradient(165deg,#131722,#0b0e14);border:1px solid #272f42;border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .12s,transform .12s}
+.jcard:hover{border-color:var(--gold);transform:translateY(-2px)}
+.jcard .jrank{font:700 .58rem "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
+.jcard img{width:64px;height:64px;border-radius:9px;object-fit:cover;object-position:top;border:1px solid rgba(243,196,107,.35)}
+.jcard strong{font:800 1.15rem/1 "Big Shoulders Display",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f6f0e4}
+.jcard small{font-size:.72rem;line-height:1.3;color:#c9c3b8}
+footer{padding:10px 18px 34px;color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="s248-bar">
+  <div class="s248-bar-in">
+    <a class="s248-brand" href="./index.html#hub">S248<small>COMMAND<br>SERVER 248</small></a>
+    <nav class="s248-gn" aria-label="Main navigation">
+      <a href="./index.html#hub">TODAY</a>
+      <a href="./Lands%20of%20Jail%20Heroes.html">HEROES</a>
+      <a class="cur" href="./Lands%20of%20Jail%20Hero%20Teams.html">TEAMS</a>
+      <a href="./Lands%20of%20Jail%20Growth%20Planner.html">TOOLS</a>
+      <a href="./Lands%20of%20Jail%20Event%20Points%20%26%20Scores.html">POINTS</a>
+      <a href="./Lands%20of%20Jail%20Guide.html#events">GUIDES</a>
+      <a href="./Lands%20of%20Jail%20Report%20Analyzer.html#feed">REPORTS</a>
+      <a href="./Lands%20of%20Jail%20War%20Room.html">WAR ROOM</a>
+      <a href="./Lands%20of%20Jail%20Server%20Hub.html">SERVER 248</a>
+      <a href="./Lands%20of%20Jail%20Bag%20Scanner.html">BAG SCAN</a>
+    </nav>
+    <button class="prof-btn" id="profBtn" type="button">@<span id="profLbl">S248 Player</span></button>
+  </div>
+</div>
+
+<header class="ht-head">
+  <div class="kicker"><a href="./Lands%20of%20Jail%20Heroes.html">Heroes</a> › Hero Teams · Powered by your 46-hero S248 roster</div>
+  <h1>BEST <em>TEAM</em>, NOT BEST HEROES.</h1>
+  <p class="lead">Mode-specific 1 Shield · 1 Bomber · 1 Shooter marches ranked from your real War skills in <code>heroes.json</code>. Toggle <strong>My Heroes</strong> to build strictly from heroes you marked owned in the Hero Database.</p>
+</header>
+
+<main>
+  <div class="mode-row" id="modeRow"></div>
+
+  <div class="board">
+    <div class="ctrl-bar">
+      <div class="seg">
+        <span class="sel-wrap">Marches</span>
+        <button class="pill" type="button" data-mc="1">1</button>
+        <button class="pill" type="button" data-mc="2">2</button>
+        <button class="pill active" type="button" data-mc="3">3 Marches</button>
+        <span style="width:1px;height:20px;background:#262e3f;margin:0 4px"></span>
+        <button class="pill active" type="button" id="btnAll">All Heroes (46)</button>
+        <button class="pill mine" type="button" id="btnMine">My Heroes (<span id="ownCnt">0</span>)</button>
+      </div>
+      <div class="seg">
+        <label class="sel-wrap">Max Season
+          <select id="maxSeason">
+            <option value="8" selected>All (S1–S8)</option>
+            <option value="7">Up to S7</option>
+            <option value="6">Up to S6</option>
+            <option value="5">Up to S5</option>
+            <option value="4">Up to S4</option>
+            <option value="3">Up to S3</option>
+            <option value="2">Up to S2</option>
+            <option value="1">S1 Only</option>
+          </select>
+        </label>
+        <button class="pill" type="button" id="btnResetSwaps">Reset Swaps</button>
+        <button class="pill" type="button" id="btnCopy">Copy Lineup</button>
+      </div>
+    </div>
+
+    <div id="cageBar" class="cage-bar" hidden></div>
+    <div id="dayRow" class="day-row" hidden></div>
+    <div id="marchGrid" class="mgrid"></div>
+    <div id="cageJoiners" class="joiner-box" hidden></div>
+    <div id="ratioBox" class="ratio-box"></div>
+    <div id="gorillaMatrix" class="g-matrix" hidden></div>
+  </div>
+</main>
+
+<div id="heroModal" class="modal-bg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="hmName">
+    <button class="modal-x" id="hmClose" type="button" aria-label="Close">×</button>
+    <div id="hmBody"></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<footer>Server 248 Fan Command Suite · All hero skills, stats, and portraits come directly from your local <code>heroes.json</code> database (46 heroes). Always verify march performance in-game against your star levels &amp; gear.</footer>
+
+<script>
+const HEROES = [{"id":"inata","name":"Inata","title":"The Prodigy","season":"S1","tier":"SSR","troopType":"Shooter","roles":["Defense"],"image":"images/inata.png","war":[{"name":"Troop HP","tag":null,"effect":"Allied HP up to +25%"},{"name":"Research Speed","tag":null,"effect":"Base research goes faster"},{"name":"Troops ATK","tag":null,"effect":"Allied ATK up to +25%"}],"ex":{"name":"Iron Sentinel","war":{"name":null,"effect":"Troop HP +16% when defending"},"arrest":null},"note":null},{"id":"tormund","name":"Tormund","title":"Hellfire","season":"S1","tier":"SSR","troopType":"Bomber","roles":["Defense"],"image":"images/tormund.png","war":[{"name":"Troop DEF","tag":null,"effect":"Allied DEF up to +25%"},{"name":"Stun Rate","tag":null,"effect":"Chance to stun the enemy on attack"},{"name":"Troops HP","tag":null,"effect":"Allied HP up to +25%"}],"ex":{"name":"Infernal Breath","war":{"name":null,"effect":"Troop DEF +16% when defending"},"arrest":null},"note":null},{"id":"devilian","name":"Devilian","title":"Afterglow Gunner","season":"S1","tier":"SSR","troopType":"Shooter","roles":["Rally"],"image":"images/devilian.png","war":[{"name":"Troop Lethality","tag":null,"effect":"Allied Lethality up to +25%"},{"name":"Training Speed","tag":null,"effect":"Troops train faster"},{"name":"Troops DEF","tag":null,"effect":"Allied DEF up to +25%"}],"ex":{"name":"Falcon","war":{"name":null,"effect":"Troop DEF +16% in rallies"},"arrest":null},"note":null},{"id":"vivian","name":"Vivian","title":"Harmonic Dreamer","season":"S1","tier":"SSR","troopType":"Bomber","roles":["Rally"],"image":"images/vivian.png","war":[{"name":"Troops ATK","tag":null,"effect":"Allied ATK up to +25%"},{"name":"Construction Speed","tag":null,"effect":"Buildings finish faster"},{"name":"Build Cost","tag":null,"effect":"Fewer resources needed to build"}],"ex":{"name":"Soul Comet","war":{"name":null,"effect":"Troop Lethality +16% in rallies"},"arrest":null},"note":null},{"id":"phoenix","name":"Phoenix","title":"Flash of Lightning","season":"S1","tier":"VIP","troopType":"Shield","roles":["Solo Attack"],"image":"images/phoenix.png","war":[{"name":"Echoes of Glory","tag":"Passive","effect":"All troop ATK +15%, works even when not deployed"},{"name":"Crush Defense","tag":null,"effect":"Allied DMG dealt +25%"},{"name":"Unyielding Spirit","tag":null,"effect":"Allied HP +25%"},{"name":"Earth Shaking Hammer","tag":null,"effect":"Up to 20% chance to stun on attack"}],"ex":{"name":"Decisive Strike","war":{"name":null,"effect":"Troop HP +16% in solo attacks"},"arrest":null},"note":null},{"id":"tyronn","name":"Tyronn","title":"Scarlet Butcher","season":"S1","tier":"VIP","troopType":"Shield","roles":["Rally"],"image":"images/tyronn.png","war":[{"name":"Bloodlust","tag":"Passive","effect":"All troop Lethality +15%, works even when not deployed"},{"name":"DMG Increase","tag":null,"effect":"Enemy troops take +25% DMG"},{"name":"Troop Lethality","tag":null,"effect":"Allied Lethality +25%"},{"name":"Stun Rate","tag":null,"effect":"Up to 20% chance to stun on attack"}],"ex":{"name":"Brutal Gauntlets","war":{"name":null,"effect":"Troop ATK +16% in rallies"},"arrest":null},"note":null},{"id":"lofili","name":"Lofili","title":"The Ranger","season":"S1","tier":"SR","troopType":"Shooter","roles":["Support"],"image":"images/lofili.png","war":[{"name":"Strategic Insight","tag":null,"effect":"All troop ATK +25%"},{"name":"Tactical Move","tag":null,"effect":"50% chance for +50% DMG on attack"}],"ex":null,"note":null},{"id":"lunarl","name":"Lunarl","title":"Night Specter","season":"S1","tier":"SR","troopType":"Bomber","roles":["Support"],"image":"images/lunarl.png","war":[{"name":"Insight","tag":null,"effect":"All troop DMG +25%"},{"name":"Assassination","tag":null,"effect":"All troop Lethality +25%"}],"ex":null,"note":null},{"id":"samir","name":"Samir","title":"The Black Scorpion","season":"S1","tier":"SR","troopType":"Bomber","roles":["Support"],"image":"images/samir.png","war":[{"name":"Harsh Rule","tag":null,"effect":"Troop ATK up to +14%, Lethality up to +12%"},{"name":"Blazing Gust","tag":null,"effect":"Enemy troop HP up to -20%"}],"ex":null,"note":null},{"id":"gerd","name":"Gerd","title":"The Justice","season":"S1","tier":"SR","troopType":"Shield","roles":["Support"],"image":"images/gerd.png","war":[{"name":"Troops DEF","tag":null,"effect":"up to +25%"},{"name":"Enemy ATK","tag":null,"effect":"Lowers enemy ATK"}],"ex":null,"note":null},{"id":"gimes","name":"Gimes","title":"The Gladiator","season":"S1","tier":"SR","troopType":"Bomber","roles":["Support"],"image":"images/gimes.png","war":[{"name":"Troops HP","tag":null,"effect":"up to +25%"},{"name":"DMG Taken","tag":null,"effect":"Lowers damage taken"}],"ex":null,"note":null},{"id":"sumo-tyrant","name":"Sumo Tyrant","title":"","season":"S1","tier":"SR","troopType":"Shield","roles":["Support"],"image":"images/sumo-tyrant.png","war":[{"name":"Allied DEF / HP","tag":null,"effect":"+14% / +12%"},{"name":"Enemy Lethality","tag":null,"effect":"-20%"}],"ex":null,"note":null},{"id":"platos","name":"Platos","title":"Night Watch","season":"S1","tier":"SR","troopType":"Shooter","roles":["Support"],"image":"images/platos.png","war":[{"name":"DMG Taken","tag":null,"effect":"Allies take 20% less damage"},{"name":"Healing Speed","tag":null,"effect":"Faster recovery"}],"ex":null,"note":null},{"id":"vesaryon","name":"Vesaryon","title":"","season":"S1","tier":"SR","troopType":"Shield","roles":["Support"],"image":"images/vesaryon.png","war":[{"name":"Enemy DMG","tag":null,"effect":"-20% enemy damage"},{"name":"Other skills","tag":null,"effect":"Not confirmed yet"}],"ex":null,"note":null},{"id":"ekko","name":"Ekko","title":"Soaring Falcon","season":"S1","tier":"SR","troopType":"Bomber","roles":["Growth"],"image":"images/ekko.png","war":[{"name":"Troops Lethality","tag":null,"effect":"up to +25%"},{"name":"Gathering Speed","tag":null,"effect":"Gathers resources faster"}],"ex":null,"note":null},{"id":"flameborne","name":"Flameborne","title":"","season":"S1","tier":"SR","troopType":"Bomber","roles":["Cage / PvE"],"image":"images/flameborne.png","war":[{"name":"Beast Slayer","tag":null,"effect":"+30% DMG vs Wild Monsters & Cage"},{"name":"Enemy DEF","tag":null,"effect":"-20%"}],"ex":null,"note":null},{"id":"flora","name":"Flora","title":"Wildfire Explorer","season":"S1","tier":"SR","troopType":"Shooter","roles":["Utility"],"image":"images/flora.png","war":[{"name":"March Speed","tag":null,"effect":"Faster marches on the map"},{"name":"Injury Conversion","tag":null,"effect":"Heavy wounds become light wounds"}],"ex":null,"note":null},{"id":"mia","name":"Mia","title":"Wild Rose","season":"S1","tier":"SR","troopType":"Shooter","roles":["Utility"],"image":"images/mia.png","war":[{"name":"Stamina","tag":null,"effect":"Lower stamina cost"},{"name":"March Speed","tag":null,"effect":"Faster marches"}],"ex":null,"note":null},{"id":"caesar","name":"Caesar","title":"Apex Ape","season":"S2","tier":"","troopType":"Shield","roles":["Defense"],"image":"images/caesar.png","war":[{"name":"Gene Activity","tag":null,"effect":"At the end of every round, he has a chance (up to 20%) to bring back soldiers you lost in that round"},{"name":"Impact Barrier","tag":null,"effect":"Raises the Defense of all your troops, up to +25%"},{"name":"Crushing Blow","tag":null,"effect":"Lowers the HP of enemy troops, up to -20%, so they fall faster"}],"ex":{"name":"Avenger's Fury","war":{"name":null,"effect":"Troop ATK +16% when defending"},"arrest":null},"note":null},{"id":"mireya","name":"Mireya","title":"Shadowpiercer","season":"S2","tier":"","troopType":"Shooter","roles":["Rally"],"image":"images/mireya.png","war":[{"name":"Stealth Cloak","tag":null,"effect":"Weakens the enemy, lowering their troops' Attack by up to 20%"},{"name":"Mind's Eye","tag":null,"effect":"Raises the Attack of all your troops, up to +25%"},{"name":"Banshee's Lament","tag":null,"effect":"Your troops deal more damage, and even more when the enemy is weaker than you"}],"ex":{"name":"Whispering Death","war":{"name":null,"effect":"Troop Lethality +16% in rallies"},"arrest":null},"note":null},{"id":"lanchester","name":"Lanchester","title":"Machinist","season":"S2","tier":"","troopType":"Bomber","roles":["Defense"],"image":"images/lanchester.png","war":[{"name":"Adaptive Transformation","tag":null,"effect":"Changes with the fight. If the enemy starts stronger, your troops get up to +25% HP. If not, they get up to +30% Lethality"},{"name":"Structural Analysis","tag":null,"effect":"Up to 20% chance to stun the enemy when attacking"},{"name":"Kinetic Offset","tag":null,"effect":"Your troops take less damage, up to -20% enemy damage"}],"ex":{"name":"Mech Ascension","war":{"name":null,"effect":"Troop DEF +16% when defending"},"arrest":null},"note":null},{"id":"alph","name":"Alph","title":"Surgecaster","season":"S2","tier":"","troopType":"Bomber","roles":["Solo Attack"],"image":"images/alph.png","war":[{"name":"Radiant Aura","tag":"Passive","effect":"+15% Defense for all your troops, and it works even when Alph is not in the march"},{"name":"Photon Shield","tag":null,"effect":"Lowers enemy Lethality by up to 20%, so your troops lose fewer soldiers"},{"name":"Clever Tuning","tag":null,"effect":"If the enemy starts equal or stronger, your troops get +30% Defense. If the enemy is weaker, their Defense drops by 20%"},{"name":"Magnetic Shock","tag":null,"effect":"Raises the Attack of all your troops, up to +25%"}],"ex":{"name":"Lightning Veil","war":{"name":null,"effect":"Troop ATK +16% in solo battles"},"arrest":null},"note":null},{"id":"xuanming","name":"Xuanming","title":"The Grove Drunkard","season":"S3","tier":"","troopType":"Shield","roles":["Defense"],"image":"images/xuanming.png","war":[{"name":"Mountain Cleaver","tag":null,"effect":"All troop Lethality +25%"},{"name":"Ironclad Protection","tag":null,"effect":"All troop DEF +25%"},{"name":"Vital Surge","tag":null,"effect":"Lowers damage taken by your troops by 20%. After the battle, if your army drops to 80% or less of its starting size, 10% of lightly wounded soldiers recover instantly"}],"ex":{"name":"Qimen Formation","war":{"name":null,"effect":"Troop ATK +16% when defending"},"arrest":null},"note":null},{"id":"sawyer","name":"Sawyer","title":"The Collector","season":"S3","tier":"","troopType":"Shooter","roles":["Rally"],"image":"images/sawyer.png","war":[{"name":"Rust Erosion","tag":null,"effect":"Enemy troop HP -20%"},{"name":"Rage Strike","tag":null,"effect":"All troop ATK +25%"},{"name":"Steel Rend","tag":null,"effect":"Your troops get +25% HP. If the enemy drops to 70% or less of their starting troops, their Defense drops by 5% for 5 seconds"}],"ex":{"name":"Howling Engine","war":{"name":null,"effect":"Troop HP +16% in rallies"},"arrest":null},"note":null},{"id":"whisper","name":"Whisper","title":"The White Reaper","season":"S3","tier":"","troopType":"Bomber","roles":["Rally"],"image":"images/whisper.png","war":[{"name":"Curse","tag":null,"effect":"Enemy troop DEF -20%"},{"name":"Evacuation","tag":null,"effect":"Every round, 20% chance your troops take no damage at all"},{"name":"Erosion","tag":null,"effect":"Each attack has a 50% chance to deal +50% damage"}],"ex":{"name":"Nether Nectar","war":{"name":null,"effect":"Troop Lethality +16% in rallies"},"arrest":null},"note":null},{"id":"veronica","name":"Veronica","title":"The Inferna Dancer","season":"S3","tier":"","troopType":"Shooter","roles":["Solo Attack"],"image":"images/veronica.png","war":[{"name":"Shadow Pact","tag":"Passive","effect":"All troop HP +15%, works even when not in the march"},{"name":"Darkness Blade","tag":null,"effect":"Each attack has a 50% chance to make the enemy take +50% damage"},{"name":"Veiling Mist","tag":null,"effect":"All troop Lethality +25%"},{"name":"Phantom Steps","tag":null,"effect":"All troop DEF +25%"}],"ex":{"name":"Scarlet Pursuit","war":{"name":null,"effect":"Troop Lethality +16% in solo attacks"},"arrest":null},"note":null},{"id":"zoltan","name":"Zoltan","title":"The Redeemer","season":"S4","tier":"","troopType":"Shield","roles":["Defense"],"image":"images/zoltan.png","war":[{"name":"Cycle Protection","tag":null,"effect":"Every 4th round, takes up to 80% less DMG for that round"},{"name":"Mecha Upgrade","tag":null,"effect":"Shieldbearer DMG +100%"},{"name":"Behemoth's Wrath","tag":null,"effect":"When hit, Shieldbearers strike back with Tactical DMG worth 30% ATK"}],"ex":{"name":"Redemption Shield","war":{"name":null,"effect":"Troop DEF +16% when defending"},"arrest":null},"note":null},{"id":"drake","name":"Drake","title":"Hell Warrior","season":"S4","tier":"","troopType":"Shooter","roles":["Defense"],"image":"images/drake.png","war":[{"name":"Charged Barrage","tag":null,"effect":"On rounds 3, 6, 9..., Shooters hit for 110% ATK as Tactical DMG"},{"name":"Fear Aura","tag":null,"effect":"Chance to reduce enemy DMG by 40%"},{"name":"Infernal Surge","tag":null,"effect":"Boosts troop ATK and Lethality"}],"ex":{"name":"Break Out","war":{"name":null,"effect":"Troop Lethality +16% when defending"},"arrest":null},"note":null},{"id":"ryuichi-ito","name":"Ryuichi Ito","title":"Ghost Ninja","season":"S4","tier":"","troopType":"Bomber","roles":["Rally"],"image":"images/ryuichi-ito.png","war":[{"name":"Weakness Detection","tag":null,"effect":"Up to 25% chance for troops to land a critical hit (double DMG, basic attacks only)"},{"name":"Agile Stance","tag":null,"effect":"Troops get a chance to dodge basic attacks"},{"name":"Combo Strikes","tag":null,"effect":"After every 2 attacks, Bombers get an extra attack"}],"ex":{"name":"Pinpoint Assault","war":{"name":null,"effect":"Troop ATK +16% in rallies"},"arrest":null},"note":null},{"id":"koschevoi","name":"Koschevoi","title":"Magic Gunner","season":"S4","tier":"","troopType":"Bomber","roles":["Solo Attack"],"image":"images/koschevoi.png","war":[{"name":"Magic Artillery","tag":"Passive","effect":"All troop ATK +15%, works even when he's not deployed"},{"name":"Precision Strike","tag":null,"effect":"All troop DMG +25%"},{"name":"Cannon Barrage","tag":null,"effect":"Every round, Bombers hit for 50% ATK as Tactical DMG"},{"name":"Artillery Support","tag":null,"effect":"Boosts Bomber ATK and DEF"}],"ex":{"name":"Surveillance Probe","war":{"name":null,"effect":"Troop DEF +16% in solo attacks"},"arrest":null},"note":null},{"id":"marcus","name":"Marcus","title":"Stitched Monster","season":"S5","tier":"","troopType":"Shield","roles":["Defense"],"image":"images/marcus.png","war":[{"name":"Monster Intimidation","tag":null,"effect":"Every 2nd round, all your troops take 50% less damage from basic attacks"},{"name":"Self-Sacrificing Battle","tag":null,"effect":"Every 3rd round, Shieldbearers skip their attack, and Shooters and Bombers get 1 extra attack at 150% damage"},{"name":"Death Aura","tag":null,"effect":"Shieldbearers take 15% less damage, Bombers deal +25% damage"}],"ex":{"name":"Flesh Revival","war":{"name":null,"effect":"Troop HP +16% when defending"},"arrest":null},"note":null},{"id":"ada","name":"Ada","title":"Duo Face","season":"S5","tier":"","troopType":"Shooter","roles":["Rally"],"image":"images/ada.png","war":[{"name":"Sweet Smile","tag":null,"effect":"Enemy troop DEF -10% and HP -15%"},{"name":"Continuous Destruction","tag":null,"effect":"When your Shieldbearers and Bombers hit, Shooters have a 25% chance to fire 1 extra attack (70% ATK) at the same target"},{"name":"Firepower Barrage","tag":null,"effect":"After every 4 attacks, Shooters fire 1 attack at all enemies (50% ATK)"}],"ex":{"name":"Firearm Mastery","war":{"name":null,"effect":"Troop ATK +16% in rallies"},"arrest":null},"note":"Always add 1% or 1,000 Shieldbearers when using Ada in Rally, Solo, Cage or Gorilla Legion."},{"id":"lee","name":"Lee","title":"King of Gamblers","season":"S5","tier":"","troopType":"Bomber","roles":["Defense"],"image":"images/lee.png","war":[{"name":"Stealth Assault","tag":null,"effect":"Each Bomber attack makes the target take +50% Tactical DMG for 1 round"},{"name":"Intel Support","tag":null,"effect":"All troop HP +25%"},{"name":"Strategic Chain","tag":null,"effect":"Each round, 25% chance Bombers hit all enemies with extra Tactical DMG (100% ATK)"}],"ex":{"name":"Careful Ambush","war":{"name":null,"effect":"Troop ATK +16% when defending"},"arrest":null},"note":null},{"id":"edwin","name":"Edwin","title":"The Judge","season":"S5","tier":"","troopType":"Shooter","roles":["Solo Attack"],"image":"images/edwin.png","war":[{"name":"Evidence Lock","tag":"Passive","effect":"All troop Lethality +15%, works even when not in the march"},{"name":"Iron Body","tag":null,"effect":"Shieldbearers take 20% less damage, Shooters take 30% less"},{"name":"Command Shooting","tag":null,"effect":"When the enemy takes Tactical DMG, Shooters have a 30% chance to fire 1 extra attack (25% ATK)"},{"name":"Judgment of Justice","tag":null,"effect":"Every 3rd round, Shooters deal Tactical DMG (125% ATK). If the enemy army is bigger than yours, +15% more for each time bigger, up to +75%"}],"ex":{"name":"Resolute Heart","war":{"name":null,"effect":"Troop HP +16% in solo attacks"},"arrest":null},"note":null},{"id":"otto","name":"Otto","title":"Tiger King","season":"S6","tier":"","troopType":"Shield","roles":["Defense"],"image":"images/otto.png","war":[{"name":"Natural Hymn","tag":null,"effect":"Shieldbearers take 60% less Tactical DMG on odd rounds, 40% less basic-attack DMG on even rounds"},{"name":"Iron Protection","tag":null,"effect":"83% chance per round to guard one troop type: it takes 75% less DMG"},{"name":"Forest Echo","tag":null,"effect":"Allied Tactical DMG +75%"}],"ex":{"name":"Entrenched Position","war":{"name":null,"effect":"Troop DEF +16% when defending"},"arrest":null},"note":null},{"id":"kate","name":"Kate","title":"Dream Chaser","season":"S6","tier":"","troopType":"Shooter","roles":["Defense"],"image":"images/kate.png","war":[{"name":"Sprint Signal","tag":null,"effect":"Allied troop ATK +25%"},{"name":"Position Block","tag":null,"effect":"Lowers enemy Shieldbearer & Bomber Lethality"},{"name":"Corner Overtake","tag":null,"effect":"Every 4 rounds, allied DMG +43% for 2 rounds"}],"ex":{"name":"Home Advantage","war":{"name":null,"effect":"Troop Lethality +16% when defending"},"arrest":null},"note":null},{"id":"wukong","name":"Wukong","title":"Monkey King","season":"S6","tier":"","troopType":"Bomber","roles":["Rally"],"image":"images/wukong.png","war":[{"name":"Calamity Inferno","tag":null,"effect":"Every 3rd round, Bombers strike for 150% ATK as Tactical DMG"},{"name":"Battle Fervor","tag":null,"effect":"Bomber DMG +25%"},{"name":"Battle Hardened","tag":null,"effect":"All allied troop DMG +25%"}],"ex":{"name":"Divine Power","war":{"name":null,"effect":"Troop Lethality +16% in rallies"},"arrest":null},"note":null},{"id":"worrell","name":"Worrell","title":"Paradox Engine","season":"S6","tier":"","troopType":"Bomber","roles":["Solo Attack"],"image":"images/worrell.png","war":[{"name":"Paradox Revelation","tag":"Passive","effect":"Allied troop DEF +15%, works even when he's not deployed"},{"name":"Charged Launch","tag":null,"effect":"Allied basic-attack DMG +25%"},{"name":"Double Lash","tag":null,"effect":"Bombers have a 50% chance to hit twice"},{"name":"Combat Simulation","tag":null,"effect":"Bomber ATK +75% only if the pre-battle simulation predicts a win"}],"ex":{"name":"Supreme Authority","war":{"name":null,"effect":"Troop ATK +16% in solo battles"},"arrest":null},"note":null},{"id":"fran-and-pike","name":"Fran & Pike","title":"The Dual Hero","season":"S7","tier":"","troopType":"Shield","roles":["Defense"],"image":"images/fran-and-pike.png","war":[{"name":"Colossal Behemoth","tag":null,"effect":"Shieldbearer HP +30%"},{"name":"Dreadful Regeneration","tag":null,"effect":"Each basic attack your troops make in a round brings back 7% of the Shieldbearers lost that round, at the end of the round"},{"name":"Corrosive Blessing","tag":null,"effect":"While any Shieldbearer is alive, all your troops take 20% less damage. If your Bombers or Shooters drop to 5% or less, they can't be hurt for 1 round"}],"ex":{"name":null,"war":{"name":null,"effect":"Troop HP +16% when defending"},"arrest":null},"note":null},{"id":"boogie","name":"Boogie","title":"Master of Rhythm","season":"S7","tier":"","troopType":"Bomber","roles":["Defense"],"image":"images/boogie.png","war":[{"name":"Funk Wave","tag":"Joiner skill","effect":"All troop basic-attack damage +25%"},{"name":"Shine Time","tag":null,"effect":"Every 2nd round, all troop ATK +40%, and Bombers fire 1 extra attack at 50% damage"},{"name":"Sonic Shockwave","tag":null,"effect":"Every 5th round, Bombers fire 1 attack at 200% ATK and stun the target for 1 round"}],"ex":{"name":null,"war":{"name":null,"effect":"Troop ATK +16% when defending"},"arrest":null},"note":"War skills are max-level values from the season guide. Arrest skills are from the LGN Tools hero file and show level ranges; the list may be incomplete."},{"id":"rin","name":"Rin","title":"","season":"S7","tier":"","troopType":"Shooter","roles":["Rally"],"image":"images/rin.png","war":[{"name":"Flaw Detection","tag":null,"effect":"Enemy takes +25% damage from your Shooters"},{"name":"Smoke Cover","tag":null,"effect":"Every 4th round, all troop DEF +50% for 2 rounds"},{"name":"Lethal Flywheel","tag":null,"effect":"Each Shooter attack has a 33% chance to hit all enemies with extra Tactical DMG (30% ATK)"}],"ex":{"name":null,"war":{"name":null,"effect":"Troop ATK +16% in rallies"},"arrest":null},"note":null},{"id":"rex","name":"Rex","title":"","season":"S7","tier":"","troopType":"Shooter","roles":["Solo Attack"],"image":"images/rex.png","war":[{"name":"Beyond Spacetime","tag":"Passive","effect":"All troop HP +15%, works even when not in the march"},{"name":"Future Computation","tag":null,"effect":"Shooter damage +25%, and +10% more vs Wild Monsters"},{"name":"Skilled Shot","tag":null,"effect":"Every 3rd round, Shooters fire 1 extra attack at 90% ATK"},{"name":"Spacetime Fold","tag":null,"effect":"Every 4th round, Shooters fire 1 extra attack as Tactical DMG (120% ATK)"}],"ex":{"name":null,"war":{"name":null,"effect":"Troop Lethality +16% in solo attacks"},"arrest":null},"note":null},{"id":"kane","name":"Kane","title":"","season":"S8","tier":"","troopType":"Shield","roles":["Defense"],"image":"images/kane.png","war":[{"name":"Ironclad Defense","tag":null,"effect":"Shieldbearer DEF +30%"},{"name":"Agony Amplifier","tag":null,"effect":"Every round, Shieldbearers fire 1 extra attack (Tactical DMG, 50% ATK), and the target takes +50% Tactical DMG for 1 round"},{"name":"Tyrannical Oppression","tag":null,"effect":"All enemy troops deal 20% less damage"}],"ex":{"name":"Supreme Judgment","war":{"name":"Imperial Curtain","effect":"While defending, all troop DEF +16%"},"arrest":{"name":"Unyielding Resolve","effect":"Kane takes 20% less damage and deals 15% more damage"}},"note":null},{"id":"tanya","name":"Tanya","title":"","season":"S8","tier":"","troopType":"Bomber","roles":["Defense"],"image":"images/tanya.png","war":[{"name":"Devouring Torrent","tag":null,"effect":"Lowers all enemy troops' ATK by 20%"},{"name":"Ember Barrage","tag":null,"effect":"Every round, Bombers fire 1 extra attack (Tactical DMG, 60% ATK)"},{"name":"Anomalous Firepower","tag":null,"effect":"Every 3rd round, Bombers mark the target. Next round they deal 1 extra Tactical DMG hit (90% ATK) to enemy Bombers or Shooters"}],"ex":{"name":"Siren","war":{"name":"Oath of Freedom","effect":"While defending, all troop Lethality +16%"},"arrest":{"name":"Beyond Mystery","effect":"Tanya deals 25% more damage. Enemies hit by Otherworldly Interference lose 15% ATK for 3s"}},"note":null},{"id":"albert","name":"Albert","title":"","season":"S8","tier":"","troopType":"Bomber","roles":["Solo Attack"],"image":"images/albert.png","war":[{"name":"Bloodfire Drive","tag":"Passive","effect":"All troop ATK +15%, works even when Albert is not in the march"},{"name":"Magnetic Surge","tag":null,"effect":"After a basic attack, troops have a 50% chance to hit again as Tactical DMG (50% ATK)"},{"name":"Combat Calibration","tag":null,"effect":"Shieldbearers take 15% less damage, Shooters deal +25% damage"},{"name":"Magnetic Guidance","tag":null,"effect":"Bombers mark their targets. Shooters hitting a marked target that round deal 1 extra Tactical DMG (50% ATK)"}],"ex":{"name":"Bloodstained Hand","war":{"name":"Resounding Monologue","effect":"During solo attacks, all troop HP +16%"},"arrest":{"name":"Final Approach","effect":"Each enemy defeated gives Albert +8% damage (up to 5 stacks)"}},"note":null},{"id":"nolan","name":"Nolan","title":"","season":"S8","tier":"","troopType":"Shooter","roles":["Rally"],"image":"images/nolan.png","war":[{"name":"Relentless Hunt","tag":null,"effect":"Each troop has a 25% chance to fire another basic attack (once per round)"},{"name":"Enforcer's Edge","tag":null,"effect":"All troop basic attack damage +25%"},{"name":"Swarm Tactics","tag":null,"effect":"Each round, 66% chance your bigger group (Bombers or Shooters) fires 1 extra basic attack at 45% damage"}],"ex":{"name":"Goodfella","war":{"name":"Fierce Formation","effect":"During rally attacks, all troop Lethality +16%"},"arrest":{"name":"Perfect Verdict","effect":"Nolan deals 25% more damage. Enemies hit by Hold Still lose 15% DEF for 3s"}},"note":null}];
+const HMAP = Object.fromEntries(HEROES.map(h => [h.id, h]));
+const IMG_BASE = './lands-of-jail-heroes/lands-of-jail-heroes/';
+const SN_NUM = s => parseInt(String(s||'S1').replace(/[^0-9]/g,'')) || 1;
+const OWN_KEY = 'loj-s248-owned-heroes';
+const STATE_KEY = 'loj-s248-teams-v1';
+const PK = 'loj-s248-profile';
+
+let OWNED = new Set();
+try { const a = JSON.parse(localStorage.getItem(OWN_KEY) || '[]'); if (Array.isArray(a)) OWNED = new Set(a); } catch(e) {}
+
+const MODES = {
+  gorilla: {
+    name: 'Gorilla', sub: 'Daily Boss · 3 Marches', icon: '🦍',
+    ratio: { Shield: 0, Bomber: 21, Shooter: 79 },
+    note: 'System troops match your highest tier — your own soldiers stay home.',
+    tips: [
+      'System troops at your highest level, so your own soldiers stay home.',
+      '5 attacks per day · 3 unlock the daily reward chest.',
+      'If deploying Ada, bring ~1,000 Shields so her 2nd skill triggers.',
+      'Swap weak slots using the "Also Good" rows to match your highest-star heroes.'
+    ],
+    rank: {
+      Shield: ['tyronn','phoenix','otto','kane','marcus','xuanming','zoltan','fran-and-pike','caesar','sumo-tyrant','gerd','vesaryon'],
+      Bomber: ['worrell','alph','albert','tanya','boogie','wukong','koschevoi','ryuichi-ito','lunarl','lee','whisper','lanchester','flameborne','samir','ekko','vivian','tormund','gimes'],
+      Shooter: ['rex','nolan','drake','veronica','rin','lofili','edwin','ada','kate','mireya','sawyer','inata','devilian','platos','flora','mia']
+    }
+  },
+  cage: {
+    name: 'Cage', sub: 'PvE Rally · Wild Boss', icon: '⚔️',
+    ratio: { Shield: 10, Bomber: 30, Shooter: 60 },
+    note: 'PvE boss bonus heroes like Flameborne (+30% DMG vs Wild Monsters & Cage) shine here.',
+    tips: [
+      'Flameborne gains +30% DMG vs Wild Monsters & Cage and shreds -20% enemy DEF.',
+      'Rex deals +10% bonus damage vs Wild Monsters on top of Shooter DMG +25%.',
+      'Always join with your designated rally joiner skill — avoid bringing off-meta low-star leads.',
+      'Confirm your alliance Cage 1 / Cage 2 launch window in the Server Hub.'
+    ],
+    rank: {
+      Shield: ['tyronn','kane','otto','phoenix','marcus','xuanming','fran-and-pike','zoltan','caesar','sumo-tyrant','gerd','vesaryon'],
+      Bomber: ['flameborne','worrell','albert','boogie','wukong','koschevoi','tanya','ryuichi-ito','alph','lunarl','whisper','lee','lanchester','samir','vivian','ekko','tormund','gimes'],
+      Shooter: ['rex','nolan','drake','veronica','rin','ada','lofili','edwin','kate','sawyer','mireya','inata','devilian','platos','flora','mia']
+    }
+  },
+  solo: {
+    name: 'Solo', sub: 'Field PvP · Skirmish', icon: '🎯',
+    ratio: { Shield: 35, Bomber: 20, Shooter: 45 },
+    note: 'Balanced frontline survival + burst damage for unassisted field fights.',
+    tips: [
+      'Passive heroes (Phoenix, Tyronn, Alph, Veronica, Koschevoi, Edwin, Worrell, Rex, Albert) buff your army even when NOT deployed.',
+      'Lead your main march with your highest-star Shield tank (Fran & Pike, Kane, Otto, or Xuanming).',
+      'Keep reinforcements away from naked tiles — avoid feeding easy solo hits during SvS.'
+    ],
+    rank: {
+      Shield: ['fran-and-pike','kane','otto','tyronn','phoenix','xuanming','marcus','zoltan','caesar','sumo-tyrant','gerd','vesaryon'],
+      Bomber: ['albert','worrell','tanya','boogie','wukong','koschevoi','alph','lee','ryuichi-ito','whisper','lanchester','lunarl','samir','vivian','tormund','gimes','flameborne','ekko'],
+      Shooter: ['rex','nolan','rin','edwin','veronica','ada','drake','kate','mireya','sawyer','lofili','inata','devilian','platos','flora','mia']
+    }
+  },
+  rally_atk: {
+    name: 'Rally Atk', sub: 'Fortress · Prison Push', icon: '🚩',
+    ratio: { Shield: 40, Bomber: 20, Shooter: 40 },
+    note: 'Stacks damage amplification, enemy DEF/HP shred, and extra-attack procs.',
+    tips: [
+      'Only the rally leader needs full T11 + max gear; joiners prioritize top joiner skills (like Boogie, Tyronn, or Lofili).',
+      'Pair vulnerability heroes (Kane, Veronica, Rin, Tyronn) with multi-hit dealers (Nolan, Albert, Worrell, Rex).',
+      'Time filler marches tightly so rallies leave full without exposing the leader.'
+    ],
+    rank: {
+      Shield: ['kane','tyronn','otto','marcus','fran-and-pike','phoenix','xuanming','zoltan','caesar','sumo-tyrant','gerd','vesaryon'],
+      Bomber: ['albert','wukong','worrell','tanya','koschevoi','ryuichi-ito','boogie','alph','lee','whisper','lunarl','lanchester','samir','vivian','tormund','flameborne','gimes','ekko'],
+      Shooter: ['nolan','rin','rex','ada','edwin','veronica','drake','kate','mireya','sawyer','lofili','devilian','inata','platos','flora','mia']
+    }
+  },
+  rally_def: {
+    name: 'Rally Def', sub: 'Garrison · City Hold', icon: '🛡️',
+    ratio: { Shield: 45, Bomber: 20, Shooter: 35 },
+    note: 'Prioritizes damage reduction, troop recovery, and enemy lethality debuffs.',
+    tips: [
+      'Fran & Pike regenerates lost Shieldbearers each round and shields Bombers/Shooters at 5% HP.',
+      'Caesar, Xuanming, Otto, and Inata (Exclusive Weapon: +16% Troop HP when defending) anchor hard holds.',
+      'Keep your Shield ratio high (40–50%) so your backline survives multi-wave enemy rallies.'
+    ],
+    rank: {
+      Shield: ['fran-and-pike','kane','otto','caesar','xuanming','marcus','zoltan','phoenix','tyronn','sumo-tyrant','gerd','vesaryon'],
+      Bomber: ['tanya','alph','lanchester','lee','boogie','albert','worrell','koschevoi','wukong','whisper','ryuichi-ito','tormund','lunarl','gimes','samir','vivian','flameborne','ekko'],
+      Shooter: ['edwin','rin','kate','inata','platos','veronica','rex','nolan','ada','drake','mireya','sawyer','lofili','devilian','flora','mia']
+    }
+  }
+};
+
+const GORILLA_DAYS = [
+  { key:'MON', label:'MON', sub:'Brawler', b:18, s:82, note:'18% Bombers / 82% Shooters' },
+  { key:'TUE', label:'TUE', sub:'Ranger', b:11, s:89, note:'11% Bombers / 89% Shooters' },
+  { key:'WED', label:'WED', sub:'Pure Gun', b:0, s:100, note:'100% Shooters focus' },
+  { key:'THU', label:'THU', sub:'Striker', b:6, s:94, note:'6% Bombers / 94% Shooters' },
+  { key:'FRI', label:'FRI', sub:'Blaster', b:8, s:92, note:'8% Bombers / 92% Shooters' },
+  { key:'SAT', label:'SAT', sub:'Treasure', b:21, s:79, note:'Treasure Gorilla · 21% Bombers / 79% Shooters' },
+  { key:'SUN', label:'SUN', sub:'Warlord', b:23, s:77, note:'Gorilla Warlord · All bonuses count, none boosted' }
+];
+const todayDayIdx = (new Date().getDay() + 6) % 7;
+
+let state = { mode:'gorilla', marches:3, onlyMine:false, maxS:8, day:todayDayIdx, cageRole:'lead', cageRatio:'20/80', swaps:{} };
+try {
+  const s = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+  if (s && MODES[s.mode]) state = { ...state, ...s, swaps: s.swaps || {} };
+} catch(e) {}
+const saveState = () => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch(e) {} };
+
+const $ = id => document.getElementById(id);
+const toast = msg => {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+};
+
+function keySkill(h, mode) {
+  if (!h || !h.war || !h.war.length) return 'General troop bonus';
+  const bad = /gather|stamina|research|construction|build cost|training speed/i;
+  const preferred = mode === 'cage'
+    ? h.war.find(w => /wild monster|cage/i.test(w.effect || ''))
+    : mode === 'rally_def'
+      ? h.war.find(w => /defend|less damage|damage taken|bring back|recover|regen|guard|lethality.*-|atk.*-/i.test((w.effect || '') + (w.name || '')))
+      : null;
+  const chosen = preferred || h.war.find(w => !bad.test(w.name || '') && !/not confirmed/i.test(w.effect || '')) || h.war[0];
+  let txt = chosen.effect || chosen.name;
+  if (txt.length > 74) txt = txt.slice(0, 71).replace(/\s+\S*$/, '') + '…';
+  return txt;
+}
+
+function getPool(troop, modeKey) {
+  const ranks = MODES[modeKey].rank[troop] || [];
+  const score = id => {
+    const idx = ranks.indexOf(id);
+    if (idx !== -1) return idx;
+    return 100 - SN_NUM((HMAP[id] || {}).season);
+  };
+  return HEROES
+    .filter(h => h.troopType === troop)
+    .filter(h => SN_NUM(h.season) <= state.maxS)
+    .filter(h => !state.onlyMine || OWNED.has(h.id))
+    .sort((a, b) => score(a.id) - score(b.id));
+}
+
+function buildMarches() {
+  const m = state.mode;
+  const troops = ['Shield', 'Bomber', 'Shooter'];
+  const pools = Object.fromEntries(troops.map(t => [t, getPool(t, m)]));
+  const used = new Set();
+  const marches = [];
+
+  for (let i = 0; i < state.marches; i++) {
+    const slots = {};
+    troops.forEach(t => {
+      const swapKey = `${m}:${i}:${t}`;
+      const forcedId = state.swaps[swapKey];
+      const forced = forcedId && pools[t].find(h => h.id === forcedId && !used.has(h.id));
+      const pick = forced || pools[t].find(h => !used.has(h.id)) || null;
+      if (pick) used.add(pick.id);
+      slots[t] = pick;
+    });
+    marches.push(slots);
+  }
+  marches.forEach((slots, i) => {
+    const alts = [];
+    troops.forEach(t => {
+      const cur = slots[t];
+      const cands = pools[t].filter(h => !used.has(h.id) && (!cur || h.id !== cur.id));
+      cands.slice(0, 1).forEach(alt => alts.push({ troop: t, from: cur, to: alt, marchIdx: i }));
+    });
+    slots._alts = alts;
+  });
+  return marches;
+}
+
+function renderModes() {
+  $('modeRow').innerHTML = Object.entries(MODES).map(([k, v]) => `
+    <button class="mcard ${state.mode === k ? 'active' : ''}" type="button" data-mode="${k}">
+      <span class="mico">${v.icon}</span>
+      <strong>${v.name}</strong>
+      <span class="msub">${v.sub}</span>
+    </button>`).join('');
+  $('modeRow').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+    state.mode = b.dataset.mode; saveState(); renderAll();
+  });
+}
+
+function renderDays() {
+  const dr = $('dayRow');
+  if (state.mode !== 'gorilla') { dr.hidden = true; return; }
+  dr.hidden = false;
+  dr.innerHTML = GORILLA_DAYS.map((d, i) => `
+    <button class="dbtn ${state.day === i ? 'active' : ''}" type="button" data-day="${i}">
+      <strong>${d.label}</strong>
+      <small>${i === todayDayIdx ? 'TODAY' : d.sub}</small>
+    </button>`).join('');
+  dr.querySelectorAll('[data-day]').forEach(b => b.onclick = () => {
+    state.day = +b.dataset.day; saveState(); renderAll();
+  });
+}
+
+function slotHtml(h, troop) {
+  if (!h) return `<div class="slot slot-empty"><span class="slot-type ${troop}">${troop}</span><div class="slot-pic" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font:600 .68rem 'JetBrains Mono',monospace">EMPTY</div><span class="slot-name">—</span></div>`;
+  const isOwn = OWNED.has(h.id);
+  return `
+    <button class="slot" type="button" data-hero="${h.id}" title="View ${h.name} War skills">
+      <span class="slot-type ${troop}">${troop}</span>
+      <span class="slot-pic">
+        <img src="${IMG_BASE}${h.image}" alt="${h.name}" loading="lazy">
+        <span class="slot-sn">${h.season}</span>
+        ${isOwn ? '<span class="slot-own">OWN</span>' : ''}
+      </span>
+      <span class="slot-name">${h.name}</span>
+    </button>`;
+}
+
+function renderMarches() {
+  const marches = buildMarches();
+  const mode = state.mode;
+  const anyHero = marches.some(m => m.Shield || m.Bomber || m.Shooter);
+  if (!anyHero) {
+    $('marchGrid').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:34px;color:var(--muted);border:1px dashed #2a3142;border-radius:11px">No heroes match this filter. ${state.onlyMine ? 'Mark heroes as owned in <a href="./Lands%20of%20Jail%20Heroes.html" style="color:var(--gold)">Heroes</a> or switch back to <strong>All Heroes</strong>.' : 'Raise the Max Season filter.'}</div>`;
+    return;
+  }
+  $('marchGrid').innerHTML = marches.map((slots, i) => {
+    const troops = ['Shield', 'Bomber', 'Shooter'];
+    const rHtml = troops.filter(t => slots[t]).map(t => {
+      const h = slots[t];
+      return `<div class="rline"><img src="${IMG_BASE}${h.image}" alt=""><span class="rtxt"><b>${h.name}</b> ${keySkill(h, mode)}</span></div>`;
+    }).join('');
+    const swHtml = slots._alts.length ? `
+      <div class="swaps">
+        <span class="sw-lbl">Also Good · Swap Slot</span>
+        ${slots._alts.map(a => `
+          <div class="sw-row">
+            <img src="${IMG_BASE}${a.to.image}" alt="">
+            <span class="sw-txt">${a.from ? a.from.name : a.troop} → <strong>${a.to.name}</strong><small>${a.to.season} ${a.troop}</small></span>
+            <button class="sw-btn" type="button" data-sw="${mode}:${a.marchIdx}:${a.troop}" data-to="${a.to.id}">Use</button>
+          </div>`).join('')}
+      </div>` : '';
+    return `
+      <div class="march">
+        <div class="march-h"><strong>March ${i + 1}</strong><span>${mode === 'gorilla' ? GORILLA_DAYS[state.day].label + ' Boss' : MODES[mode].name}</span></div>
+        <div class="slots">${troops.map(t => slotHtml(slots[t], t)).join('')}</div>
+        <div class="reasons">${rHtml}</div>
+        ${swHtml}
+      </div>`;
+  }).join('');
+
+  $('marchGrid').querySelectorAll('[data-hero]').forEach(b => b.onclick = () => openHero(b.dataset.hero));
+  $('marchGrid').querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
+    state.swaps[b.dataset.sw] = b.dataset.to; saveState(); renderMarches();
+  });
+}
+
+const CAGE_RATIOS={'20/80':{Shield:0,Bomber:20,Shooter:80},'12/88':{Shield:0,Bomber:12,Shooter:88},'10/90':{Shield:0,Bomber:10,Shooter:90}};
+const CAGE_JOINERS=['drake','vivian','veronica','flameborne'];
+function renderCageExtras(){
+  const cb=$('cageBar'), cj=$('cageJoiners');
+  if(state.mode!=='cage'){if(cb)cb.hidden=true;if(cj)cj.hidden=true;return}
+  if(cb){
+    cb.hidden=false;
+    cb.innerHTML=`<div class="seg">
+      <button class="pill ${state.cageRole==='lead'?'active':''}" type="button" data-cr="lead">Lead</button>
+      <button class="pill ${state.cageRole==='join'?'active':''}" type="button" data-cr="join">Join</button>
+      <span style="width:1px;height:20px;background:#262e3f;margin:0 4px"></span>
+      ${Object.keys(CAGE_RATIOS).map(k=>`<button class="pill ${state.cageRatio===k?'active':''}" type="button" data-cp="${k}">${k}</button>`).join('')}
+    </div>
+    <span class="cage-note">${state.cageRole==='join'?'Joining: only your 1st-slot hero’s 1st War skill applies!':'Leading: Shooters + Bombers (no Shields) with your top joiners.'}</span>`;
+    cb.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{state.cageRole=b.dataset.cr;saveState();renderAll()});
+    cb.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{state.cageRatio=b.dataset.cp;saveState();renderAll()});
+  }
+  if(cj){
+    cj.hidden=false;
+    const jHeroes=CAGE_JOINERS.map(id=>HMAP[id]).filter(Boolean).filter(h=>SN_NUM(h.season)<=state.maxS);
+    cj.innerHTML=`<div class="joiner-head"><strong>Ask Your Top 4 Joiners For</strong><span>Only the 1st slot hero's 1st War skill counts</span></div>
+      <div class="jgrid">${jHeroes.map((h,i)=>`<button type="button" class="jcard" data-jh="${h.id}">
+        <span class="jrank">Joiner ${i+1}${OWNED.has(h.id)?' · OWN':''}</span>
+        <img src="${IMG_BASE}${h.image}" alt="${h.name}">
+        <strong>${h.name}</strong>
+        <small>${keySkill(h,'cage')}</small>
+      </button>`).join('')}</div>`;
+    cj.querySelectorAll('[data-jh]').forEach(b=>b.onclick=()=>openHero(b.dataset.jh));
+  }
+}
+
+function renderRatio() {
+  const m = MODES[state.mode];
+  let r = m.ratio, label = m.note;
+  if (state.mode === 'gorilla') {
+    const d = GORILLA_DAYS[state.day];
+    r = { Shield: 0, Bomber: d.b, Shooter: d.s };
+    label = d.note;
+  } else if (state.mode === 'cage') {
+    r = CAGE_RATIOS[state.cageRatio] || CAGE_RATIOS['20/80'];
+    label = `${state.cageRatio.replace('/','% Bomber / ')}% Shooter · No Shields (${state.cageRole.toUpperCase()})`;
+  }
+  const segs = ['Shield', 'Bomber', 'Shooter']
+    .filter(t => r[t] > 0)
+    .map(t => `<span class="rseg ${t}" style="width:${r[t]}%">${r[t] >= 12 ? t.toUpperCase() + ' ' + r[t] + '%' : r[t] + '%'}</span>`).join('');
+  $('ratioBox').innerHTML = `
+    <div class="ratio-head"><strong>Recommended Troop Split</strong><span>${label}</span></div>
+    <div class="rbar">${segs}</div>
+    <ul class="tips">${m.tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+
+  const gm = $('gorillaMatrix');
+  if (state.mode !== 'gorilla') { gm.hidden = true; return; }
+  gm.hidden = false;
+  gm.innerHTML = `<h3>Gorilla Daily Troop Ratios</h3>` + GORILLA_DAYS.map((d, i) => `
+    <div class="gm-row">
+      <span class="gm-day ${i === todayDayIdx ? 'cur' : ''}">${d.label}${i === todayDayIdx ? ' •' : ''}</span>
+      <div class="gm-bar">
+        ${d.b ? `<span class="b" style="width:${d.b}%">${d.b >= 10 ? d.b + '% B' : d.b + '%'}</span>` : ''}
+        <span class="s" style="width:${d.s}%">${d.s}% Shooters</span>
+      </div>
+    </div>`).join('') + `<p style="margin:8px 0 0;color:var(--muted);font-size:.76rem">With Ada: send ~1,000 Shields so her 2nd skill activates.</p>`;
+}
+
+function openHero(id) {
+  const h = HMAP[id]; if (!h) return;
+  const ex = h.ex && h.ex.war ? `<div class="sk-box"><strong>Ex. Equip · ${h.ex.name || ''} <span class="tag">War</span></strong><p>${h.ex.war.effect || ''}</p></div>` : '';
+  $('hmBody').innerHTML = `
+    <div class="mh">
+      <img src="${IMG_BASE}${h.image}" alt="${h.name}">
+      <div>
+        <h2 id="hmName">${h.name}</h2>
+        <p>${h.title ? h.title + ' · ' : ''}${h.season} · ${h.troopType}${h.roles.length ? ' · ' + h.roles.join(', ') : ''}</p>
+      </div>
+    </div>
+    ${h.war.map(s => `<div class="sk-box"><strong>${s.name}${s.tag ? ` <span class="tag">${s.tag}</span>` : ''}</strong><p>${s.effect || ''}</p></div>`).join('')}
+    ${ex}
+    ${h.note ? `<p style="font-size:.8rem;color:var(--muted);margin:10px 0 0">${h.note}</p>` : ''}
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="pill mine ${OWNED.has(h.id) ? 'active' : ''}" type="button" id="hmOwn">${OWNED.has(h.id) ? '★ Owned (Remove)' : '☆ Mark Owned'}</button>
+      <a class="pill" style="text-decoration:none" href="./Lands%20of%20Jail%20Heroes.html">Open Full Hero Database →</a>
+    </div>`;
+  $('hmOwn').onclick = () => {
+    if (OWNED.has(h.id)) OWNED.delete(h.id); else OWNED.add(h.id);
+    try { localStorage.setItem(OWN_KEY, JSON.stringify([...OWNED])); } catch(e) {}
+    $('ownCnt').textContent = OWNED.size;
+    openHero(h.id);
+    renderAll();
+  };
+  $('heroModal').hidden = false;
+}
+$('hmClose').onclick = () => $('heroModal').hidden = true;
+$('heroModal').onclick = e => { if (e.target === $('heroModal')) $('heroModal').hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('heroModal').hidden = true; });
+
+function renderControls() {
+  document.querySelectorAll('[data-mc]').forEach(b => b.classList.toggle('active', +b.dataset.mc === state.marches));
+  $('btnAll').classList.toggle('active', !state.onlyMine);
+  $('btnMine').classList.toggle('active', state.onlyMine);
+  $('ownCnt').textContent = OWNED.size;
+  $('maxSeason').value = String(state.maxS);
+}
+
+function renderAll() {
+  renderModes();
+  renderControls();
+  renderDays();
+  renderCageExtras();
+  renderMarches();
+  renderRatio();
+}
+
+document.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { state.marches = +b.dataset.mc; saveState(); renderAll(); });
+$('btnAll').onclick = () => { state.onlyMine = false; saveState(); renderAll(); };
+$('btnMine').onclick = () => {
+  if (!OWNED.size) { toast('Mark owned heroes in Heroes page first'); return; }
+  state.onlyMine = true; saveState(); renderAll();
+};
+$('maxSeason').onchange = () => { state.maxS = +$('maxSeason').value; saveState(); renderAll(); };
+$('btnResetSwaps').onclick = () => {
+  Object.keys(state.swaps).forEach(k => { if (k.startsWith(state.mode + ':')) delete state.swaps[k]; });
+  saveState(); renderMarches(); toast('Mode swaps reset');
+};
+$('btnCopy').onclick = () => {
+  const marches = buildMarches();
+  const hdr = `S248 · ${MODES[state.mode].name}${state.mode === 'gorilla' ? ' (' + GORILLA_DAYS[state.day].label + ')' : ''} Lineup`;
+  const lines = marches.map((s, i) => `March ${i + 1}: ${['Shield','Bomber','Shooter'].map(t => s[t] ? s[t].name : '—').join(' / ')}`);
+  const ratio = state.mode === 'gorilla'
+    ? `Troops: ${GORILLA_DAYS[state.day].b}% Bomber / ${GORILLA_DAYS[state.day].s}% Shooter`
+    : `Troops: ${MODES[state.mode].ratio.Shield}% Shield / ${MODES[state.mode].ratio.Bomber}% Bomber / ${MODES[state.mode].ratio.Shooter}% Shooter`;
+  const txt = [hdr, ...lines, ratio].join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('Lineup copied!'), () => toast('Copy ready — check permissions'));
+  else toast('Clipboard unavailable on this browser');
+};
+
+(function(){
+  const load = () => { try { const p = JSON.parse(localStorage.getItem(PK) || 'null'); if (p && p.name) return { name: String(p.name).trim().slice(0,24) || 'S248 Player', tag: String(p.tag||'').trim().slice(0,6), style: p.style || 'F2P' }; } catch(e) {} return { name:'S248 Player', tag:'', style:'F2P' }; };
+  const sync = () => { const p = load(); $('profLbl').textContent = p.tag ? `[${p.tag}] ${p.name}` : p.name; };
+  $('profBtn').onclick = () => {
+    const p = load(), n = prompt('In-game name (shared across Server 248 hub):', p.name === 'S248 Player' ? '' : p.name);
+    if (n === null) return;
+    const t = prompt('Alliance tag (optional):', p.tag || '');
+    if (t === null) return;
+    try { localStorage.setItem(PK, JSON.stringify({ name: n.trim().slice(0,24) || 'S248 Player', tag: t.trim().replace(/[\[\]]/g,'').slice(0,6).toUpperCase(), style: p.style, server:'248' })); } catch(e) {}
+    sync(); toast('Profile updated');
+  };
+  sync();
+})();
+
+renderAll();
+</script>
+</body>
+</html>
