@@ -5,6 +5,7 @@
 export const KEYS = {
   PROFILE: "loj-s248-profile",
   ARCADE_HI: "loj-s248-arcade-hi",
+  ARCADE_SEEN: "loj-s248-arcade-seen",
   SETUP_HIDE: "loj-s248-setup-hide",
   OFFICIAL_CAL: "loj-s248-official-cal-v1",
   ADMIN_PIN: "loj-s248-admin-pin",

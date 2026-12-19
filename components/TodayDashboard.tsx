@@ -28,7 +28,7 @@ const activeOnDay = (ev: CalEvent, idx: number) => {
 };
 
 export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleData }) {
-  const [mode, setMode] = useState<"hub" | "arcade">("hub");
+  const [mode, setMode] = useState<"hub" | "arcade" | "checking">("checking");
   const [autoStartGame, setAutoStartGame] = useState(false);
   const [hiScore, setHiScore] = useState(0);
   const [gcal, setGcal] = useState<ScheduleData>(defaultSchedule);
@@ -50,6 +50,18 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
   useEffect(() => {
     setHiScore(parseInt(readString(KEYS.ARCADE_HI, "0"), 10) || 0);
     setSetupHidden(readString(KEYS.SETUP_HIDE, "") === "1");
+
+    // Show Warden Defender intro on first visit only unless reduced motion is preferred
+    const seen = readString(KEYS.ARCADE_SEEN, "") === "1";
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!seen && !reduceMotion) {
+      setMode("arcade");
+    } else {
+      setMode("hub");
+    }
 
     const savedCal = readJson<ScheduleData | null>(KEYS.OFFICIAL_CAL, null);
     if (savedCal && savedCal.startDate && Array.isArray(savedCal.events)) {
@@ -201,6 +213,10 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
     });
   };
 
+  if (mode === "checking") {
+    return null;
+  }
+
   if (mode === "arcade") {
     return (
       <TodayArcade
@@ -208,6 +224,7 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
         hiScore={hiScore}
         onHighScore={setHiScore}
         onSkipToHub={() => {
+          writeString(KEYS.ARCADE_SEEN, "1");
           setAutoStartGame(false);
           setMode("hub");
           window.scrollTo(0, 0);
