@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { KEYS, readJson, writeJson } from "@/lib/storage";
 import type { Hero } from "@/lib/types";
-import { HeroCard, isHeroDataIncomplete } from "@/components/HeroCard";
+import { HeroCard, getMissingCoreFields, isHeroDataIncomplete } from "@/components/HeroCard";
 
 const SEASON_ORDER: Record<string, number> = { S8: 8, S7: 7, S6: 6, S5: 5, S4: 4, S3: 3, S2: 2, S1: 1 };
 const SEASONS = ["all", "S8", "S7", "S6", "S5", "S4", "S3", "S2", "S1", "SSR", "VIP", "SR"];
@@ -315,17 +315,8 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
 
             {isHeroDataIncomplete(activeHero) && (
               <div className="hf-incomplete">
-                <strong>Data incomplete:</strong> Some fields for {activeHero.name} are not published in the season
-                guides yet (missing{" "}
-                {[
-                  !activeHero.stats ? "max stats" : "",
-                  !activeHero.skills?.war?.length ? "war skills" : "",
-                  !activeHero.skills?.arrest?.length ? "arrest skills" : "",
-                  !activeHero.image ? "portrait" : ""
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-                ).
+                <strong>Data incomplete:</strong> Missing {getMissingCoreFields(activeHero).join(", ")} for{" "}
+                {activeHero.name || "this hero"}.
               </div>
             )}
 
@@ -383,7 +374,7 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
                     </div>
                   ))
                 ) : (
-                  <p className="sk-eff">Not listed in the season guide (data incomplete).</p>
+                  <p className="sk-eff">Not listed in the season guide.</p>
                 )}
               </div>
             </div>

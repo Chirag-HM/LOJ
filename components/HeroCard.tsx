@@ -3,13 +3,17 @@
 import Image from "next/image";
 import type { Hero } from "@/lib/types";
 
+export function getMissingCoreFields(h: Hero): string[] {
+  const missing: string[] = [];
+  if (!h.name?.trim()) missing.push("name");
+  if (!h.troopType?.trim()) missing.push("troop");
+  if (!h.season?.trim()) missing.push("season");
+  if (!h.skills?.war?.length) missing.push("war skills");
+  return missing;
+}
+
 export function isHeroDataIncomplete(h: Hero): boolean {
-  return (
-    !h.stats ||
-    !h.skills?.war?.length ||
-    !h.skills?.arrest?.length ||
-    !h.image
-  );
+  return getMissingCoreFields(h).length > 0;
 }
 
 interface HeroCardProps {

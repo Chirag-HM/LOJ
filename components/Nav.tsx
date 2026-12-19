@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { KEYS, readJson, writeJson } from "@/lib/storage";
 import { DEFAULT_PROFILE, type ProfileData } from "@/lib/types";
 import { Modal } from "@/components/Modal";
+import { TEAMS_COPY } from "@/content/copy";
 
 export const NAV_LINKS = [
   { href: "/", label: "TODAY" },
@@ -23,7 +24,7 @@ export const NAV_LINKS = [
 const SECTOR_INDEX = [
   { num: "01", word: "TODAY", tag: "Command dashboard & 7-day plan", href: "/" },
   { num: "02", word: "HEROES", tag: "46 heroes, portraits & skills", href: "/heroes" },
-  { num: "03", word: "TEAMS", tag: "Best team, not best heroes", href: "/teams" },
+  { num: "03", word: "TEAMS", tag: TEAMS_COPY.navTag, href: "/teams" },
   { num: "04", word: "TOOLS", tag: "15 calculators & My Plan", href: "/planner" },
   { num: "05", word: "POINTS", tag: "Event points & personal scores", href: "/points" },
   { num: "06", word: "GUIDES", tag: "F2P, Avg, Whale & 10 Events", href: "/guides" },

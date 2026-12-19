@@ -1,8 +1,8 @@
-export default function Page() {
-  return (
-    <main className="stub-wrap">
-      <h1>Hero Teams</h1>
-      <p style={{ color: "var(--muted)" }}>Ready to port on branch <code>feat/page-teams</code>.</p>
-    </main>
-  );
+import heroData from "@/data/heroes.json";
+import { TeamsClient } from "@/components/TeamsClient";
+import type { Hero } from "@/lib/types";
+
+export default function TeamsPage() {
+  const heroes = (heroData.heroes || []) as unknown as Hero[];
+  return <TeamsClient heroes={heroes} />;
 }
