@@ -803,4 +803,6 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .gd-cta:hover{background:rgba(243,196,107,.16)}
 .gd-note-section{border-top:1px solid var(--line);padding-top:12px}
 .gd-admin-preview{border:1px dashed rgba(255,212,59,.4);background:rgba(255,212,59,.05);border-radius:9px;padding:12px;font-size:.82rem}
+.gd-admin-toggle{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0 4px;min-height:44px;display:inline-flex;align-items:center}
+.gd-admin-toggle:hover{color:var(--gold)}
 .gd-disclaimer{color:var(--muted);font-size:.8rem;margin:8px 0 0;text-align:center;line-height:1.5}

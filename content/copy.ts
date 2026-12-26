@@ -220,6 +220,8 @@ export const GUIDES_COPY = {
   },
   modal: {
     close: "Close (Esc)",
+    adminToggleOff: "Admin tools",
+    adminToggleOn: "Hide admin tools",
     adminPreviewLabel: "Admin preview (this browser only)",
     adminPreviewHint:
       "Stored locally in IndexedDB (loj-guide-covers). To publish a cover for every player, add the 1200×630 WebP (< 80 KB) to public/images/guides/ and set coverImage in data/guides.json.",
@@ -227,7 +229,7 @@ export const GUIDES_COPY = {
     removePreview: "Remove Preview",
     openPlanner: "Open Planner",
     openReports: "Report Analyzer",
-    cardNoteLabel: "Personal notes for this card (saved in loj-guide-v1)",
+    cardNoteLabel: "Personal notes for this card",
     cardNotePlaceholder: "Record your launch times, troop splits, hero swaps, or alliance reminders…",
     saveCardNote: "Save Card Note"
   },
@@ -244,7 +246,7 @@ export const GUIDES_COPY = {
     rulesDefault: "Do & Avoid",
     gorillaRatios: "Daily Troop Ratios (Mon–Sun)",
     gorillaAdaNote: "Using Ada: bring ~1,000 Shields so her second skill activates.",
-    serverPlayTitle: "How Server 248 plays it",
+    serverPlayTitle: "Our routine",
     schedWhen: "Cadence",
     schedNotes: "Format",
     tzServer: "Server Time (UTC)",
@@ -284,6 +286,8 @@ export const GUIDES_COPY = {
     invalidJson: "Invalid JSON file"
   },
   disclaimer:
-    "Server 248 Guides · Shared covers load from public/images/guides/; optional previews stay locally in IndexedDB (loj-guide-covers)."
+    "Server 248 Guides · Strategies and schedules curated for our server.",
+  adminFooterNote:
+    "Admin mode: shared covers load from public/images/guides/; local previews are stored in IndexedDB (loj-guide-covers)."
 };
 

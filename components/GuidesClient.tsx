@@ -94,6 +94,7 @@ export function GuidesClient() {
   const [todayIdx, setTodayIdx] = useState(0);
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
+  const [adminMode, setAdminMode] = useState(false);
   const [toast, setToast] = useState("");
 
   // Alliance notes form state
@@ -116,6 +117,8 @@ export function GuidesClient() {
   useEffect(() => {
     setLocalTz(getLocalTimeZone());
     setTodayIdx((new Date().getDay() + 6) % 7);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") === "1") setAdminMode(true);
 
     const saved = readJson<Partial<GuidesStore> | null>(KEYS.GUIDE, null);
     if (saved && typeof saved === "object") {
@@ -1035,57 +1038,67 @@ export function GuidesClient() {
                 </div>
               </div>
 
-              {/* Admin Preview cover uploader (clearly labelled local-only preview) */}
-              <div className="gd-admin-preview">
-                <div className="gd-row-between">
-                  <strong>{GUIDES_COPY.modal.adminPreviewLabel}</strong>
-                  <div className="gd-row">
-                    <button
-                      type="button"
-                      className="gd-btn alt"
-                      onClick={() => previewInputRef.current?.click()}
-                    >
-                      {GUIDES_COPY.modal.uploadPreview}
-                    </button>
-                    {previews[activeCard.id] && (
+              {/* Admin Preview cover uploader (shown only in admin mode) */}
+              {adminMode && (
+                <div className="gd-admin-preview">
+                  <div className="gd-row-between">
+                    <strong>{GUIDES_COPY.modal.adminPreviewLabel}</strong>
+                    <div className="gd-row">
                       <button
                         type="button"
-                        className="gd-btn danger"
-                        onClick={handleRemovePreview}
+                        className="gd-btn alt"
+                        onClick={() => previewInputRef.current?.click()}
                       >
-                        {GUIDES_COPY.modal.removePreview}
+                        {GUIDES_COPY.modal.uploadPreview}
                       </button>
-                    )}
-                    <input
-                      ref={previewInputRef}
-                      type="file"
-                      accept="image/*"
-                      hidden
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleUploadPreview(f);
-                        e.target.value = "";
-                      }}
-                    />
+                      {previews[activeCard.id] && (
+                        <button
+                          type="button"
+                          className="gd-btn danger"
+                          onClick={handleRemovePreview}
+                        >
+                          {GUIDES_COPY.modal.removePreview}
+                        </button>
+                      )}
+                      <input
+                        ref={previewInputRef}
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleUploadPreview(f);
+                          e.target.value = "";
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-                <p className="gd-note" style={{ margin: "6px 0 0" }}>
-                  {GUIDES_COPY.modal.adminPreviewHint}
-                </p>
-                {activeSharedEvent && (
-                  <p className="gd-note" style={{ margin: "4px 0 0" }}>
-                    Expected file: <code>public/images/guides/{activeSharedEvent.coverFilename}</code>
+                  <p className="gd-note" style={{ margin: "6px 0 0" }}>
+                    {GUIDES_COPY.modal.adminPreviewHint}
                   </p>
-                )}
-              </div>
+                  {activeSharedEvent && (
+                    <p className="gd-note" style={{ margin: "4px 0 0" }}>
+                      Expected file: <code>public/images/guides/{activeSharedEvent.coverFilename}</code>
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
 
       <p className="gd-disclaimer">
-        {GUIDES_COPY.disclaimer} ({SHARED_EVENT_LIST.length} events)
+        {GUIDES_COPY.disclaimer} ({SHARED_EVENT_LIST.length} events){" "}
+        <button
+          type="button"
+          className="gd-admin-toggle"
+          onClick={() => setAdminMode((v) => !v)}
+        >
+          {adminMode ? GUIDES_COPY.modal.adminToggleOn : GUIDES_COPY.modal.adminToggleOff}
+        </button>
       </p>
+      {adminMode && <p className="gd-disclaimer">{GUIDES_COPY.adminFooterNote}</p>}
       {toast && <div className="toast">{toast}</div>}
     </main>
   );
