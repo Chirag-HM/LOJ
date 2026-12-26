@@ -364,3 +364,141 @@ export const GUIDES_COPY = {
     "Admin mode: shared covers load from public/images/guides/; local previews are stored in IndexedDB (loj-guide-covers)."
 };
 
+export const SERVER_HUB_COPY = {
+  heading: "Server 248 Hub", // TODO-REWRITE
+  tabs: {
+    events: "📅 Events Calendar", // TODO-REWRITE
+    server: "🌐 Server 248", // TODO-REWRITE
+    recruiting: "📣 Recruiting", // TODO-REWRITE
+    town: "🏗 Town Layout" // TODO-REWRITE
+  },
+  localOnlyBanner:
+    "Edits to alliance names, tags, rules, milestones, recruitment cards, and match results only change this browser until the shared database exists.", // TODO-REWRITE
+  events: {
+    addHeading: "Add event reminder", // TODO-REWRITE
+    nameLabel: "Event name",
+    namePlaceholder: "e.g. Prep Cycle",
+    typeLabel: "Category",
+    dateLabel: "Start date & time (local)",
+    saveLabel: "What to hold",
+    savePlaceholder: "e.g. Cores, Shards, Speed-ups",
+    noteLabel: "Notes",
+    notePlaceholder: "Add reminder details for this event…", // TODO-REWRITE
+    addBtn: "Add Event",
+    sampleBtn: "Add Sample Cycle",
+    empty: "No reminders yet. Add an event or load the sample cycle.", // TODO-REWRITE
+    noDate: "No date set",
+    setDateHint: "Set a date to show countdown",
+    holdPrefix: "Hold:",
+    delBtn: "Del"
+  },
+  kpis: {
+    server: "Server",
+    serverHint: "Hub", // TODO-REWRITE
+    reports: "Saved Reports",
+    alliances: "Alliances Listed",
+    alliancesHint: "Recruiting board",
+    formations: "Formations Built",
+    formationsHint: "In War Room"
+  },
+  wheel: {
+    kicker: "Server 248 · Alliance List", // TODO-REWRITE
+    heading: "Alliance Wheel & Guidelines", // TODO-REWRITE
+    rules: [
+      { num: "01", title: "Territory policy placeholder", note: "Edit to match current server terms." }, // TODO-REWRITE
+      { num: "02", title: "Rotation policy placeholder", note: "Edit to match current rotation schedule." }, // TODO-REWRITE
+      { num: "03", title: "Alliance guideline placeholder", note: "Edit to match current server agreement." } // TODO-REWRITE
+    ],
+    editTitle: "Edit selected alliance", // TODO-REWRITE
+    tagLabel: "Tag (max 6 chars)",
+    nameLabel: "Alliance name",
+    saveBtn: "Save Alliance",
+    localNote: "Saving only changes this browser until the shared database exists." // TODO-REWRITE
+  },
+  schedule: {
+    heading: "Recurring Event Schedule", // TODO-REWRITE
+    tzUtc: "Server Time (UTC)",
+    tzLocal: "Local Time",
+    nextUp: "Next Scheduled", // TODO-REWRITE
+    runPrefix: "Run"
+  },
+  radar: {
+    kicker: "Server 248 · Matchup Log", // TODO-REWRITE
+    heading: "SvS Matchup History", // TODO-REWRITE
+    statFought: "Matches Logged",
+    statWar: "War Record",
+    statPrep: "Prep Record",
+    emptySvg: "No matches logged yet — add a match below.", // TODO-REWRITE
+    logBtn: "+ Log SvS Match",
+    sampleBtn: "Load Sample History",
+    clearBtn: "Clear History",
+    hint: "Select any server node to edit War/Prep result or remove it. Changes only apply in this browser until the shared database exists.", // TODO-REWRITE
+    serverLabel: "Opponent server #",
+    warLabel: "War result",
+    prepLabel: "Prep result",
+    saveMatchBtn: "Save Match",
+    cancelBtn: "Cancel",
+    deleteBtn: "Remove"
+  },
+  charter: {
+    heading: "Server Rules & Notes", // TODO-REWRITE
+    sub: "Keep a local draft of NAP terms, gathering guidelines, and rotation notes. Changes only apply in this browser until the shared database exists.", // TODO-REWRITE
+    placeholder: "Add server rules, tile terms, or rotation notes…", // TODO-REWRITE
+    saveBtn: "Save Rules",
+    copyBtn: "Copy Rules"
+  },
+  milestones: {
+    heading: "Server Milestones", // TODO-REWRITE
+    titleLabel: "Milestone",
+    titlePlaceholder: "e.g. SvS Round 4",
+    dateLabel: "Date",
+    addBtn: "Add Milestone",
+    empty: "No milestones logged yet.", // TODO-REWRITE
+    localNote: "Milestones are saved in this browser only until the shared database exists." // TODO-REWRITE
+  },
+  recruiting: {
+    heading: "Recruitment Card Draft", // TODO-REWRITE
+    sub: "Cards added here only appear in this browser until the shared database exists.", // TODO-REWRITE
+    tagLabel: "Alliance tag",
+    nameLabel: "Alliance name",
+    minPowLabel: "Min power",
+    tzLabel: "Active time (UTC)",
+    langLabel: "Language",
+    contactLabel: "Contact (R4/R5)",
+    pitchLabel: "Summary",
+    pitchPlaceholder: "Describe activity windows, requirements, and focus…", // TODO-REWRITE
+    saveBtn: "Save Card",
+    copyAdBtn: "Copy Ad",
+    delBtn: "Del",
+    badge: "Recruiting",
+    empty: "No recruitment cards yet. Add one above." // TODO-REWRITE
+  },
+  town: {
+    heading: "Town & Prison Grid", // TODO-REWRITE
+    sub: "Select a building below, then tap a cell on the 6×5 grid to place or clear it.", // TODO-REWRITE
+    presetBtn: "Load Default Layout",
+    clearBtn: "Clear Grid",
+    emptyCounts: "Tap cells above to map your layout." // TODO-REWRITE
+  },
+  toasts: {
+    eventNameRequired: "Enter an event name.",
+    eventAdded: "Event added",
+    sampleEventsAdded: "Added 3 sample events",
+    rulesSaved: "Rules saved locally",
+    copied: "Copied to clipboard",
+    copyFailed: "Could not copy",
+    milestoneAdded: "Milestone added",
+    allianceUpdated: "Alliance updated (this browser only)",
+    matchLogged: "Match logged (this browser only)",
+    matchUpdated: "Match updated (this browser only)",
+    matchRemoved: "Match removed",
+    sampleRadarLoaded: "Sample history loaded (this browser only)",
+    recruitNameRequired: "Enter an alliance name.",
+    recruitSaved: "Recruitment card saved (this browser only)",
+    defaultLayoutLoaded: "Default layout loaded"
+  },
+  disclaimer:
+    "Server 248 Hub · Unofficial fan utility · Shared edits currently stay in this browser until the shared database exists." // TODO-REWRITE
+};
+
+

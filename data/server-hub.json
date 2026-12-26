@@ -1,0 +1,68 @@
+{
+  "timeZone": "UTC",
+  "sliceColors": ["#3a6fa8", "#9c812c", "#9c3138", "#7d293f", "#2b6d67", "#3f7255"],
+  "alliances": [
+    { "tag": "AL1", "name": "Alliance 1" },
+    { "tag": "AL2", "name": "Alliance 2" },
+    { "tag": "AL3", "name": "Alliance 3" },
+    { "tag": "AL4", "name": "Alliance 4" },
+    { "tag": "AL5", "name": "Alliance 5" },
+    { "tag": "AL6", "name": "Alliance 6" }
+  ],
+  "schedule": [
+    { "id": "cage", "name": "Cage", "color": "#f3c46b", "utcTimes": ["12:00", "18:00"], "freq": "Every other day" },
+    { "id": "turmoil", "name": "Turmoil Surge", "color": "#ff5a36", "utcTimes": ["12:00"], "freq": "Every Thursday" },
+    { "id": "crystal", "name": "Crystal Clash", "color": "#4dabf7", "utcTimes": ["14:00", "19:00"], "freq": "Every other Sunday" },
+    { "id": "sandsea", "name": "Sandsea", "color": "#51cf66", "utcTimes": ["14:00", "19:00"], "freq": "Every 4 weeks · Sat" }
+  ],
+  "sampleSvs": [
+    { "srv": "249", "war": "W", "prep": "W" },
+    { "srv": "244", "war": "W", "prep": "L" },
+    { "srv": "252", "war": "L", "prep": "W" },
+    { "srv": "241", "war": "W", "prep": "W" }
+  ],
+  "sampleEvents": [
+    {
+      "name": "SvS Prep & Core Push",
+      "type": "SvS / War",
+      "daysAhead": 2,
+      "save": "Forticlad Cores, Advanced Cores, Speed-ups",
+      "note": "Hold FC upgrades and major research completions for matching prep days."
+    },
+    {
+      "name": "Hero Shard / Recruitment Push",
+      "type": "Spending / Growth",
+      "daysAhead": 5,
+      "save": "Hero Shards, Diamonds",
+      "note": "Aim for milestone chests instead of spending off-event."
+    },
+    {
+      "name": "Sandsea Conquest Practice",
+      "type": "Combat / Rally",
+      "daysAhead": 7,
+      "save": "Heal Speed-ups, Stamina",
+      "note": "Review lane assignments in War Room before match day."
+    }
+  ],
+  "buildings": [
+    { "k": "warden", "n": "Warden Office", "i": "🏛", "core": true },
+    { "k": "shield", "n": "Shield Barracks", "i": "🛡", "core": true },
+    { "k": "bomber", "n": "Bomber Barracks", "i": "💣", "core": true },
+    { "k": "shooter", "n": "Shooter Barracks", "i": "🎯", "core": true },
+    { "k": "fclab", "n": "FC Lab", "i": "🧪", "core": true },
+    { "k": "comm", "n": "Comm Center", "i": "📡", "core": false },
+    { "k": "cmd", "n": "Command Ctr", "i": "🎖", "core": false },
+    { "k": "med", "n": "Medical Stn", "i": "🏥", "core": false },
+    { "k": "empty", "n": "Clear", "i": "✖", "core": false }
+  ],
+  "defaultTown": {
+    "2": "warden",
+    "7": "shield",
+    "8": "fclab",
+    "9": "bomber",
+    "13": "comm",
+    "14": "shooter",
+    "15": "cmd",
+    "20": "med"
+  }
+}
