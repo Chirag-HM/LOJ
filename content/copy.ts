@@ -501,4 +501,191 @@ export const SERVER_HUB_COPY = {
     "Server 248 Hub · Unofficial fan utility · Shared edits currently stay in this browser until the shared database exists." // TODO-REWRITE
 };
 
+export const WAR_ROOM_COPY = {
+  heading: "War Room", // TODO-REWRITE
+  tabs: {
+    maps: "🗺 Tactical Maps", // TODO-REWRITE
+    sandsea: "🏜 Sandsea Practice", // TODO-REWRITE
+    formations: "🛡 Hero Formations", // TODO-REWRITE
+    warroom: "⚔ SvS War Room", // TODO-REWRITE
+    graveyard: "🪦 Graveyard" // TODO-REWRITE
+  },
+  maps: {
+    subtabs: {
+      prison: "🏰 Supreme Prison Split", // TODO-REWRITE
+      crystal: "💎 Crystal Clash", // TODO-REWRITE
+      routes: "🏜 Sandsea Route Planner" // TODO-REWRITE
+    },
+    pinchHint: "Pinch or scroll inside the map to zoom. Page stays locked to your screen width.", // TODO-REWRITE
+    copyPlanBtn: "Copy Plan", // TODO-REWRITE
+    shareLinkBtn: "Share Link", // TODO-REWRITE
+    prison: {
+      orientationLabel: "Split Orientation", // TODO-REWRITE
+      axisVertical: "Line A (Vertical)",
+      axisHorizontal: "Line B (Horizontal)",
+      sideLabel: "Your Side", // TODO-REWRITE
+      oursLabel: "Your Server",
+      themLabel: "Rival Server",
+      noAtkLabel: "No-Attack Rule (Red & Gray Zone)", // TODO-REWRITE
+      on: "On",
+      off: "Off",
+      rulesLabel: "Rules (Rule 1 updates automatically)", // TODO-REWRITE
+      addRuleBtn: "+ Add Rule",
+      resetBtn: "Reset",
+      copyRulesBtn: "Copy Rules",
+      exportPngBtn: "Export PNG",
+      previewPrefix: "Rules"
+    },
+    crystal: {
+      legion1: "Legion 1",
+      legion2: "Legion 2",
+      leftBase: "Left Base",
+      rightBase: "Right Base",
+      earlyPhase: "Early (00–45m)",
+      latePhase: "Late (45–00m)",
+      clearMarksBtn: "Clear Marks",
+      rosterHeading: "Legion Roster & Squad Fill", // TODO-REWRITE
+      autoFillBtn: "Auto-Fill Squads",
+      clearRosterBtn: "Clear Roster",
+      addPlayersPlaceholder: "Add names separated by commas (e.g. Alex, Sarah, Mike)",
+      addPlayersBtn: "+ Add Players",
+      unassignedLabel: "Unassigned Players",
+      emptySlot: "Empty"
+    },
+    routes: {
+      sideLabel: "Your Starting Side", // TODO-REWRITE
+      activeSquadLabel: "Active Squad · Tap Map Nodes To Plot Route", // TODO-REWRITE
+      addSquadBtn: "+ Squad",
+      undoBtn: "Undo Node",
+      clearSquadBtn: "Clear Squad",
+      globalNoteLabel: "Match Note", // TODO-REWRITE
+      globalNotePlaceholder: "Add timing reminders for your squads…", // TODO-REWRITE
+      sampleBtn: "Sample",
+      clearAllBtn: "Clear All",
+      emptyRoute: "Tap nodes to plot…"
+    }
+  },
+  sandsea: {
+    academyKicker: "Sandsea Practice · 7 Short Drills", // TODO-REWRITE
+    academyHeading: "Three-March Practice", // TODO-REWRITE
+    lessonPrefix: "Lesson",
+    roles: ["March 1 · Strongest", "March 2 · 2nd", "March 3 · Weakest"],
+    runDrillBtn: "Run Drill →",
+    nextLessonBtn: "Next Lesson",
+    drillHint: "Matching all 3 slots earns 3 ★", // TODO-REWRITE
+    recommendedPrefix: "Suggested:",
+    kpiBlue: "S248 Score (Blue)",
+    kpiRed: "Rival Score (Red)",
+    kpiAp: "Action Points (AP)",
+    kpiTurn: "Round / Turn",
+    boardHeading: "Sandsea Tactical Board", // TODO-REWRITE
+    boardSub: "Tap any tile to inspect, rally, capture, or reinforce it.", // TODO-REWRITE
+    nextTickBtn: "Next Tick (+Pts & AP)",
+    resetMapBtn: "Reset Map",
+    inspectorHeading: "Selected Tile", // TODO-REWRITE
+    logHeading: "Practice Log", // TODO-REWRITE
+    rallyBtn: "⚔ Rally & Capture (2 AP)",
+    reinforceBtn: "🛡 Reinforce +12 (1 AP)"
+  },
+  formations: {
+    createHeading: "Save a Hero Formation", // TODO-REWRITE
+    editHeading: "Edit Formation", // TODO-REWRITE
+    nameLabel: "Formation name",
+    namePlaceholder: "e.g. Main Rally Setup",
+    roleLabel: "Role / Mode",
+    hero1Label: "Hero 1 (Lead / Tank)",
+    hero2Label: "Hero 2 (Support / DPS)",
+    hero3Label: "Hero 3 (DPS / Control)",
+    notesLabel: "Tactical notes",
+    notesPlaceholder: "Add gear, satellite, buff, or joiner notes…", // TODO-REWRITE
+    saveBtn: "Save Formation",
+    updateBtn: "Update Formation",
+    resetBtn: "Reset",
+    savedHeading: "Saved Formations", // TODO-REWRITE
+    filterAll: "All roles",
+    searchPlaceholder: "Search hero or title…",
+    empty: "No formations saved yet. Pick a preset to add your first lineup.", // TODO-REWRITE
+    copyBtn: "Copy text",
+    editBtn: "Edit",
+    delBtn: "Del"
+  },
+  ops: {
+    utcLabel: "UTC Game Clock",
+    localLabel: "Your Local Time",
+    nextOpLabel: "Next Scheduled Operation",
+    noTimer: "No timer set",
+    noTimerHint: "Add an upcoming operation below", // TODO-REWRITE
+    addHeading: "Schedule Rally / Operation", // TODO-REWRITE
+    nameLabel: "Operation / Target",
+    namePlaceholder: "e.g. Center Wave 1",
+    leadLabel: "Rally leader",
+    leadPlaceholder: "@LeadName",
+    timeLabel: "Launch time (local)",
+    coordsLabel: "Coords / Tile (optional)",
+    coordsPlaceholder: "X:512 Y:498",
+    priLabel: "Priority",
+    noteLabel: "Orders (ratio, joiner hero, bubble rule)",
+    notePlaceholder: "e.g. 50/20/30 · Shield up 5m prior",
+    addBtn: "Add Operation",
+    copyAllBtn: "Copy Full Callout",
+    queueHeading: "Operation Queue", // TODO-REWRITE
+    emptyQueue: "No scheduled rallies yet.", // TODO-REWRITE
+    checklistHeading: "Pre-War Checklist", // TODO-REWRITE
+    untickAllBtn: "Untick all"
+  },
+  graveyard: {
+    privacyBanner:
+      "Local browser only — do not enter real-world names, addresses, phone numbers, or any personal information. Use in-game handles or squad labels only.", // TODO-REWRITE
+    addHeading: "Log a Fallen Battle Entry", // TODO-REWRITE
+    titleLabel: "Battle / Moment",
+    titlePlaceholder: "e.g. North Gate Defense",
+    dateLabel: "Date",
+    playerLabel: "In-game handle / Squad",
+    playerPlaceholder: "e.g. S248 First Wall",
+    lostLabel: "Troops lost",
+    killsLabel: "Enemy taken down",
+    storyLabel: "Battle Summary", // TODO-REWRITE
+    storyPlaceholder: "Summarize what happened in this battle…", // TODO-REWRITE
+    addBtn: "Add to Graveyard",
+    listHeading: "Battle Memorial Log", // TODO-REWRITE
+    empty: "No entries logged yet.", // TODO-REWRITE
+    kpiLost: "Memorial Troops Lost",
+    kpiKills: "Enemies Taken Down",
+    kpiCount: "Memorial Entries"
+  },
+  toasts: {
+    planCopied: "Plan copied!",
+    shareCopied: "Share link copied!",
+    shareTooLong: (len: number) => `Plan too large for share link (${len} chars; limit 2,000). Shorten notes or roster first.`,
+    shareRestored: "Shared tactical plan restored!",
+    shareInvalid: "Could not read share link.",
+    rulesCopied: "Rules copied!",
+    routesCopied: "Routes copied!",
+    crystalCopied: "Crystal Clash plan copied!",
+    pngExported: "Map PNG exported!",
+    copyUnavailable: "Copy unavailable on this browser",
+    formationSaved: "Formation saved!",
+    formationNameRequired: "Enter a formation name.",
+    opAdded: "Operation scheduled",
+    opNameRequired: "Enter an operation name.",
+    noOpsToCopy: "No operations to copy.",
+    calloutCopied: "War callout copied!",
+    graveyardAdded: "Added to Graveyard",
+    graveyardTitleRequired: "Enter a battle or moment title.",
+    centerLocked: "Center buildings unlock at 45:00 — switch to Late phase",
+    maxSquads: "Max 6 squads (A–F)",
+    sampleLoaded: "Sample plan loaded",
+    noUnassigned: "No unassigned players",
+    autoFilled: (n: number) => `Auto-filled ${n} player(s)`,
+    addedPlayers: (n: number) => `Added ${n} player(s)`,
+    marksCleared: "Map marks cleared",
+    captured: (n: string) => `Captured ${n}!`,
+    weakened: "Garrison weakened — rally again!",
+    matchDone: "Practice match finished — press Reset Map!"
+  },
+  disclaimer:
+    "Server 248 War Room · Unofficial fan toolkit · Saved locally in this browser. Do not enter real-world personal information." // TODO-REWRITE
+};
+
+
 

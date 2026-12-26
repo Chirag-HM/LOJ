@@ -1,0 +1,611 @@
+{
+  "parseAmtCases": [
+    {
+      "input": "",
+      "expected": 0
+    },
+    {
+      "input": "0",
+      "expected": 0
+    },
+    {
+      "input": "42",
+      "expected": 42
+    },
+    {
+      "input": "1,250",
+      "expected": 1250
+    },
+    {
+      "input": "2.5k",
+      "expected": 2500
+    },
+    {
+      "input": "5K",
+      "expected": 5000
+    },
+    {
+      "input": "1.2M",
+      "expected": 1200000
+    },
+    {
+      "input": "3.45m",
+      "expected": 3450000
+    },
+    {
+      "input": "1.1b",
+      "expected": 1100000000
+    },
+    {
+      "input": "2B",
+      "expected": 2000000000
+    },
+    {
+      "input": "-500",
+      "expected": -500
+    },
+    {
+      "input": "-1.5K",
+      "expected": -1500
+    },
+    {
+      "input": "abc",
+      "expected": 0
+    },
+    {
+      "input": "100x",
+      "expected": 0
+    }
+  ],
+  "fmtCCases": [
+    {
+      "input": 0,
+      "expected": "0"
+    },
+    {
+      "input": 45,
+      "expected": "45"
+    },
+    {
+      "input": 999,
+      "expected": "999"
+    },
+    {
+      "input": 1000,
+      "expected": "1K"
+    },
+    {
+      "input": 1540,
+      "expected": "1.5K"
+    },
+    {
+      "input": 125000,
+      "expected": "125K"
+    },
+    {
+      "input": 999999,
+      "expected": "1000K"
+    },
+    {
+      "input": 1000000,
+      "expected": "1M"
+    },
+    {
+      "input": 2345678,
+      "expected": "2.35M"
+    },
+    {
+      "input": 1000000000,
+      "expected": "1B"
+    },
+    {
+      "input": 4567890123,
+      "expected": "4.57B"
+    },
+    {
+      "input": -1250,
+      "expected": "-1.3K"
+    },
+    {
+      "input": -2500000,
+      "expected": "-2.5M"
+    }
+  ],
+  "drillCases": [
+    {
+      "drillId": 1,
+      "picks": [
+        "Ship A",
+        "Ship B",
+        "Ship C"
+      ],
+      "expected": {
+        "score": 3,
+        "stars": 3
+      }
+    },
+    {
+      "drillId": 1,
+      "picks": [
+        "Ship B",
+        "Ship A",
+        "Ship C"
+      ],
+      "expected": {
+        "score": 2,
+        "stars": 2
+      }
+    },
+    {
+      "drillId": 1,
+      "picks": [
+        "Ship C",
+        "Ship A",
+        "Ship B"
+      ],
+      "expected": {
+        "score": 1.5,
+        "stars": 2
+      }
+    },
+    {
+      "drillId": 1,
+      "picks": [
+        "Wait at Spawn",
+        "Wait at Spawn",
+        "Enemy Citadel"
+      ],
+      "expected": {
+        "score": 0,
+        "stars": 1
+      }
+    },
+    {
+      "drillId": 1,
+      "picks": [
+        "Ship A",
+        "Ship A",
+        "Ship A"
+      ],
+      "expected": {
+        "score": 2,
+        "stars": 2
+      }
+    },
+    {
+      "drillId": 2,
+      "picks": [
+        "Open B12",
+        "Open B14",
+        "Open B12"
+      ],
+      "expected": {
+        "score": 3,
+        "stars": 3
+      }
+    },
+    {
+      "drillId": 2,
+      "picks": [
+        "Open B14",
+        "Open B12",
+        "Queue on B10"
+      ],
+      "expected": {
+        "score": 1,
+        "stars": 1
+      }
+    },
+    {
+      "drillId": 3,
+      "picks": [
+        "Reinforce F1",
+        "Reinforce F1",
+        "Flank Enemy B7"
+      ],
+      "expected": {
+        "score": 3,
+        "stars": 3
+      }
+    },
+    {
+      "drillId": 3,
+      "picks": [
+        "Reinforce F1",
+        "Hold safe O3",
+        "Reinforce F1"
+      ],
+      "expected": {
+        "score": 1.5,
+        "stars": 2
+      }
+    },
+    {
+      "drillId": 4,
+      "picks": [
+        "S100 (Heavy Fight)",
+        "Vessel V2",
+        "Backline A4"
+      ],
+      "expected": {
+        "score": 3,
+        "stars": 3
+      }
+    },
+    {
+      "drillId": 4,
+      "picks": [
+        "Vessel V2",
+        "S100 (Heavy Fight)",
+        "Backline A4"
+      ],
+      "expected": {
+        "score": 2,
+        "stars": 2
+      }
+    },
+    {
+      "drillId": 5,
+      "picks": [
+        "Raid B16",
+        "Defend Safe Node",
+        "Defend Safe Node"
+      ],
+      "expected": {
+        "score": 3,
+        "stars": 3
+      }
+    },
+    {
+      "drillId": 6,
+      "picks": [
+        "Reinforce B23",
+        "Reinforce B23",
+        "Attack Far Node"
+      ],
+      "expected": {
+        "score": 3,
+        "stars": 3
+      }
+    },
+    {
+      "drillId": 7,
+      "picks": [
+        "Flip C12",
+        "Flip C14",
+        "Take LH"
+      ],
+      "expected": {
+        "score": 3,
+        "stars": 3
+      }
+    },
+    {
+      "drillId": 7,
+      "picks": [
+        "Overstack S100",
+        "Flip C14",
+        "Flip C12"
+      ],
+      "expected": {
+        "score": 1.5,
+        "stars": 2
+      }
+    }
+  ],
+  "ratioCases": [
+    {
+      "input": {
+        "s": 50,
+        "b": 20,
+        "t": 30
+      },
+      "expected": {
+        "ps": 50,
+        "pb": 20,
+        "pt": 30,
+        "rawSum": 100,
+        "label": "Exact 100%"
+      }
+    },
+    {
+      "input": {
+        "s": 60,
+        "b": 25,
+        "t": 15
+      },
+      "expected": {
+        "ps": 60,
+        "pb": 25,
+        "pt": 15,
+        "rawSum": 100,
+        "label": "Exact 100%"
+      }
+    },
+    {
+      "input": {
+        "s": 10,
+        "b": 20,
+        "t": 70
+      },
+      "expected": {
+        "ps": 10,
+        "pb": 20,
+        "pt": 70,
+        "rawSum": 100,
+        "label": "Exact 100%"
+      }
+    },
+    {
+      "input": {
+        "s": 0,
+        "b": 0,
+        "t": 0
+      },
+      "expected": {
+        "ps": 0,
+        "pb": 0,
+        "pt": 100,
+        "rawSum": 0,
+        "label": "Auto-normalized from 0%"
+      }
+    },
+    {
+      "input": {
+        "s": 1,
+        "b": 1,
+        "t": 1
+      },
+      "expected": {
+        "ps": 33,
+        "pb": 33,
+        "pt": 34,
+        "rawSum": 3,
+        "label": "Auto-normalized from 3%"
+      }
+    },
+    {
+      "input": {
+        "s": 33,
+        "b": 33,
+        "t": 33
+      },
+      "expected": {
+        "ps": 33,
+        "pb": 33,
+        "pt": 34,
+        "rawSum": 99,
+        "label": "Auto-normalized from 99%"
+      }
+    },
+    {
+      "input": {
+        "s": 80,
+        "b": 80,
+        "t": 80
+      },
+      "expected": {
+        "ps": 33,
+        "pb": 33,
+        "pt": 34,
+        "rawSum": 240,
+        "label": "Auto-normalized from 240%"
+      }
+    },
+    {
+      "input": {
+        "s": 100,
+        "b": 0,
+        "t": 0
+      },
+      "expected": {
+        "ps": 100,
+        "pb": 0,
+        "pt": 0,
+        "rawSum": 100,
+        "label": "Exact 100%"
+      }
+    },
+    {
+      "input": {
+        "s": 0,
+        "b": 100,
+        "t": 0
+      },
+      "expected": {
+        "ps": 0,
+        "pb": 100,
+        "pt": 0,
+        "rawSum": 100,
+        "label": "Exact 100%"
+      }
+    },
+    {
+      "input": {
+        "s": 0,
+        "b": 0,
+        "t": 100
+      },
+      "expected": {
+        "ps": 0,
+        "pb": 0,
+        "pt": 100,
+        "rawSum": 100,
+        "label": "Exact 100%"
+      }
+    }
+  ],
+  "spRuleCases": [
+    {
+      "input": {
+        "axis": "h",
+        "side": "b",
+        "ours": "248",
+        "them": "280"
+      },
+      "expected": "S248 holds the bottom side. S280 holds the top side."
+    },
+    {
+      "input": {
+        "axis": "h",
+        "side": "a",
+        "ours": "248",
+        "them": "280"
+      },
+      "expected": "S248 holds the top side. S280 holds the bottom side."
+    },
+    {
+      "input": {
+        "axis": "v",
+        "side": "a",
+        "ours": "248",
+        "them": "312"
+      },
+      "expected": "S248 holds the left side. S312 holds the right side."
+    },
+    {
+      "input": {
+        "axis": "v",
+        "side": "b",
+        "ours": "248",
+        "them": "312"
+      },
+      "expected": "S248 holds the right side. S312 holds the left side."
+    },
+    {
+      "input": {
+        "axis": "h",
+        "side": "b",
+        "ours": "",
+        "them": ""
+      },
+      "expected": "S248 holds the bottom side. S280 holds the top side."
+    }
+  ],
+  "countdownCases": [
+    {
+      "diffMs": 0,
+      "expected": "00:00:00"
+    },
+    {
+      "diffMs": 999,
+      "expected": "00:00:00"
+    },
+    {
+      "diffMs": 1000,
+      "expected": "00:00:01"
+    },
+    {
+      "diffMs": 59000,
+      "expected": "00:00:59"
+    },
+    {
+      "diffMs": 60000,
+      "expected": "00:01:00"
+    },
+    {
+      "diffMs": 3661000,
+      "expected": "01:01:01"
+    },
+    {
+      "diffMs": 90061000,
+      "expected": "25:01:01"
+    },
+    {
+      "diffMs": 360000000,
+      "expected": "100:00:00"
+    }
+  ],
+  "ssRateCases": [
+    {
+      "name": "initial",
+      "tiles": [
+        {
+          "owner": "blue",
+          "p": 2
+        },
+        {
+          "owner": "blue",
+          "p": 1
+        },
+        {
+          "owner": "blue",
+          "p": 3
+        },
+        {
+          "owner": "blue",
+          "p": 1
+        },
+        {
+          "owner": "blue",
+          "p": 3
+        },
+        {
+          "owner": "blue",
+          "p": 2
+        },
+        {
+          "owner": "red",
+          "p": 2
+        },
+        {
+          "owner": "red",
+          "p": 1
+        },
+        {
+          "owner": "red",
+          "p": 3
+        },
+        {
+          "owner": "red",
+          "p": 1
+        },
+        {
+          "owner": "red",
+          "p": 3
+        },
+        {
+          "owner": "red",
+          "p": 2
+        },
+        {
+          "owner": "neutral",
+          "p": 10
+        },
+        {
+          "owner": "neutral",
+          "p": 5
+        }
+      ],
+      "expected": {
+        "b": 12,
+        "r": 12
+      }
+    },
+    {
+      "name": "blue_citadel_hold",
+      "tiles": [
+        {
+          "owner": "blue",
+          "p": 10
+        },
+        {
+          "owner": "blue",
+          "p": 5
+        },
+        {
+          "owner": "red",
+          "p": 3
+        },
+        {
+          "owner": "neutral",
+          "p": 2
+        }
+      ],
+      "expected": {
+        "b": 15,
+        "r": 3
+      }
+    }
+  ]
+}
