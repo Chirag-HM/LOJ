@@ -152,3 +152,138 @@ export const TEAMS_COPY = {
     { key: "SUN", label: "SUN", sub: "Warlord", note: "Gorilla Warlord · All bonuses count, none boosted" }
   ] satisfies GorillaDayCopy[]
 };
+
+export const GUIDES_COPY = {
+  modes: {
+    events: {
+      tab: "Events (10)",
+      title: "Event Playbooks",
+      sub: "Server 248 field plans for all 10 rotating events and server transfers. Open any card for schedules, roles, and personal notes."
+    },
+    f2p: {
+      tab: "F2P",
+      title: "F2P Roadmap",
+      sub: "Disciplined progression built around one troop lane, smart event timing, and zero wasted Diamonds."
+    },
+    average: {
+      tab: "Average Spender",
+      title: "Smart Spender Path",
+      sub: "Focused passes, permanent boosts, and high-return milestones without chasing every leaderboard."
+    },
+    whale: {
+      tab: "Whale",
+      title: "Rally Lead Blueprint",
+      sub: "High-tier multipliers, T11 unlocks, and endgame gear priorities built to anchor alliance pushes."
+    },
+    compare: {
+      tab: "Compare All 3",
+      title: "Side-by-Side Paths",
+      sub: "Quick comparison across Free-to-Play, Average Spender, and Rally Lead goals."
+    },
+    matrix: {
+      tab: "Breakpoints",
+      title: "Core Breakpoints",
+      sub: "Unlock thresholds and cost shifts drawn from the Server 248 Growth Planner."
+    },
+    notes: {
+      tab: "Notes",
+      title: "Alliance Notes",
+      sub: "Save Server 248 callouts, schedules, and custom rules locally in this browser."
+    }
+  },
+  liveStrip: {
+    style: "Style",
+    myPlan: "My Plan",
+    bagCovered: "Bag Covered",
+    battleKd: "Battle K/D",
+    plannerLink: "Planner ↗",
+    bagGapsLink: "Bag Gaps ↗"
+  },
+  deck: {
+    untickAll: "Untick all",
+    completedSuffix: "completed",
+    fallbackTag: "Playbook"
+  },
+  compare: {
+    heading: "F2P vs Average Spender vs Whale",
+    colSystem: "System",
+    colF2p: "F2P",
+    colAvg: "Average Spender",
+    colWhl: "Whale"
+  },
+  breakpoints: {
+    heading: "Key Unlock & Cost Breakpoints",
+    colSystem: "System",
+    colBreakpoint: "Stage",
+    colDetails: "What Changes",
+    colTarget: "Who Targets It"
+  },
+  modal: {
+    close: "Close (Esc)",
+    adminPreviewLabel: "Admin preview (this browser only)",
+    adminPreviewHint:
+      "Stored locally in IndexedDB (loj-guide-covers). To publish a cover for every player, add the 1200×630 WebP (< 80 KB) to public/images/guides/ and set coverImage in data/guides.json.",
+    uploadPreview: "Upload Preview Cover",
+    removePreview: "Remove Preview",
+    openPlanner: "Open Planner",
+    openReports: "Report Analyzer",
+    cardNoteLabel: "Personal notes for this card (saved in loj-guide-v1)",
+    cardNotePlaceholder: "Record your launch times, troop splits, hero swaps, or alliance reminders…",
+    saveCardNote: "Save Card Note"
+  },
+  playbooks: {
+    marches: "Your 3 Marches",
+    objectives: "Objectives",
+    roster: "Roster Prep",
+    tactician: "Caller Checklist",
+    lead: "Leading the Rally",
+    join: "Joining the Rally",
+    avoid: "Skip These Heroes",
+    roles: "Field Roles",
+    rulesSandsea: "Stay Safe on the Map",
+    rulesDefault: "Do & Avoid",
+    gorillaRatios: "Daily Troop Ratios (Mon–Sun)",
+    gorillaAdaNote: "Using Ada: bring ~1,000 Shields so her second skill activates.",
+    serverPlayTitle: "How Server 248 plays it",
+    schedWhen: "Cadence",
+    schedNotes: "Format",
+    tzServer: "Server Time (UTC)",
+    tzLocal: "Local Time",
+    quickTips: "Quick Playbook Tips"
+  },
+  notes: {
+    addHeading: "New note or rule",
+    exportJson: "Export JSON",
+    importJson: "Import JSON",
+    titleLabel: "Title",
+    titlePlaceholder: "e.g. Cage callout schedule",
+    catLabel: "Audience",
+    authorLabel: "Author",
+    authorPlaceholder: "@Lead",
+    bodyLabel: "Details",
+    bodyPlaceholder: "Write timings, troop ratios, or alliance instructions…",
+    saveBtn: "Save Note",
+    updateBtn: "Update Note",
+    cancelBtn: "Cancel",
+    savedHeading: "Saved notes",
+    filterAll: "All",
+    searchPlaceholder: "Search notes…",
+    empty: "No saved notes yet.",
+    editBtn: "Edit",
+    deleteBtn: "Del",
+    confirmDelete: "Delete this note?"
+  },
+  toasts: {
+    noteSaved: "Note saved",
+    cardNoteSaved: "Card note saved",
+    previewSaved: "Admin preview cover saved locally",
+    previewRemoved: "Admin preview cover removed",
+    previewError: "Could not store preview image in this browser",
+    invalidImage: "Choose a PNG, JPG, or WebP image.",
+    imported: "Notes imported",
+    invalidJson: "Invalid JSON file"
+  },
+  disclaimer:
+    "Server 248 Guides · Shared covers load from public/images/guides/; optional previews stay locally in IndexedDB (loj-guide-covers)."
+};
+
