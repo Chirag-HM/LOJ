@@ -16,6 +16,9 @@ reference.mp4
 *.zip
 WhatsApp Image *.jpeg
 
+# Local guide cover source images (converted by npm run covers)
+covers-src/
+
 # OS files
 .DS_Store
 Thumbs.db
