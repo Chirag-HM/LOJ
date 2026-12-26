@@ -53,7 +53,7 @@ export const TEAMS_COPY = {
     gorillaMatrixHeading: "Gorilla Daily Troop Ratios",
     gorillaMatrixFootnote: "With Ada: send ~1,000 Shields so her 2nd skill activates.",
     defaultSkillFallback: "General troop bonus",
-    missingHeroSkillFallback: "Hero entry not found in heroes.json.",
+    missingHeroSkillFallback: "Hero details are not available yet.",
     warTag: "War",
     exEquipPrefix: "Ex. Equip",
     closeModal: "Close",
@@ -87,7 +87,7 @@ export const TEAMS_COPY = {
     clipboardUnavailable: "Clipboard unavailable on this browser"
   },
   disclaimer:
-    "Server 248 Fan Command Suite · Hero skills, stats, and portraits come from your local heroes.json database. Always verify march performance in-game against your star levels & gear.",
+    "Server 248 Fan Command Suite · Hero skills, stats, and portraits come from our Server 248 hero roster. Always verify march performance in-game against your star levels & gear.",
   modes: {
     gorilla: {
       name: "Gorilla",
@@ -204,7 +204,7 @@ export const POINTS_COPY = {
     met: "✓ Met",
     below: "Below",
     localNote:
-      "Scores live locally in this browser (loj-s248-scores-v1). Use Export Backup JSON before clearing browser data."
+      "Scores stay saved in this browser. Use Export Backup JSON before clearing browser data."
   },
   toasts: {
     syncedCount: (n: number) => `Synced ${n} stocked item(s) from Bag Scanner`,
@@ -297,7 +297,7 @@ export const GUIDES_COPY = {
     adminToggleOn: "Hide admin tools",
     adminPreviewLabel: "Admin preview (this browser only)",
     adminPreviewHint:
-      "Stored locally in IndexedDB (loj-guide-covers). To publish a cover for every player, add the 1200×630 WebP (< 80 KB) to public/images/guides/ and set coverImage in data/guides.json.",
+      "Saved only as a local preview in this browser so you can test how a cover looks before updating the site.",
     uploadPreview: "Upload Preview Cover",
     removePreview: "Remove Preview",
     openPlanner: "Open Planner",
@@ -361,7 +361,7 @@ export const GUIDES_COPY = {
   disclaimer:
     "Server 248 Guides · Strategies and schedules curated for our server.",
   adminFooterNote:
-    "Admin mode: shared covers load from public/images/guides/; local previews are stored in IndexedDB (loj-guide-covers)."
+    "Admin mode: custom preview covers only appear in this browser."
 };
 
 export const SERVER_HUB_COPY = {
@@ -373,7 +373,7 @@ export const SERVER_HUB_COPY = {
     town: "🏗 Town Layout" // TODO-REWRITE
   },
   localOnlyBanner:
-    "Edits to alliance names, tags, rules, milestones, recruitment cards, and match results only change this browser until the shared database exists.", // TODO-REWRITE
+    "Edits to alliance names, tags, rules, milestones, recruitment cards, and match results are saved in this browser only.", // TODO-REWRITE
   events: {
     addHeading: "Add event reminder", // TODO-REWRITE
     nameLabel: "Event name",
@@ -413,7 +413,7 @@ export const SERVER_HUB_COPY = {
     tagLabel: "Tag (max 6 chars)",
     nameLabel: "Alliance name",
     saveBtn: "Save Alliance",
-    localNote: "Saving only changes this browser until the shared database exists." // TODO-REWRITE
+    localNote: "Changes are saved in this browser only." // TODO-REWRITE
   },
   schedule: {
     heading: "Recurring Event Schedule", // TODO-REWRITE
@@ -432,7 +432,7 @@ export const SERVER_HUB_COPY = {
     logBtn: "+ Log SvS Match",
     sampleBtn: "Load Sample History",
     clearBtn: "Clear History",
-    hint: "Select any server node to edit War/Prep result or remove it. Changes only apply in this browser until the shared database exists.", // TODO-REWRITE
+    hint: "Select any server node to edit War/Prep result or remove it. Changes stay in this browser only.", // TODO-REWRITE
     serverLabel: "Opponent server #",
     warLabel: "War result",
     prepLabel: "Prep result",
@@ -442,7 +442,7 @@ export const SERVER_HUB_COPY = {
   },
   charter: {
     heading: "Server Rules & Notes", // TODO-REWRITE
-    sub: "Keep a local draft of NAP terms, gathering guidelines, and rotation notes. Changes only apply in this browser until the shared database exists.", // TODO-REWRITE
+    sub: "Keep a local draft of NAP terms, gathering guidelines, and rotation notes in this browser.", // TODO-REWRITE
     placeholder: "Add server rules, tile terms, or rotation notes…", // TODO-REWRITE
     saveBtn: "Save Rules",
     copyBtn: "Copy Rules"
@@ -454,11 +454,11 @@ export const SERVER_HUB_COPY = {
     dateLabel: "Date",
     addBtn: "Add Milestone",
     empty: "No milestones logged yet.", // TODO-REWRITE
-    localNote: "Milestones are saved in this browser only until the shared database exists." // TODO-REWRITE
+    localNote: "Milestones are saved in this browser only." // TODO-REWRITE
   },
   recruiting: {
     heading: "Recruitment Card Draft", // TODO-REWRITE
-    sub: "Cards added here only appear in this browser until the shared database exists.", // TODO-REWRITE
+    sub: "Cards added here are saved in this browser only.", // TODO-REWRITE
     tagLabel: "Alliance tag",
     nameLabel: "Alliance name",
     minPowLabel: "Min power",
@@ -498,7 +498,7 @@ export const SERVER_HUB_COPY = {
     defaultLayoutLoaded: "Default layout loaded"
   },
   disclaimer:
-    "Server 248 Hub · Unofficial fan utility · Shared edits currently stay in this browser until the shared database exists." // TODO-REWRITE
+    "Server 248 Hub · Unofficial fan utility · Edits are saved locally in this browser." // TODO-REWRITE
 };
 
 export const WAR_ROOM_COPY = {
@@ -742,7 +742,7 @@ export const REPORTS_COPY = {
   },
   admin: {
     heading: "Reports Moderation", // TODO-REWRITE
-    sub: "Paste ADMIN_SECRET once for this browser tab session. It is sent only in the Authorization header and never saved to localStorage.", // TODO-REWRITE
+    sub: "Enter your moderator passphrase once for this browser tab. It is cleared when the tab closes.", // TODO-REWRITE
     unlockBtn: "Unlock Moderation",
     clearBtn: "Lock & Clear Secret"
   },

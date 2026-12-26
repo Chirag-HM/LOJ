@@ -983,6 +983,7 @@ export function ServerHubClient() {
                       <button
                         type="button"
                         className="sh-btn danger"
+                        aria-label={`Delete milestone ${m.title}`}
                         onClick={() =>
                           persistStore({
                             ...store,

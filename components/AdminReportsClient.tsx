@@ -35,7 +35,7 @@ export function AdminReportsClient() {
       setActiveSecret(sec);
       window.sessionStorage.setItem(SESSION_KEY, sec);
     } catch {
-      setError("Could not reach /api/admin/reports.");
+      setError("Could not reach the moderation service.");
     } finally {
       setLoading(false);
     }
@@ -100,13 +100,13 @@ export function AdminReportsClient() {
 
       {!activeSecret ? (
         <div className="rp-card">
-          <label htmlFor="adminSecret">ADMIN_SECRET</label>
+          <label htmlFor="adminSecret">Moderator Passphrase</label>
           <input
             id="adminSecret"
             type="password"
             value={secretInput}
             onChange={(e) => setSecretInput(e.target.value)}
-            placeholder="Paste ADMIN_SECRET for this tab session"
+            placeholder="Enter moderator passphrase"
             autoComplete="off"
           />
           <div className="rp-row" style={{ marginTop: 10 }}>

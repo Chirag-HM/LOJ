@@ -3,11 +3,31 @@ import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
+import { OG_IMAGE_PATH, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Lands of Jail · Server 248 Command Dashboard",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_NAME,
+    template: `%s · ${SITE_NAME}`
+  },
   description:
-    "Server 248 fan command suite — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub & Bag Scanner."
+    "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub & Bag Scanner for Lands of Jail.",
+  openGraph: {
+    title: SITE_NAME,
+    description:
+      "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub & Bag Scanner.",
+    siteName: SITE_NAME,
+    type: "website",
+    images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: SITE_NAME }]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description:
+      "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub & Bag Scanner.",
+    images: [OG_IMAGE_PATH]
+  }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,5 +1,5 @@
 :root{
-  --bg:#07080a;--panel:#0f1219;--panel2:#161a24;--ink:#f3ecdf;--muted:#8e95a6;--line:#262b38;
+  --bg:#07080a;--panel:#0f1219;--panel2:#161a24;--ink:#f3ecdf;--muted:#a3abb9;--line:#262b38;
   --gold:#f0c26b;--gold2:#c78e34;--acc:#ff7a29;--acc-ink:#090b10;--cyan:#38d9e8;
   --ok:#51cf66;--bad:#ff6b6b;--violet:#b17bff;--pink:#ff4da6;--purple:#3b1f8f;
   color-scheme:dark;
@@ -24,7 +24,7 @@ body.mode-arcade::after{
 .px{font-family:var(--font-pixel),"Press Start 2P","Courier New",monospace;font-weight:400}
 .mono{font-family:var(--font-mono),"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 [hidden]{display:none !important}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* ========== SHARED STICKY TOPBAR (Nav) ========== */
 .topbar{position:sticky;top:0;z-index:40;background:rgba(7,8,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -1316,5 +1316,16 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .rp-footer{padding:12px 0 28px;color:var(--muted);font-size:.8rem;text-align:center}
 .rp-footer a{color:var(--gold)}
 .rp-toast{position:fixed;bottom:76px;right:18px;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:8px;font-weight:700;font-size:.86rem;z-index:140;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* ========== ACCESSIBILITY & BODY TEXT FLOOR ========== */
+.wr-note,.rp-note,.sh-note,.gd-note,.pt-note,.pl-note,.note{font-size:max(.875rem,14px);line-height:1.5}
+
+/* ========== CUSTOM 404 & ERROR PAGES ========== */
+.sys-page{max-width:620px;margin:64px auto;padding:36px 24px;text-align:center;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px}
+.sys-code{font:900 clamp(3.4rem,10vw,5.2rem)/.95 var(--font-display),"Big Shoulders Display","Arial Narrow",sans-serif;color:var(--gold);letter-spacing:.04em}
+.sys-page h1{font:800 clamp(1.8rem,4vw,2.4rem)/1.05 var(--font-display),"Big Shoulders Display",sans-serif;text-transform:uppercase;margin:8px 0 10px;color:#f3ecdf}
+.sys-page p{font-size:15px;color:var(--muted);margin:0 auto 22px;max-width:44ch}
+.sys-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sys-actions .cta{min-height:44px}
 
 

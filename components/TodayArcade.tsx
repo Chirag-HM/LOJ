@@ -461,7 +461,7 @@ export function TodayArcade({ onSkipToHub, hiScore, onHighScore, autoStart = fal
   };
 
   return (
-    <div className="arc-wrap">
+    <main className="arc-wrap">
       <div className="arc-hud px">
         <span>
           1UP <span className="s248">SERVER 248</span>
@@ -615,6 +615,6 @@ export function TodayArcade({ onSkipToHub, hiScore, onHighScore, autoStart = fal
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -134,7 +134,7 @@ export function PlannerClient() {
       {activeTool === "home" && (
         <section>
           <div className="pl-toolbar">
-            <div className="pl-chips" role="tablist" aria-label="Tool categories">
+            <div className="pl-chips" role="group" aria-label="Tool categories">
               {TOOL_CATEGORIES.map((c) => (
                 <button
                   key={c.id}

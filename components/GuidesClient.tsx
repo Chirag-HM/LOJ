@@ -1078,7 +1078,7 @@ export function GuidesClient() {
                   </p>
                   {activeSharedEvent && (
                     <p className="gd-note" style={{ margin: "4px 0 0" }}>
-                      Expected file: <code>public/images/guides/{activeSharedEvent.coverFilename}</code>
+                      Cover slot: <strong>{activeSharedEvent.coverFilename}</strong>
                     </p>
                   )}
                 </div>

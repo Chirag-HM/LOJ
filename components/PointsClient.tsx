@@ -339,7 +339,7 @@ export function PointsClient() {
                 {POINTS_COPY.noticePrefix}
                 <strong>{POINTS_COPY.noticeStrong}</strong>
                 {POINTS_COPY.noticeMiddle}
-                <Link href="/bag-scan">{POINTS_COPY.noticeLink}</Link> (<code>loj-s248-bag-v1</code>).
+                <Link href="/bag-scan">{POINTS_COPY.noticeLink}</Link>.
               </span>
             </div>
 

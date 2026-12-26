@@ -1107,7 +1107,7 @@ export function ReportsClient() {
                             </div>
 
                             <div className="rp-tk-bottom">
-                              <h3 className="rp-tk-title">{it.title}</h3>
+                              <h2 className="rp-tk-title">{it.title}</h2>
                               {it.caption && <p className="rp-tk-cap">{it.caption}</p>}
                               <div className="rp-tk-chips">
                                 {it.enLoss > 0 && <span className="rp-tk-chip">Kills {fmtC(it.enLoss)}</span>}
@@ -1483,6 +1483,7 @@ export function ReportsClient() {
                       <button
                         className="rp-btn alt sm"
                         type="button"
+                        aria-label={`Delete comment by ${c.author}`}
                         onClick={() => {
                           const soc = store.social[commentPostId] || emptySocial();
                           persistStore({

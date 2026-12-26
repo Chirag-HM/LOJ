@@ -118,7 +118,7 @@ export function ScreenshotVaultTab({ items, onChange, onOpenImage, onToast }: Sc
             }}
           />
           <strong>Drop one or more screenshots here</strong>
-          <span className="rp-note">PNG / JPG / WebP — stored locally in IndexedDB, never uploaded</span>
+          <span className="rp-note">PNG / JPG / WebP — saved only in this browser, never uploaded</span>
         </label>
       </div>
 
