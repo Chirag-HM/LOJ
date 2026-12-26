@@ -28,6 +28,7 @@ import {
   adminListReportsService,
   adminPatchReportService,
   AUTO_HIDE_FLAGS,
+  cleanupExpiredService,
   createReportService,
   deleteOwnReportService,
   flagReportService,
@@ -35,6 +36,7 @@ import {
   RATE_LIMITS,
   toggleLikeService
 } from "@/lib/reports/service";
+import { REPORTS_CONFIG } from "@/lib/reports/config";
 import { createReportSchema } from "@/lib/reports/validation";
 import { REPORTS_COPY } from "@/content/copy";
 
@@ -47,7 +49,7 @@ function createFakeRepo(): ReportsRepo & {
 } {
   const reports: ReportRow[] = [];
   const reactions = new Set<string>();
-  const flags = new Set<string>();
+  const flags = new Map<string, number>();
   const blocked = new Set<string>();
   const rateEvents: Array<{ deviceHash: string; ipHash: string; action: RateAction; ts: number }> = [];
   let seq = 0;
@@ -55,7 +57,7 @@ function createFakeRepo(): ReportsRepo & {
   return {
     reports,
     reactions,
-    flags,
+    flags: flags as unknown as Set<string>,
     blocked,
     rateEvents,
     async isDeviceBlocked(deviceHash) {
@@ -79,6 +81,25 @@ function createFakeRepo(): ReportsRepo & {
         action,
         ts: nowIso ? new Date(nowIso).getTime() : Date.now()
       });
+    },
+    async cleanupExpired({ rateEventsBeforeIso, flagsBeforeIso }) {
+      const reCutoff = new Date(rateEventsBeforeIso).getTime();
+      const flCutoff = new Date(flagsBeforeIso).getTime();
+      let deletedRateEvents = 0;
+      for (let i = rateEvents.length - 1; i >= 0; i--) {
+        if (rateEvents[i].ts < reCutoff) {
+          rateEvents.splice(i, 1);
+          deletedRateEvents++;
+        }
+      }
+      let deletedFlags = 0;
+      for (const [k, ts] of [...flags.entries()]) {
+        if (ts < flCutoff) {
+          flags.delete(k);
+          deletedFlags++;
+        }
+      }
+      return { deletedRateEvents, deletedFlags };
     },
     async listPublicReports({ limit, cursorTs, cursorId, deviceHash }) {
       const vis = reports
@@ -119,7 +140,7 @@ function createFakeRepo(): ReportsRepo & {
         tags: p.tags,
         device_hash: p.deviceHash,
         flag_count: 0,
-        hidden: false,
+        hidden: Boolean(p.hidden),
         like_count: 0,
         liked_by_me: false
       };
@@ -141,8 +162,8 @@ function createFakeRepo(): ReportsRepo & {
       const r = reports.find((x) => x.id === reportId)!;
       const key = `${reportId}|${deviceHash}`;
       const alreadyFlagged = flags.has(key);
-      if (!alreadyFlagged) flags.add(key);
-      const count = [...flags].filter((k) => k.startsWith(`${reportId}|`)).length;
+      if (!alreadyFlagged) flags.set(key, Date.now());
+      const count = [...flags.keys()].filter((k) => k.startsWith(`${reportId}|`)).length;
       r.flag_count = count;
       if (count >= autoHideAt) r.hidden = true;
       return { alreadyFlagged, flagCount: count, hidden: r.hidden };
@@ -293,11 +314,11 @@ describe("Reports shared service & security tests (fake DB)", () => {
   const ip3 = "3".repeat(64);
   const adminSecret = "super-secret-admin-key-1234";
 
-  it("enforces post rate limits (5/hour & 20/day per device and ip_hash)", async () => {
+  it("enforces post rate limits (5/hr & 20/day per device; 30/hr per shared ip_hash)", async () => {
     const repo = createFakeRepo();
     const baseMs = Date.parse("2026-12-26T12:00:00Z");
 
-    for (let i = 0; i < RATE_LIMITS.postPerHour; i++) {
+    for (let i = 0; i < RATE_LIMITS.postPerHourDevice; i++) {
       const res = await createReportService(repo, {
         body: goodBody,
         deviceHash: devA,
@@ -315,24 +336,42 @@ describe("Reports shared service & security tests (fake DB)", () => {
     expect(overHr.ok).toBe(false);
     if (!overHr.ok) expect(overHr.status).toBe(429);
 
-    // Different device on SAME IP is still blocked by per-IP hourly limit
-    const overIpHr = await createReportService(repo, {
+    // Different device on SAME network IP is STILL allowed up to 30/hr total
+    const otherDevAllowed = await createReportService(repo, {
       body: goodBody,
       deviceHash: devB,
       ipHash: ip1,
       nowMs: baseMs + 60_000
+    });
+    expect(otherDevAllowed.ok).toBe(true);
+
+    // Fill remaining IP hourly quota across different devices until 30 -> 31st returns 429
+    for (let i = 6; i < RATE_LIMITS.postPerHourIp; i++) {
+      const res = await createReportService(repo, {
+        body: goodBody,
+        deviceHash: `d${String(i).padStart(63, "0")}`,
+        ipHash: ip1,
+        nowMs: baseMs + 60_000 + i
+      });
+      expect(res.ok, `shared ip post ${i}`).toBe(true);
+    }
+    const overIpHr = await createReportService(repo, {
+      body: goodBody,
+      deviceHash: "f".repeat(64),
+      ipHash: ip1,
+      nowMs: baseMs + 90_000
     });
     expect(overIpHr.ok).toBe(false);
     if (!overIpHr.ok) expect(overIpHr.status).toBe(429);
 
     // Spread 20 posts over 5 hours -> 21st within 24h returns 429
     const repoDay = createFakeRepo();
-    for (let i = 0; i < RATE_LIMITS.postPerDay; i++) {
+    for (let i = 0; i < RATE_LIMITS.postPerDayDevice; i++) {
       const res = await createReportService(repoDay, {
         body: goodBody,
         deviceHash: devA,
         ipHash: ip1,
-        nowMs: baseMs + i * 15 * 60_000 // every 15m -> max 4/hr
+        nowMs: baseMs + i * 15 * 60_000
       });
       expect(res.ok, `post ${i}`).toBe(true);
     }
@@ -346,7 +385,7 @@ describe("Reports shared service & security tests (fake DB)", () => {
     if (!overDay.ok) expect(overDay.status).toBe(429);
   });
 
-  it("toggles likes and enforces 60 likes/hour rate limit", async () => {
+  it("toggles likes and enforces 60/hr per device & 100/hr per ip_hash", async () => {
     const repo = createFakeRepo();
     const created = await createReportService(repo, { body: goodBody, deviceHash: devA, ipHash: ip1 });
     expect(created.ok).toBe(true);
@@ -363,7 +402,7 @@ describe("Reports shared service & security tests (fake DB)", () => {
     const cr = await createReportService(repoRate, { body: goodBody, deviceHash: devA, ipHash: ip1 });
     if (!cr.ok) return;
     const baseMs = Date.parse("2026-12-26T12:00:00Z");
-    for (let i = 0; i < RATE_LIMITS.likePerHour; i++) {
+    for (let i = 0; i < RATE_LIMITS.likePerHourDevice; i++) {
       const r = await toggleLikeService(repoRate, {
         reportId: cr.body.item.id,
         deviceHash: devB,
@@ -372,14 +411,110 @@ describe("Reports shared service & security tests (fake DB)", () => {
       });
       expect(r.ok).toBe(true);
     }
-    const overLike = await toggleLikeService(repoRate, {
+    const overDevLike = await toggleLikeService(repoRate, {
       reportId: cr.body.item.id,
       deviceHash: devB,
       ipHash: ip2,
       nowMs: baseMs + 10_000
     });
-    expect(overLike.ok).toBe(false);
-    if (!overLike.ok) expect(overLike.status).toBe(429);
+    expect(overDevLike.ok).toBe(false);
+    if (!overDevLike.ok) expect(overDevLike.status).toBe(429);
+
+    // Another device on the same IP can still like until IP hits 100/hr
+    for (let i = RATE_LIMITS.likePerHourDevice; i < RATE_LIMITS.likePerHourIp; i++) {
+      const r = await toggleLikeService(repoRate, {
+        reportId: cr.body.item.id,
+        deviceHash: devC,
+        ipHash: ip2,
+        nowMs: baseMs + 10_000 + i
+      });
+      expect(r.ok).toBe(true);
+    }
+    const overIpLike = await toggleLikeService(repoRate, {
+      reportId: cr.body.item.id,
+      deviceHash: "e".repeat(64),
+      ipHash: ip2,
+      nowMs: baseMs + 20_000
+    });
+    expect(overIpLike.ok).toBe(false);
+    if (!overIpLike.ok) expect(overIpLike.status).toBe(429);
+  });
+
+  it("rate-limits failed ADMIN_SECRET attempts (5 per 15 min per ip_hash, then 429)", async () => {
+    const repo = createFakeRepo();
+    const baseMs = Date.parse("2026-12-26T12:00:00Z");
+
+    for (let i = 0; i < REPORTS_CONFIG.rateLimits.adminFailMax; i++) {
+      const fail = await adminListReportsService(repo, "Bearer wrong", adminSecret, ip1, baseMs + i * 1000);
+      expect(fail.status).toBe(401);
+    }
+
+    // 6th attempt from same IP returns 429 even if secret is now right
+    const locked = await adminListReportsService(repo, `Bearer ${adminSecret}`, adminSecret, ip1, baseMs + 10_000);
+    expect(locked.status).toBe(429);
+
+    // Different IP is unaffected
+    const otherIp = await adminListReportsService(repo, `Bearer ${adminSecret}`, adminSecret, ip2, baseMs + 10_000);
+    expect(otherIp.ok).toBe(true);
+
+    // After 15 minutes window passes, original IP can log in again
+    const afterWindow = await adminListReportsService(
+      repo,
+      `Bearer ${adminSecret}`,
+      adminSecret,
+      ip1,
+      baseMs + (REPORTS_CONFIG.rateLimits.adminFailWindowMinutes + 1) * 60_000
+    );
+    expect(afterWindow.ok).toBe(true);
+  });
+
+  it("hides new reports until approved when REPORTS_REQUIRE_APPROVAL is true", async () => {
+    const repo = createFakeRepo();
+    const created = await createReportService(repo, {
+      body: goodBody,
+      deviceHash: devA,
+      ipHash: ip1,
+      requireApproval: true
+    });
+    expect(created.ok && created.body.pendingApproval).toBe(true);
+    const listBefore = await listReportsService(repo, { deviceHash: devA });
+    expect(listBefore.ok && listBefore.body.items.length === 0).toBe(true);
+
+    if (created.ok) {
+      await adminPatchReportService(repo, `Bearer ${adminSecret}`, adminSecret, {
+        id: created.body.item.id,
+        hidden: false
+      }, ip2);
+    }
+    const listAfter = await listReportsService(repo, { deviceHash: devA });
+    expect(listAfter.ok && listAfter.body.items.length === 1).toBe(true);
+  });
+
+  it("cleans up expired rate_events (>7d) and flags (>90d)", async () => {
+    const repo = createFakeRepo();
+    const nowMs = Date.parse("2026-12-26T12:00:00Z");
+    await repo.recordRateEvent({
+      deviceHash: devA,
+      ipHash: ip1,
+      action: "post",
+      nowIso: new Date(nowMs - 8 * 86400_000).toISOString()
+    });
+    await repo.recordRateEvent({
+      deviceHash: devA,
+      ipHash: ip1,
+      action: "post",
+      nowIso: new Date(nowMs - 2 * 86400_000).toISOString()
+    });
+
+    const flagMap = repo.flags as unknown as Map<string, number>;
+    flagMap.set("old-flag", nowMs - 95 * 86400_000);
+    flagMap.set("recent-flag", nowMs - 10 * 86400_000);
+
+    const res = await cleanupExpiredService(repo, nowMs);
+    expect(res.deletedRateEvents).toBe(1);
+    expect(res.deletedFlags).toBe(1);
+    expect(repo.rateEvents.length).toBe(1);
+    expect(flagMap.size).toBe(1);
   });
 
   it("auto-hides reports at 3 flags from distinct devices and ignores duplicate device flags", async () => {

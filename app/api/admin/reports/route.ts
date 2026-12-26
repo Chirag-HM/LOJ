@@ -1,5 +1,5 @@
 import { jsonResponse, requireSameOrigin } from "@/lib/reports/http";
-import { readJsonBodyBounded } from "@/lib/reports/security";
+import { extractClientIp, hashIpAddress, readJsonBodyBounded } from "@/lib/reports/security";
 import {
   adminDeleteReportService,
   adminListReportsService,
@@ -10,6 +10,11 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+function getAdminIpHash(req: Request): string {
+  const salt = process.env.IP_SALT || "admin-fallback-salt";
+  return hashIpAddress(extractClientIp(req), salt);
+}
+
 export async function GET(req: Request) {
   const repo = getDefaultRepo();
   if (!repo) {
@@ -19,12 +24,13 @@ export async function GET(req: Request) {
     const result = await adminListReportsService(
       repo,
       req.headers.get("authorization"),
-      process.env.ADMIN_SECRET
+      process.env.ADMIN_SECRET,
+      getAdminIpHash(req)
     );
     if (!result.ok) return jsonResponse({ error: result.error }, result.status);
     return jsonResponse(result.body, result.status);
   } catch (err) {
-    console.error("GET /api/admin/reports error:", err);
+    console.error("GET /api/admin/reports error:", err instanceof Error ? err.message : "unknown");
     return jsonResponse({ error: "Admin query failed." }, 503);
   }
 }
@@ -48,12 +54,13 @@ export async function PATCH(req: Request) {
       repo,
       req.headers.get("authorization"),
       process.env.ADMIN_SECRET,
-      bodyRes.data
+      bodyRes.data,
+      getAdminIpHash(req)
     );
     if (!result.ok) return jsonResponse({ error: result.error }, result.status);
     return jsonResponse(result.body, result.status);
   } catch (err) {
-    console.error("PATCH /api/admin/reports error:", err);
+    console.error("PATCH /api/admin/reports error:", err instanceof Error ? err.message : "unknown");
     return jsonResponse({ error: "Admin update failed." }, 503);
   }
 }
@@ -74,12 +81,13 @@ export async function DELETE(req: Request) {
       repo,
       req.headers.get("authorization"),
       process.env.ADMIN_SECRET,
-      id
+      id,
+      getAdminIpHash(req)
     );
     if (!result.ok) return jsonResponse({ error: result.error }, result.status);
     return jsonResponse(result.body, result.status);
   } catch (err) {
-    console.error("DELETE /api/admin/reports error:", err);
+    console.error("DELETE /api/admin/reports error:", err instanceof Error ? err.message : "unknown");
     return jsonResponse({ error: "Admin delete failed." }, 503);
   }
 }

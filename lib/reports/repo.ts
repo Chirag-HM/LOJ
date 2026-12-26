@@ -18,7 +18,7 @@ export interface ReportRow {
   device_blocked?: boolean;
 }
 
-export type RateAction = "post" | "like" | "flag";
+export type RateAction = "post" | "like" | "flag" | "admin_fail";
 
 export interface ReportsRepo {
   isDeviceBlocked(deviceHash: string): Promise<boolean>;
@@ -29,6 +29,10 @@ export interface ReportsRepo {
     sinceIso: string;
   }): Promise<{ deviceCount: number; ipCount: number }>;
   recordRateEvent(params: { deviceHash: string; ipHash: string; action: RateAction; nowIso?: string }): Promise<void>;
+  cleanupExpired(params: { rateEventsBeforeIso: string; flagsBeforeIso: string }): Promise<{
+    deletedRateEvents: number;
+    deletedFlags: number;
+  }>;
   listPublicReports(params: {
     limit: number;
     cursorTs?: string;
@@ -44,6 +48,7 @@ export interface ReportsRepo {
     stats: SharedReportStats;
     tags: string[];
     deviceHash: string;
+    hidden?: boolean;
   }): Promise<ReportRow>;
   toggleLike(params: { reportId: string; deviceHash: string }): Promise<{ liked: boolean; likeCount: number }>;
   addFlag(params: { reportId: string; deviceHash: string; autoHideAt: number }): Promise<{
@@ -115,6 +120,23 @@ export function createNeonRepo(databaseUrl: string): ReportsRepo {
       `;
     },
 
+    async cleanupExpired({ rateEventsBeforeIso, flagsBeforeIso }) {
+      const deletedRates = (await sql`
+        DELETE FROM rate_events
+        WHERE created_at < ${rateEventsBeforeIso}::timestamptz
+        RETURNING id
+      `) as unknown[];
+      const deletedFlags = (await sql`
+        DELETE FROM flags
+        WHERE created_at < ${flagsBeforeIso}::timestamptz
+        RETURNING report_id
+      `) as unknown[];
+      return {
+        deletedRateEvents: deletedRates.length,
+        deletedFlags: deletedFlags.length
+      };
+    },
+
     async listPublicReports({ limit, cursorTs, cursorId, deviceHash }) {
       const rows = cursorTs && cursorId
         ? ((await sql`
@@ -148,10 +170,10 @@ export function createNeonRepo(databaseUrl: string): ReportsRepo {
       return rows[0] || null;
     },
 
-    async insertReport({ authorName, kind, title, body, stats, tags, deviceHash }) {
+    async insertReport({ authorName, kind, title, body, stats, tags, deviceHash, hidden = false }) {
       const rows = (await sql`
-        INSERT INTO reports (author_name, kind, title, body, stats, tags, device_hash)
-        VALUES (${authorName}, ${kind}, ${title}, ${body}, ${JSON.stringify(stats)}::jsonb, ${tags}::text[], ${deviceHash})
+        INSERT INTO reports (author_name, kind, title, body, stats, tags, device_hash, hidden)
+        VALUES (${authorName}, ${kind}, ${title}, ${body}, ${JSON.stringify(stats)}::jsonb, ${tags}::text[], ${deviceHash}, ${hidden})
         RETURNING id, created_at, author_name, kind, title, body, stats, tags, device_hash, flag_count, hidden
       `) as Array<Omit<ReportRow, "like_count" | "liked_by_me">>;
       return { ...rows[0], like_count: 0, liked_by_me: false };

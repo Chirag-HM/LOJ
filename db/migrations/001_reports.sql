@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS rate_events (
   id bigserial PRIMARY KEY,
   device_hash text NOT NULL,
   ip_hash text NOT NULL,
-  action text NOT NULL CHECK (action IN ('post', 'like', 'flag')),
+  action text NOT NULL CHECK (action IN ('post', 'like', 'flag', 'admin_fail')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 

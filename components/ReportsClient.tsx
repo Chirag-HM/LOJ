@@ -535,18 +535,18 @@ export function ReportsClient() {
     body: string;
     stats: { kills?: number; losses?: number; power?: number; kd?: number };
     tags: string[];
-  }): Promise<{ ok: true; item: SharedReportDTO } | { ok: false; error: string }> => {
+  }): Promise<{ ok: true; item: SharedReportDTO; pendingApproval?: boolean } | { ok: false; error: string }> => {
     try {
       const res = await fetch("/api/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      const data = (await res.json()) as { item?: SharedReportDTO; error?: string };
+      const data = (await res.json()) as { item?: SharedReportDTO; pendingApproval?: boolean; error?: string };
       if (!res.ok || !data.item) {
         return { ok: false, error: data.error || `Failed (${res.status})` };
       }
-      return { ok: true, item: data.item };
+      return { ok: true, item: data.item, pendingApproval: Boolean(data.pendingApproval) };
     } catch {
       return { ok: false, error: "Shared feed unavailable." };
     }
@@ -644,6 +644,7 @@ export function ReportsClient() {
 
     let nextFeed = store.feed;
     let sharedNow = false;
+    let awaitingApproval = false;
     if (fpSharePublic) {
       const shareRes = await publishToShared({
         authorName,
@@ -659,9 +660,13 @@ export function ReportsClient() {
         tags: fpTags.slice(0, 6)
       });
       if (shareRes.ok) {
-        setSharedItems((prev) => [shareRes.item, ...prev]);
         setSharedStatus("ok");
-        sharedNow = true;
+        if (shareRes.pendingApproval) {
+          awaitingApproval = true;
+        } else {
+          setSharedItems((prev) => [shareRes.item, ...prev]);
+          sharedNow = true;
+        }
       } else {
         // Save locally with retry option (also show API validation error clearly)
         setSharedStatus((s) => (s === "loading" ? "unavailable" : s));
@@ -726,7 +731,8 @@ export function ReportsClient() {
     setFpPreviewUrl(null);
     setFpSubmitting(false);
     setPostOpen(false);
-    if (sharedNow) showToast("Posted to shared Server 248 feed!");
+    if (awaitingApproval) showToast("Submitted for moderator approval before appearing publicly.");
+    else if (sharedNow) showToast("Posted to shared Server 248 feed!");
   };
 
   const stepFeed = (dir: 1 | -1) => {
