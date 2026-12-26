@@ -1,0 +1,246 @@
+{
+  "icons": {
+    "emblem": "/story/emblem.svg",
+    "penguin": "/story/penguin.svg",
+    "lion": "/story/lion.svg"
+  },
+  "satellites": [
+    { "id": "alliances", "label": "Alliances", "href": "/server-248/alliances", "threshold": 0.14, "angleDeg": -90 },
+    { "id": "events", "label": "Events", "href": "/server-248/events", "threshold": 0.24, "angleDeg": -30 },
+    { "id": "rules", "label": "Rules", "href": "/server-248/rules", "threshold": 0.34, "angleDeg": 30 },
+    { "id": "clock", "label": "Clock", "href": "/server-248/clock", "threshold": 0.44, "angleDeg": 90 },
+    { "id": "milestones", "label": "Milestones", "href": "/server-248/milestones", "threshold": 0.54, "angleDeg": 150 },
+    { "id": "join", "label": "Join", "href": "/server-248/join", "threshold": 0.64, "angleDeg": 210 }
+  ],
+  "dispatchPanels": [
+    {
+      "code": "01 / SIGNAL",
+      "title": "Built Between Shifts",
+      "body": "Placeholder copy: Replace with how Server 248 first organized quiet daily checks, reset reminders, and shared notes across time zones."
+    },
+    {
+      "code": "02 / COORDINATION",
+      "title": "One Clock, Many Flags",
+      "body": "Placeholder copy: Describe how morning defenders, afternoon planners, and midnight rally callers keep the server steady without burning out."
+    },
+    {
+      "code": "03 / DISCIPLINE",
+      "title": "Small Habits Win Long Weeks",
+      "body": "Placeholder copy: Explain why saving upgrades for scoring windows and keeping communication calm matters more than loud chat."
+    },
+    {
+      "code": "04 / WELCOME",
+      "title": "Room For Every Pace",
+      "body": "Placeholder copy: Note how newcomers, steady grinders, and veteran callers each find a clear lane inside the community."
+    }
+  ],
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "label": "I · DAWN",
+      "heading": "Before The First Reset",
+      "summary": "Placeholder chapter 1: Share how early players mapped the server, met in global chat, and set up simple daily habits.",
+      "detail": "Placeholder body: Add 2–3 sentences about the opening weeks, first shared goals, and what made players decide to stay on Server 248."
+    },
+    {
+      "id": "chapter-2",
+      "label": "II · PACT",
+      "heading": "Turning Neighbors Into Partners",
+      "summary": "Placeholder chapter 2: Explain how the server moved from random skirmishes to predictable agreements and fair rotations.",
+      "detail": "Placeholder body: Replace with real dates, how disputes are handled politely, and which shared zones stay protected."
+    },
+    {
+      "id": "chapter-3",
+      "label": "III · RHYTHM",
+      "heading": "Living On A 24-Hour Ring",
+      "summary": "Placeholder chapter 3: Describe how UTC resets tie players from different continents into one reliable schedule.",
+      "detail": "Placeholder body: Mention your favorite weekly clash window and how players swap between UTC and local time."
+    },
+    {
+      "id": "chapter-4",
+      "label": "IV · CRAFT",
+      "heading": "Shared Playbooks Over Guesswork",
+      "summary": "Placeholder chapter 4: Highlight how calculators, hero guides, and battle breakdowns help new members catch up faster.",
+      "detail": "Placeholder body: Point readers toward planning habits that stretch free resources without pressure to overspend."
+    },
+    {
+      "id": "chapter-5",
+      "label": "V · NEXT",
+      "heading": "Write The Next Chapter Together",
+      "summary": "Placeholder chapter 5: Invite active players to join the rhythm, share clean reports, and help shape upcoming cycles.",
+      "detail": "Placeholder body: Update this with your current recruitment window or seasonal goal."
+    }
+  ],
+  "alliances": [
+    {
+      "tag": "ALP",
+      "name": "Placeholder Pine Ward",
+      "role": "Morning Window",
+      "timezoneUtc": "06:00–12:00 UTC",
+      "language": "English",
+      "contact": "@PlaceholderLeadA",
+      "summary": "Fake placeholder alliance entry. Replace tag, name, active window, and summary with your real alliance details.",
+      "focus": ["Event Planning", "Steady Growth", "Newcomer Onboarding"]
+    },
+    {
+      "tag": "BRV",
+      "name": "Placeholder Harbor Crew",
+      "role": "Midday Window",
+      "timezoneUtc": "12:00–18:00 UTC",
+      "language": "English / Mixed",
+      "contact": "@PlaceholderLeadB",
+      "summary": "Fake placeholder alliance entry focusing on midday rally windows and collaborative map drills.",
+      "focus": ["Map Drills", "Team Events", "Daily Quests"]
+    },
+    {
+      "tag": "CYN",
+      "name": "Placeholder Lantern Guild",
+      "role": "Evening Window",
+      "timezoneUtc": "18:00–00:00 UTC",
+      "language": "English / Multilingual",
+      "contact": "@PlaceholderLeadC",
+      "summary": "Fake placeholder alliance entry coordinating evening defense shifts and weekend matchups.",
+      "focus": ["Defense Coordination", "Weekly Prep", "Guides"]
+    },
+    {
+      "tag": "DRK",
+      "name": "Placeholder Night Watch",
+      "role": "Late Window",
+      "timezoneUtc": "00:00–06:00 UTC",
+      "language": "English",
+      "contact": "@PlaceholderLeadD",
+      "summary": "Fake placeholder alliance entry keeping overnight alerts calm and resource zones orderly.",
+      "focus": ["Overnight Watch", "Low-Stress Play", "Resource Timing"]
+    }
+  ],
+  "events": [
+    {
+      "slug": "dawn-drill",
+      "name": "Dawn Practice Drill",
+      "startUtc": "05:00",
+      "endUtc": "07:00",
+      "cadence": "Daily",
+      "color": "#38d9e8",
+      "summary": "Fake placeholder event for testing the 24-hour clock ring and detail pages.",
+      "prep": "Log in 10 minutes early and confirm march slots before launching.",
+      "relatedGuide": "/guides#events",
+      "relatedTool": "/teams"
+    },
+    {
+      "slug": "midday-exchange",
+      "name": "Midday Supply Window",
+      "startUtc": "12:30",
+      "endUtc": "14:30",
+      "cadence": "Mon / Wed / Fri",
+      "color": "#51cf66",
+      "summary": "Fake placeholder event window representing midday gathering and upgrade checks.",
+      "prep": "Compare upgrade targets before spending speed-ups.",
+      "relatedGuide": "/guides#f2p",
+      "relatedTool": "/planner"
+    },
+    {
+      "slug": "sunset-clash",
+      "name": "Sunset Skirmish Block",
+      "startUtc": "18:00",
+      "endUtc": "20:30",
+      "cadence": "Weekly (Sat)",
+      "color": "#ff7a29",
+      "summary": "Fake placeholder event block for team practice matches and callout drills.",
+      "prep": "Heal wounded units and verify shield timing before kickoff.",
+      "relatedGuide": "/guides#events",
+      "relatedTool": "/war-room"
+    },
+    {
+      "slug": "midnight-bridge",
+      "name": "Midnight Reset Bridge",
+      "startUtc": "23:00",
+      "endUtc": "02:00",
+      "cadence": "Nightly",
+      "color": "#f0c26b",
+      "summary": "Fake placeholder event that intentionally crosses midnight UTC to verify split-arc rendering.",
+      "prep": "Check local time conversion on the Clock page so you do not miss the rollover.",
+      "relatedGuide": "/guides#events",
+      "relatedTool": "/points"
+    },
+    {
+      "slug": "late-watch",
+      "name": "Late Watch Patrol",
+      "startUtc": "22:30",
+      "endUtc": "00:30",
+      "cadence": "Tue / Thu",
+      "color": "#b17bff",
+      "summary": "Second placeholder midnight-crossing event verifying overlapping ring arcs cleanly.",
+      "prep": "Review alliance notes and recall idle gatherers before going offline.",
+      "relatedGuide": "/guides#events",
+      "relatedTool": "/server-hub"
+    },
+    {
+      "slug": "reset-briefing",
+      "name": "Daily Reset Check-In",
+      "startUtc": "01:00",
+      "endUtc": "02:15",
+      "cadence": "Daily",
+      "color": "#ff6b6b",
+      "summary": "Fake placeholder post-reset briefing window for reviewing targets and event rotation.",
+      "prep": "Open Today and confirm which scoring categories are active.",
+      "relatedGuide": "/guides#compare",
+      "relatedTool": "/"
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "title": "Placeholder Rule One — Clear Boundaries",
+      "body": "Replace with your real agreement about protected tiles, gathering zones, and truce hours."
+    },
+    {
+      "id": "r2",
+      "title": "Placeholder Rule Two — Respectful Chat",
+      "body": "Replace with your real guideline keeping global and alliance chat welcoming for every player."
+    },
+    {
+      "id": "r3",
+      "title": "Placeholder Rule Three — Event Fair Play",
+      "body": "Replace with your real rule covering rotation order, sign-ups, and timing etiquette."
+    },
+    {
+      "id": "r4",
+      "title": "Placeholder Rule Four — Calm Disputes",
+      "body": "Replace with how officers resolve accidental hits or scheduling misunderstandings."
+    },
+    {
+      "id": "r5",
+      "title": "Placeholder Rule Five — Privacy First",
+      "body": "Keep conversations in-game and never share personal contact info on public pages."
+    }
+  ],
+  "milestones": [
+    { "date": "2026-01-15", "label": "Day 01", "title": "Placeholder Server Opening", "note": "Replace with your server's actual opening date." },
+    { "date": "2026-02-20", "label": "Week 05", "title": "Placeholder First Agreement", "note": "Replace with your first major server pact or rotation setup." },
+    { "date": "2026-04-10", "label": "Month 03", "title": "Placeholder First Big Match", "note": "Replace with a memorable team victory or defense." },
+    { "date": "2026-07-04", "label": "Month 06", "title": "Placeholder Half-Year Mark", "note": "Replace with a community milestone or roster achievement." },
+    { "date": "2026-12-01", "label": "Now", "title": "Placeholder Dashboard Launch", "note": "Replace with the current season highlight." }
+  ],
+  "joinSteps": [
+    {
+      "step": "01",
+      "title": "Check Your Play Window",
+      "body": "Placeholder step: Compare your usual online hours against the Clock and Alliance windows."
+    },
+    {
+      "step": "02",
+      "title": "Read The Server Guidelines",
+      "body": "Placeholder step: Skim the Rules page so you know how rotations and peaceful hours work."
+    },
+    {
+      "step": "03",
+      "title": "Pick A Starting Alliance",
+      "body": "Placeholder step: Open the Alliances directory and contact an officer in-game using your handle."
+    },
+    {
+      "step": "04",
+      "title": "Set Up Your Toolkit",
+      "body": "Placeholder step: Bookmark Today, Heroes, and the Growth Planner to pace your weekly upgrades."
+    }
+  ]
+}

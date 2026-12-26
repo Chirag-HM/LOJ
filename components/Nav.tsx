@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { KEYS, readJson, writeJson } from "@/lib/storage";
 import { DEFAULT_PROFILE, type ProfileData } from "@/lib/types";
 import { Modal } from "@/components/Modal";
-import { TEAMS_COPY } from "@/content/copy";
+import { SERVER_STORY_COPY, TEAMS_COPY } from "@/content/copy";
 
 export const NAV_LINKS = [
   { href: "/", label: "TODAY" },
@@ -18,6 +18,7 @@ export const NAV_LINKS = [
   { href: "/reports", label: "REPORTS" },
   { href: "/war-room", label: "WAR ROOM" },
   { href: "/server-hub", label: "SERVER 248" },
+  { href: "/server-248", label: SERVER_STORY_COPY.navLabel },
   { href: "/bag-scan", label: "BAG SCAN" }
 ];
 
@@ -31,7 +32,8 @@ const SECTOR_INDEX = [
   { num: "07", word: "REPORTS", tag: "Feed, grid & K/D analyzer", href: "/reports" },
   { num: "08", word: "WAR ROOM", tag: "Tactical maps, Sandsea & rallies", href: "/war-room" },
   { num: "09", word: "SERVER 248", tag: "NAP wheel, events & town", href: "/server-hub" },
-  { num: "10", word: "BAG SCAN", tag: "OCR stash & gap check", href: "/bag-scan" }
+  { num: "10", word: "STORY 248", tag: SERVER_STORY_COPY.navTag, href: "/server-248" },
+  { num: "11", word: "BAG SCAN", tag: "OCR stash & gap check", href: "/bag-scan" }
 ];
 
 export function Nav() {

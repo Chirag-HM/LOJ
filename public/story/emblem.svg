@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <circle cx="120" cy="120" r="108" stroke="#f0c26b" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 8"/>
+  <circle cx="120" cy="120" r="88" stroke="#38d9e8" stroke-opacity="0.25" stroke-width="1.5"/>
+  <path d="M120 26L194 58V122C194 168 161.5 198.5 120 214C78.5 198.5 46 168 46 122V58L120 26Z" fill="#10141f" stroke="#f0c26b" stroke-width="4"/>
+  <path d="M120 42L179 67V120C179 158 153 183 120 196C87 183 61 158 61 120V67L120 42Z" fill="#181f30" stroke="#38d9e8" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M120 66L134 94L165 98L142 120L148 150L120 136L92 150L98 120L75 98L106 94L120 66Z" fill="#f0c26b" fill-opacity="0.18" stroke="#f0c26b" stroke-width="2.5"/>
+  <text x="120" y="128" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="900" font-size="28" fill="#f6efe2" letter-spacing="2">248</text>
+  <line x1="120" y1="8" x2="120" y2="20" stroke="#f0c26b" stroke-width="2"/>
+  <line x1="120" y1="220" x2="120" y2="232" stroke="#f0c26b" stroke-width="2"/>
+  <line x1="8" y1="120" x2="20" y2="120" stroke="#f0c26b" stroke-width="2"/>
+  <line x1="220" y1="120" x2="232" y2="120" stroke="#f0c26b" stroke-width="2"/>
+</svg>

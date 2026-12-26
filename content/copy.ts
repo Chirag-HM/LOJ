@@ -754,5 +754,65 @@ export const REPORTS_COPY = {
     "Server 248 Reports · Unofficial fan utility · Shared posts contain text & battle numbers only; screenshots stay in this browser." // TODO-REWRITE
 };
 
+export const SERVER_STORY_COPY = {
+  navLabel: "STORY 248", // TODO-REWRITE
+  navTag: "Animated server chronicle & clock", // TODO-REWRITE
+  loader: {
+    statusReady: "Server 248 story ready. Tap or press Space to pop an icon.", // TODO-REWRITE
+    statusLoading: "Preparing Server 248 emblem and timeline…", // TODO-REWRITE
+    kicker: "SERVER 248 CHRONICLE", // TODO-REWRITE
+    title: "Entering The Orbit", // TODO-REWRITE
+    hint: "Tap anywhere, or press Space / Enter, to spawn a mascot.", // TODO-REWRITE
+    skipBtn: "Skip Intro", // TODO-REWRITE
+    poppedPrefix: "Icons popped:" // TODO-REWRITE
+  },
+  prologue: {
+    kicker: "PROLOGUE · READ FIRST", // TODO-REWRITE
+    heading: "A Quiet Routine Across Every Time Zone", // TODO-REWRITE
+    lead: "Placeholder intro: Use this opening essay to introduce Server 248 in plain language before visitors reach the pinned orbit. Talk about the mood of the server, how daily resets connect morning and night players, and what newcomers can expect in week one.", // TODO-REWRITE
+    body: "Placeholder paragraph: Add real stories, the tone of global chat, or why your alliances prefer calm scheduling over constant noise. Replace every placeholder block with your own words whenever you are ready.", // TODO-REWRITE
+    stats: [
+      { value: "248", label: "Server Number" }, // TODO-REWRITE
+      { value: "24h", label: "UTC Rhythm" }, // TODO-REWRITE
+      { value: "4+", label: "Sample Windows" } // TODO-REWRITE
+    ],
+    trackKicker: "SCROLL TO GLIDE THROUGH DISPATCHES", // TODO-REWRITE
+    trackHeading: "Field Notes Before The Orbit" // TODO-REWRITE
+  },
+  hero: {
+    wordTop: "SERVER", // TODO-REWRITE
+    wordBottom: "248", // TODO-REWRITE
+    subtitle: "Six pillars orbiting one shared clock. Select any satellite to read its full page.", // TODO-REWRITE
+    ariaLabel: "Server 248 interactive orbit links" // TODO-REWRITE
+  },
+  chaptersIntro: {
+    kicker: "FIVE CHAPTERS", // TODO-REWRITE
+    heading: "How The Server Moves" // TODO-REWRITE
+  },
+  detail: {
+    backToOrbit: "← Back to the orbit", // TODO-REWRITE
+    prevLabel: "← Previous", // TODO-REWRITE
+    nextLabel: "Next →", // TODO-REWRITE
+    relatedLinksHeading: "Connected Tools", // TODO-REWRITE
+    alliancesHeading: "Alliance Directory", // TODO-REWRITE
+    alliancesSub: "Fake placeholder alliance entries ready for you to replace.", // TODO-REWRITE
+    eventsHeading: "Event Windows", // TODO-REWRITE
+    eventsSub: "Fake placeholder rotating event blocks with UTC timings.", // TODO-REWRITE
+    rulesHeading: "Server Guidelines", // TODO-REWRITE
+    rulesSub: "Fake placeholder rules for keeping the map fair and chat friendly.", // TODO-REWRITE
+    clockHeading: "24-Hour Event Ring", // TODO-REWRITE
+    clockSub: "Live hand and event arcs converted cleanly across midnight.", // TODO-REWRITE
+    clockUtcBtn: "Server Time (UTC)", // TODO-REWRITE
+    clockLocalBtn: "Local Time", // TODO-REWRITE
+    clockMidnightNote: "Events crossing midnight split across the top 00:00 seam automatically.", // TODO-REWRITE
+    milestonesHeading: "Server Milestones", // TODO-REWRITE
+    milestonesSub: "Placeholder timeline marking key chapters in Server 248 history.", // TODO-REWRITE
+    joinHeading: "How To Join", // TODO-REWRITE
+    joinSub: "Four simple placeholder steps to settle into Server 248." // TODO-REWRITE
+  },
+  disclaimer:
+    "Server 248 Story · Original placeholder art and sample copy ready to customize." // TODO-REWRITE
+};
+
 
 
