@@ -1034,6 +1034,7 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .wr-badge.ok{background:#132a1b;color:var(--ok)}.wr-badge.bad{background:#31161c;color:var(--bad)}
 .wr-badge.warn{background:#2d250f;color:#ffd43b}.wr-badge.info{background:#112636;color:var(--cyan)}
 .wr-privacy-banner{background:rgba(255,212,59,.08);border:1px solid rgba(255,212,59,.4);border-left:4px solid #ffd43b;border-radius:9px;padding:11px 14px;margin-bottom:14px;font-size:.86rem;color:#f3e4be}
+.wr-share-err{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.45);border-left:4px solid var(--bad);border-radius:9px;padding:11px 14px;margin-bottom:14px;font-size:.88rem;color:#ffd5d5}
 /* Share bar & Tactical Maps */
 .wr-sharebar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
 .wr-mp-subtabs{display:flex;gap:8px;flex-wrap:wrap}

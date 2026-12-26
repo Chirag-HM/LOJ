@@ -6,7 +6,7 @@ import supremePrisonData from "@/data/war-room/supreme-prison.json";
 import crystalClashData from "@/data/war-room/crystal-clash.json";
 import sandseaRoutesData from "@/data/war-room/sandsea-routes.json";
 import { KEYS, readJson, writeJson } from "@/lib/storage";
-import { decodePlanHash, hasPlanHash } from "@/lib/war-room/share";
+import { decodePlanHashResult, hasPlanHash } from "@/lib/war-room/share";
 import type {
   AcademyState,
   MapsState,
@@ -78,6 +78,7 @@ export function WarRoomClient() {
   const [reportBattles, setReportBattles] = useState<ReportBattleLite[]>([]);
   const [authorLabel, setAuthorLabel] = useState("S248 Player");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [shareError, setShareError] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -131,17 +132,21 @@ export function WarRoomClient() {
     const applyHash = async () => {
       const h = window.location.hash || "";
       if (hasPlanHash(h)) {
-        const decoded = await decodePlanHash(h);
-        if (decoded) {
-          setMaps(decoded);
-          writeJson(KEYS.MAPS, decoded);
+        const res = await decodePlanHashResult(h);
+        if (res.ok) {
+          setShareError(null);
+          setMaps(res.state);
+          writeJson(KEYS.MAPS, res.state);
           setTab("maps");
           showToast(WAR_ROOM_COPY.toasts.shareRestored);
         } else {
+          setShareError(`${WAR_ROOM_COPY.maps.shareErrorPrefix} ${res.reason}`);
+          setTab("maps");
           showToast(WAR_ROOM_COPY.toasts.shareInvalid);
         }
         return;
       }
+      setShareError(null);
       const clean = h.replace(/^#/, "") as WarRoomTab;
       if (TABS.includes(clean)) setTab(clean);
     };
@@ -192,6 +197,21 @@ export function WarRoomClient() {
       </header>
 
       <main className="wr-main">
+        {shareError && (
+          <div className="wr-share-err" role="alert">
+            <span>{shareError}</span>
+            <button
+              className="wr-btn alt sm"
+              type="button"
+              onClick={() => {
+                setShareError(null);
+                window.history.replaceState(null, "", `#${tab}`);
+              }}
+            >
+              {WAR_ROOM_COPY.maps.dismissErrorBtn}
+            </button>
+          </div>
+        )}
         {tab === "maps" && (
           <TacticalMaps maps={maps} onChange={updateMaps} onToast={showToast} />
         )}

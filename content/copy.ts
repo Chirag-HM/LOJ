@@ -519,6 +519,8 @@ export const WAR_ROOM_COPY = {
     pinchHint: "Pinch or scroll inside the map to zoom. Page stays locked to your screen width.", // TODO-REWRITE
     copyPlanBtn: "Copy Plan", // TODO-REWRITE
     shareLinkBtn: "Share Link", // TODO-REWRITE
+    shareErrorPrefix: "Broken share link:", // TODO-REWRITE
+    dismissErrorBtn: "Dismiss",
     prison: {
       orientationLabel: "Split Orientation", // TODO-REWRITE
       axisVertical: "Line A (Vertical)",
