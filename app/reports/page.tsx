@@ -1,8 +1,11 @@
-export default function Page() {
-  return (
-    <main className="stub-wrap">
-      <h1>Reports</h1>
-      <p style={{ color: "var(--muted)" }}>Ready to port on branch <code>feat/page-reports</code>.</p>
-    </main>
-  );
+import type { Metadata } from "next";
+import { ReportsClient } from "@/components/ReportsClient";
+
+export const metadata: Metadata = {
+  title: "Server 248 Reports · Feed & Analyzer",
+  description: "Shared Server 248 battle report feed with K/D analysis, alliance CSV imports, power tracking, and local-only screenshot vault."
+};
+
+export default function ReportsPage() {
+  return <ReportsClient />;
 }

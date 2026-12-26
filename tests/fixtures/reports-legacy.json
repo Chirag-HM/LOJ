@@ -1,0 +1,339 @@
+{
+  "parseAmtCases": [
+    {
+      "input": "0",
+      "expected": 0
+    },
+    {
+      "input": "42",
+      "expected": 42
+    },
+    {
+      "input": "12,400",
+      "expected": 12400
+    },
+    {
+      "input": "42.5M",
+      "expected": 42500000
+    },
+    {
+      "input": "1.2k",
+      "expected": 1200
+    },
+    {
+      "input": "2B",
+      "expected": 2000000000
+    },
+    {
+      "input": "-500",
+      "expected": -500
+    },
+    {
+      "input": "bad",
+      "expected": 0
+    }
+  ],
+  "fmtCCases": [
+    {
+      "input": 0,
+      "expected": "0"
+    },
+    {
+      "input": 500,
+      "expected": "500"
+    },
+    {
+      "input": 12400,
+      "expected": "12.4K"
+    },
+    {
+      "input": 142500,
+      "expected": "142.5K"
+    },
+    {
+      "input": 48200000,
+      "expected": "48.2M"
+    },
+    {
+      "input": 1500000000,
+      "expected": "1.5B"
+    },
+    {
+      "input": -1250,
+      "expected": "-1.3K"
+    }
+  ],
+  "kdCases": [
+    {
+      "input": {
+        "enLoss": 142500,
+        "myLoss": 51200,
+        "myPower": 64200000,
+        "enPower": 58900000,
+        "outcome": "Win"
+      },
+      "expected": {
+        "totalCas": 193700,
+        "killPct": 73.5674,
+        "kdTxt": "2.78x",
+        "verdict": "Dominant Trade",
+        "pwrGapTxt": "+5.3M (+9.0%)",
+        "upset": false
+      }
+    },
+    {
+      "input": {
+        "enLoss": 68400,
+        "myLoss": 19800,
+        "myPower": 48100000,
+        "enPower": 52400000,
+        "outcome": "Win"
+      },
+      "expected": {
+        "totalCas": 88200,
+        "killPct": 77.551,
+        "kdTxt": "3.45x",
+        "verdict": "Dominant Trade",
+        "pwrGapTxt": "-4.3M (-8.2%)",
+        "upset": true
+      }
+    },
+    {
+      "input": {
+        "enLoss": 12000,
+        "myLoss": 10000,
+        "myPower": 30000000,
+        "enPower": 30000000,
+        "outcome": "Win"
+      },
+      "expected": {
+        "totalCas": 22000,
+        "killPct": 54.5455,
+        "kdTxt": "1.20x",
+        "verdict": "Favorable Trade",
+        "pwrGapTxt": "+0 (+0.0%)",
+        "upset": false
+      }
+    },
+    {
+      "input": {
+        "enLoss": 10000,
+        "myLoss": 10000,
+        "outcome": "Win"
+      },
+      "expected": {
+        "totalCas": 20000,
+        "killPct": 50,
+        "kdTxt": "1.00x",
+        "verdict": "Even Trade",
+        "pwrGapTxt": "–",
+        "upset": false
+      }
+    },
+    {
+      "input": {
+        "enLoss": 8000,
+        "myLoss": 10000,
+        "outcome": "Loss"
+      },
+      "expected": {
+        "totalCas": 18000,
+        "killPct": 44.4444,
+        "kdTxt": "0.80x",
+        "verdict": "Costly Trade",
+        "pwrGapTxt": "–",
+        "upset": false
+      }
+    },
+    {
+      "input": {
+        "enLoss": 5000,
+        "myLoss": 0,
+        "outcome": "Win"
+      },
+      "expected": {
+        "totalCas": 5000,
+        "killPct": 100,
+        "kdTxt": "∞",
+        "verdict": "Dominant Trade",
+        "pwrGapTxt": "–",
+        "upset": false
+      }
+    },
+    {
+      "input": {
+        "enLoss": 0,
+        "myLoss": 0,
+        "outcome": "Info"
+      },
+      "expected": {
+        "totalCas": 0,
+        "killPct": 50,
+        "kdTxt": "–",
+        "verdict": "Info Report",
+        "pwrGapTxt": "–",
+        "upset": false
+      }
+    },
+    {
+      "input": {
+        "enLoss": 20000,
+        "myLoss": 10000,
+        "outcome": "Win"
+      },
+      "expected": {
+        "totalCas": 30000,
+        "killPct": 66.6667,
+        "kdTxt": "2.00x",
+        "verdict": "Dominant Trade",
+        "pwrGapTxt": "–",
+        "upset": false
+      }
+    },
+    {
+      "input": {
+        "enLoss": 11500,
+        "myLoss": 10000,
+        "outcome": "Win"
+      },
+      "expected": {
+        "totalCas": 21500,
+        "killPct": 53.4884,
+        "kdTxt": "1.15x",
+        "verdict": "Favorable Trade",
+        "pwrGapTxt": "–",
+        "upset": false
+      }
+    },
+    {
+      "input": {
+        "enLoss": 8500,
+        "myLoss": 10000,
+        "outcome": "Loss"
+      },
+      "expected": {
+        "totalCas": 18500,
+        "killPct": 45.9459,
+        "kdTxt": "0.85x",
+        "verdict": "Even Trade",
+        "pwrGapTxt": "–",
+        "upset": false
+      }
+    }
+  ],
+  "powerCases": [
+    {
+      "name": "steady_growth",
+      "rows": [
+        {
+          "date": "2026-12-01",
+          "ts": 1,
+          "total": 48200000,
+          "kills": 12400000
+        },
+        {
+          "date": "2026-12-10",
+          "ts": 2,
+          "total": 51800000,
+          "kills": 14100000
+        },
+        {
+          "date": "2026-12-19",
+          "ts": 3,
+          "total": 54600000,
+          "kills": 15200000
+        }
+      ],
+      "expected": {
+        "latest": 54600000,
+        "gain": 6400000,
+        "days": 18,
+        "perDay": 355555.56,
+        "pctFormatted": "13.3%",
+        "killsGain": 2800000
+      }
+    },
+    {
+      "name": "power_drop",
+      "rows": [
+        {
+          "date": "2026-12-01",
+          "ts": 1,
+          "total": 50000000,
+          "kills": 1000000
+        },
+        {
+          "date": "2026-12-05",
+          "ts": 2,
+          "total": 46500000,
+          "kills": 1500000
+        }
+      ],
+      "expected": {
+        "latest": 46500000,
+        "gain": -3500000,
+        "days": 4,
+        "perDay": -875000,
+        "pctFormatted": "-7.0%",
+        "killsGain": 500000
+      }
+    },
+    {
+      "name": "single_snapshot",
+      "rows": [
+        {
+          "date": "2026-12-10",
+          "ts": 1,
+          "total": 42000000,
+          "kills": 0
+        }
+      ],
+      "expected": {
+        "latest": 42000000,
+        "gain": 0,
+        "days": 0,
+        "perDay": 0,
+        "pctFormatted": "0.0%",
+        "killsGain": 0
+      }
+    }
+  ],
+  "battleKpisCase": {
+    "input": [
+      {
+        "outcome": "Win",
+        "enLoss": 142500,
+        "myLoss": 51200,
+        "myInj": 8200
+      },
+      {
+        "outcome": "Win",
+        "enLoss": 68400,
+        "myLoss": 19800,
+        "myInj": 3400
+      },
+      {
+        "outcome": "Loss",
+        "enLoss": 22000,
+        "myLoss": 41000,
+        "myInj": 15000
+      },
+      {
+        "outcome": "Scout / Info",
+        "enLoss": 0,
+        "myLoss": 0,
+        "myInj": 0
+      }
+    ],
+    "expected": {
+      "count": 4,
+      "wins": 2,
+      "losses": 1,
+      "myLoss": 112000,
+      "enLoss": 232900,
+      "myInj": 26600,
+      "kd": "2.08x",
+      "winRate": "66.7%"
+    }
+  }
+}

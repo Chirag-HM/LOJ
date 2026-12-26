@@ -19,6 +19,18 @@ WhatsApp Image *.jpeg
 # Local guide cover source images (converted by npm run covers)
 covers-src/
 
+# Original root HTML files (backups live in legacy/)
+/index.html
+/Lands of Jail Bag Scanner.html
+/Lands of Jail Event Points & Scores.html
+/Lands of Jail Growth Planner.html
+/Lands of Jail Guide.html
+/Lands of Jail Hero Teams.html
+/Lands of Jail Heroes.html
+/Lands of Jail Report Analyzer.html
+/Lands of Jail Server Hub.html
+/Lands of Jail War Room.html
+
 # OS files
 .DS_Store
 Thumbs.db

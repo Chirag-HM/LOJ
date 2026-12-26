@@ -689,5 +689,70 @@ export const WAR_ROOM_COPY = {
     "Server 248 War Room · Unofficial fan toolkit · Saved locally in this browser. Do not enter real-world personal information." // TODO-REWRITE
 };
 
+export const REPORTS_COPY = {
+  heading: "Reports", // TODO-REWRITE
+  modes: {
+    feed: "📱 Report Feed", // TODO-REWRITE
+    analyzer: "📊 Report Analyzer" // TODO-REWRITE
+  },
+  tabs: {
+    overview: "Overview",
+    battle: "Battle Reports",
+    alliance: "Alliance Events",
+    power: "Power Tracker",
+    vault: "Screenshot Vault"
+  },
+  banners: {
+    sharedUnavailable: "Shared feed unavailable, showing this browser's reports", // TODO-REWRITE
+    postPrivacyNotice:
+      "Only enter in-game names and battle numbers. No real names, contact details or screenshots with personal info.",
+    screenshotLocalOnly: "Screenshots stay in this browser only and are never uploaded.", // TODO-REWRITE
+    sampleBadge: "SAMPLE"
+  },
+  feed: {
+    forYou: "For You",
+    saved: "🔖 Saved",
+    postBtn: "+ Post Report",
+    searchPlaceholder: "Search player, title, or tag…",
+    sortNew: "Newest",
+    sortTop: "🔥 Top",
+    viewFeed: "📱 Feed",
+    viewGrid: "🧱 Grid",
+    loadMore: "Load More Reports",
+    retryShare: "Retry Share",
+    flagBtn: "Flag",
+    hintProfile: "→ Swipe right: @Profile", // TODO-REWRITE
+    hintAnalyze: "Swipe left: Analyze ←", // TODO-REWRITE
+    emptyTitle: "No reports in this view", // TODO-REWRITE
+    emptySub: "Post a battle report or switch filters to keep browsing." // TODO-REWRITE
+  },
+  postModal: {
+    heading: "Post a Report", // TODO-REWRITE
+    shareToggle: "Share to public Server 248 feed (text & numbers only; screenshots stay local)", // TODO-REWRITE
+    syncBattleToggle: "Also log in Report Analyzer → Battle Reports", // TODO-REWRITE
+    submitBtn: "Post Report",
+    closeBtn: "Close"
+  },
+  analyzer: {
+    overviewRecent: "Recent Activity", // TODO-REWRITE
+    battleHeading: "Battle / Rally / Scout Report", // TODO-REWRITE
+    allianceHeading: "Import Alliance Event Table", // TODO-REWRITE
+    powerHeading: "Add Power Snapshot", // TODO-REWRITE
+    vaultHeading: "Screenshot Vault (Local Only)" // TODO-REWRITE
+  },
+  admin: {
+    heading: "Reports Moderation", // TODO-REWRITE
+    sub: "Paste ADMIN_SECRET once for this browser tab session. It is sent only in the Authorization header and never saved to localStorage.", // TODO-REWRITE
+    unlockBtn: "Unlock Moderation",
+    clearBtn: "Lock & Clear Secret"
+  },
+  privacy: {
+    heading: "Privacy Notice", // TODO-REWRITE
+    sub: "Plain summary of what Server 248 Reports stores on the server and what stays only in your browser." // TODO-REWRITE
+  },
+  disclaimer:
+    "Server 248 Reports · Unofficial fan utility · Shared posts contain text & battle numbers only; screenshots stay in this browser." // TODO-REWRITE
+};
+
 
 
