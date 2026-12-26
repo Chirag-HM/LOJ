@@ -5,7 +5,7 @@ import type { ServerStoryData } from "@/lib/story/types";
 
 export const metadata = buildPageMetadata({
   title: "Server 248 Story",
-  description: "Animated chronicle, orbit directory, five story chapters, and live 24-hour event ring for Server 248.",
+  description: "Scroll-driven story introducing Server 248, its three alliances (FAP, SIN, KTM), and per-alliance event schedules.",
   path: "/server-248"
 });
 

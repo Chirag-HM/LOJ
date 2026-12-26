@@ -12,12 +12,10 @@ const PUBLIC_ROUTES = [
   { path: "/war-room", priority: 0.8, changeFrequency: "weekly" as const },
   { path: "/server-hub", priority: 0.8, changeFrequency: "weekly" as const },
   { path: "/server-248", priority: 0.85, changeFrequency: "weekly" as const },
-  { path: "/server-248/alliances", priority: 0.7, changeFrequency: "weekly" as const },
-  { path: "/server-248/events", priority: 0.7, changeFrequency: "weekly" as const },
-  { path: "/server-248/rules", priority: 0.7, changeFrequency: "monthly" as const },
-  { path: "/server-248/clock", priority: 0.75, changeFrequency: "daily" as const },
-  { path: "/server-248/milestones", priority: 0.65, changeFrequency: "monthly" as const },
-  { path: "/server-248/join", priority: 0.75, changeFrequency: "monthly" as const },
+  { path: "/server-248/alliances", priority: 0.75, changeFrequency: "weekly" as const },
+  { path: "/server-248/alliances/fap", priority: 0.75, changeFrequency: "weekly" as const },
+  { path: "/server-248/alliances/sin", priority: 0.75, changeFrequency: "weekly" as const },
+  { path: "/server-248/alliances/ktm", priority: 0.75, changeFrequency: "weekly" as const },
   { path: "/bag-scan", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" as const }
 ];

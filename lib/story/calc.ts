@@ -1,10 +1,33 @@
-import type { ClockArcSegment, ServerStoryData, SpawnedIcon, StoryEvent, StorySatellite } from "./types";
+import { formatUtcSlot, type TimeDisplayMode } from "@/lib/guides/time";
+import type { OrbitPosition, ServerStoryData, ShardSpec, SpawnedIcon, StorySceneId } from "./types";
 
 export const ICON_MAX_ACTIVE = 30;
 export const ICON_MIN_SIZE = 16;
 export const ICON_MAX_SIZE = 32;
 export const ICON_LIFETIME_MS = 1200;
-export const MINUTES_PER_DAY = 1440;
+
+export const SCENE_IDS: StorySceneId[] = [
+  "frame-2",
+  "frame-3",
+  "frame-4",
+  "frame-5",
+  "frame-5-1",
+  "frame-6"
+];
+
+/**
+ * Polygon shards (7 pieces) that crack and fall apart during Frame 4.
+ * Every clip-path covers a clean slice of the full 100% × 100% viewport.
+ */
+export const CRACK_SHARDS: ShardSpec[] = [
+  { id: 0, clipPath: "polygon(0% 0%, 38% 0%, 28% 36%, 0% 28%)", tx: -26, ty: 88, rot: -18 },
+  { id: 1, clipPath: "polygon(38% 0%, 72% 0%, 60% 42%, 28% 36%)", tx: -8, ty: 105, rot: 12 },
+  { id: 2, clipPath: "polygon(72% 0%, 100% 0%, 100% 34%, 60% 42%)", tx: 28, ty: 94, rot: 21 },
+  { id: 3, clipPath: "polygon(0% 28%, 28% 36%, 34% 72%, 0% 68%)", tx: -34, ty: 112, rot: -24 },
+  { id: 4, clipPath: "polygon(28% 36%, 60% 42%, 52% 76%, 34% 72%)", tx: 4, ty: 126, rot: 15 },
+  { id: 5, clipPath: "polygon(60% 42%, 100% 34%, 100% 74%, 52% 76%)", tx: 32, ty: 108, rot: -14 },
+  { id: 6, clipPath: "polygon(0% 68%, 34% 72%, 52% 76%, 100% 74%, 100% 100%, 0% 100%)", tx: -6, ty: 132, rot: 9 }
+];
 
 export function clamp01(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -12,70 +35,117 @@ export function clamp01(value: number): number {
 }
 
 /**
- * Maps hero scroll progress [0..1] to transform-only layer offsets.
- * Top and bottom stacked words move at different parallax speeds.
+ * Maps overall story scroll progress [0..1] to the active scene ID.
  */
-export function computeHeroLayers(progress: number): {
-  topWordX: number;
-  bottomWordX: number;
-  emblemScale: number;
-  emblemOpacity: number;
-  subtitleOpacity: number;
-} {
+export function scrollProgressToScene(progress: number): StorySceneId {
   const p = clamp01(progress);
+  if (p < 0.16) return "frame-2";
+  if (p < 0.32) return "frame-3";
+  if (p < 0.48) return "frame-4";
+  if (p < 0.72) return "frame-5";
+  if (p < 0.86) return "frame-5-1";
+  return "frame-6";
+}
+
+/**
+ * Computes progressive word-spread offsets (Frame 5: "cause", "we", "have", "3", "alliances").
+ * Returns 5 symmetric horizontal offsets in px plus 1 vertical drop offset and box-rise progress.
+ */
+export function computeWordSpread(
+  stepProgress: number,
+  wordCount = 5
+): {
+  step: number;
+  offsetsPct: number[];
+  boxesRiseProgress: number;
+  boxesVisible: boolean;
+} {
+  const p = clamp01(stepProgress);
+  const step = Math.min(wordCount, Math.floor(p * (wordCount + 1)));
+  const center = (wordCount - 1) / 2;
+  const spreadFactor = clamp01(p / 0.72);
+  const offsetsPct = Array.from({ length: wordCount }, (_, i) => {
+    const dist = i - center;
+    // Separate one step at a time as scroll increases
+    const active = Math.min(1, Math.max(0, step / wordCount));
+    return Number((dist * spreadFactor * (0.65 + active * 0.55) * 26).toFixed(2));
+  });
+  const boxesRiseProgress = clamp01((p - 0.52) / 0.42);
   return {
-    topWordX: Number((-p * 14).toFixed(3)), // % translateX left
-    bottomWordX: Number((p * 22).toFixed(3)), // % translateX right (faster)
-    emblemScale: Number((0.68 + p * 0.42).toFixed(4)),
-    emblemOpacity: Number(clamp01(0.25 + p * 1.4).toFixed(4)),
-    subtitleOpacity: Number(clamp01((p - 0.08) / 0.3).toFixed(4))
+    step,
+    offsetsPct,
+    boxesRiseProgress: Number(boxesRiseProgress.toFixed(4)),
+    boxesVisible: p >= 0.5
   };
 }
 
 /**
- * Maps vertical scroll progress [0..1] inside a pinned editorial band
- * to a horizontal translateX percentage for zero-overflow horizontal storytelling.
+ * Computes transform & opacity for each crack shard at progress [0..1].
  */
-export function computeTrackOffset(progress: number, panelCount: number): number {
-  if (panelCount <= 1) return 0;
+export function computeShardTransforms(progress: number, shards: ShardSpec[] = CRACK_SHARDS): Array<{
+  id: number;
+  clipPath: string;
+  xPct: number;
+  yPct: number;
+  rotateDeg: number;
+  opacity: number;
+}> {
   const p = clamp01(progress);
-  const maxShiftPct = ((panelCount - 1) / panelCount) * 100;
-  return Number((-p * maxShiftPct).toFixed(3));
+  const eased = p * p; // accelerating fall
+  return shards.map((s) => ({
+    id: s.id,
+    clipPath: s.clipPath,
+    xPct: Number((s.tx * eased).toFixed(2)),
+    yPct: Number((s.ty * eased).toFixed(2)),
+    rotateDeg: Number((s.rot * eased).toFixed(2)),
+    opacity: Number(clamp01(1 - Math.max(0, p - 0.2) * 1.25).toFixed(4))
+  }));
 }
 
 /**
- * Computes opacity/scale/y-offset for each orbit satellite at scroll progress [0..1].
+ * Computes orbiting percentage coordinates around (50%, 50%) for alliances.
  */
-export function computeSatelliteStates(
-  progress: number,
-  satellites: Array<Pick<StorySatellite, "id" | "threshold">>
-): Record<string, { visible: boolean; opacity: number; scale: number; offsetY: number }> {
-  const p = clamp01(progress);
-  const out: Record<string, { visible: boolean; opacity: number; scale: number; offsetY: number }> = {};
-  const fadeSpan = 0.14;
-
-  for (const s of satellites) {
-    const local = clamp01((p - s.threshold) / fadeSpan);
-    out[s.id] = {
-      visible: p >= s.threshold,
-      opacity: Number(local.toFixed(4)),
-      scale: Number((0.8 + local * 0.2).toFixed(4)),
-      offsetY: Number(((1 - local) * 18).toFixed(2))
+export function computeOrbitPositions(
+  items: Array<{ tag: string; orbitAngleDeg: number }>,
+  rotationOffsetDeg = 0,
+  radiusPct = 36
+): OrbitPosition[] {
+  return items.map((item) => {
+    const angleDeg = item.orbitAngleDeg + rotationOffsetDeg;
+    const rad = (angleDeg * Math.PI) / 180;
+    return {
+      tag: item.tag,
+      angleDeg,
+      xPct: Number((50 + Math.cos(rad) * radiusPct).toFixed(2)),
+      yPct: Number((50 + Math.sin(rad) * radiusPct).toFixed(2))
     };
-  }
-  return out;
+  });
 }
 
 /**
- * Prunes icons whose lifetime (>= 1.2s) has elapsed.
+ * Computes circular loading progress value (40% -> 50% -> 100%).
  */
-export function pruneExpiredIcons(icons: SpawnedIcon[], nowMs: number, lifetimeMs = ICON_LIFETIME_MS): SpawnedIcon[] {
+export function computeLoadPercent(flags: {
+  dataReady: boolean;
+  emblemReady: boolean;
+  fontsReady: boolean;
+}): number {
+  if (flags.dataReady && flags.emblemReady && flags.fontsReady) return 100;
+  if (flags.dataReady && flags.emblemReady) return 50;
+  if (flags.dataReady) return 40;
+  return 10;
+}
+
+export function pruneExpiredIcons(
+  icons: SpawnedIcon[],
+  nowMs: number,
+  lifetimeMs = ICON_LIFETIME_MS
+): SpawnedIcon[] {
   return icons.filter((ic) => nowMs - ic.createdAt < lifetimeMs);
 }
 
 /**
- * Adds a newly spawned icon (random penguin/lion, 16-32px), removing expired icons
- * and capping the active list at ICON_MAX_ACTIVE (30) by evicting the oldest first.
+ * Spawns a penguin or lion icon (16-32px) with a hard cap of ICON_MAX_ACTIVE (30).
  */
 export function addSpawnedIcon(
   current: SpawnedIcon[],
@@ -85,112 +155,25 @@ export function addSpawnedIcon(
   const fresh = pruneExpiredIcons(current, params.nowMs);
   const kind: "penguin" | "lion" = rand() < 0.5 ? "penguin" : "lion";
   const size = Math.round(ICON_MIN_SIZE + clamp01(rand()) * (ICON_MAX_SIZE - ICON_MIN_SIZE));
-  const next: SpawnedIcon = {
-    id: params.id,
-    kind,
-    x: params.x,
-    y: params.y,
-    size,
-    createdAt: params.nowMs
-  };
-  const combined = [...fresh, next];
+  const combined = [...fresh, { id: params.id, kind, x: params.x, y: params.y, size, createdAt: params.nowMs }];
   return combined.length > ICON_MAX_ACTIVE ? combined.slice(combined.length - ICON_MAX_ACTIVE) : combined;
 }
 
 /**
- * Parses "HH:MM" into minutes since midnight [0..1439], or null if invalid.
+ * Formats an event UTC window into UTC or local time via the shared lib/guides/time.ts helper.
  */
-export function parseUtcMinutes(hhmm: string): number | null {
-  const m = /^(\d{2}):(\d{2})$/.exec(String(hhmm || "").trim());
-  if (!m) return null;
-  const h = Number(m[1]);
-  const min = Number(m[2]);
-  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
-  return h * 60 + min;
-}
-
-function wrapDayMinutes(m: number): number {
-  const mod = m % MINUTES_PER_DAY;
-  return mod < 0 ? mod + MINUTES_PER_DAY : mod;
+export function formatEventWindow(
+  startUtc: string,
+  endUtc: string,
+  options: { mode: TimeDisplayMode; timeZone?: string; referenceDate?: Date; locale?: string }
+): string {
+  const s = formatUtcSlot(startUtc, { ...options, showZone: options.mode === "local" });
+  const e = formatUtcSlot(endUtc, { ...options, showZone: options.mode === "local" });
+  return `${s} – ${e}`;
 }
 
 /**
- * Converts a UTC event list into 24-hour ring arc segments in degrees [0..360].
- * Events that cross midnight (either in UTC or after applying local offsetMinutes)
- * are split cleanly into two segments ending/starting at 0°/360°.
- */
-export function computeClockArcs(
-  events: Array<Pick<StoryEvent, "slug" | "name" | "color" | "startUtc" | "endUtc">>,
-  offsetMinutes = 0
-): ClockArcSegment[] {
-  const out: ClockArcSegment[] = [];
-  for (const ev of events) {
-    const rawStart = parseUtcMinutes(ev.startUtc);
-    const rawEnd = parseUtcMinutes(ev.endUtc);
-    if (rawStart === null || rawEnd === null) continue;
-
-    const startMin = wrapDayMinutes(rawStart + offsetMinutes);
-    const endMin = wrapDayMinutes(rawEnd + offsetMinutes);
-    const wrapsMidnight = rawEnd < rawStart || (rawEnd > rawStart && endMin < startMin);
-
-    if (startMin <= endMin) {
-      out.push({
-        slug: ev.slug,
-        name: ev.name,
-        color: ev.color,
-        startDeg: Number(((startMin / MINUTES_PER_DAY) * 360).toFixed(2)),
-        endDeg: Number(((endMin / MINUTES_PER_DAY) * 360).toFixed(2)),
-        wrapsMidnight,
-        startUtc: ev.startUtc,
-        endUtc: ev.endUtc
-      });
-    } else {
-      // Split across 24:00 -> 00:00 seam into two clean SVG arcs
-      out.push({
-        slug: ev.slug,
-        name: ev.name,
-        color: ev.color,
-        startDeg: Number(((startMin / MINUTES_PER_DAY) * 360).toFixed(2)),
-        endDeg: 360,
-        wrapsMidnight: true,
-        startUtc: ev.startUtc,
-        endUtc: ev.endUtc
-      });
-      if (endMin > 0) {
-        out.push({
-          slug: ev.slug,
-          name: ev.name,
-          color: ev.color,
-          startDeg: 0,
-          endDeg: Number(((endMin / MINUTES_PER_DAY) * 360).toFixed(2)),
-          wrapsMidnight: true,
-          startUtc: ev.startUtc,
-          endUtc: ev.endUtc
-        });
-      }
-    }
-  }
-  return out;
-}
-
-export function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number): { x: number; y: number } {
-  const rad = ((angleDeg - 90) * Math.PI) / 180;
-  return {
-    x: Number((cx + r * Math.cos(rad)).toFixed(2)),
-    y: Number((cy + r * Math.sin(rad)).toFixed(2))
-  };
-}
-
-export function describeArcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {
-  const span = Math.max(0.5, Math.min(359.5, endDeg - startDeg));
-  const start = polarToCartesian(cx, cy, r, startDeg);
-  const end = polarToCartesian(cx, cy, r, startDeg + span);
-  const largeArc = span > 180 ? 1 : 0;
-  return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
-}
-
-/**
- * Validates the structure of data/server-story.json (used in tests and guards).
+ * Strict validation for data/server-story.json (FAP, SIN, KTM + 4 events each).
  */
 export function validateServerStoryData(raw: unknown): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
@@ -200,35 +183,42 @@ export function validateServerStoryData(raw: unknown): { ok: boolean; errors: st
   if (!d.icons?.emblem || !d.icons?.penguin || !d.icons?.lion) {
     errors.push("Missing required icon paths (emblem, penguin, lion).");
   }
-  if (!Array.isArray(d.satellites) || d.satellites.length !== 6) {
-    errors.push("Expected exactly 6 orbit satellites.");
+  if (!d.gbkMention || typeof d.gbkMention !== "string") {
+    errors.push("Missing gbkMention placeholder string.");
   }
-  if (!Array.isArray(d.chapters) || d.chapters.length !== 5) {
-    errors.push("Expected exactly 5 story chapters.");
+  if (!Array.isArray(d.alliances) || d.alliances.length !== 3) {
+    errors.push("Expected exactly 3 alliances (FAP, SIN, KTM).");
+    return { ok: false, errors };
   }
-  if (!Array.isArray(d.dispatchPanels) || d.dispatchPanels.length < 3) {
-    errors.push("Expected at least 3 dispatch panels.");
-  }
-  if (!Array.isArray(d.alliances) || d.alliances.length === 0) {
-    errors.push("Alliances array must be non-empty.");
-  } else {
-    for (const a of d.alliances) {
-      if (!a.tag || !a.name) errors.push("Each alliance must have tag and name.");
+
+  const expectedTags = ["FAP", "SIN", "KTM"];
+  const expectedEvents = ["cage", "crystal-clash", "sandsea", "turmoil-surge"];
+  const hhmmRe = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  for (const tag of expectedTags) {
+    const found = d.alliances.find((a) => a.tag === tag);
+    if (!found) {
+      errors.push(`Missing alliance ${tag}.`);
+      continue;
     }
-  }
-  if (!Array.isArray(d.events) || d.events.length === 0) {
-    errors.push("Events array must be non-empty.");
-  } else {
-    for (const ev of d.events) {
-      if (!ev.slug || !ev.name) errors.push("Each event must have slug and name.");
-      if (parseUtcMinutes(ev.startUtc) === null || parseUtcMinutes(ev.endUtc) === null) {
-        errors.push(`Event "${ev.slug}" has invalid HH:MM UTC time.`);
+    if (!Array.isArray(found.events) || found.events.length !== 4) {
+      errors.push(`Alliance ${tag} must have exactly 4 events.`);
+      continue;
+    }
+    for (const slug of expectedEvents) {
+      const ev = found.events.find((e) => e.slug === slug);
+      if (!ev) {
+        errors.push(`Alliance ${tag} missing event ${slug}.`);
+        continue;
+      }
+      if (!hhmmRe.test(ev.startUtc) || !hhmmRe.test(ev.endUtc)) {
+        errors.push(`Alliance ${tag} event ${slug} has invalid UTC time.`);
+      }
+      if (!Array.isArray(ev.rules) || ev.rules.length === 0) {
+        errors.push(`Alliance ${tag} event ${slug} must include at least one rule.`);
       }
     }
   }
-  if (!Array.isArray(d.rules) || d.rules.length === 0) errors.push("Rules array must be non-empty.");
-  if (!Array.isArray(d.milestones) || d.milestones.length === 0) errors.push("Milestones array must be non-empty.");
-  if (!Array.isArray(d.joinSteps) || d.joinSteps.length === 0) errors.push("Join steps array must be non-empty.");
 
   return { ok: errors.length === 0, errors };
 }

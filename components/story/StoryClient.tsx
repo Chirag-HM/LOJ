@@ -5,16 +5,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SERVER_STORY_COPY } from "@/content/copy";
 import {
   addSpawnedIcon,
-  computeHeroLayers,
-  computeSatelliteStates,
-  computeTrackOffset,
+  computeLoadPercent,
+  computeOrbitPositions,
+  computeShardTransforms,
+  computeWordSpread,
+  CRACK_SHARDS,
   ICON_LIFETIME_MS,
-  pruneExpiredIcons
+  pruneExpiredIcons,
+  scrollProgressToScene
 } from "@/lib/story/calc";
-import type { ServerStoryData, SpawnedIcon } from "@/lib/story/types";
+import type { ServerStoryData, SpawnedIcon, StorySceneId } from "@/lib/story/types";
 
 const LOADER_KEY = "loj-story-loader-seen";
-const SCROLL_KEY = "loj-story-scroll-y";
+const COMPLETED_KEY = "loj-story-completed";
+const ACTIVE_ALLIANCE_KEY = "loj-story-active-alliance";
+const RING_RADIUS = 44;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 interface StoryClientProps {
   data: ServerStoryData;
@@ -23,19 +29,36 @@ interface StoryClientProps {
 export function StoryClient({ data }: StoryClientProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [loaderOpen, setLoaderOpen] = useState(false);
-  const [loaderStatus, setLoaderStatus] = useState(SERVER_STORY_COPY.loader.statusLoading);
+  const [loadFlags, setLoadFlags] = useState({ dataReady: true, emblemReady: false, fontsReady: false });
   const [icons, setIcons] = useState<SpawnedIcon[]>([]);
   const [poppedCount, setPoppedCount] = useState(0);
 
-  const [heroProgress, setHeroProgress] = useState(0);
-  const [trackProgress, setTrackProgress] = useState(0);
-  const [activeChapters, setActiveChapters] = useState<Record<string, boolean>>({});
+  const [overallProgress, setOverallProgress] = useState(0);
+  const [frame4Progress, setFrame4Progress] = useState(0);
+  const [frame5Progress, setFrame5Progress] = useState(0);
+  const [bulletFired, setBulletFired] = useState(false);
+  const [orbitRotDeg, setOrbitRotDeg] = useState(0);
+  const [selectedAlliance, setSelectedAlliance] = useState<string | null>(null);
+  const [returningCompleted, setReturningCompleted] = useState(false);
 
-  const heroRef = useRef<HTMLElement | null>(null);
-  const trackRef = useRef<HTMLElement | null>(null);
+  const frame3Ref = useRef<HTMLElement | null>(null);
+  const frame4Ref = useRef<HTMLElement | null>(null);
+  const frame5Ref = useRef<HTMLElement | null>(null);
+  const orbitRef = useRef<HTMLElement | null>(null);
+  const frame6Ref = useRef<HTMLElement | null>(null);
+  const orbitLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const iconSeqRef = useRef(0);
-  const satRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const loaderClosedRef = useRef(false);
+
+  const loadPercent = computeLoadPercent(loadFlags);
+
+  const markCompleted = useCallback(() => {
+    try {
+      window.localStorage.setItem(COMPLETED_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const closeLoader = useCallback(() => {
     if (loaderClosedRef.current) return;
@@ -64,26 +87,30 @@ export function StoryClient({ data }: StoryClientProps) {
     [loaderOpen, reducedMotion]
   );
 
-  // Detect reduced motion & initialize first-visit-per-session loader (max 3s)
+  // Initial state: reduced-motion, localStorage completion, sessionStorage loader, and #orbit return
   useEffect(() => {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const prefersReduced = Boolean(mq?.matches);
     setReducedMotion(prefersReduced);
-
     const onMq = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq?.addEventListener?.("change", onMq);
 
-    // Restore scroll position when coming back via "Back to the orbit"
-    if (window.location.hash === "#orbit") {
-      try {
-        const savedY = Number(window.sessionStorage.getItem(SCROLL_KEY) || "0");
-        if (savedY > 0) {
-          window.requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: "auto" }));
-        }
-      } catch {
-        // Ignore storage errors
+    try {
+      const lastTag = window.sessionStorage.getItem(ACTIVE_ALLIANCE_KEY);
+      if (lastTag) setSelectedAlliance(lastTag);
+      if (window.localStorage.getItem(COMPLETED_KEY) === "1") {
+        setReturningCompleted(true);
       }
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (window.location.hash === "#orbit") {
       loaderClosedRef.current = true;
+      setBulletFired(true);
+      window.requestAnimationFrame(() => {
+        orbitRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+      });
       return () => mq?.removeEventListener?.("change", onMq);
     }
 
@@ -102,22 +129,17 @@ export function StoryClient({ data }: StoryClientProps) {
     setLoaderOpen(true);
     const maxTimer = window.setTimeout(closeLoader, 3000);
 
-    // Close as soon as fonts, emblem SVG, and JSON data (already bundled) are ready
     const img = new window.Image();
-    const imgReady = new Promise<void>((resolve) => {
-      img.onload = () => resolve();
-      img.onerror = () => resolve();
-      img.src = data.icons.emblem;
-    });
-    const fontsReady =
-      typeof document !== "undefined" && "fonts" in document
-        ? document.fonts.ready.then(() => undefined)
-        : Promise.resolve();
+    img.onload = () => setLoadFlags((f) => ({ ...f, emblemReady: true }));
+    img.onerror = () => setLoadFlags((f) => ({ ...f, emblemReady: true }));
+    img.src = data.icons.emblem;
 
-    Promise.all([imgReady, fontsReady]).then(() => {
-      setLoaderStatus(SERVER_STORY_COPY.loader.statusReady);
-      window.setTimeout(closeLoader, 350);
-    });
+    const fontsP =
+      typeof document !== "undefined" && "fonts" in document
+        ? document.fonts.ready.then(() => setLoadFlags((f) => ({ ...f, fontsReady: true })))
+        : Promise.resolve().then(() => setLoadFlags((f) => ({ ...f, fontsReady: true })));
+
+    void fontsP;
 
     return () => {
       window.clearTimeout(maxTimer);
@@ -125,7 +147,14 @@ export function StoryClient({ data }: StoryClientProps) {
     };
   }, [closeLoader, data.icons.emblem]);
 
-  // Passive scroll + rAF transform-only loop (paused when tab is hidden or reduced motion)
+  // Close loader shortly after hitting 100%
+  useEffect(() => {
+    if (!loaderOpen || loadPercent < 100) return;
+    const id = window.setTimeout(closeLoader, 280);
+    return () => window.clearTimeout(id);
+  }, [closeLoader, loaderOpen, loadPercent]);
+
+  // Passive scroll + rAF loop (paused when tab is hidden or under reduced motion)
   useEffect(() => {
     if (reducedMotion) return;
 
@@ -136,16 +165,45 @@ export function StoryClient({ data }: StoryClientProps) {
       ticking = false;
       if (document.hidden) return;
       const vh = window.innerHeight || 1;
+      const docMax = Math.max(1, document.documentElement.scrollHeight - vh);
+      const scrollY = window.scrollY;
+      setOverallProgress(Math.max(0, Math.min(1, scrollY / docMax)));
 
-      if (trackRef.current) {
-        const rect = trackRef.current.getBoundingClientRect();
-        const total = Math.max(1, rect.height - vh);
-        setTrackProgress(Math.max(0, Math.min(1, -rect.top / total)));
+      // Frame 3: first scroll into view fires the bullet
+      if (frame3Ref.current) {
+        const r3 = frame3Ref.current.getBoundingClientRect();
+        if (r3.top < vh * 0.55 && r3.bottom > vh * 0.1) {
+          setBulletFired(true);
+        }
       }
-      if (heroRef.current) {
-        const rect = heroRef.current.getBoundingClientRect();
-        const total = Math.max(1, rect.height - vh);
-        setHeroProgress(Math.max(0, Math.min(1, -rect.top / total)));
+
+      // Frame 4: polygon shards crack & fall
+      if (frame4Ref.current) {
+        const r4 = frame4Ref.current.getBoundingClientRect();
+        const total4 = Math.max(1, r4.height - vh * 0.4);
+        const p4 = Math.max(0, Math.min(1, (vh * 0.25 - r4.top) / total4));
+        setFrame4Progress(p4);
+      }
+
+      // Frame 5: words spread one step per scroll, then FAP/SIN/KTM rise
+      if (frame5Ref.current) {
+        const r5 = frame5Ref.current.getBoundingClientRect();
+        const total5 = Math.max(1, r5.height - vh);
+        const p5 = Math.max(0, Math.min(1, -r5.top / total5));
+        setFrame5Progress(p5);
+      }
+
+      // Frame 5.1: subtle orbit rotation driven by scroll position
+      if (orbitRef.current) {
+        const ro = orbitRef.current.getBoundingClientRect();
+        const po = Math.max(0, Math.min(1, (vh - ro.top) / (vh * 2)));
+        setOrbitRotDeg(po * 48);
+      }
+
+      // Frame 6 reached: mark story completed in localStorage
+      if (frame6Ref.current) {
+        const r6 = frame6Ref.current.getBoundingClientRect();
+        if (r6.top < vh * 0.6) markCompleted();
       }
     };
 
@@ -163,67 +221,66 @@ export function StoryClient({ data }: StoryClientProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
-
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [reducedMotion]);
+  }, [markCompleted, reducedMotion]);
 
-  // Chapter reveal observer (content stays visible immediately without JS; subtle reveal enhancement)
-  useEffect(() => {
-    if (reducedMotion || typeof IntersectionObserver === "undefined") {
-      const all: Record<string, boolean> = {};
-      data.chapters.forEach((c) => {
-        all[c.id] = true;
-      });
-      setActiveChapters(all);
-      return;
+  const jumpToOrbit = (allianceTag?: string) => {
+    markCompleted();
+    if (allianceTag) {
+      setSelectedAlliance(allianceTag);
+      try {
+        window.sessionStorage.setItem(ACTIVE_ALLIANCE_KEY, allianceTag);
+      } catch {
+        // Ignore storage errors
+      }
     }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setActiveChapters((prev) => {
-          const next = { ...prev };
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              next[entry.target.id] = true;
-            }
-          }
-          return next;
-        });
-      },
-      { threshold: 0.2 }
-    );
-
-    data.chapters.forEach((c) => {
-      const el = document.getElementById(c.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [data.chapters, reducedMotion]);
-
-  const effectiveHeroP = reducedMotion ? 1 : heroProgress;
-  const layers = computeHeroLayers(effectiveHeroP);
-  const satStates = computeSatelliteStates(effectiveHeroP, data.satellites);
-  const trackShiftPct = reducedMotion ? 0 : computeTrackOffset(trackProgress, data.dispatchPanels.length);
-
-  const saveScrollBeforeLeave = () => {
-    try {
-      window.sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY)));
-    } catch {
-      // Ignore storage errors
-    }
+    window.history.replaceState(null, "", "#orbit");
+    orbitRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   };
 
+  const activeScene: StorySceneId = scrollProgressToScene(overallProgress);
+  const shards = computeShardTransforms(reducedMotion ? 0 : frame4Progress, CRACK_SHARDS);
+  const spread = computeWordSpread(reducedMotion ? 1 : frame5Progress, SERVER_STORY_COPY.frame5.spreadWords.length);
+  const orbitPositions = computeOrbitPositions(data.alliances, reducedMotion ? 0 : orbitRotDeg, 36);
+  const ringOffset = RING_CIRCUMFERENCE * (1 - loadPercent / 100);
+
   return (
-    <div className={`st-root ${reducedMotion ? "st-reduced" : ""}`}>
-      {/* 1. First-visit-per-session loading screen (<= 3s, interactive penguin/lion icons) */}
+    <div className={`ss2-root ${reducedMotion ? "ss2-reduced" : ""}`}>
+      {/* Persistent Skip story bar + scroll progress indicator */}
+      <div className="ss2-top-hud">
+        <div className="ss2-progress-track" aria-hidden="true">
+          <div
+            className="ss2-progress-fill"
+            style={{ transform: `scaleX(${reducedMotion ? 1 : overallProgress})` }}
+          />
+        </div>
+        <div className="ss2-hud-row">
+          <span className="ss2-scene-tag mono">
+            {activeScene.replace("-", " ").toUpperCase()}
+            {returningCompleted ? " · SKIP READY" : ""}
+          </span>
+          <a
+            href="#orbit"
+            className="ss2-skip-link"
+            onClick={(e) => {
+              e.preventDefault();
+              jumpToOrbit();
+            }}
+          >
+            {SERVER_STORY_COPY.skipStoryBtn}
+          </a>
+        </div>
+      </div>
+
+      {/* FRAME 1: Loading screen (glitching vertical lines <= 3Hz, circular progress ring, penguin/lion icons) */}
       {loaderOpen && (
         <div
-          className="st-loader"
+          className="ss2-loader"
           role="dialog"
           aria-modal="true"
           aria-label={SERVER_STORY_COPY.loader.title}
@@ -242,32 +299,50 @@ export function StoryClient({ data }: StoryClientProps) {
             }
           }}
         >
-          <div className="st-loader-inner">
-            <img
-              src={data.icons.emblem}
-              alt=""
-              width={96}
-              height={96}
-              className="st-loader-emblem"
-              aria-hidden="true"
-            />
-            <span className="st-kicker">{SERVER_STORY_COPY.loader.kicker}</span>
-            <strong className="st-loader-title">{SERVER_STORY_COPY.loader.title}</strong>
-            <p className="st-note">{SERVER_STORY_COPY.loader.hint}</p>
-            <div className="st-loader-meta">
-              <span role="status" aria-live="polite" className="st-status-msg">
-                {loaderStatus}
-              </span>
-              <span className="st-popped mono">
-                {SERVER_STORY_COPY.loader.poppedPrefix} {poppedCount}
-              </span>
+          {!reducedMotion && (
+            <div className="ss2-glitch-lines" aria-hidden="true">
+              <span className="gl-1" />
+              <span className="gl-2" />
+              <span className="gl-3" />
+              <span className="gl-4" />
             </div>
-            <button type="button" className="cta gold st-skip-btn" onClick={closeLoader}>
+          )}
+
+          <div className="ss2-loader-core">
+            <div className="ss2-ring-wrap">
+              <svg viewBox="0 0 110 110" width="110" height="110" aria-hidden="true">
+                <circle cx="55" cy="55" r={RING_RADIUS} fill="none" stroke="#252c3e" strokeWidth="6" />
+                <circle
+                  cx="55"
+                  cy="55"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="#f0c26b"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={ringOffset}
+                  transform="rotate(-90 55 55)"
+                />
+              </svg>
+              <span className="ss2-ring-pct mono">{loadPercent}%</span>
+            </div>
+            <strong className="ss2-loader-title">{SERVER_STORY_COPY.loader.title}</strong>
+            <p className="ss2-note">{SERVER_STORY_COPY.loader.hint}</p>
+            <div role="status" aria-live="polite" className="ss2-note">
+              {loadPercent >= 100
+                ? SERVER_STORY_COPY.loader.statusReady
+                : SERVER_STORY_COPY.loader.statusLoading}
+            </div>
+            <div className="ss2-popped mono">
+              {SERVER_STORY_COPY.loader.poppedPrefix} {poppedCount}
+            </div>
+            <button type="button" className="cta gold ss2-btn" onClick={closeLoader}>
               {SERVER_STORY_COPY.loader.skipBtn}
             </button>
           </div>
 
-          <div className="st-icon-layer" aria-hidden="true">
+          <div className="ss2-icon-layer" aria-hidden="true">
             {icons.map((ic) => (
               <img
                 key={ic.id}
@@ -275,179 +350,195 @@ export function StoryClient({ data }: StoryClientProps) {
                 alt=""
                 width={ic.size}
                 height={ic.size}
-                className="st-pop-icon"
-                style={{
-                  left: ic.x - ic.size / 2,
-                  top: ic.y - ic.size / 2,
-                  width: ic.size,
-                  height: ic.size
-                }}
+                className="ss2-pop-icon"
+                style={{ left: ic.x - ic.size / 2, top: ic.y - ic.size / 2, width: ic.size, height: ic.size }}
               />
             ))}
           </div>
         </div>
       )}
 
-      {/* 2. Editorial Prologue (in-depth text BEFORE the orbit section) */}
       <main>
-        <section className="st-prologue">
-          <div className="st-prologue-in">
-            <span className="st-kicker">{SERVER_STORY_COPY.prologue.kicker}</span>
-            <h1 className="st-prologue-title">{SERVER_STORY_COPY.prologue.heading}</h1>
-            <p className="st-lead">{SERVER_STORY_COPY.prologue.lead}</p>
-            <p className="st-prose">{SERVER_STORY_COPY.prologue.body}</p>
-            <div className="st-prologue-stats">
-              {SERVER_STORY_COPY.prologue.stats.map((st) => (
-                <div key={st.label} className="st-stat-cell">
-                  <strong>{st.value}</strong>
-                  <span>{st.label}</span>
-                </div>
+        {/* FRAME 2: Giant 248 background + "You are not alone" + scroll arrow */}
+        <section id="frame-2" className="ss2-scene ss2-f2" aria-label="Intro">
+          <div className="ss2-bg-248" aria-hidden="true">
+            {SERVER_STORY_COPY.frame2.bgNumber}
+          </div>
+          <div className="ss2-fg">
+            <h1>{SERVER_STORY_COPY.frame2.headline}</h1>
+            <a href="#frame-3" className="ss2-scroll-arrow">
+              <span>{SERVER_STORY_COPY.frame2.scrollHint}</span>
+              <span aria-hidden="true" className="ss2-arrow-glyph">↓</span>
+            </a>
+          </div>
+        </section>
+
+        {/* FRAME 3: Centered "248" hit by bullet on first scroll OR click/tap */}
+        <section
+          id="frame-3"
+          ref={frame3Ref}
+          className={`ss2-scene ss2-f3 ${bulletFired ? "fired" : ""}`}
+          aria-label="Impact scene"
+          tabIndex={0}
+          onClick={() => setBulletFired(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setBulletFired(true);
+            }
+          }}
+        >
+          <div className="ss2-f3-num" aria-hidden="true">
+            {SERVER_STORY_COPY.frame3.bgNumber}
+          </div>
+          {!reducedMotion && (
+            <>
+              <div className="ss2-bullet" aria-hidden="true" />
+              <div className="ss2-impact-ring" aria-hidden="true" />
+            </>
+          )}
+          <p className="ss2-f3-prompt">{SERVER_STORY_COPY.frame3.prompt}</p>
+        </section>
+
+        {/* FRAME 4: Screen cracks into 7 polygon shards that tilt, fall, and fade */}
+        <section id="frame-4" ref={frame4Ref} className="ss2-f4-wrap" aria-label="Shatter transition">
+          <div className="ss2-f4-sticky">
+            <p className="ss2-f4-under">{SERVER_STORY_COPY.frame4.caption}</p>
+            {!reducedMotion && (
+              <div className="ss2-shard-stage" aria-hidden="true">
+                {shards.map((s) => (
+                  <div
+                    key={s.id}
+                    className="ss2-shard"
+                    style={{
+                      clipPath: s.clipPath,
+                      opacity: s.opacity,
+                      transform: `translate3d(${s.xPct}%, ${s.yPct}%, 0) rotate(${s.rotateDeg}deg)`
+                    }}
+                  >
+                    <span>248</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* FRAME 5: "It is weird!" -> words spread -> FAP / SIN / KTM rise */}
+        <section id="frame-5" ref={frame5Ref} className="ss2-f5-wrap" aria-label="Three alliances reveal">
+          <div className="ss2-f5-sticky">
+            <h2 className="ss2-f5-line1">{SERVER_STORY_COPY.frame5.line1}</h2>
+
+            <div className="ss2-spread-row" aria-label={SERVER_STORY_COPY.frame5.spreadWords.join(" ")}>
+              {SERVER_STORY_COPY.frame5.spreadWords.map((word, i) => (
+                <span
+                  key={word}
+                  className="ss2-spread-word"
+                  style={{
+                    transform: reducedMotion
+                      ? "none"
+                      : `translate3d(${spread.offsetsPct[i]}%, 0, 0)`
+                  }}
+                >
+                  {word}
+                </span>
+              ))}
+            </div>
+
+            <div
+              className="ss2-box-row"
+              style={{
+                opacity: reducedMotion ? 1 : Math.max(0.25, spread.boxesRiseProgress),
+                transform: reducedMotion
+                  ? "none"
+                  : `translate3d(0, ${(1 - spread.boxesRiseProgress) * 90}px, 0)`
+              }}
+            >
+              {data.alliances.map((a) => (
+                <button
+                  key={a.tag}
+                  type="button"
+                  className="ss2-alliance-box"
+                  style={{ ["--ac" as string]: a.accent }}
+                  onClick={() => jumpToOrbit(a.tag)}
+                >
+                  <strong>{a.tag}</strong>
+                  <span>{SERVER_STORY_COPY.frame5.pickPrompt}</span>
+                </button>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Creative Awwwards horizontal-scrubbed dispatch track driven by vertical scroll (zero sideways overflow) */}
-        <section
-          className={`st-track-section ${reducedMotion ? "reduced" : ""}`}
-          ref={trackRef}
-          aria-label={SERVER_STORY_COPY.prologue.trackHeading}
-        >
-          <div className="st-track-sticky">
-            <div className="st-track-head">
-              <span className="st-kicker">{SERVER_STORY_COPY.prologue.trackKicker}</span>
-              <h2>{SERVER_STORY_COPY.prologue.trackHeading}</h2>
+        {/* FRAME 5.1: Orbit scene ("248" center, FAP / SIN / KTM orbiting, plain text GBK mention) */}
+        <section id="orbit" ref={orbitRef} className="ss2-scene ss2-f51" aria-label={SERVER_STORY_COPY.frame51.orbitAria}>
+          <div className="ss2-orbit-stage">
+            <div className="ss2-orbit-ring-line" aria-hidden="true" />
+            <div className="ss2-orbit-center">
+              <span>{SERVER_STORY_COPY.frame51.centerNumber}</span>
             </div>
-            <div className="st-track-viewport">
-              <div
-                className="st-track-rail"
-                style={{
-                  width: reducedMotion ? "100%" : `${data.dispatchPanels.length * 100}%`,
-                  transform: reducedMotion ? "none" : `translate3d(${trackShiftPct}%, 0, 0)`
-                }}
-              >
-                {data.dispatchPanels.map((panel) => (
-                  <article key={panel.code} className="st-dispatch-card">
-                    <span className="st-dispatch-code mono">{panel.code}</span>
-                    <h3>{panel.title}</h3>
-                    <p>{panel.body}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
+
+            <nav className="ss2-orbit-nav" aria-label={SERVER_STORY_COPY.frame51.orbitAria}>
+              {data.alliances.map((a, idx) => {
+                const pos = orbitPositions[idx];
+                const isSelected = selectedAlliance === a.tag;
+                return (
+                  <Link
+                    key={a.tag}
+                    href={`/server-248/alliances/${a.slug}`}
+                    ref={(el) => {
+                      orbitLinkRefs.current[idx] = el;
+                    }}
+                    className={`ss2-orbit-node ${isSelected ? "selected" : ""}`}
+                    style={{
+                      ["--ac" as string]: a.accent,
+                      left: `${pos.xPct}%`,
+                      top: `${pos.yPct}%`
+                    }}
+                    aria-label={`Open ${a.heading} events`}
+                    onClick={() => {
+                      markCompleted();
+                      try {
+                        window.sessionStorage.setItem(ACTIVE_ALLIANCE_KEY, a.tag);
+                      } catch {
+                        // Ignore storage errors
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                        orbitLinkRefs.current[(idx + 1) % data.alliances.length]?.focus();
+                      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                        e.preventDefault();
+                        orbitLinkRefs.current[(idx - 1 + data.alliances.length) % data.alliances.length]?.focus();
+                      }
+                    }}
+                  >
+                    <strong>{a.tag}</strong>
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
+
+          {/* Plain text, intentionally NOT a link */}
+          <p className="ss2-gbk">{SERVER_STORY_COPY.frame51.gbkMention}</p>
         </section>
 
-        {/* 3. Pinned 300vh Orbit Hero */}
-        <section id="orbit" className="st-hero" ref={heroRef} aria-label={SERVER_STORY_COPY.hero.ariaLabel}>
-          <div className="st-hero-sticky">
-            <div className="st-hero-words" aria-hidden="true">
-              <span
-                className="st-word-top"
-                style={{ transform: `translate3d(${layers.topWordX}%, 0, 0)` }}
-              >
-                {SERVER_STORY_COPY.hero.wordTop}
-              </span>
-              <span
-                className="st-word-bottom"
-                style={{ transform: `translate3d(${layers.bottomWordX}%, 0, 0)` }}
-              >
-                {SERVER_STORY_COPY.hero.wordBottom}
-              </span>
-            </div>
-
-            <div className="st-orbit-stage">
-              <div
-                className="st-emblem-center"
-                style={{
-                  transform: `scale(${layers.emblemScale})`,
-                  opacity: layers.emblemOpacity
-                }}
-              >
-                <img
-                  src={data.icons.emblem}
-                  alt="Server 248 emblem"
-                  width={180}
-                  height={180}
-                />
-              </div>
-
-              <nav className="st-sat-ring" aria-label={SERVER_STORY_COPY.hero.ariaLabel}>
-                {data.satellites.map((sat, idx) => {
-                  const st = satStates[sat.id];
-                  const rad = (sat.angleDeg * Math.PI) / 180;
-                  const xPct = 50 + Math.cos(rad) * 39;
-                  const yPct = 50 + Math.sin(rad) * 39;
-                  return (
-                    <Link
-                      key={sat.id}
-                      href={sat.href}
-                      ref={(el) => {
-                        satRefs.current[idx] = el;
-                      }}
-                      className="st-sat-link"
-                      aria-label={`Open ${sat.label} page`}
-                      onClick={saveScrollBeforeLeave}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                          satRefs.current[(idx + 1) % data.satellites.length]?.focus();
-                        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                          e.preventDefault();
-                          satRefs.current[
-                            (idx - 1 + data.satellites.length) % data.satellites.length
-                          ]?.focus();
-                        }
-                      }}
-                      style={{
-                        left: `${xPct}%`,
-                        top: `${yPct}%`,
-                        opacity: reducedMotion ? 1 : Math.max(0.25, st.opacity),
-                        transform: reducedMotion
-                          ? "none"
-                          : `translate(-50%, -50%) translate3d(0, ${st.offsetY}px, 0) scale(${st.scale})`
-                      }}
-                    >
-                      <span className="st-sat-dot" aria-hidden="true" />
-                      <span>{sat.label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <p className="st-hero-sub" style={{ opacity: reducedMotion ? 1 : Math.max(0.6, layers.subtitleOpacity) }}>
-              {SERVER_STORY_COPY.hero.subtitle}
-            </p>
+        {/* FRAME 6: "Aren't you curious?" / "Just ask - SvS" + blank TODO-FRAME-7 section */}
+        <section id="frame-6" ref={frame6Ref} className="ss2-scene ss2-f6" aria-label="Curiosity teaser">
+          <div className="ss2-f6-inner">
+            <h2 className="ss2-f6-q">{SERVER_STORY_COPY.frame6.question}</h2>
+            <p className="ss2-f6-a">{SERVER_STORY_COPY.frame6.answer}</p>
+            <p className="ss2-note">{SERVER_STORY_COPY.frame6.svsExplain}</p>
           </div>
-        </section>
-
-        {/* 4. Five Full-Viewport Story Chapters */}
-        <section className="st-chapters" aria-label={SERVER_STORY_COPY.chaptersIntro.heading}>
-          {data.chapters.map((ch) => {
-            const revealed = reducedMotion || activeChapters[ch.id] !== false;
-            return (
-              <article
-                key={ch.id}
-                id={ch.id}
-                className={`st-chapter ${revealed ? "in" : ""}`}
-              >
-                <div className="st-chapter-sticky-lbl" aria-hidden="true">
-                  {ch.label}
-                </div>
-                <div className="st-chapter-card">
-                  <span className="st-kicker">{ch.label}</span>
-                  <h2>{ch.heading}</h2>
-                  <p className="st-lead">{ch.summary}</p>
-                  <p className="st-prose">{ch.detail}</p>
-                </div>
-              </article>
-            );
-          })}
+          <div className="ss2-todo-f7" data-marker="TODO-FRAME-7" aria-label="Placeholder for Frame 7">
+            <span className="mono">{SERVER_STORY_COPY.frame6.todoMarker}</span>
+          </div>
         </section>
       </main>
 
-      <footer className="st-footer">{SERVER_STORY_COPY.disclaimer}</footer>
+      <footer className="ss2-footer">{SERVER_STORY_COPY.disclaimer}</footer>
     </div>
   );
 }

@@ -1,41 +1,40 @@
 import Link from "next/link";
 import storyData from "@/data/server-story.json";
-import { StoryDetailShell } from "@/components/story/StoryDetailShell";
 import { SERVER_STORY_COPY } from "@/content/copy";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Story · Alliances",
-  description: "Placeholder alliance directory and play windows for Server 248.",
+  title: "Server 248 Alliances",
+  description: "Choose FAP, SIN, or KTM to view per-alliance event times and rules.",
   path: "/server-248/alliances"
 });
 
-export default function StoryAlliancesPage() {
+export default function StoryAlliancesIndexPage() {
   return (
-    <StoryDetailShell
-      kicker="ORBIT 01 / 06"
-      heading={SERVER_STORY_COPY.detail.alliancesHeading}
-      sub={SERVER_STORY_COPY.detail.alliancesSub}
-      prev={{ label: "Join", href: "/server-248/join" }}
-      next={{ label: "Events", href: "/server-248/events" }}
-      related={[
-        { label: "Server Hub", href: "/server-hub" },
-        { label: "Hero Teams", href: "/teams" }
-      ]}
-    >
-      <div className="st-grid">
+    <main className="ss2-al-wrap">
+      <div className="ss2-al-top">
+        <Link href="/server-248#orbit" className="ss2-pill-link">
+          {SERVER_STORY_COPY.alliancePage.backToOrbit}
+        </Link>
+      </div>
+      <header className="ss2-al-head">
+        <h1>Server 248 Alliances</h1>
+        <p className="ss2-note">Pick an alliance to view Cage, Crystal Clash, Sandsea, and Turmoil Surge timings.</p>
+      </header>
+      <div className="ss2-idx-grid">
         {storyData.alliances.map((a) => (
-          <Link key={a.tag} href={`/server-248/alliances/${a.tag.toLowerCase()}`} className="st-card st-card-link">
-            <div className="st-row-between">
-              <span className="st-tag">[{a.tag}]</span>
-              <span className="st-cadence">{a.role}</span>
-            </div>
-            <h2>{a.name}</h2>
-            <p className="st-note">{a.summary}</p>
-            <div className="st-meta mono">{a.timezoneUtc} · {a.language}</div>
+          <Link
+            key={a.slug}
+            href={`/server-248/alliances/${a.slug}`}
+            className="ss2-alliance-box"
+            style={{ ["--ac" as string]: a.accent, textDecoration: "none" }}
+          >
+            <strong>{a.heading}</strong>
+            <span>{a.tagline}</span>
           </Link>
         ))}
       </div>
-    </StoryDetailShell>
+      <p className="ss2-gbk" style={{ marginTop: 28 }}>{SERVER_STORY_COPY.frame51.gbkMention}</p>
+    </main>
   );
 }
