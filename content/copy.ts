@@ -813,7 +813,7 @@ export const SERVER_STORY_COPY = {
     lines: ["BE PART OF", "US", "OR", "ELSE..."], // TODO-REWRITE
     links: [
       { label: "Tools", href: "/planner" },
-      { label: "Guide", href: "/guides" },
+      { label: "Guides", href: "/guides" },
       { label: "Graveyard", href: "/war-room#graveyard" },
       { label: "Bag", href: "/bag-scan" }
     ]

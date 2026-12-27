@@ -1527,43 +1527,69 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .nf-svs-list strong{color:#f0c26b}
 .nf-svs-dot{width:6px;height:6px;background:#eceae4;flex:0 0 auto}
 
-/* FRAME 10: Wide-set hooded glowing crimson eyes tracking the cursor */
-.nf-f10{--p:0;background:#030204;text-align:center;gap:28px;justify-content:center;padding-top:96px;padding-bottom:84px}
-.nf-crimson-vignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(160,8,34,calc(0.14 + var(--p) * 0.22)) 0%,rgba(44,2,10,.32) 42%,rgba(3,2,4,1) 80%);pointer-events:none;z-index:0}
-.nf-eyes-backdrop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;opacity:calc(0.32 + var(--p) * 0.68);transform:scaleY(calc(0.65 + var(--p) * 0.35));transform-origin:50% 44%;will-change:transform,opacity}
-.nf-eyes-svg{width:min(100vw,1360px);height:min(78svh,600px);display:block}
+/* FRAME 10: Glowing soft crimson eyes in near-black (#050304) with zero full-screen red wash */
+.f10-scene{position:relative;z-index:2;min-height:100svh;background:#050304;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 20px 36px;text-align:center}
+/* Tiled film grain (<1 KB SVG), stepped shift for living analog texture; static under reduced motion */
+.f10-grain{position:absolute;inset:-40px;pointer-events:none;z-index:1;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");background-size:120px 120px;animation:f10-grain-step 0.9s steps(6) infinite;will-change:transform}
+@keyframes f10-grain-step{
+  0%{transform:translate3d(0,0,0)}
+  17%{transform:translate3d(-12px,8px,0)}
+  34%{transform:translate3d(10px,-14px,0)}
+  51%{transform:translate3d(-8px,-10px,0)}
+  68%{transform:translate3d(14px,6px,0)}
+  85%{transform:translate3d(-6px,12px,0)}
+  100%{transform:translate3d(0,0,0)}
+}
+/* Eyes sit in the top third (center ~28svh), clear gap between them, nothing overlapping */
+.f10-eyes-row{position:relative;z-index:2;margin-top:calc(28svh - min(12vw,118px));display:flex;align-items:center;justify-content:center;gap:clamp(32px,11vw,200px);width:100%;max-width:1280px;pointer-events:none}
+.f10-eye{position:relative;width:26vw;max-width:340px;aspect-ratio:320/218;flex:0 0 auto;overflow:visible}
 @media (max-width:640px){
-  .nf-eyes-backdrop{align-items:flex-start;padding-top:26px}
-  .nf-eyes-svg{width:140vw;height:auto;max-height:46svh}
+  .f10-eyes-row{margin-top:calc(28svh - 14vw);gap:clamp(22px,8vw,48px)}
+  .f10-eye{width:38vw;min-width:120px}
 }
-.nf-f10-title{position:relative;z-index:3;margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 clamp(38px,7vw,86px)/.88 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:#eceae4;text-shadow:0 6px 34px rgba(0,0,0,.95);transform:translate3d(0,calc((1 - var(--p)) * 22px),0);will-change:transform}
-.nf-f10-title span:nth-child(2){color:#ff1e4d;text-shadow:0 0 28px rgba(255,30,77,.65)}
-.nf-f10-title span:last-child{color:#f0c26b}
-.nf-f10-deck{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);width:min(680px,100%);border:1px solid rgba(236,234,228,.28);background:rgba(5,5,6,.85);margin-top:12px}
-.nf-deck-link{min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 8px;border-right:1px solid rgba(236,234,228,.18);color:#eceae4;text-decoration:none;font:700 13px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;transition:background .15s,color .15s}
-.nf-deck-link:last-child{border-right:0}
+/* Static pre-blurred glow behind each eye only (blur NEVER animated; opacity pulses 0.85 -> 1 over 6s) */
+.f10-eye-glow{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,rgba(255,23,68,.55) 0%,rgba(122,10,28,.28) 46%,transparent 74%);filter:blur(24px);opacity:.92;animation:f10-glow-pulse 6s ease-in-out infinite;will-change:opacity;pointer-events:none}
+@keyframes f10-glow-pulse{0%,100%{opacity:.85}50%{opacity:1}}
+.f10-eye-svg{position:relative;z-index:2;width:100%;height:100%;display:block}
+/* Softened iris edges (static 1.5px blur, never animated) */
+.f10-iris-soft{filter:blur(1.5px)}
+.f10-pupil{will-change:transform}
+/* Clipped SVG eyelid blink shutter (closes seamlessly inside eye socket) */
+.f10-eyelid-svg{transform-box:fill-box;transform-origin:50% 0%;transform:scaleY(0);will-change:transform}
+.f10-content{position:relative;z-index:3;margin-top:clamp(18px,3.2svh,36px);display:flex;flex-direction:column;align-items:center;width:100%}
+.f10-title{margin:0;display:flex;flex-direction:column;align-items:center;gap:.04em;font:900 clamp(32px,6vw,84px)/.92 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
+.f10-line{display:block;white-space:nowrap}
+.f10-w{color:#eceae4}
+.f10-r{color:#ff1744}
+.f10-g{color:#f0c26b}
+/* Footer links >= 32px below headline, zero overlap */
+.f10-deck{margin-top:34px;display:grid;grid-template-columns:repeat(4,1fr);width:min(680px,100%);border:1px solid rgba(236,234,228,.28);background:#090608}
+.f10-deck-link{min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 8px;border-right:1px solid rgba(236,234,228,.18);color:#eceae4;text-decoration:none;font:700 13px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;transition:background .15s,color .15s}
+.f10-deck-link:last-child{border-right:0}
+.f10-deck-link:hover,.f10-deck-link:focus-visible{background:#eceae4;color:#050304}
 @media (max-width:480px){
-  .nf-f10-deck{grid-template-columns:repeat(2,1fr)}
-  .nf-deck-link:nth-child(2){border-right:0}
-  .nf-deck-link:nth-child(-n+2){border-bottom:1px solid rgba(236,234,228,.18)}
+  .f10-deck{grid-template-columns:repeat(2,1fr)}
+  .f10-deck-link:nth-child(2){border-right:0}
+  .f10-deck-link:nth-child(-n+2){border-bottom:1px solid rgba(236,234,228,.18)}
 }
-.nf-deck-link:hover,.nf-deck-link:focus-visible{background:#ff335c;color:#fff}
-.nf-replay-end{position:relative;z-index:2;margin-top:8px}
-.nf-footer{position:relative;z-index:2;padding:20px 16px 36px;text-align:center;font:400 13px/1.4 var(--font-mono);color:#8f98ab;background:#030204}
+.f10-replay{margin-top:22px}
+.nf-footer{position:relative;z-index:2;padding:20px 16px 36px;text-align:center;font:400 13px/1.4 var(--font-mono);color:#8f98ab;background:#050304}
 
 /* Reduced motion fallback */
 .nf-reduced .nf-f4-wrap,.nf-reduced .nf-f5-wrap,.nf-reduced .nf-f8-wrap{height:auto;padding:48px 16px}
 .nf-reduced .nf-f4-sticky,.nf-reduced .nf-f5-sticky,.nf-reduced .nf-f8-sticky{position:static;height:auto;min-height:0;padding:0}
 .nf-reduced .nf-scene{min-height:auto;padding:56px 16px}
-.nf-reduced .nf-f2-beam,.nf-reduced .nf-smoke,.nf-reduced .nf-fog-band,.nf-reduced .nf-orbit-glow,.nf-reduced .nf-fire-edge svg,.nf-reduced .nf-arrow-glyph,.nf-reduced .nf-flame,.nf-reduced .nf-flame-core,.nf-reduced .nf-f2-title{animation:none}
-.nf-reduced .nf-eyes-backdrop{transform:none;opacity:1}
+.nf-reduced .nf-f2-beam,.nf-reduced .nf-smoke,.nf-reduced .nf-fog-band,.nf-reduced .nf-orbit-glow,.nf-reduced .nf-fire-edge svg,.nf-reduced .nf-arrow-glyph,.nf-reduced .nf-flame,.nf-reduced .nf-flame-core,.nf-reduced .nf-f2-title,.nf-reduced .f10-grain,.nf-reduced .f10-eye-glow{animation:none}
+.nf-reduced .f10-eyelid-svg{transform:scaleY(0) !important}
+.nf-reduced .f10-pupil{transform:none !important}
 @media (prefers-reduced-motion:reduce){
   .nf-ambient-canvas,.nf-crt-grid,.nf-shard-stage,.nf-bullet-diag,.nf-impact-flash,.nf-impact-ring,.nf-pop-icon,.nf-crack-web{display:none !important}
   .nf-f4-wrap,.nf-f5-wrap,.nf-f8-wrap{height:auto !important;padding:48px 16px}
   .nf-f4-sticky,.nf-f5-sticky,.nf-f8-sticky{position:static !important;height:auto !important;min-height:0 !important;padding:0}
   .nf-scene{min-height:auto !important;padding:52px 16px}
-  .nf-f2-beam,.nf-smoke,.nf-fog-band,.nf-orbit-glow,.nf-fire-edge svg,.nf-arrow-glyph,.nf-flame,.nf-flame-core,.nf-f2-title,.nf-f3.fired .nf-f3-num{animation:none !important}
-  .nf-eyes-backdrop,.nf-f2-fg,.nf-bg-248,.nf-f6-ghost,.nf-f6-inner,.nf-f9-content,.nf-silhouette,.nf-f10-title,.nf-progress-fill{transform:none !important;opacity:1 !important}
+  .nf-f2-beam,.nf-smoke,.nf-fog-band,.nf-orbit-glow,.nf-fire-edge svg,.nf-arrow-glyph,.nf-flame,.nf-flame-core,.nf-f2-title,.nf-f3.fired .nf-f3-num,.f10-grain,.f10-eye-glow{animation:none !important}
+  .f10-eyelid-svg{transform:scaleY(0) !important}
+  .f10-pupil,.nf-f2-fg,.nf-bg-248,.nf-f6-ghost,.nf-f6-inner,.nf-f9-content,.nf-silhouette,.nf-progress-fill{transform:none !important;opacity:1 !important}
 }
 
 /* Frames 5.11–5.13: Alliance orbit pages & spiral-bound dossier card */

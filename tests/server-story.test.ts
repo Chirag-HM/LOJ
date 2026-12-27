@@ -77,7 +77,7 @@ describe("Server 248 Our story data & SVGs", () => {
     expect(SERVER_STORY_COPY.frame6.question).toBe("Aren't you curious?");
     expect(SERVER_STORY_COPY.frame6.answer).toBe("Just ask - SvS");
     expect(SERVER_STORY_COPY.frame8.lines).toEqual(["I am", "glad", "you", "are", "still", "here...."]);
-    expect(SERVER_STORY_COPY.frame10.links.map((l) => l.label)).toEqual(["Tools", "Guide", "Graveyard", "Bag"]);
+    expect(SERVER_STORY_COPY.frame10.links.map((l) => l.label)).toEqual(["Tools", "Guides", "Graveyard", "Bag"]);
   });
 });
 
