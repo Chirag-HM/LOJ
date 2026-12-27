@@ -902,6 +902,8 @@ export function StoryClient({ data }: StoryClientProps) {
 
           <div className="nf-f9-content">
             <span className="nf-kicker">{SERVER_STORY_COPY.frame9.kicker}</span>
+            <h2 className="nf-f9-heading">{SERVER_STORY_COPY.frame9.heading}</h2>
+            <p className="nf-f9-subline">{SERVER_STORY_COPY.frame9.subline}</p>
             <ul className="nf-svs-list">
               {data.svsLog.map((m, i) => (
                 <li

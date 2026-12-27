@@ -579,6 +579,19 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
               <li key={step}>{step}</li>
             ))}
           </ol>
+          <div className="bh-reduced-callouts">
+            <span className="bh-callout c0">{SERVER_STORY_COPY.frame7.callouts.left}</span>
+            <span className="bh-callout c1">{SERVER_STORY_COPY.frame7.callouts.center}</span>
+            <span className="bh-callout c2">{SERVER_STORY_COPY.frame7.callouts.right}</span>
+          </div>
+          <p className="bh-reduced-after">{SERVER_STORY_COPY.frame7.afterFire}</p>
+          <div className="bh-reduced-f8">
+            {SERVER_STORY_COPY.frame8.lines.map((line) => (
+              <p key={line} className="bh-f8-line">
+                {line}
+              </p>
+            ))}
+          </div>
           <a href="#frame-9" className="nf-raw-btn bh-reduced-cta">
             {SERVER_STORY_COPY.frame7.continueBtn}
           </a>
@@ -683,15 +696,15 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           </div>
         </div>
 
-        {/* Quiet whispered trio */}
-        <div ref={whisperRef} className="bh-whispers" aria-hidden="true">
-          <span>ONE HOUSE.<br />THREE ALLIANCES.</span>
-          <span>YOU DON&apos;T HAVE<br />TO BURN ALONE.</span>
-          <span>WHEN SVS CALLS,<br />WE STAND AS ONE.</span>
+        {/* Quiet whispered trio (staircase indent, small tight-spaced text) */}
+        <div ref={whisperRef} className="bh-whispers">
+          <span className="bh-callout c0">{SERVER_STORY_COPY.frame7.callouts.left}</span>
+          <span className="bh-callout c1">{SERVER_STORY_COPY.frame7.callouts.center}</span>
+          <span className="bh-callout c2">{SERVER_STORY_COPY.frame7.callouts.right}</span>
         </div>
 
         <p ref={standCueRef} className="bh-stand-cue">
-          {SERVER_STORY_COPY.frame6.svsExplain}
+          {SERVER_STORY_COPY.frame7.afterFire}
         </p>
 
         {/* Interactive SVG lighter — idle at bottom center, follows pointer, hold 2s to roof, tap to auto-play */}

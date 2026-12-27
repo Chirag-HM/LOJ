@@ -799,8 +799,14 @@ export const SERVER_STORY_COPY = {
   frame7: {
     marquee: "SVS · SVS · SVS · SVS · SVS · SVS ·", // TODO-REWRITE
     hint: "Tap the lighter or scroll to spark it.", // TODO-REWRITE
-    holdLabel: "Hold", // TODO-REWRITE
-    releaseLabel: "You can let go.", // TODO-REWRITE
+    callouts: {
+      left: "Quiet street. Warm windows. Nothing to see here.", // TODO-REWRITE
+      center: "Until the other server arrives.", // TODO-REWRITE
+      right: "Then three alliances light up at once." // TODO-REWRITE
+    },
+    holdLabel: "Hold the flame", // TODO-REWRITE
+    releaseLabel: "Ready? Let go.", // TODO-REWRITE
+    afterFire: "Server versus server. We answer as one.", // TODO-REWRITE
     lighterAria: "Hold or tap to carry the flame to the roof beside the chimney", // TODO-REWRITE
     reducedTitle: "One match changes everything.", // TODO-REWRITE
     reducedSteps: [
@@ -812,10 +818,16 @@ export const SERVER_STORY_COPY = {
     continueBtn: "Continue" // TODO-REWRITE
   },
   frame8: {
-    lines: ["I am", "glad", "you", "are", "still", "here...."] // TODO-REWRITE
+    lines: [
+      "I am glad you are still here...",
+      "Most people would have scrolled past.",
+      "Stay a while. The fire is warm."
+    ] // TODO-REWRITE
   },
   frame9: {
     kicker: "248 WAR RECORD", // TODO-REWRITE
+    heading: "The record, honestly kept.", // TODO-REWRITE
+    subline: "Wins, losses, all of it.", // TODO-REWRITE
     wonLabel: "won", // TODO-REWRITE
     lostLabel: "lost", // TODO-REWRITE
     prepLabel: "won prep on" // TODO-REWRITE

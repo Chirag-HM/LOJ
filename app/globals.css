@@ -1489,8 +1489,16 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .bh-win-soft,.bh-win-blow{opacity:0;will-change:opacity}
 .bh-win-soft{filter:drop-shadow(0 0 14px rgba(235,237,242,.55))}
 .bh-win-blow{filter:drop-shadow(0 0 28px rgba(255,255,255,.95))}
-.bh-whispers{position:absolute;left:0;right:0;top:46%;padding:0 clamp(16px,5vw,64px);display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:8;opacity:0;pointer-events:none;font:700 clamp(11px,1.1vw,14px)/1.25 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#eceae4;text-shadow:0 2px 14px rgba(0,0,0,.9)}
-@media (max-width:640px){.bh-whispers{top:32%;flex-direction:column;text-align:center}}
+.bh-whispers{position:absolute;left:0;right:0;top:40%;padding:0 clamp(16px,5vw,64px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;z-index:8;opacity:0;pointer-events:none;font:700 clamp(10px,1vw,12px)/1.18 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:#eceae4;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.bh-callout{display:block;max-width:190px}
+.bh-callout.c0{margin-top:0}
+.bh-callout.c1{margin-top:26px;margin-left:clamp(0px,3vw,36px)}
+.bh-callout.c2{margin-top:52px;margin-left:clamp(0px,6vw,72px)}
+@media (max-width:640px){
+  .bh-whispers{top:26%;flex-direction:column;align-items:flex-start;gap:8px}
+  .bh-callout.c1{margin-top:0;margin-left:20px}
+  .bh-callout.c2{margin-top:0;margin-left:40px}
+}
 .bh-stand-cue{position:absolute;left:50%;top:49%;margin:0;transform:translateX(-10%);max-width:260px;z-index:8;opacity:0;pointer-events:none;font:700 clamp(12px,1.2vw,15px)/1.35 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#f5f5f2;text-shadow:0 2px 18px rgba(0,0,0,.95)}
 @media (max-width:640px){.bh-stand-cue{left:16px;right:16px;top:30%;transform:none;text-align:center;max-width:none}}
 /* Interactive lighter button: min 44px hit area, touch-action:none, no selection/context menu */
@@ -1510,6 +1518,11 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .bh-reduced-kicker{margin:0 0 18px;font:900 clamp(24px,4vw,36px)/1.05 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:#f5f5f2}
 .bh-reduced-house{max-width:420px;margin:0 auto 18px}
 .bh-reduced-steps{text-align:left;max-width:440px;margin:0 auto 22px;padding-left:20px;color:#d8dae0;font:400 15px/1.6 var(--font-sans)}
+.bh-reduced-callouts{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:440px;margin:0 auto 18px;text-align:left;font:700 12px/1.2 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:#eceae4}
+.bh-reduced-callouts .bh-callout{max-width:none;margin-top:0}
+.bh-reduced-after{margin:0 auto 18px;max-width:420px;font:700 13px/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:#f0c26b}
+.bh-reduced-f8{margin:0 auto 22px;display:flex;flex-direction:column;gap:4px}
+.bh-reduced-f8 .bh-f8-line{font-size:clamp(22px,4vw,30px);line-height:1.1}
 .bh-reduced-cta{text-decoration:none}
 @media (prefers-reduced-motion:reduce){
   .bh-act{height:auto !important;padding:40px 16px}
@@ -1526,6 +1539,8 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 @keyframes nf-fog-drift{from{transform:translate3d(-6%,0,0)}to{transform:translate3d(6%,0,0)}}
 .nf-silhouette{position:absolute;left:50%;bottom:0;transform:translate3d(-50%,calc((1 - var(--p)) * 42px),0) scale(calc(0.92 + var(--p) * 0.1));height:90%;width:auto;pointer-events:none;z-index:1;opacity:calc(0.35 + var(--p) * 0.65);will-change:transform,opacity}
 .nf-f9-content{position:relative;z-index:2;max-width:640px;width:100%;text-align:center}
+.nf-f9-heading{margin:10px 0 6px;font:900 clamp(28px,5vw,52px)/1.02 var(--font-display);letter-spacing:.03em;text-transform:uppercase;color:#f6f4ef;text-shadow:0 4px 28px rgba(0,0,0,.95)}
+.nf-f9-subline{margin:0 0 24px;font:600 clamp(14px,1.8vw,18px)/1.35 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:#d4d7de;text-shadow:0 2px 18px rgba(0,0,0,.9)}
 .nf-svs-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
 .nf-svs-list li{display:flex;align-items:center;justify-content:center;gap:12px;font:700 clamp(22px,3.6vw,38px)/1.1 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:#f6f4ef;text-shadow:0 4px 28px rgba(0,0,0,.95);will-change:transform,opacity}
 .nf-svs-list strong{color:#f0c26b}
