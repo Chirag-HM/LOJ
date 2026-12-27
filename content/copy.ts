@@ -810,7 +810,7 @@ export const SERVER_STORY_COPY = {
     prepLabel: "won prep on" // TODO-REWRITE
   },
   frame10: {
-    lines: ["BE PART OF", "US", "OR", "ELSE..."], // TODO-REWRITE
+    lines: ["BE PART", "OF US", "OR", "ELSE..."], // TODO-REWRITE
     links: [
       { label: "Tools", href: "/planner" },
       { label: "Guides", href: "/guides" },

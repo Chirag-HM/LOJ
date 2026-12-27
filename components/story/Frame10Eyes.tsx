@@ -148,17 +148,14 @@ export function Frame10Eyes({
       {/* Single static film grain texture (zero animation) */}
       <div className="f10-grain" aria-hidden="true" />
 
-      {/* Headline and links positioned strictly below the top 45svh eye artwork */}
+      {/* Headline and links positioned strictly below the eyes (>= 24px gap) */}
       <div className="f10-content">
         <h2 className="f10-title">
-          <span className="f10-line">
-            <span className="f10-w">BE PART OF</span>{" "}
-            <span className="f10-r">US</span>
-          </span>
-          <span className="f10-line">
-            <span className="f10-w">OR</span>{" "}
-            <span className="f10-g">ELSE...</span>
-          </span>
+          {SERVER_STORY_COPY.frame10.lines.map((line) => (
+            <span key={line} className="f10-line">
+              {line}
+            </span>
+          ))}
         </h2>
 
         <nav className="f10-deck" aria-label="Quick command links">

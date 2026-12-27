@@ -1528,18 +1528,19 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .nf-svs-dot{width:6px;height:6px;background:#eceae4;flex:0 0 auto}
 
 /* FRAME 10: Static crimson eyes artwork in near-black (#050304) — zero motion */
-.f10-scene{position:relative;z-index:2;min-height:100svh;background:#050304;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 20px 44px;text-align:center}
-/* Top 45svh art container starting strictly below the top HUD bar (51px height + 12px = 63px) */
-.f10-art-layer{position:absolute;top:0;left:0;right:0;height:45svh;z-index:1;overflow:hidden;pointer-events:none;background:#050304;padding-top:63px;box-sizing:border-box}
-.f10-art-picture{display:block;width:min(100%,1020px);height:100%;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%)}
-.f10-art-img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 4%}
+.f10-scene{position:relative;z-index:2;min-height:100svh;background:#050304;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 20px 16px;text-align:center}
+/* Top 45svh art container starting strictly below top HUD bar (51px + 12px = 63px) plus ~8svh lower drop */
+.f10-art-layer{position:absolute;top:0;left:0;right:0;height:45svh;z-index:1;overflow:hidden;pointer-events:none;background:#050304;padding-top:calc(63px + 8svh);box-sizing:border-box}
+.f10-art-picture{display:block;width:min(100%,880px);height:100%;margin:0 auto;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%)}
+.f10-art-img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 38%}
 @media (max-width:640px){
-  .f10-art-layer{padding-top:63px}
+  .f10-scene{padding-bottom:76px}
+  .f10-art-layer{padding-top:calc(63px + 8svh)}
   .f10-art-picture{width:100%;-webkit-mask-image:none;mask-image:none}
-  .f10-art-img{object-position:center top}
+  .f10-art-img{object-position:center 18%}
 }
 /* Soft bottom gradient blending the eye artwork seamlessly into #050304 for >= 4.5:1 contrast */
-.f10-art-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,4,.18) 0%,rgba(5,3,4,0) 24%,rgba(5,3,4,.58) 78%,#050304 100%);pointer-events:none}
+.f10-art-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,4,.18) 0%,rgba(5,3,4,0) 24%,rgba(5,3,4,.58) 82%,#050304 100%);pointer-events:none}
 /* Single static film grain texture (zero animation) */
 .f10-grain{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");background-size:120px 120px}
 /* Static SVG fallback eyes framed within the top 45svh layer */
@@ -1553,13 +1554,13 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .f10-eye-glow{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle,rgba(255,23,68,.52) 0%,rgba(122,10,28,.28) 48%,transparent 76%);filter:blur(24px);opacity:.95;pointer-events:none}
 .f10-eye-svg{position:relative;z-index:2;width:100%;height:100%;display:block}
 .f10-iris-soft{filter:blur(1.5px)}
-/* Content strictly below the top 45svh artwork so nothing overlaps the eyes */
-.f10-content{position:relative;z-index:3;margin-top:calc(45svh + 20px);display:flex;flex-direction:column;align-items:center;width:100%}
-.f10-title{margin:0;display:flex;flex-direction:column;align-items:center;gap:.04em;font:900 clamp(32px,6vw,84px)/.92 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
-.f10-line{display:block;white-space:nowrap}
-.f10-w{color:#eceae4}
-.f10-r{color:#ff1744}
-.f10-g{color:#f0c26b}
+/* Content strictly below the eyes (>= 24px clearance); fits headline + links + Replay inside 1280x720 & 360x740 */
+.f10-content{position:relative;z-index:3;margin-top:45svh;display:flex;flex-direction:column;align-items:center;width:100%}
+.f10-title{margin:0;display:flex;flex-direction:column;align-items:center;gap:0;font:900 clamp(40px,min(7vw,8.5svh),96px)/.95 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:#ff1744}
+.f10-line{display:block;white-space:nowrap;color:#ff1744}
+@media (max-width:640px){
+  .f10-content{margin-top:calc(45svh - 24px)}
+}
 .f10-deck{margin-top:34px;display:grid;grid-template-columns:repeat(4,1fr);width:min(680px,100%);border:1px solid rgba(236,234,228,.28);background:#090608}
 .f10-deck-link{min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 8px;border-right:1px solid rgba(236,234,228,.18);color:#eceae4;text-decoration:none;font:700 13px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;transition:background .15s,color .15s}
 .f10-deck-link:last-child{border-right:0}
