@@ -523,20 +523,52 @@ export function StoryClient({ data }: StoryClientProps) {
     };
   }, [reducedMotion]);
 
-  // Subtle pointer-tracking pupils in Frame 10 glowing eyes
+  // Smooth lerp-interpolated independent cursor tracking for Frame 10 eyes
   useEffect(() => {
     if (reducedMotion) return;
+    let targetX = 0;
+    let targetY = 0;
+    let hasPointer = false;
+    let curLX = 0, curLY = 0;
+    let curRX = 0, curRY = 0;
+    let rafId = 0;
+
     const onMove = (e: PointerEvent) => {
-      const dx = Math.max(-1, Math.min(1, (e.clientX / (window.innerWidth || 1) - 0.5) * 2));
-      const dy = Math.max(-1, Math.min(1, (e.clientY / (window.innerHeight || 1) - 0.5) * 2));
-      const tx = (dx * 11).toFixed(1);
-      const ty = (dy * 5).toFixed(1);
-      const tr = `translate(${tx}px, ${ty}px)`;
-      if (eyeLeftRef.current) eyeLeftRef.current.style.transform = tr;
-      if (eyeRightRef.current) eyeRightRef.current.style.transform = tr;
+      hasPointer = true;
+      targetX = e.clientX;
+      targetY = e.clientY;
     };
+
+    const tick = () => {
+      if (!document.hidden && hasPointer) {
+        const updateEye = (el: SVGGElement | null, curX: number, curY: number): [number, number] => {
+          if (!el) return [curX, curY];
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          const vx = targetX - cx;
+          const vy = targetY - cy;
+          const dist = Math.hypot(vx, vy) || 1;
+          const norm = Math.min(1, dist / 260);
+          const goalX = (vx / dist) * norm * 38;
+          const goalY = (vy / dist) * norm * 22;
+          const nx = curX + (goalX - curX) * 0.14;
+          const ny = curY + (goalY - curY) * 0.14;
+          el.style.transform = `translate(${nx.toFixed(1)}px, ${ny.toFixed(1)}px)`;
+          return [nx, ny];
+        };
+        [curLX, curLY] = updateEye(eyeLeftRef.current, curLX, curLY);
+        [curRX, curRY] = updateEye(eyeRightRef.current, curRX, curRY);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.cancelAnimationFrame(rafId);
+    };
   }, [reducedMotion]);
 
   const jumpToOrbit = (allianceTag?: string) => {
@@ -1050,50 +1082,95 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
         </section>
 
-        {/* FRAME 10: Eyelid-opening, cursor-tracking crimson eyes + staggered finale */}
+        {/* FRAME 10: Wide-set hooded crimson glowing eyes tracking the cursor */}
         <section id="frame-10" ref={frame10Ref} className="nf-scene nf-f10" aria-label="Join Server 248">
           <div className="nf-crimson-vignette" aria-hidden="true" />
-          <div className="nf-eyes" aria-hidden="true">
-            <svg viewBox="0 0 380 120" width="340" height="108">
+          <div className="nf-eyes-backdrop" aria-hidden="true">
+            <svg className="nf-eyes-svg" viewBox="0 0 1280 560" preserveAspectRatio="xMidYMid slice">
               <defs>
-                <radialGradient id="nfEyeHalo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#ff1e4d" stopOpacity="0.95" />
-                  <stop offset="55%" stopColor="#a00626" stopOpacity="0.48" />
+                {/* Wide smoky crimson bleed around each socket */}
+                <radialGradient id="nfSocketGlow" cx="50%" cy="52%" r="50%">
+                  <stop offset="0%" stopColor="#ff143b" stopOpacity="0.58" />
+                  <stop offset="48%" stopColor="#a80522" stopOpacity="0.28" />
                   <stop offset="100%" stopColor="#030204" stopOpacity="0" />
                 </radialGradient>
-                <clipPath id="nfClipL">
-                  <path d="M52,64 Q98,38 148,66 Q98,90 52,64 Z" />
+                {/* Textured crimson eye glow */}
+                <radialGradient id="nfIrisBase" cx="50%" cy="62%" r="58%">
+                  <stop offset="0%" stopColor="#ff224a" stopOpacity="1" />
+                  <stop offset="55%" stopColor="#c90829" stopOpacity="0.96" />
+                  <stop offset="100%" stopColor="#42010c" stopOpacity="1" />
+                </radialGradient>
+                {/* Deep menacing brow shadow falling across the top */}
+                <linearGradient id="nfHoodShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#030204" stopOpacity="1" />
+                  <stop offset="46%" stopColor="#030204" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="#030204" stopOpacity="0" />
+                </linearGradient>
+                <filter id="nfEyeSmoke" x="-25%" y="-25%" width="150%" height="150%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="9" result="noise" />
+                  <feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.34 0" in="noise" result="redNoise" />
+                  <feComposite operator="atop" in="redNoise" in2="SourceGraphic" />
+                </filter>
+                <filter id="nfBlurSoft" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="20" />
+                </filter>
+                {/* Left wide hooded eye bowl */}
+                <clipPath id="nfBowlL">
+                  <path d="M96,136 C210,148 370,210 478,248 C462,368 358,412 252,396 C158,382 100,286 96,136 Z" />
                 </clipPath>
-                <clipPath id="nfClipR">
-                  <path d="M328,64 Q282,38 232,66 Q282,90 328,64 Z" />
+                {/* Right wide hooded eye bowl */}
+                <clipPath id="nfBowlR">
+                  <path d="M1184,136 C1070,148 910,210 802,248 C818,368 922,412 1028,396 C1122,382 1180,286 1184,136 Z" />
                 </clipPath>
               </defs>
-              {/* Deep crimson smoke halos */}
-              <ellipse cx="100" cy="64" rx="78" ry="48" fill="url(#nfEyeHalo)" />
-              <ellipse cx="280" cy="64" rx="78" ry="48" fill="url(#nfEyeHalo)" />
-              {/* Sharp angled brows */}
-              <path d="M38,34 L152,50" stroke="#eceae4" strokeWidth="3.5" strokeLinecap="round" />
-              <path d="M342,34 L228,50" stroke="#eceae4" strokeWidth="3.5" strokeLinecap="round" />
-              {/* Left eye with cursor-tracking pupil */}
-              <g clipPath="url(#nfClipL)">
-                <rect x="44" y="34" width="112" height="62" fill="#180207" />
-                <g ref={eyeLeftRef}>
-                  <circle cx="100" cy="64" r="17" fill="#d90d39" />
-                  <circle cx="100" cy="64" r="9" fill="#070103" />
-                  <circle cx="104" cy="60" r="3" fill="#fff0f3" />
+
+              {/* Soft atmospheric red bleed halos */}
+              <ellipse cx="290" cy="278" rx="260" ry="200" fill="url(#nfSocketGlow)" filter="url(#nfBlurSoft)" />
+              <ellipse cx="990" cy="278" rx="260" ry="200" fill="url(#nfSocketGlow)" filter="url(#nfBlurSoft)" />
+
+              {/* LEFT EYE */}
+              <g>
+                <g clipPath="url(#nfBowlL)">
+                  <rect x="60" y="100" width="460" height="340" fill="url(#nfIrisBase)" filter="url(#nfEyeSmoke)" />
+                  {/* Independent cursor-tracking iris & hollow ring */}
+                  <g ref={eyeLeftRef}>
+                    <circle cx="296" cy="236" r="144" fill="none" stroke="#1e0207" strokeWidth="26" opacity="0.9" />
+                    <circle cx="296" cy="236" r="102" fill="#210207" opacity="0.92" />
+                    <circle cx="296" cy="236" r="82" fill="none" stroke="#e61237" strokeWidth="22" opacity="0.88" />
+                    <circle cx="296" cy="236" r="56" fill="#180105" />
+                  </g>
+                  {/* Heavy hooded upper lid shadow */}
+                  <path d="M60,96 L520,218 L520,290 C380,236 220,174 60,156 Z" fill="url(#nfHoodShadow)" />
+                </g>
+                {/* Engraved concentric under-eye sketch arcs */}
+                <g fill="none" stroke="#e81038" strokeLinecap="round" opacity="0.72">
+                  <path d="M108,266 C140,368 206,408 292,408 C382,408 446,356 476,262" strokeWidth="2.4" />
+                  <path d="M118,302 C158,390 220,420 300,420 C386,420 442,374 470,298" strokeWidth="1.6" strokeDasharray="160 18 90 12" />
+                  <path d="M142,340 C186,412 246,436 320,434 C386,432 430,400 456,348" strokeWidth="1.2" strokeDasharray="120 22 60 18" />
                 </g>
               </g>
-              <path d="M52,64 Q98,38 148,66 Q98,90 52,64 Z" fill="none" stroke="#ff5574" strokeWidth="1.8" />
-              {/* Right eye with cursor-tracking pupil */}
-              <g clipPath="url(#nfClipR)">
-                <rect x="224" y="34" width="112" height="62" fill="#180207" />
-                <g ref={eyeRightRef}>
-                  <circle cx="280" cy="64" r="17" fill="#d90d39" />
-                  <circle cx="280" cy="64" r="9" fill="#070103" />
-                  <circle cx="284" cy="60" r="3" fill="#fff0f3" />
+
+              {/* RIGHT EYE */}
+              <g>
+                <g clipPath="url(#nfBowlR)">
+                  <rect x="760" y="100" width="460" height="340" fill="url(#nfIrisBase)" filter="url(#nfEyeSmoke)" />
+                  {/* Independent cursor-tracking iris & hollow ring */}
+                  <g ref={eyeRightRef}>
+                    <circle cx="984" cy="236" r="144" fill="none" stroke="#1e0207" strokeWidth="26" opacity="0.9" />
+                    <circle cx="984" cy="236" r="102" fill="#210207" opacity="0.92" />
+                    <circle cx="984" cy="236" r="82" fill="none" stroke="#e61237" strokeWidth="22" opacity="0.88" />
+                    <circle cx="984" cy="236" r="56" fill="#180105" />
+                  </g>
+                  {/* Heavy hooded upper lid shadow */}
+                  <path d="M1220,96 L760,218 L760,290 C900,236 1060,174 1220,156 Z" fill="url(#nfHoodShadow)" />
+                </g>
+                {/* Engraved concentric under-eye sketch arcs */}
+                <g fill="none" stroke="#e81038" strokeLinecap="round" opacity="0.72">
+                  <path d="M1172,266 C1140,368 1074,408 988,408 C898,408 834,356 804,262" strokeWidth="2.4" />
+                  <path d="M1162,302 C1122,390 1060,420 980,420 C894,420 838,374 810,298" strokeWidth="1.6" strokeDasharray="160 18 90 12" />
+                  <path d="M1138,340 C1094,412 1034,436 960,434 C894,432 850,400 824,348" strokeWidth="1.2" strokeDasharray="120 22 60 18" />
                 </g>
               </g>
-              <path d="M328,64 Q282,38 232,66 Q282,90 328,64 Z" fill="none" stroke="#ff5574" strokeWidth="1.8" />
             </svg>
           </div>
 

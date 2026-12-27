@@ -1508,12 +1508,17 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .nf-svs-list strong{color:#f0c26b}
 .nf-svs-dot{width:6px;height:6px;background:#eceae4;flex:0 0 auto}
 
-/* FRAME 10: Eyelid-opening, cursor-tracking crimson eyes + staggered finale */
-.nf-f10{--p:0;background:#030204;text-align:center;gap:28px;justify-content:center}
-.nf-crimson-vignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 34%,rgba(200,12,48,calc(0.18 + var(--p) * 0.24)) 0%,rgba(65,4,18,.26) 38%,rgba(3,2,4,1) 78%);pointer-events:none}
-.nf-eyes{position:relative;z-index:2;transform:scaleY(calc(0.28 + var(--p) * 0.72));transform-origin:50% 54%;opacity:calc(0.45 + var(--p) * 0.55);will-change:transform,opacity}
-.nf-f10-title{position:relative;z-index:2;margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 clamp(38px,7.5vw,92px)/.88 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:#eceae4;transform:translate3d(0,calc((1 - var(--p)) * 22px),0);will-change:transform}
-.nf-f10-title span:nth-child(2){color:#ff335c}
+/* FRAME 10: Wide-set hooded glowing crimson eyes tracking the cursor */
+.nf-f10{--p:0;background:#030204;text-align:center;gap:28px;justify-content:center;padding-top:96px;padding-bottom:84px}
+.nf-crimson-vignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(160,8,34,calc(0.14 + var(--p) * 0.22)) 0%,rgba(44,2,10,.32) 42%,rgba(3,2,4,1) 80%);pointer-events:none;z-index:0}
+.nf-eyes-backdrop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;opacity:calc(0.32 + var(--p) * 0.68);transform:scaleY(calc(0.65 + var(--p) * 0.35));transform-origin:50% 44%;will-change:transform,opacity}
+.nf-eyes-svg{width:min(100vw,1360px);height:min(78svh,600px);display:block}
+@media (max-width:640px){
+  .nf-eyes-backdrop{align-items:flex-start;padding-top:26px}
+  .nf-eyes-svg{width:140vw;height:auto;max-height:46svh}
+}
+.nf-f10-title{position:relative;z-index:3;margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font:900 clamp(38px,7vw,86px)/.88 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:#eceae4;text-shadow:0 6px 34px rgba(0,0,0,.95);transform:translate3d(0,calc((1 - var(--p)) * 22px),0);will-change:transform}
+.nf-f10-title span:nth-child(2){color:#ff1e4d;text-shadow:0 0 28px rgba(255,30,77,.65)}
 .nf-f10-title span:last-child{color:#f0c26b}
 .nf-f10-deck{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);width:min(680px,100%);border:1px solid rgba(236,234,228,.28);background:rgba(5,5,6,.85);margin-top:12px}
 .nf-deck-link{min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 8px;border-right:1px solid rgba(236,234,228,.18);color:#eceae4;text-decoration:none;font:700 13px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;transition:background .15s,color .15s}
@@ -1532,14 +1537,14 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .nf-reduced .nf-f4-sticky,.nf-reduced .nf-f5-sticky,.nf-reduced .nf-f8-sticky{position:static;height:auto;min-height:0;padding:0}
 .nf-reduced .nf-scene{min-height:auto;padding:56px 16px}
 .nf-reduced .nf-f2-beam,.nf-reduced .nf-smoke,.nf-reduced .nf-fog-band,.nf-reduced .nf-orbit-glow,.nf-reduced .nf-fire-edge svg,.nf-reduced .nf-arrow-glyph,.nf-reduced .nf-flame,.nf-reduced .nf-flame-core,.nf-reduced .nf-f2-title{animation:none}
-.nf-reduced .nf-eyes{transform:none;opacity:1}
+.nf-reduced .nf-eyes-backdrop{transform:none;opacity:1}
 @media (prefers-reduced-motion:reduce){
   .nf-ambient-canvas,.nf-crt-grid,.nf-shard-stage,.nf-bullet-diag,.nf-impact-flash,.nf-impact-ring,.nf-pop-icon,.nf-crack-web{display:none !important}
   .nf-f4-wrap,.nf-f5-wrap,.nf-f8-wrap{height:auto !important;padding:48px 16px}
   .nf-f4-sticky,.nf-f5-sticky,.nf-f8-sticky{position:static !important;height:auto !important;min-height:0 !important;padding:0}
   .nf-scene{min-height:auto !important;padding:52px 16px}
   .nf-f2-beam,.nf-smoke,.nf-fog-band,.nf-orbit-glow,.nf-fire-edge svg,.nf-arrow-glyph,.nf-flame,.nf-flame-core,.nf-f2-title,.nf-f3.fired .nf-f3-num{animation:none !important}
-  .nf-eyes,.nf-f2-fg,.nf-bg-248,.nf-f6-ghost,.nf-f6-inner,.nf-f9-content,.nf-silhouette,.nf-f10-title,.nf-progress-fill{transform:none !important;opacity:1 !important}
+  .nf-eyes-backdrop,.nf-f2-fg,.nf-bg-248,.nf-f6-ghost,.nf-f6-inner,.nf-f9-content,.nf-silhouette,.nf-f10-title,.nf-progress-fill{transform:none !important;opacity:1 !important}
 }
 
 /* Frames 5.11–5.13: Alliance orbit pages & spiral-bound dossier card */
