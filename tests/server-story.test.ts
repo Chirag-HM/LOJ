@@ -185,15 +185,23 @@ describe("Our story pure functions", () => {
     });
   });
 
-  it("keeps Frame 10 WebP assets within size budgets when present", () => {
+  it("keeps Frame 10 WebP assets present, valid WebP, and within size budgets (150 KB / 120 KB)", () => {
     const desktop = path.resolve("public/story/eyes.webp");
     const mobile = path.resolve("public/story/eyes-mobile.webp");
-    if (fs.existsSync(desktop)) {
-      expect(fs.statSync(desktop).size).toBeLessThanOrEqual(150 * 1024);
-    }
-    if (fs.existsSync(mobile)) {
-      expect(fs.statSync(mobile).size).toBeLessThanOrEqual(120 * 1024);
-    }
+    expect(fs.existsSync(desktop)).toBe(true);
+    expect(fs.existsSync(mobile)).toBe(true);
+
+    const dBuf = fs.readFileSync(desktop);
+    const mBuf = fs.readFileSync(mobile);
+    expect(dBuf.subarray(0, 4).toString("ascii")).toBe("RIFF");
+    expect(dBuf.subarray(8, 12).toString("ascii")).toBe("WEBP");
+    expect(mBuf.subarray(0, 4).toString("ascii")).toBe("RIFF");
+    expect(mBuf.subarray(8, 12).toString("ascii")).toBe("WEBP");
+
+    expect(dBuf.byteLength).toBeGreaterThan(1024);
+    expect(dBuf.byteLength).toBeLessThanOrEqual(150 * 1024);
+    expect(mBuf.byteLength).toBeGreaterThan(1024);
+    expect(mBuf.byteLength).toBeLessThanOrEqual(120 * 1024);
   });
 
   it("converts alliance event windows between UTC and local time via lib/guides/time.ts", () => {
