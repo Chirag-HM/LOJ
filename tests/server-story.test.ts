@@ -5,6 +5,7 @@ import alliancesJson from "@/data/alliances.json";
 import serverResultsJson from "@/data/server-results.json";
 import storyConfig from "@/data/server-story.json";
 import { validateServerResults } from "@/lib/story/results";
+import { createPerfGuardState, recordPerfFrame } from "@/lib/story/perfGuard";
 import { ACTIVE_ALLIANCES, GBK_MENTION, validateAlliancesData } from "@/lib/alliances";
 import { KEYS } from "@/lib/storage";
 import {
@@ -341,5 +342,39 @@ describe("Frame 7 ignition pure functions", () => {
     for (let i = 1; i < fades.length; i++) {
       expect(fades[i]).toBeGreaterThanOrEqual(fades[i - 1]);
     }
+  });
+
+  it("ships small pre-rendered static grain.webp and fog.webp textures", () => {
+    for (const file of ["grain.webp", "fog.webp"]) {
+      const full = path.resolve("public/story", file);
+      expect(fs.existsSync(full), file).toBe(true);
+      expect(fs.statSync(full).size).toBeLessThan(12 * 1024);
+    }
+  });
+
+  it("downgrades perf guard full -> halved -> static after two 2s windows above 50ms avg", () => {
+    let state = createPerfGuardState();
+    expect(state.stage).toBe("full");
+
+    // Fast frames (25ms) for >2s stay "full"
+    for (let i = 0; i < 85; i++) {
+      state = recordPerfFrame(state, 25);
+    }
+    expect(state.stage).toBe("full");
+
+    // Slow frames (80ms) for 2s -> steps down to "halved"
+    for (let i = 0; i < 26; i++) {
+      state = recordPerfFrame(state, 80);
+    }
+    expect(state.stage).toBe("halved");
+
+    // Still slow (80ms) for another 2s -> steps down to "static"
+    for (let i = 0; i < 26; i++) {
+      state = recordPerfFrame(state, 80);
+    }
+    expect(state.stage).toBe("static");
+
+    // Stays static even if fast frames arrive later
+    expect(recordPerfFrame(state, 16).stage).toBe("static");
   });
 });

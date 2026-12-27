@@ -96,9 +96,18 @@ export function Frame9FrostedGlass({
       }
     };
 
+    let lastDrawMs = 0;
+
     const tick = (nowMs: number) => {
       rafId = 0;
       if (!visible || document.hidden) return;
+
+      const isPhone = window.innerWidth < 768;
+      if (isPhone && nowMs - lastDrawMs < 1000 / 24) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawMs = nowMs;
 
       const r = sectionEl.getBoundingClientRect();
       let gx = targetX;

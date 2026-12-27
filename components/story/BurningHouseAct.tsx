@@ -17,6 +17,11 @@ import {
   type IgnitionPhase,
   type Point2D
 } from "@/lib/story/ignition";
+import {
+  createPerfGuardState,
+  recordPerfFrame,
+  type PerfGuardState
+} from "@/lib/story/perfGuard";
 
 interface FirePuff {
   x: number;
@@ -72,6 +77,8 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
 
   const [ignitedUi, setIgnitedUi] = useState(false);
   const [labelUi, setLabelUi] = useState<"hold" | "release" | "none">("hold");
+  const [perfStatic, setPerfStatic] = useState(false);
+  const isStatic = reducedMotion || perfStatic;
 
   const pRef = useRef(0);
   const visibleRef = useRef(false);
@@ -116,14 +123,14 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
 
   const startHold = useCallback(
     (clientX?: number, clientY?: number) => {
-      if (ignitedRef.current || reducedMotion) return;
+      if (ignitedRef.current || isStatic) return;
       downAtMsRef.current = performance.now();
       downPosRef.current = { x: clientX ?? 0, y: clientY ?? 0 };
       holdingRef.current = true;
       autoReadyAtMsRef.current = null;
       phaseRef.current = holdProgressRef.current >= 1 ? "ready" : "holding";
     },
-    [reducedMotion]
+    [isStatic]
   );
 
   const endHold = useCallback(
@@ -160,23 +167,47 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
     [igniteNow]
   );
 
-  // Main 60 FPS loop: scroll choreography + lighter physics + 10s fire growth + procedural canvas
+  // Main loop: scroll choreography + lighter physics + 10s fire growth + scaled canvas + perf guard
   useEffect(() => {
-    if (reducedMotion) return;
+    if (isStatic) return;
+    const wrapEl = wrapRef.current;
+    if (!wrapEl) return;
     const canvas = canvasRef.current;
     const ctx = canvas ? canvas.getContext("2d") : null;
     const puffs: FirePuff[] = [];
 
     let w = window.innerWidth;
     let h = window.innerHeight;
-    if (canvas) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    currentLighterPosRef.current = { x: w * 0.5, y: h - 108 };
-
+    let isPhone = w < 768;
+    let renderScale = isPhone ? 0.35 : 1; // cap devicePixelRatio at 1; 0.35x buffer on phones
     let rafId = 0;
     let prevMs = performance.now();
+    let lastDrawMs = 0;
+    let perfState: PerfGuardState = createPerfGuardState();
+    let canvasAllocated = false;
+
+    const allocateCanvas = () => {
+      if (!canvas || !ctx) return;
+      w = window.innerWidth;
+      h = window.innerHeight;
+      isPhone = w < 768;
+      renderScale = isPhone ? 0.35 : 1;
+      canvas.width = Math.max(1, Math.round(w * renderScale));
+      canvas.height = Math.max(1, Math.round(h * renderScale));
+      ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+      canvasAllocated = true;
+    };
+
+    const freeCanvas = () => {
+      puffs.length = 0;
+      if (canvas && canvasAllocated) {
+        canvas.width = 0;
+        canvas.height = 0;
+        canvasAllocated = false;
+      }
+    };
+
+    currentLighterPosRef.current = { x: w * 0.5, y: h - 108 };
 
     const getStickyRect = () => skyRef.current?.getBoundingClientRect() ?? { left: 0, top: 0, width: w, height: h };
 
@@ -185,7 +216,6 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       const svg = houseSvgRef.current;
       if (svg) {
         const r = svg.getBoundingClientRect();
-        // Chimney sits at (350..378, 128..172) in viewBox 560x320 -> roof beside chimney: (336, 134)
         return {
           x: r.left - sRect.left + (336 / 560) * r.width,
           y: r.top - sRect.top + (134 / 320) * r.height
@@ -194,19 +224,21 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       return { x: sRect.width * 0.34, y: sRect.height * 0.52 };
     };
 
-    const isLowEnd =
-      typeof navigator !== "undefined" &&
-      ((navigator.hardwareConcurrency || 8) <= 4 ||
-        ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
-    const maxEdgePerSide = isLowEnd ? 40 : 80;
+    const getCaps = () => {
+      const halfMul = perfState.stage === "halved" ? 0.5 : 1;
+      const maxEdge = Math.max(1, Math.round((isPhone ? 40 : 80) * halfMul));
+      const maxFrame7 = Math.max(1, Math.round((isPhone ? 50 : 120) * halfMul));
+      return { maxEdge, maxFrame7 };
+    };
 
     const spawn = (kind: FirePuff["kind"], x: number, y: number, spread: number, scaleFactor: number) => {
+      const { maxEdge, maxFrame7 } = getCaps();
       if (kind === "edgeL" || kind === "edgeR") {
         let sideCount = 0;
         for (let i = 0; i < puffs.length; i++) {
           if (puffs[i].kind === kind) sideCount++;
         }
-        if (sideCount >= maxEdgePerSide) return;
+        if (sideCount >= maxEdge) return;
         const fromLeft = kind === "edgeL";
         puffs.push({
           x: fromLeft ? Math.random() * Math.min(180, w * 0.22) : w - Math.random() * Math.min(180, w * 0.22),
@@ -220,7 +252,11 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
         });
         return;
       }
-      if (puffs.length > 160 + maxEdgePerSide * 2) return;
+      let mainCount = 0;
+      for (let i = 0; i < puffs.length; i++) {
+        if (puffs[i].kind !== "edgeL" && puffs[i].kind !== "edgeR") mainCount++;
+      }
+      if (mainCount >= maxFrame7) return;
       const sf = Math.max(0.6, scaleFactor);
       if (kind === "flame") {
         puffs.push({
@@ -283,10 +319,15 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
     const onResize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      if (canvas) {
-        canvas.width = w;
-        canvas.height = h;
+      if (visibleRef.current) allocateCanvas();
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
+      freeCanvas();
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -305,21 +346,43 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
     };
 
     const tick = (nowMs: number) => {
-      const dt = Math.min(64, Math.max(0, nowMs - prevMs));
+      rafId = 0;
+      if (!visibleRef.current || document.hidden) {
+        freeCanvas();
+        return;
+      }
+
+      const dt = Math.min(250, Math.max(0, nowMs - prevMs));
       prevMs = nowMs;
 
+      // Throttle canvas rendering to 24 fps on phones (< 768px)
+      const minInterval = isPhone ? 1000 / 24 : 0;
+      if (minInterval > 0 && nowMs - lastDrawMs < minInterval) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawMs = nowMs;
+
+      // Performance guard: halve particles after 2s > 50ms avg, switch to static after another 2s
+      perfState = recordPerfFrame(perfState, dt);
+      if (perfState.stage === "static") {
+        stopLoop();
+        setPerfStatic(true);
+        return;
+      }
+
+      if (!canvasAllocated) allocateCanvas();
+
       const wrap = wrapRef.current;
-      if (wrap && !document.hidden) {
+      if (wrap) {
         const r = wrap.getBoundingClientRect();
         const vh = window.innerHeight || 1;
-        visibleRef.current = r.bottom > -vh * 0.25 && r.top < vh * 1.25;
-
         const total = Math.max(1, r.height - vh);
         const p = clamp(-r.top / total);
         pRef.current = p;
         onProgressRef.current?.(p);
 
-        if (visibleRef.current) {
+        if (true) {
           // Top SVS marquee parallax
           if (marqueeTrackRef.current) {
             const mShift = clamp((vh - r.top) / (vh * 2.2));
@@ -519,7 +582,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
 
             // Edge fire along both left and right viewport edges (strongest at edges, fades toward center)
             if (cam.edgeFireIntensity > 0.04) {
-              const eCount = Math.ceil(cam.edgeFireIntensity * (isLowEnd ? 2 : 4));
+              const eCount = Math.ceil(cam.edgeFireIntensity * (isPhone ? 2 : 3));
               for (let k = 0; k < eCount; k++) {
                 spawn("edgeL", 0, 0, 0, 0.75 + cam.edgeFireIntensity * 0.65);
                 spawn("edgeR", 0, 0, 0, 0.75 + cam.edgeFireIntensity * 0.65);
@@ -599,23 +662,49 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const ensureRunning = () => {
+      if (visibleRef.current && !document.hidden && !rafId) {
+        prevMs = performance.now();
+        allocateCanvas();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const isVis = Boolean(entries[0]?.isIntersecting);
+        visibleRef.current = isVis;
+        if (isVis) ensureRunning();
+        else stopLoop();
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(wrapEl);
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else ensureRunning();
+    };
+
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onGlobalPointerUp, { passive: true });
     window.addEventListener("pointercancel", onGlobalPointerUp, { passive: true });
-    rafId = window.requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
+      observer.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onGlobalPointerUp);
       window.removeEventListener("pointercancel", onGlobalPointerUp);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [endHold, igniteNow, reducedMotion, setLabelText]);
+  }, [endHold, igniteNow, isStatic, setLabelText]);
 
-  // Reduced-motion static illustrated sequence with Continue button
-  if (reducedMotion) {
+  // Reduced-motion (or perf-guard fallback) static illustrated sequence with Continue button
+  if (isStatic) {
     return (
       <section id="frame-7" className="bh-act bh-reduced" aria-label="SvS ignition story">
         <div id="frame-8" className="bh-mid-anchor" aria-hidden="true" />

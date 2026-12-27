@@ -1337,7 +1337,7 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 /* ========== SERVER 248 STORY — NOIR & CRIMSON CINEMA (/server-248) ========== */
 .nf-root{position:relative;overflow-x:clip;background:#050506;color:#eceae4;font-family:var(--font-sans)}
 .nf-ambient-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.nf-grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.nf-grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.055;background-image:url("/story/grain.webp");background-size:128px 128px}
 
 /* Minimal brutalist top chrome */
 .nf-hud{position:sticky;top:0;z-index:80;background:rgba(5,5,6,.9);backdrop-filter:blur(6px);border-bottom:1px solid rgba(236,234,228,.16)}
@@ -1537,8 +1537,8 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .f9-scene{--p:0;position:relative;min-height:100svh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:72px 20px;background:linear-gradient(180deg,#e1e2e4 0%,#e8e8ea 48%,#d9dadd 100%);color:#14161a}
 .f9-silhouette{position:absolute;left:50%;bottom:0;height:88%;width:auto;transform:translate3d(-50%,calc((1 - var(--p)) * 34px),0) scale(calc(0.94 + var(--p) * 0.08));opacity:calc(0.32 + var(--p) * 0.56);pointer-events:none;z-index:1;will-change:transform,opacity}
 .f9-frost-pane{position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(232,232,234,.42)}
-.f9-grain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");background-size:120px 120px}
-.f9-hand-fog{position:absolute;left:0;top:0;width:280px;height:280px;border-radius:50%;z-index:4;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.78) 0%,rgba(232,234,238,.36) 44%,transparent 74%);transform:translate3d(50vw,52svh,0) translate(-50%,-50%);will-change:transform}
+.f9-grain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.08;background-image:url("/story/grain.webp");background-size:128px 128px}
+.f9-hand-fog{position:absolute;left:0;top:0;width:280px;height:280px;z-index:4;pointer-events:none;background-image:url("/story/fog.webp");background-size:contain;background-repeat:no-repeat;background-position:center;transform:translate3d(50vw,52svh,0) translate(-50%,-50%);will-change:transform}
 .f9-hand{position:absolute;left:0;top:0;z-index:5;pointer-events:none;transform:translate3d(50vw,52svh,0) translate(-50%,-50%);will-change:transform}
 .f9-hand svg{display:block}
 .f9-content{position:relative;z-index:6;max-width:640px;width:100%;text-align:center}
