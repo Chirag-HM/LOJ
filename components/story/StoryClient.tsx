@@ -8,8 +8,6 @@ import {
   addSpawnedIcon,
   computeLoadPercent,
   computeOrbitPositions,
-  computeShardTransforms,
-  computeWordSpread,
   CRACK_SHARDS,
   ICON_LIFETIME_MS,
   pruneExpiredIcons,
@@ -27,6 +25,16 @@ interface StoryClientProps {
   data: ServerStoryData;
 }
 
+interface Particle {
+  x: number;
+  y: number;
+  r: number;
+  vx: number;
+  vy: number;
+  a: number;
+  seed: number;
+}
+
 export function StoryClient({ data }: StoryClientProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [loaderOpen, setLoaderOpen] = useState(false);
@@ -34,17 +42,19 @@ export function StoryClient({ data }: StoryClientProps) {
   const [icons, setIcons] = useState<SpawnedIcon[]>([]);
   const [poppedCount, setPoppedCount] = useState(0);
 
-  const [overallProgress, setOverallProgress] = useState(0);
   const [activeScene, setActiveScene] = useState<StorySceneId>("frame-2");
-  const [frame4Progress, setFrame4Progress] = useState(0);
-  const [frame5Progress, setFrame5Progress] = useState(0);
   const [bulletFired, setBulletFired] = useState(false);
   const [lighterLit, setLighterLit] = useState(false);
-  const [frame8Progress, setFrame8Progress] = useState(0);
-  const [orbitRotDeg, setOrbitRotDeg] = useState(0);
   const [selectedAlliance, setSelectedAlliance] = useState<string | null>(null);
   const [returningCompleted, setReturningCompleted] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const progressFillRef = useRef<HTMLDivElement | null>(null);
+  const scrollPctRef = useRef(0);
+  const eyeLeftRef = useRef<SVGGElement | null>(null);
+  const eyeRightRef = useRef<SVGGElement | null>(null);
 
   const frame2Ref = useRef<HTMLElement | null>(null);
   const frame3Ref = useRef<HTMLElement | null>(null);
@@ -56,13 +66,29 @@ export function StoryClient({ data }: StoryClientProps) {
   const frame8Ref = useRef<HTMLElement | null>(null);
   const frame9Ref = useRef<HTMLElement | null>(null);
   const frame10Ref = useRef<HTMLElement | null>(null);
+  const shardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const wordRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const orbitNodeRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const orbitSvgRef = useRef<SVGSVGElement | null>(null);
+  const frame8LineRefs = useRef<Array<HTMLParagraphElement | null>>([]);
+  const frame8LeftRef = useRef<HTMLDivElement | null>(null);
+  const frame8RightRef = useRef<HTMLDivElement | null>(null);
+  const frame9ItemRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const marqueeTrackRef = useRef<HTMLDivElement | null>(null);
   const orbitLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const iconSeqRef = useRef(0);
   const loaderClosedRef = useRef(false);
+  const lastSceneRef = useRef<StorySceneId>("frame-2");
+  const bulletFiredRef = useRef(false);
+  const lighterLitRef = useRef(false);
+  const completedRef = useRef(false);
 
   const loadPercent = computeLoadPercent(loadFlags);
 
   const markCompleted = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
     setReturningCompleted(true);
     try {
       window.localStorage.setItem(COMPLETED_KEY, "1");
@@ -91,13 +117,12 @@ export function StoryClient({ data }: StoryClientProps) {
       // Ignore storage errors
     }
     loaderClosedRef.current = false;
+    completedRef.current = false;
+    bulletFiredRef.current = false;
+    lighterLitRef.current = false;
     setReturningCompleted(false);
     setBulletFired(false);
     setLighterLit(false);
-    setFrame4Progress(0);
-    setFrame5Progress(0);
-    setFrame8Progress(0);
-    setOrbitRotDeg(0);
     setIcons([]);
     setPoppedCount(0);
     if (window.location.hash) {
@@ -145,6 +170,7 @@ export function StoryClient({ data }: StoryClientProps) {
       const lastTag = window.sessionStorage.getItem(ACTIVE_ALLIANCE_KEY);
       if (lastTag) setSelectedAlliance(lastTag);
       if (window.localStorage.getItem(COMPLETED_KEY) === "1") {
+        completedRef.current = true;
         setReturningCompleted(true);
       }
     } catch {
@@ -153,6 +179,7 @@ export function StoryClient({ data }: StoryClientProps) {
 
     if (window.location.hash === "#orbit") {
       loaderClosedRef.current = true;
+      bulletFiredRef.current = true;
       setBulletFired(true);
       window.requestAnimationFrame(() => {
         orbitRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
@@ -199,22 +226,30 @@ export function StoryClient({ data }: StoryClientProps) {
     return () => window.clearTimeout(id);
   }, [closeLoader, loaderOpen, loadPercent]);
 
-  // Passive scroll + rAF loop (paused when tab is hidden or under reduced motion)
+  // 60 FPS direct DOM/CSS-variable scroll choreography (ZERO React re-renders per scroll frame!)
   useEffect(() => {
     if (reducedMotion) return;
 
     let rafId = 0;
     let ticking = false;
 
+    const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
     const update = () => {
       ticking = false;
       if (document.hidden) return;
       const vh = window.innerHeight || 1;
+      const vw = window.innerWidth || 1;
       const docMax = Math.max(1, document.documentElement.scrollHeight - vh);
       const scrollY = window.scrollY;
-      const pAll = Math.max(0, Math.min(1, scrollY / docMax));
-      setOverallProgress(pAll);
+      const pAll = clamp(scrollY / docMax);
+      scrollPctRef.current = pAll;
 
+      if (progressFillRef.current) {
+        progressFillRef.current.style.transform = `scaleX(${pAll.toFixed(4)})`;
+      }
+
+      // Active scene tracking (only calls setState when scene actually changes!)
       const midY = vh * 0.5;
       const frameEntries: Array<[StorySceneId, HTMLElement | null]> = [
         ["frame-2", frame2Ref.current],
@@ -237,48 +272,156 @@ export function StoryClient({ data }: StoryClientProps) {
           break;
         }
       }
-      setActiveScene(detected);
+      if (detected !== lastSceneRef.current) {
+        lastSceneRef.current = detected;
+        setActiveScene(detected);
+      }
 
+      // FRAME 2: Giant 248 zooms toward camera while headline drifts upward smoothly
+      if (frame2Ref.current) {
+        const r2 = frame2Ref.current.getBoundingClientRect();
+        const p2 = clamp(-r2.top / vh);
+        frame2Ref.current.style.setProperty("--p", p2.toFixed(4));
+      }
+
+      // FRAME 3: Fire diagonal bullet when frame enters view
       if (frame3Ref.current) {
         const r3 = frame3Ref.current.getBoundingClientRect();
-        if (r3.top < vh * 0.5 && r3.bottom > vh * 0.15) {
+        const p3 = clamp((vh - r3.top) / (vh * 1.4));
+        frame3Ref.current.style.setProperty("--p", p3.toFixed(4));
+        if (!bulletFiredRef.current && r3.top < vh * 0.52 && r3.bottom > vh * 0.15) {
+          bulletFiredRef.current = true;
           setBulletFired(true);
         }
       }
 
+      // FRAME 4: 3D tumbling fracture plates + glowing crack fissure behind them
       if (frame4Ref.current) {
         const r4 = frame4Ref.current.getBoundingClientRect();
         const total4 = Math.max(1, r4.height - vh * 0.35);
-        setFrame4Progress(Math.max(0, Math.min(1, (vh * 0.2 - r4.top) / total4)));
+        const p4 = clamp((vh * 0.18 - r4.top) / total4);
+        const eased = p4 * p4;
+        frame4Ref.current.style.setProperty("--p", p4.toFixed(4));
+        CRACK_SHARDS.forEach((s, i) => {
+          const el = shardRefs.current[i];
+          if (!el) return;
+          const x = s.tx * eased;
+          const y = s.ty * eased;
+          const rz = s.rot * eased;
+          const rx = (i % 2 === 0 ? 1 : -1) * 18 * eased;
+          const ry = (i % 3 === 0 ? -1 : 1) * 22 * eased;
+          const op = clamp(1 - Math.max(0, p4 - 0.28) * 1.45);
+          el.style.transform = `perspective(1100px) translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+          el.style.opacity = op.toFixed(3);
+        });
       }
 
+      // FRAME 5: Underlined "It is weird!" retreats as words spread & [FAP|SIN|KTM] rises
       if (frame5Ref.current) {
         const r5 = frame5Ref.current.getBoundingClientRect();
         const total5 = Math.max(1, r5.height - vh);
-        setFrame5Progress(Math.max(0, Math.min(1, -r5.top / total5)));
+        const p5 = clamp(-r5.top / total5);
+        frame5Ref.current.style.setProperty("--p", p5.toFixed(4));
+        const wordCount = SERVER_STORY_COPY.frame5.spreadWords.length;
+        const center = (wordCount - 1) / 2;
+        const spreadFactor = clamp(p5 / 0.72);
+        const mobileScale = vw <= 600 ? 0.14 : 1;
+        wordRefs.current.forEach((el, i) => {
+          if (!el) return;
+          const dist = i - center;
+          const ox = dist * spreadFactor * 30 * mobileScale;
+          const oy = Math.max(0, 1 - clamp(p5 / 0.45)) * 18;
+          el.style.transform = `translate3d(${ox.toFixed(2)}%, ${oy.toFixed(1)}px, 0)`;
+          el.style.opacity = (0.35 + 0.65 * clamp((p5 + 0.15) / 0.45)).toFixed(3);
+        });
+        if (stripRef.current) {
+          const rise = clamp((p5 - 0.42) / 0.42);
+          stripRef.current.style.opacity = (0.15 + 0.85 * rise).toFixed(3);
+          stripRef.current.style.transform = `translate3d(0, ${((1 - rise) * 68).toFixed(1)}px, 0)`;
+        }
       }
 
+      // FRAME 5.1: Smooth scroll-linked orbit rotation around 248 core
       if (orbitRef.current) {
         const ro = orbitRef.current.getBoundingClientRect();
-        setOrbitRotDeg(Math.max(0, Math.min(1, (vh - ro.top) / (vh * 2))) * 32);
+        const po = clamp((vh - ro.top) / (vh * 2));
+        const rotDeg = po * 56;
+        if (orbitSvgRef.current) {
+          orbitSvgRef.current.style.transform = `rotate(${(rotDeg * 1.4).toFixed(2)}deg)`;
+        }
+        const pos = computeOrbitPositions(data.alliances, rotDeg, 36);
+        pos.forEach((pt, idx) => {
+          const el = orbitNodeRefs.current[idx];
+          if (!el) return;
+          el.style.left = `${pt.xPct}%`;
+          el.style.top = `${pt.yPct}%`;
+        });
       }
 
+      // FRAME 6: Ghost SVS parallax + expanding crimson tension
+      if (frame6Ref.current) {
+        const r6 = frame6Ref.current.getBoundingClientRect();
+        const p6 = clamp((vh - r6.top) / (vh * 1.8));
+        frame6Ref.current.style.setProperty("--p", p6.toFixed(4));
+      }
+
+      // FRAME 7: Scroll-coupled SVS marquee + house mist + auto-light lighter
       if (frame7Ref.current) {
         const r7 = frame7Ref.current.getBoundingClientRect();
-        if (r7.top < vh * 0.45 && r7.bottom > vh * 0.2) {
+        const p7 = clamp((vh - r7.top) / (vh * 1.6));
+        frame7Ref.current.style.setProperty("--p", p7.toFixed(4));
+        if (marqueeTrackRef.current) {
+          marqueeTrackRef.current.style.transform = `translate3d(${(-p7 * 28).toFixed(2)}%, 0, 0)`;
+        }
+        if (!lighterLitRef.current && r7.top < vh * 0.45 && r7.bottom > vh * 0.2) {
+          lighterLitRef.current = true;
           setLighterLit(true);
         }
       }
 
+      // FRAME 8: Burning side flames climb + stacked lines sharpen into focus
       if (frame8Ref.current) {
         const r8 = frame8Ref.current.getBoundingClientRect();
-        const total8 = Math.max(1, r8.height - vh * 0.4);
-        setFrame8Progress(Math.max(0, Math.min(1, (vh * 0.35 - r8.top) / total8)));
+        const total8 = Math.max(1, r8.height - vh * 0.35);
+        const p8 = clamp((vh * 0.3 - r8.top) / total8);
+        frame8Ref.current.style.setProperty("--p", p8.toFixed(4));
+        const flameScale = 0.72 + p8 * 0.38;
+        const flameOp = 0.25 + p8 * 0.75;
+        if (frame8LeftRef.current) {
+          frame8LeftRef.current.style.opacity = flameOp.toFixed(3);
+          frame8LeftRef.current.style.transform = `scaleY(${flameScale.toFixed(3)})`;
+        }
+        if (frame8RightRef.current) {
+          frame8RightRef.current.style.opacity = flameOp.toFixed(3);
+          frame8RightRef.current.style.transform = `scaleY(${flameScale.toFixed(3)})`;
+        }
+        const count = SERVER_STORY_COPY.frame8.lines.length;
+        frame8LineRefs.current.forEach((el, i) => {
+          if (!el) return;
+          const local = clamp((p8 - (i / count) * 0.72) / 0.24);
+          el.style.opacity = (0.1 + 0.9 * local).toFixed(3);
+          el.style.transform = `translate3d(0, ${((1 - local) * 26).toFixed(1)}px, 0) scale(${(0.92 + 0.08 * local).toFixed(3)})`;
+        });
       }
 
-      // Finishing Frame 10 marks the story completed in localStorage
+      // FRAME 9: Rolling fog + rising silhouette + staggered SvS war log reveal
+      if (frame9Ref.current) {
+        const r9 = frame9Ref.current.getBoundingClientRect();
+        const p9 = clamp((vh * 0.85 - r9.top) / (vh * 1.1));
+        frame9Ref.current.style.setProperty("--p", p9.toFixed(4));
+        frame9ItemRefs.current.forEach((el, i) => {
+          if (!el) return;
+          const local = clamp((p9 - 0.15 - i * 0.11) / 0.28);
+          el.style.opacity = local.toFixed(3);
+          el.style.transform = `translate3d(${((1 - local) * -28).toFixed(1)}px, 0, 0)`;
+        });
+      }
+
+      // FRAME 10: Eyelids open wide as you scroll in + mark completed
       if (frame10Ref.current) {
         const r10 = frame10Ref.current.getBoundingClientRect();
+        const p10 = clamp((vh * 0.9 - r10.top) / (vh * 0.85));
+        frame10Ref.current.style.setProperty("--p", p10.toFixed(4));
         if (r10.top < vh * 0.65) markCompleted();
       }
     };
@@ -303,7 +446,98 @@ export function StoryClient({ data }: StoryClientProps) {
       window.removeEventListener("resize", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [markCompleted, reducedMotion]);
+  }, [data.alliances, markCompleted, reducedMotion]);
+
+  // Ambient living 2D <canvas> particle layer (dust -> rising embers -> smoke -> crimson ash)
+  useEffect(() => {
+    if (reducedMotion) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    let rafId = 0;
+
+    const count = Math.min(48, Math.max(24, Math.floor((w * h) / 26000)));
+    const particles: Particle[] = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.9 + Math.random() * 2.2,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: -0.18 - Math.random() * 0.55,
+      a: 0.16 + Math.random() * 0.42,
+      seed: i * 1.7
+    }));
+
+    const onResize = () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    };
+
+    const tick = (t: number) => {
+      if (!document.hidden) {
+        const p = scrollPctRef.current;
+        ctx.clearRect(0, 0, w, h);
+
+        // Smooth palette morph across the story: dust -> gold/orange fire embers -> gray smoke -> crimson ash
+        let r = 236, g = 234, b = 228, speedMul = 0.85, sizeMul = 0.9;
+        if (p >= 0.6 && p < 0.88) {
+          // Fire & burning house (Frames 7–8)
+          r = 255; g = 148; b = 52; speedMul = 2.6; sizeMul = 1.25;
+        } else if (p >= 0.88 && p < 0.93) {
+          // Misty silhouette (Frame 9)
+          r = 215; g = 218; b = 224; speedMul = 0.65; sizeMul = 1.9;
+        } else if (p >= 0.93) {
+          // Crimson finale (Frame 10)
+          r = 255; g = 52; b = 92; speedMul = 1.1; sizeMul = 1.2;
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          pt.x += pt.vx + Math.sin(t * 0.0008 + pt.seed) * 0.22;
+          pt.y += pt.vy * speedMul;
+          if (pt.y < -12) {
+            pt.y = h + 10;
+            pt.x = Math.random() * w;
+          }
+          if (pt.x < -12) pt.x = w + 10;
+          if (pt.x > w + 12) pt.x = -10;
+
+          const flicker = 0.72 + 0.28 * Math.sin(t * 0.002 + pt.seed);
+          ctx.fillStyle = `rgba(${r},${g},${b},${(pt.a * flicker).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r * sizeMul, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("resize", onResize, { passive: true });
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [reducedMotion]);
+
+  // Subtle pointer-tracking pupils in Frame 10 glowing eyes
+  useEffect(() => {
+    if (reducedMotion) return;
+    const onMove = (e: PointerEvent) => {
+      const dx = Math.max(-1, Math.min(1, (e.clientX / (window.innerWidth || 1) - 0.5) * 2));
+      const dy = Math.max(-1, Math.min(1, (e.clientY / (window.innerHeight || 1) - 0.5) * 2));
+      const tx = (dx * 11).toFixed(1);
+      const ty = (dy * 5).toFixed(1);
+      const tr = `translate(${tx}px, ${ty}px)`;
+      if (eyeLeftRef.current) eyeLeftRef.current.style.transform = tr;
+      if (eyeRightRef.current) eyeRightRef.current.style.transform = tr;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [reducedMotion]);
 
   const jumpToOrbit = (allianceTag?: string) => {
     markCompleted();
@@ -319,9 +553,7 @@ export function StoryClient({ data }: StoryClientProps) {
     orbitRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   };
 
-  const shards = computeShardTransforms(reducedMotion ? 0 : frame4Progress, CRACK_SHARDS);
-  const spread = computeWordSpread(reducedMotion ? 1 : frame5Progress, SERVER_STORY_COPY.frame5.spreadWords.length);
-  const orbitPositions = computeOrbitPositions(data.alliances, reducedMotion ? 0 : orbitRotDeg, 36);
+  const initialOrbit = computeOrbitPositions(data.alliances, 0, 36);
   const ringOffset = RING_CIRCUMFERENCE * (1 - loadPercent / 100);
   const sceneLabel = activeScene === "frame-5-1" ? "FRAME 5.1" : activeScene.replace("-", " ").toUpperCase();
 
@@ -340,17 +572,17 @@ export function StoryClient({ data }: StoryClientProps) {
   };
 
   return (
-    <div className={`nf-root ${reducedMotion ? "nf-reduced" : ""}`}>
-      {/* Subtle monochrome film grain overlay (zero runtime JS) */}
+    <div ref={rootRef} className={`nf-root ${reducedMotion ? "nf-reduced" : ""}`}>
+      {/* Ambient living canvas particles (dust -> embers -> smoke -> crimson ash) */}
+      {!reducedMotion && <canvas ref={canvasRef} className="nf-ambient-canvas" aria-hidden="true" />}
+
+      {/* Analog monochrome film grain overlay */}
       <div className="nf-grain" aria-hidden="true" />
 
       {/* Minimal brutalist hairline HUD */}
       <div className="nf-hud">
         <div className="nf-progress-track" aria-hidden="true">
-          <div
-            className="nf-progress-fill"
-            style={{ transform: `scaleX(${reducedMotion ? 1 : overallProgress})` }}
-          />
+          <div ref={progressFillRef} className="nf-progress-fill" />
         </div>
         <div className="nf-hud-row">
           {isAdmin ? (
@@ -405,7 +637,6 @@ export function StoryClient({ data }: StoryClientProps) {
             </div>
           )}
 
-          {/* Top-right circular progress ring (matches storyboard sketch) */}
           <div className="nf-loader-corner">
             <svg viewBox="0 0 76 76" width="76" height="76" aria-hidden="true">
               <circle cx="38" cy="38" r={RING_RADIUS} fill="none" stroke="rgba(236,234,228,.16)" strokeWidth="2.5" />
@@ -455,8 +686,9 @@ export function StoryClient({ data }: StoryClientProps) {
       )}
 
       <main>
-        {/* FRAME 2: Giant outlined "248" background + raw "YOU ARE NOT / ALONE" + scroll arrow */}
+        {/* FRAME 2: Giant outlined "248" zooming forward with scroll parallax */}
         <section id="frame-2" ref={frame2Ref} className="nf-scene nf-f2" aria-label="Intro">
+          <div className="nf-f2-beam" aria-hidden="true" />
           <div className="nf-frame-chrome" aria-hidden="true" />
           <div className="nf-bg-248" aria-hidden="true">248</div>
           <div className="nf-f2-fg">
@@ -471,17 +703,21 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
         </section>
 
-        {/* FRAME 3: Giant stark "248" + diagonal bullet shot from bottom-left */}
+        {/* FRAME 3: Stark "248" + diagonal bullet streak + spiderweb crack overlay on impact */}
         <section
           id="frame-3"
           ref={frame3Ref}
           className={`nf-scene nf-f3 ${bulletFired ? "fired" : ""}`}
           aria-label="Impact scene"
           tabIndex={0}
-          onClick={() => setBulletFired(true)}
+          onClick={() => {
+            bulletFiredRef.current = true;
+            setBulletFired(true);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
+              bulletFiredRef.current = true;
               setBulletFired(true);
             }
           }}
@@ -492,27 +728,37 @@ export function StoryClient({ data }: StoryClientProps) {
               <div className="nf-bullet-diag" aria-hidden="true" />
               <div className="nf-impact-flash" aria-hidden="true" />
               <div className="nf-impact-ring" aria-hidden="true" />
+              <svg className="nf-crack-web" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+                <g stroke="rgba(236,234,228,0.62)" strokeWidth="1.6" fill="none">
+                  <path d="M500,300 L420,220 L260,110 L0,0" />
+                  <path d="M500,300 L590,235 L780,140 L1000,0" />
+                  <path d="M500,300 L390,340 L180,460 L0,600" />
+                  <path d="M500,300 L615,355 L810,470 L1000,600" />
+                  <path d="M420,220 L480,165 L590,235" />
+                  <path d="M390,340 L485,405 L615,355" />
+                </g>
+              </svg>
             </>
           )}
           <p className="nf-caption">{SERVER_STORY_COPY.frame3.prompt}</p>
         </section>
 
-        {/* FRAME 4: Diagonal corner-to-corner fracture lines tearing "248" apart */}
+        {/* FRAME 4: 3D perspective fracture shards glowing fissure light peeking underneath */}
         <section id="frame-4" ref={frame4Ref} className="nf-f4-wrap" aria-label="Screen falling apart">
           <div className="nf-f4-sticky">
+            <div className="nf-f4-fissure" aria-hidden="true" />
             {reducedMotion ? (
               <div className="nf-f4-static" aria-hidden="true">248</div>
             ) : (
               <div className="nf-shard-stage" aria-hidden="true">
-                {shards.map((s) => (
+                {CRACK_SHARDS.map((s, i) => (
                   <div
                     key={s.id}
-                    className="nf-shard"
-                    style={{
-                      clipPath: s.clipPath,
-                      opacity: s.opacity,
-                      transform: `translate3d(${s.xPct}%, ${s.yPct}%, 0) rotate(${s.rotateDeg}deg)`
+                    ref={(el) => {
+                      shardRefs.current[i] = el;
                     }}
+                    className="nf-shard"
+                    style={{ clipPath: s.clipPath }}
                   >
                     <span className="nf-shard-num">248</span>
                     <svg
@@ -524,7 +770,7 @@ export function StoryClient({ data }: StoryClientProps) {
                       <polygon
                         points={shardPolygonPoints(s.clipPath)}
                         fill="none"
-                        stroke="rgba(236, 234, 228, 0.42)"
+                        stroke="rgba(240, 194, 107, 0.45)"
                         strokeWidth="1"
                         vectorEffect="non-scaling-stroke"
                       />
@@ -536,36 +782,27 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
         </section>
 
-        {/* FRAME 5: Underlined "It is weird!" -> spreading words -> sharp connected [FAP | SIN | KTM] bar */}
+        {/* FRAME 5: Underlined "It is weird!" -> words separate smoothly -> sharp [FAP | SIN | KTM] bar */}
         <section id="frame-5" ref={frame5Ref} className="nf-f5-wrap" aria-label="Three alliances">
           <div className="nf-f5-sticky">
+            <div className="nf-f5-axis" aria-hidden="true" />
             <h2 className="nf-f5-weird">It is weird!</h2>
 
             <div className="nf-spread-row" aria-label={SERVER_STORY_COPY.frame5.spreadWords.join(" ")}>
               {SERVER_STORY_COPY.frame5.spreadWords.map((word, i) => (
                 <span
                   key={word}
+                  ref={(el) => {
+                    wordRefs.current[i] = el;
+                  }}
                   className="nf-spread-word"
-                  style={
-                    reducedMotion
-                      ? undefined
-                      : ({ ["--ox" as string]: spread.offsetsPct[i] } as React.CSSProperties)
-                  }
                 >
                   {word}
                 </span>
               ))}
             </div>
 
-            <div
-              className="nf-alliance-strip"
-              style={{
-                opacity: reducedMotion ? 1 : Math.max(0.2, spread.boxesRiseProgress),
-                transform: reducedMotion
-                  ? "none"
-                  : `translate3d(0, ${(1 - spread.boxesRiseProgress) * 70}px, 0)`
-              }}
-            >
+            <div ref={stripRef} className="nf-alliance-strip">
               {data.alliances.map((a) => (
                 <button
                   key={a.tag}
@@ -582,20 +819,15 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
         </section>
 
-        {/* FRAME 5.1: Hand-drawn orbital diagram ("248" center, FAP / SIN / KTM orbiting, plain text GBK) */}
+        {/* FRAME 5.1: Counter-rotating orbital rings + nodes gliding smoothly on the path */}
         <section id="orbit" ref={orbitRef} className="nf-scene nf-f51" aria-label={SERVER_STORY_COPY.frame51.orbitAria}>
+          <div className="nf-orbit-glow" aria-hidden="true" />
           <div className="nf-orbit-stage">
-            <svg className="nf-orbit-svg" viewBox="0 0 400 400" aria-hidden="true">
-              <circle
-                cx="200"
-                cy="200"
-                r="144"
-                fill="none"
-                stroke="rgba(236,234,228,0.28)"
-                strokeWidth="1"
-                strokeDasharray="6 6"
-              />
-              <circle cx="200" cy="200" r="144" fill="none" stroke="rgba(240,194,107,0.16)" strokeWidth="1" />
+            <svg ref={orbitSvgRef} className="nf-orbit-svg" viewBox="0 0 400 400" aria-hidden="true">
+              <circle cx="200" cy="200" r="144" fill="none" stroke="rgba(236,234,228,0.28)" strokeWidth="1" strokeDasharray="6 6" />
+              <circle cx="200" cy="200" r="172" fill="none" stroke="rgba(240,194,107,0.14)" strokeWidth="1" strokeDasharray="2 12" />
+              <path d="M200,56 A144,144 0 0 1 324,128" fill="none" stroke="rgba(240,194,107,0.55)" strokeWidth="1.5" />
+              <path d="M200,344 A144,144 0 0 1 76,272" fill="none" stroke="rgba(56,217,232,0.45)" strokeWidth="1.5" />
             </svg>
             <div className="nf-orbit-center">
               <span>248</span>
@@ -603,7 +835,7 @@ export function StoryClient({ data }: StoryClientProps) {
 
             <nav className="nf-orbit-nav" aria-label={SERVER_STORY_COPY.frame51.orbitAria}>
               {data.alliances.map((a, idx) => {
-                const pos = orbitPositions[idx];
+                const pos = initialOrbit[idx];
                 const isSelected = selectedAlliance === a.tag;
                 return (
                   <Link
@@ -611,6 +843,7 @@ export function StoryClient({ data }: StoryClientProps) {
                     href={`/server-248/alliances/${a.slug}`}
                     ref={(el) => {
                       orbitLinkRefs.current[idx] = el;
+                      orbitNodeRefs.current[idx] = el;
                     }}
                     className={`nf-orbit-node ${isSelected ? "selected" : ""}`}
                     style={{
@@ -646,13 +879,13 @@ export function StoryClient({ data }: StoryClientProps) {
 
           <div className="nf-f51-notes">
             <p className="nf-tap-hint">{SERVER_STORY_COPY.frame51.tapHint}</p>
-            {/* Plain text, intentionally NOT a link */}
             <p className="nf-gbk">{data.gbkMention || SERVER_STORY_COPY.frame51.gbkMention}</p>
           </div>
         </section>
 
-        {/* FRAME 6: Stark editorial cliffhanger ("Aren't You Curious?" / "Just Ask - SvS") */}
+        {/* FRAME 6: Ghost SVS parallax + expanding crimson tension */}
         <section id="frame-6" ref={frame6Ref} className="nf-scene nf-f6" aria-label="Curiosity teaser">
+          <div className="nf-f6-ghost" aria-hidden="true">SVS</div>
           <div className="nf-frame-chrome" aria-hidden="true" />
           <div className="nf-f6-inner">
             <h2 className="nf-f6-q">{SERVER_STORY_COPY.frame6.question}</h2>
@@ -660,7 +893,7 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
         </section>
 
-        {/* FRAME 7: Horizontal SVS marquee + silhouette house + interactive flip lighter */}
+        {/* FRAME 7: Scroll-linked SVS marquee + noir house + chimney smoke + realistic lighter */}
         <section
           id="frame-7"
           ref={frame7Ref}
@@ -668,7 +901,7 @@ export function StoryClient({ data }: StoryClientProps) {
           aria-label="SvS house and lighter"
         >
           <div className="nf-marquee" aria-hidden="true">
-            <div className="nf-marquee-track">
+            <div ref={marqueeTrackRef} className="nf-marquee-track">
               <span>{SERVER_STORY_COPY.frame7.marquee}</span>
               <span>{SERVER_STORY_COPY.frame7.marquee}</span>
               <span>{SERVER_STORY_COPY.frame7.marquee}</span>
@@ -677,55 +910,68 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
 
           <div className="nf-house-stage">
-            {/* Dark monochrome house silhouette (original SVG, inspired by noir reference film) */}
-            <svg className="nf-house-svg" viewBox="0 0 360 220" aria-hidden="true">
+            <svg className="nf-house-svg" viewBox="0 0 420 250" aria-hidden="true">
               <defs>
-                <radialGradient id="nfWindowGlow" cx="50%" cy="50%" r="60%">
-                  <stop offset="0%" stopColor="#ffae42" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#b02216" stopOpacity="0.2" />
+                <radialGradient id="nfWinFire" cx="50%" cy="60%" r="65%">
+                  <stop offset="0%" stopColor="#fff3c4" stopOpacity="1" />
+                  <stop offset="45%" stopColor="#ff8820" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#7a1106" stopOpacity="0.65" />
                 </radialGradient>
               </defs>
-              {/* Ground */}
-              <rect x="0" y="190" width="360" height="30" fill="#050506" />
-              {/* House silhouette */}
-              <polygon points="70,115 180,38 290,115" fill="#0c0d10" stroke="rgba(236,234,228,.22)" strokeWidth="1.5" />
-              <rect x="92" y="114" width="176" height="78" fill="#090a0c" stroke="rgba(236,234,228,.2)" strokeWidth="1.5" />
+              {/* Drifting chimney smoke wisps */}
+              <g className="nf-smoke">
+                <circle cx="274" cy="48" r="14" fill="rgba(220,222,228,0.14)" />
+                <circle cx="288" cy="30" r="20" fill="rgba(220,222,228,0.1)" />
+                <circle cx="308" cy="14" r="24" fill="rgba(220,222,228,0.06)" />
+              </g>
+              {/* Horizon mist & ground */}
+              <ellipse cx="210" cy="222" rx="205" ry="18" fill="rgba(236,234,228,0.06)" />
+              <rect x="0" y="216" width="420" height="34" fill="#040405" />
+              {/* House body & steep pitched roof */}
+              <polygon points="74,132 210,44 346,132" fill="#0c0d11" stroke="rgba(236,234,228,.26)" strokeWidth="1.5" />
+              <rect x="100" y="131" width="220" height="86" fill="#08090c" stroke="rgba(236,234,228,.22)" strokeWidth="1.5" />
               {/* Chimney */}
-              <rect x="234" y="54" width="18" height="36" fill="#090a0c" stroke="rgba(236,234,228,.18)" strokeWidth="1" />
-              {/* Arched door matching storyboard */}
-              <path d="M162,192 L162,154 A18,18 0 0 1 198,154 L198,192 Z" fill={lighterLit || reducedMotion ? "url(#nfWindowGlow)" : "#15171c"} stroke="rgba(236,234,228,.25)" strokeWidth="1.2" />
-              {/* Windows */}
-              <rect x="112" y="132" width="32" height="28" fill={lighterLit || reducedMotion ? "url(#nfWindowGlow)" : "#14161b"} stroke="rgba(236,234,228,.22)" strokeWidth="1" />
-              <rect x="216" y="132" width="32" height="28" fill={lighterLit || reducedMotion ? "url(#nfWindowGlow)" : "#14161b"} stroke="rgba(236,234,228,.22)" strokeWidth="1" />
+              <rect x="260" y="58" width="22" height="44" fill="#0b0c10" stroke="rgba(236,234,228,.24)" strokeWidth="1.2" />
+              {/* Roof ridge detail */}
+              <line x1="128" y1="112" x2="292" y2="112" stroke="rgba(236,234,228,.08)" strokeWidth="1" />
+              {/* Arched doorway */}
+              <path
+                d="M190,217 L190,174 A20,20 0 0 1 230,174 L230,217 Z"
+                fill={lighterLit || reducedMotion ? "url(#nfWinFire)" : "#14161b"}
+                stroke="rgba(236,234,228,.28)"
+                strokeWidth="1.2"
+              />
+              {/* Windows with muntins */}
+              <rect x="124" y="150" width="38" height="32" fill={lighterLit || reducedMotion ? "url(#nfWinFire)" : "#13151a"} stroke="rgba(236,234,228,.26)" strokeWidth="1.2" />
+              <line x1="143" y1="150" x2="143" y2="182" stroke="#08090c" strokeWidth="1.5" />
+              <line x1="124" y1="166" x2="162" y2="166" stroke="#08090c" strokeWidth="1.5" />
+              <rect x="258" y="150" width="38" height="32" fill={lighterLit || reducedMotion ? "url(#nfWinFire)" : "#13151a"} stroke="rgba(236,234,228,.26)" strokeWidth="1.2" />
+              <line x1="277" y1="150" x2="277" y2="182" stroke="#08090c" strokeWidth="1.5" />
+              <line x1="258" y1="166" x2="296" y2="166" stroke="#08090c" strokeWidth="1.5" />
             </svg>
 
-            {/* Interactive flip lighter matching hand-drawn sketch */}
             <button
               type="button"
               className="nf-lighter-btn"
-              onClick={() => setLighterLit((v) => !v)}
+              onClick={() => {
+                lighterLitRef.current = !lighterLitRef.current;
+                setLighterLit(lighterLitRef.current);
+              }}
               aria-label={lighterLit ? "Extinguish lighter flame" : "Spark lighter flame"}
               aria-pressed={lighterLit}
             >
-              <svg viewBox="0 0 70 120" width="64" height="110" aria-hidden="true">
-                {/* Flame */}
-                <path
-                  className="nf-flame"
-                  d="M35,8 C44,24 46,35 35,44 C24,35 26,24 35,8 Z"
-                  fill="#ffae42"
-                />
-                <path
-                  className="nf-flame-core"
-                  d="M35,19 C40,29 40,36 35,42 C30,36 30,29 35,19 Z"
-                  fill="#fff4d1"
-                />
-                {/* Open lid */}
-                <path d="M18,52 L8,26 L20,22 L28,50 Z" fill="#1b1c20" stroke="rgba(236,234,228,.45)" strokeWidth="1.2" />
-                {/* Chimney */}
-                <rect x="27" y="46" width="16" height="14" fill="#23252a" stroke="rgba(236,234,228,.35)" strokeWidth="1" />
-                {/* Body */}
-                <rect x="18" y="60" width="34" height="52" fill="#0d0e11" stroke="rgba(236,234,228,.45)" strokeWidth="1.5" />
-                <line x1="23" y1="68" x2="23" y2="104" stroke="rgba(236,234,228,.18)" strokeWidth="1" />
+              <svg viewBox="0 0 80 140" width="74" height="128" aria-hidden="true">
+                {/* Outer roar flame */}
+                <path className="nf-flame" d="M40,4 C54,28 58,44 40,56 C22,44 26,28 40,4 Z" fill="#ff5a1f" />
+                <path className="nf-flame" d="M40,16 C49,33 51,44 40,53 C29,44 31,33 40,16 Z" fill="#ffae42" />
+                <path className="nf-flame-core" d="M40,29 C45,39 45,46 40,52 C35,46 35,39 40,29 Z" fill="#fff8d6" />
+                {/* Flip lid */}
+                <path d="M22,68 L10,36 L24,32 L34,64 Z" fill="#18191d" stroke="rgba(236,234,228,.5)" strokeWidth="1.4" />
+                {/* Guard chimney */}
+                <rect x="30" y="60" width="20" height="16" fill="#23252a" stroke="rgba(236,234,228,.4)" strokeWidth="1.2" />
+                {/* Metallic body */}
+                <rect x="20" y="76" width="40" height="58" fill="#0d0e11" stroke="rgba(236,234,228,.5)" strokeWidth="1.5" />
+                <line x1="27" y1="84" x2="27" y2="126" stroke="rgba(236,234,228,.2)" strokeWidth="1" />
               </svg>
             </button>
           </div>
@@ -733,51 +979,49 @@ export function StoryClient({ data }: StoryClientProps) {
           <p className="nf-caption">{SERVER_STORY_COPY.frame7.hint}</p>
         </section>
 
-        {/* FRAME 8: Burning sides — scrolling inside the burning house */}
+        {/* FRAME 8: Animated multi-layer SVG flames licking both sides inside the burning house */}
         <section id="frame-8" ref={frame8Ref} className="nf-f8-wrap" aria-label="Inside the burning house">
           <div className="nf-f8-sticky">
-            <div
-              className="nf-fire-edge left"
-              aria-hidden="true"
-              style={{ opacity: reducedMotion ? 0.5 : 0.25 + frame8Progress * 0.75 }}
-            />
-            <div
-              className="nf-fire-edge right"
-              aria-hidden="true"
-              style={{ opacity: reducedMotion ? 0.5 : 0.25 + frame8Progress * 0.75 }}
-            />
+            <div ref={frame8LeftRef} className="nf-fire-edge left" aria-hidden="true">
+              <svg viewBox="0 0 180 600" preserveAspectRatio="none">
+                <path d="M0,0 L120,0 C90,70 155,130 95,210 C150,290 70,350 130,440 C85,510 140,560 95,600 L0,600 Z" fill="rgba(255,64,12,0.42)" />
+                <path d="M0,0 L70,0 C105,90 45,170 85,260 C35,340 95,420 55,500 C95,555 50,585 72,600 L0,600 Z" fill="rgba(255,165,45,0.48)" />
+              </svg>
+            </div>
+            <div ref={frame8RightRef} className="nf-fire-edge right" aria-hidden="true">
+              <svg viewBox="0 0 180 600" preserveAspectRatio="none">
+                <path d="M180,0 L60,0 C90,70 25,130 85,210 C30,290 110,350 50,440 C95,510 40,560 85,600 L180,600 Z" fill="rgba(255,64,12,0.42)" />
+                <path d="M180,0 L110,0 C75,90 135,170 95,260 C145,340 85,420 125,500 C85,555 130,585 108,600 L180,600 Z" fill="rgba(255,165,45,0.48)" />
+              </svg>
+            </div>
 
             <div className="nf-f8-lines">
-              {SERVER_STORY_COPY.frame8.lines.map((line, i) => {
-                const threshold = i / SERVER_STORY_COPY.frame8.lines.length;
-                const lit = reducedMotion || frame8Progress >= threshold * 0.85;
-                return (
-                  <p
-                    key={line}
-                    className={`nf-f8-line ${lit ? "in" : ""}`}
-                    style={{
-                      opacity: lit ? 1 : 0.16,
-                      transform: lit ? "translate3d(0,0,0)" : "translate3d(0,18px,0)"
-                    }}
-                  >
-                    {line}
-                  </p>
-                );
-              })}
+              {SERVER_STORY_COPY.frame8.lines.map((line, i) => (
+                <p
+                  key={line}
+                  ref={(el) => {
+                    frame8LineRefs.current[i] = el;
+                  }}
+                  className="nf-f8-line"
+                >
+                  {line}
+                </p>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* FRAME 9: Misty silhouette standing behind Server 248 SvS battle log */}
+        {/* FRAME 9: Rolling fog bands + rising silhouette + staggered SvS war record */}
         <section id="frame-9" ref={frame9Ref} className="nf-scene nf-f9" aria-label="SvS battle log">
-          <div className="nf-fog" aria-hidden="true" />
+          <div className="nf-fog-band b1" aria-hidden="true" />
+          <div className="nf-fog-band b2" aria-hidden="true" />
           <svg className="nf-silhouette" viewBox="0 0 260 440" aria-hidden="true">
             <defs>
               <filter id="nfBlur" x="-30%" y="-30%" width="160%" height="160%">
                 <feGaussianBlur stdDeviation="8" />
               </filter>
             </defs>
-            <g filter="url(#nfBlur)" fill="rgba(236,234,228,0.22)">
+            <g filter="url(#nfBlur)" fill="rgba(236,234,228,0.28)">
               <circle cx="130" cy="74" r="36" />
               <path d="M56,162 C56,128 84,114 130,114 C176,114 204,128 204,162 L214,310 L176,314 L168,430 L92,430 L84,314 L46,310 Z" />
             </g>
@@ -787,10 +1031,16 @@ export function StoryClient({ data }: StoryClientProps) {
             <span className="nf-kicker">{SERVER_STORY_COPY.frame9.kicker}</span>
             <ul className="nf-svs-list">
               {data.svsLog.map((m, i) => (
-                <li key={`${m.srv}-${i}`}>
+                <li
+                  key={`${m.srv}-${i}`}
+                  ref={(el) => {
+                    frame9ItemRefs.current[i] = el;
+                  }}
+                >
                   <span className="nf-svs-dot" aria-hidden="true" />
                   <span>
-                    <strong>248</strong> {m.war === "W" ? SERVER_STORY_COPY.frame9.wonLabel : SERVER_STORY_COPY.frame9.lostLabel}{" "}
+                    <strong>248</strong>{" "}
+                    {m.war === "W" ? SERVER_STORY_COPY.frame9.wonLabel : SERVER_STORY_COPY.frame9.lostLabel}{" "}
                     <strong>#{m.srv}</strong>
                     {m.prep === "W" ? ` · ${SERVER_STORY_COPY.frame9.prepLabel} #${m.srv}` : ""}
                   </span>
@@ -800,32 +1050,50 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
         </section>
 
-        {/* FRAME 10: Glowing crimson eyes in pitch darkness + "BE PART OF US OR ELSE..." + bottom deck */}
+        {/* FRAME 10: Eyelid-opening, cursor-tracking crimson eyes + staggered finale */}
         <section id="frame-10" ref={frame10Ref} className="nf-scene nf-f10" aria-label="Join Server 248">
           <div className="nf-crimson-vignette" aria-hidden="true" />
           <div className="nf-eyes" aria-hidden="true">
-            <svg viewBox="0 0 360 110" width="320" height="98">
+            <svg viewBox="0 0 380 120" width="340" height="108">
               <defs>
-                <radialGradient id="nfEyeGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#ff2e55" stopOpacity="0.95" />
-                  <stop offset="55%" stopColor="#b1092a" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#07080a" stopOpacity="0" />
+                <radialGradient id="nfEyeHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#ff1e4d" stopOpacity="0.95" />
+                  <stop offset="55%" stopColor="#a00626" stopOpacity="0.48" />
+                  <stop offset="100%" stopColor="#030204" stopOpacity="0" />
                 </radialGradient>
+                <clipPath id="nfClipL">
+                  <path d="M52,64 Q98,38 148,66 Q98,90 52,64 Z" />
+                </clipPath>
+                <clipPath id="nfClipR">
+                  <path d="M328,64 Q282,38 232,66 Q282,90 328,64 Z" />
+                </clipPath>
               </defs>
-              {/* Glow halos */}
-              <ellipse cx="96" cy="58" rx="68" ry="42" fill="url(#nfEyeGlow)" />
-              <ellipse cx="264" cy="58" rx="68" ry="42" fill="url(#nfEyeGlow)" />
-              {/* Sharp angled brows matching sketch */}
-              <path d="M40,34 L144,48" stroke="#eceae4" strokeWidth="3.5" strokeLinecap="round" />
-              <path d="M320,34 L216,48" stroke="#eceae4" strokeWidth="3.5" strokeLinecap="round" />
-              {/* Almond eyes */}
-              <path d="M52,60 Q96,38 140,62 Q96,82 52,60 Z" fill="#180207" stroke="#ff5574" strokeWidth="1.8" />
-              <path d="M308,60 Q264,38 220,62 Q264,82 308,60 Z" fill="#180207" stroke="#ff5574" strokeWidth="1.8" />
-              {/* Pupils */}
-              <circle cx="96" cy="61" r="8" fill="#ff335c" />
-              <circle cx="264" cy="61" r="8" fill="#ff335c" />
-              <circle cx="96" cy="61" r="3" fill="#fff0f3" />
-              <circle cx="264" cy="61" r="3" fill="#fff0f3" />
+              {/* Deep crimson smoke halos */}
+              <ellipse cx="100" cy="64" rx="78" ry="48" fill="url(#nfEyeHalo)" />
+              <ellipse cx="280" cy="64" rx="78" ry="48" fill="url(#nfEyeHalo)" />
+              {/* Sharp angled brows */}
+              <path d="M38,34 L152,50" stroke="#eceae4" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M342,34 L228,50" stroke="#eceae4" strokeWidth="3.5" strokeLinecap="round" />
+              {/* Left eye with cursor-tracking pupil */}
+              <g clipPath="url(#nfClipL)">
+                <rect x="44" y="34" width="112" height="62" fill="#180207" />
+                <g ref={eyeLeftRef}>
+                  <circle cx="100" cy="64" r="17" fill="#d90d39" />
+                  <circle cx="100" cy="64" r="9" fill="#070103" />
+                  <circle cx="104" cy="60" r="3" fill="#fff0f3" />
+                </g>
+              </g>
+              <path d="M52,64 Q98,38 148,66 Q98,90 52,64 Z" fill="none" stroke="#ff5574" strokeWidth="1.8" />
+              {/* Right eye with cursor-tracking pupil */}
+              <g clipPath="url(#nfClipR)">
+                <rect x="224" y="34" width="112" height="62" fill="#180207" />
+                <g ref={eyeRightRef}>
+                  <circle cx="280" cy="64" r="17" fill="#d90d39" />
+                  <circle cx="280" cy="64" r="9" fill="#070103" />
+                  <circle cx="284" cy="60" r="3" fill="#fff0f3" />
+                </g>
+              </g>
+              <path d="M328,64 Q282,38 232,66 Q282,90 328,64 Z" fill="none" stroke="#ff5574" strokeWidth="1.8" />
             </svg>
           </div>
 
@@ -835,7 +1103,6 @@ export function StoryClient({ data }: StoryClientProps) {
             ))}
           </h2>
 
-          {/* Sharp bottom deck strip: Tools | Guide | Graveyard | Bag */}
           <nav className="nf-f10-deck" aria-label="Quick command links">
             {SERVER_STORY_COPY.frame10.links.map((lk) => (
               <Link key={lk.href} href={lk.href} className="nf-deck-link">
@@ -844,7 +1111,6 @@ export function StoryClient({ data }: StoryClientProps) {
             ))}
           </nav>
 
-          {/* Single Replay story button — shown ONLY after loj-s248-story-done is saved */}
           {returningCompleted && (
             <button type="button" className="nf-raw-btn nf-replay-end" onClick={replayStory}>
               {SERVER_STORY_COPY.replayStoryBtn}
