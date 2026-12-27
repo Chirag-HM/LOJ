@@ -793,8 +793,30 @@ export const SERVER_STORY_COPY = {
   frame6: {
     question: "Aren't you curious?", // TODO-REWRITE
     answer: "Just ask - SvS", // TODO-REWRITE
-    svsExplain: "SvS means the server-versus-server event where every alliance coordinates as one.", // TODO-REWRITE
+    svsExplain: "Server versus server. Where every alliance burns together.", // TODO-REWRITE
     todoMarker: "TODO-FRAME-7" // TODO-REWRITE
+  },
+  frame7: {
+    marquee: "SVS · SVS · SVS · SVS · SVS · SVS ·", // TODO-REWRITE
+    hint: "Tap the lighter or scroll to spark it." // TODO-REWRITE
+  },
+  frame8: {
+    lines: ["I am", "glad", "you", "are", "still", "here...."] // TODO-REWRITE
+  },
+  frame9: {
+    kicker: "248 WAR RECORD", // TODO-REWRITE
+    wonLabel: "won", // TODO-REWRITE
+    lostLabel: "lost", // TODO-REWRITE
+    prepLabel: "won prep on" // TODO-REWRITE
+  },
+  frame10: {
+    lines: ["BE PART OF", "US", "OR", "ELSE..."], // TODO-REWRITE
+    links: [
+      { label: "Tools", href: "/planner" },
+      { label: "Guide", href: "/guides" },
+      { label: "Graveyard", href: "/war-room#graveyard" },
+      { label: "Bag", href: "/bag-scan" }
+    ]
   },
   alliancePage: {
     backToOrbit: "← Back to the orbit", // TODO-REWRITE

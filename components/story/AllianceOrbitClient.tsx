@@ -101,8 +101,13 @@ export function AllianceOrbitClient({ alliance, initialEventSlug }: AllianceOrbi
           </div>
         </div>
 
-        {/* Right-hand detail panel (stays on same page, synced to ?event=...) */}
-        <section className="ss2-ev-panel" role="tabpanel" aria-live="polite">
+        {/* Right-hand spiral-bound dossier panel (matches storyboard sketch) */}
+        <section className="ss2-ev-panel nf-dossier" role="tabpanel" aria-live="polite">
+          <div className="nf-spiral" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="nf-spiral-ring" />
+            ))}
+          </div>
           {activeEvent ? (
             <>
               <div className="ss2-ev-head">

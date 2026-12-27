@@ -69,27 +69,32 @@ describe("Server 248 Our story data & SVGs", () => {
     }
   });
 
-  it("keeps required placeholder wording in SERVER_STORY_COPY", () => {
+  it("keeps required storyboard wording in SERVER_STORY_COPY", () => {
     expect(SERVER_STORY_COPY.frame2.headline).toBe("You are not alone");
     expect(SERVER_STORY_COPY.frame5.line1).toBe("It is weird!");
     expect(SERVER_STORY_COPY.frame5.spreadWords).toEqual(["cause", "we", "have", "3", "alliances"]);
     expect(SERVER_STORY_COPY.frame51.gbkMention).toBe("Honorable mention to GBK");
     expect(SERVER_STORY_COPY.frame6.question).toBe("Aren't you curious?");
     expect(SERVER_STORY_COPY.frame6.answer).toBe("Just ask - SvS");
-    expect(SERVER_STORY_COPY.frame6.todoMarker).toBe("TODO-FRAME-7");
+    expect(SERVER_STORY_COPY.frame8.lines).toEqual(["I am", "glad", "you", "are", "still", "here...."]);
+    expect(SERVER_STORY_COPY.frame10.links.map((l) => l.label)).toEqual(["Tools", "Guide", "Graveyard", "Bag"]);
   });
 });
 
 describe("Our story pure functions", () => {
-  it("maps scroll progress to the right scene", () => {
+  it("maps scroll progress across all 10 storyboard scenes", () => {
     expect(scrollProgressToScene(0)).toBe("frame-2");
-    expect(scrollProgressToScene(0.2)).toBe("frame-3");
-    expect(scrollProgressToScene(0.4)).toBe("frame-4");
-    expect(scrollProgressToScene(0.6)).toBe("frame-5");
-    expect(scrollProgressToScene(0.8)).toBe("frame-5-1");
-    expect(scrollProgressToScene(0.95)).toBe("frame-6");
+    expect(scrollProgressToScene(0.15)).toBe("frame-3");
+    expect(scrollProgressToScene(0.28)).toBe("frame-4");
+    expect(scrollProgressToScene(0.42)).toBe("frame-5");
+    expect(scrollProgressToScene(0.52)).toBe("frame-5-1");
+    expect(scrollProgressToScene(0.62)).toBe("frame-6");
+    expect(scrollProgressToScene(0.72)).toBe("frame-7");
+    expect(scrollProgressToScene(0.82)).toBe("frame-8");
+    expect(scrollProgressToScene(0.9)).toBe("frame-9");
+    expect(scrollProgressToScene(0.98)).toBe("frame-10");
     expect(scrollProgressToScene(-2)).toBe("frame-2");
-    expect(scrollProgressToScene(5)).toBe("frame-6");
+    expect(scrollProgressToScene(5)).toBe("frame-10");
   });
 
   it("spreads the 5 words symmetrically and raises alliance boxes", () => {
@@ -107,7 +112,7 @@ describe("Our story pure functions", () => {
     expect(end.boxesRiseProgress).toBe(1);
   });
 
-  it("computes falling/tilting polygon shard geometry (7 shards)", () => {
+  it("computes falling/tilting polygon shard geometry (6 diagonal fracture shards)", () => {
     expect(CRACK_SHARDS.length).toBeGreaterThanOrEqual(6);
     expect(CRACK_SHARDS.length).toBeLessThanOrEqual(8);
 

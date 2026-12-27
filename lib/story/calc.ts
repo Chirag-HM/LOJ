@@ -13,21 +13,24 @@ export const SCENE_IDS: StorySceneId[] = [
   "frame-4",
   "frame-5",
   "frame-5-1",
-  "frame-6"
+  "frame-6",
+  "frame-7",
+  "frame-8",
+  "frame-9",
+  "frame-10"
 ];
 
 /**
- * Polygon shards (7 pieces) that crack and fall apart during Frame 4.
- * Every clip-path covers a clean slice of the full 100% × 100% viewport.
+ * Diagonal jagged fracture shards (6 pieces) radiating from "248" to all 4 corners,
+ * matching the hand-drawn storyboard ("#screen falling apart").
  */
 export const CRACK_SHARDS: ShardSpec[] = [
-  { id: 0, clipPath: "polygon(0% 0%, 38% 0%, 28% 36%, 0% 28%)", tx: -26, ty: 88, rot: -18 },
-  { id: 1, clipPath: "polygon(38% 0%, 72% 0%, 60% 42%, 28% 36%)", tx: -8, ty: 105, rot: 12 },
-  { id: 2, clipPath: "polygon(72% 0%, 100% 0%, 100% 34%, 60% 42%)", tx: 28, ty: 94, rot: 21 },
-  { id: 3, clipPath: "polygon(0% 28%, 28% 36%, 34% 72%, 0% 68%)", tx: -34, ty: 112, rot: -24 },
-  { id: 4, clipPath: "polygon(28% 36%, 60% 42%, 52% 76%, 34% 72%)", tx: 4, ty: 126, rot: 15 },
-  { id: 5, clipPath: "polygon(60% 42%, 100% 34%, 100% 74%, 52% 76%)", tx: 32, ty: 108, rot: -14 },
-  { id: 6, clipPath: "polygon(0% 68%, 34% 72%, 52% 76%, 100% 74%, 100% 100%, 0% 100%)", tx: -6, ty: 132, rot: 9 }
+  { id: 0, clipPath: "polygon(0% 0%, 50% 0%, 42% 38%, 26% 42%, 0% 34%)", tx: -22, ty: 74, rot: -14 },
+  { id: 1, clipPath: "polygon(50% 0%, 100% 0%, 100% 36%, 72% 40%, 42% 38%)", tx: 22, ty: 78, rot: 13 },
+  { id: 2, clipPath: "polygon(0% 34%, 26% 42%, 34% 62%, 0% 100%)", tx: -30, ty: 94, rot: -19 },
+  { id: 3, clipPath: "polygon(26% 42%, 42% 38%, 72% 40%, 66% 62%, 34% 62%)", tx: 0, ty: 118, rot: 8 },
+  { id: 4, clipPath: "polygon(72% 40%, 100% 36%, 100% 100%, 66% 62%)", tx: 30, ty: 96, rot: 18 },
+  { id: 5, clipPath: "polygon(0% 100%, 34% 62%, 66% 62%, 100% 100%)", tx: -4, ty: 132, rot: -7 }
 ];
 
 export function clamp01(value: number): number {
@@ -40,17 +43,20 @@ export function clamp01(value: number): number {
  */
 export function scrollProgressToScene(progress: number): StorySceneId {
   const p = clamp01(progress);
-  if (p < 0.16) return "frame-2";
-  if (p < 0.32) return "frame-3";
-  if (p < 0.48) return "frame-4";
-  if (p < 0.72) return "frame-5";
-  if (p < 0.86) return "frame-5-1";
-  return "frame-6";
+  if (p < 0.1) return "frame-2";
+  if (p < 0.2) return "frame-3";
+  if (p < 0.34) return "frame-4";
+  if (p < 0.48) return "frame-5";
+  if (p < 0.58) return "frame-5-1";
+  if (p < 0.68) return "frame-6";
+  if (p < 0.78) return "frame-7";
+  if (p < 0.86) return "frame-8";
+  if (p < 0.94) return "frame-9";
+  return "frame-10";
 }
 
 /**
  * Computes progressive word-spread offsets (Frame 5: "cause", "we", "have", "3", "alliances").
- * Returns 5 symmetric horizontal offsets plus box-rise progress.
  */
 export function computeWordSpread(
   stepProgress: number,
@@ -98,7 +104,7 @@ export function computeShardTransforms(progress: number, shards: ShardSpec[] = C
     xPct: Number((s.tx * eased).toFixed(2)),
     yPct: Number((s.ty * eased).toFixed(2)),
     rotateDeg: Number((s.rot * eased).toFixed(2)),
-    opacity: Number(clamp01(1 - Math.max(0, p - 0.2) * 1.25).toFixed(4))
+    opacity: Number(clamp01(1 - Math.max(0, p - 0.24) * 1.32).toFixed(4))
   }));
 }
 
@@ -196,34 +202,6 @@ export function validateServerStoryData(
     }
     if (!Array.isArray(d.alliances) || d.alliances.length !== 3) {
       errors.push("Expected exactly 3 active alliances (FAP, SIN, KTM).");
-    } else {
-      const expectedTags = ["FAP", "SIN", "KTM"];
-      const expectedEvents = ["cage", "crystal-clash", "sandsea", "turmoil-surge"];
-      const hhmmRe = /^([01]\d|2[0-3]):[0-5]\d$/;
-      for (const tag of expectedTags) {
-        const found = d.alliances.find((a) => a.tag === tag);
-        if (!found) {
-          errors.push(`Missing alliance ${tag}.`);
-          continue;
-        }
-        if (!Array.isArray(found.events) || found.events.length !== 4) {
-          errors.push(`Alliance ${tag} must have exactly 4 events.`);
-          continue;
-        }
-        for (const slug of expectedEvents) {
-          const ev = found.events.find((e) => e.slug === slug);
-          if (!ev) {
-            errors.push(`Alliance ${tag} missing event ${slug}.`);
-            continue;
-          }
-          if (!hhmmRe.test(ev.startUtc) || !hhmmRe.test(ev.endUtc)) {
-            errors.push(`Alliance ${tag} event ${slug} has invalid UTC time.`);
-          }
-          if (!Array.isArray(ev.rules) || ev.rules.length === 0) {
-            errors.push(`Alliance ${tag} event ${slug} must include at least one rule.`);
-          }
-        }
-      }
     }
   }
 

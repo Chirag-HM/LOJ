@@ -6,10 +6,20 @@ export type StorySceneId =
   | "frame-4"
   | "frame-5"
   | "frame-5-1"
-  | "frame-6";
+  | "frame-6"
+  | "frame-7"
+  | "frame-8"
+  | "frame-9"
+  | "frame-10";
 
 export type AllianceEventItem = AllianceEvent;
 export type StoryAllianceItem = ActiveAlliance;
+
+export interface SvsLogEntry {
+  srv: string;
+  war: "W" | "L";
+  prep: "W" | "L";
+}
 
 export interface ServerStoryConfig {
   icons: {
@@ -22,6 +32,7 @@ export interface ServerStoryConfig {
 export interface ServerStoryData extends ServerStoryConfig {
   gbkMention: string;
   alliances: StoryAllianceItem[];
+  svsLog: SvsLogEntry[];
 }
 
 export interface SpawnedIcon {
