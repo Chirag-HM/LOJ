@@ -22,6 +22,9 @@ export interface CameraKeyframe {
   scale: number;
   translateX: number;
   translateY: number;
+  doorSwing: number;
+  interiorOpacity: number;
+  edgeFireIntensity: number;
   tiltPct: number;
   smokeOpacity: number;
   greyFade: number;
@@ -169,31 +172,61 @@ export function computeFireGrowth(
 }
 
 /**
- * Single continuous pull-back camera motion after ignition completes (driven by scrollProgress 0..1):
- *  - 0.00-0.50: pulls back and upward as the house shrinks
- *  - 0.30-0.85: tilts upward through smoke and cloud
- *  - 0.50-1.00: fades smoothly (no flashing) through grey into Frame 9's pale haze (#c6c9cf)
+ * Single continuous camera motion after ignition completes (scrollProgress 0..1):
+ *  - 0.00-0.34: pushes toward the porch door (scale 1 -> 2.2), swings door open, reveals warm interior
+ *  - 0.24-0.58: passes through doorway while edge fire grows along both sides
+ *  - 0.56-1.00: pulls back (scale -> 0.48), tilts up through smoke & cloud, fades monotonically
+ *               through grey into Frame 9's pale frosted-glass backdrop (#e1e2e4 / lum 226)
  */
 export function computePullbackCamera(scrollAfterIgnition: number): CameraKeyframe {
   const t = clamp01(scrollAfterIgnition);
-  // Ease-out for pullback so it starts briskly then settles gracefully
-  const pull = clamp01(t / 0.55);
-  const pullEase = pull * (2 - pull);
+  const smooth = (x: number) => x * x * (3 - 2 * x);
 
-  const tilt = clamp01((t - 0.3) / 0.58);
-  const tiltEase = tilt * tilt * (3 - 2 * tilt);
+  // Stage A: push in toward porch door (0.00 -> 0.34)
+  const pushIn = smooth(clamp01(t / 0.34));
+  // Stage B: door swings open as camera approaches (0.10 -> 0.34)
+  const doorSwing = smooth(clamp01((t - 0.1) / 0.24));
+  // Stage C: pass through dark warm interior (0.28 -> 0.42 peak, clears by 0.60)
+  const interiorIn = smooth(clamp01((t - 0.26) / 0.14));
+  const interiorOut = 1 - smooth(clamp01((t - 0.46) / 0.16));
+  const interiorOpacity = Number((interiorIn * interiorOut).toFixed(4));
 
-  const smoke = clamp01((t - 0.25) / 0.5);
-  const fade = clamp01((t - 0.52) / 0.48);
-  const fadeEase = fade * fade * (3 - 2 * fade);
+  // Stage D: edge fire grows strong along both edges during door pass-through, fades in final smoke
+  const edgeIn = smooth(clamp01((t - 0.18) / 0.24));
+  const edgeOut = 1 - smooth(clamp01((t - 0.68) / 0.22));
+  const edgeFireIntensity = Number((edgeIn * edgeOut).toFixed(4));
 
-  // Monotonic dark -> mid-grey -> pale Frame 9 cloud haze (zero flashing)
-  const skyLum = Math.round(lerp(5, 198, fadeEase));
+  // Stage E: continuous pullback after doorway (0.50 -> 0.86)
+  const pullBack = smooth(clamp01((t - 0.5) / 0.36));
+
+  let scale: number;
+  let translateX: number;
+  let translateY: number;
+  if (t <= 0.5) {
+    scale = lerp(1, 2.2, pushIn);
+    translateX = lerp(0, 6, pushIn);
+    translateY = lerp(0, 4, pushIn);
+  } else {
+    scale = lerp(2.2, 0.48, pullBack);
+    translateX = lerp(6, -10, pullBack);
+    translateY = lerp(4, 14, pullBack);
+  }
+
+  // Tilt upward through billowing smoke & cloud (0.58 -> 0.94)
+  const tiltEase = smooth(clamp01((t - 0.58) / 0.36));
+  const smoke = clamp01((t - 0.54) / 0.32);
+
+  // Monotonic slow fade (zero flashing) through grey into Frame 9 pale frosted backdrop (#e1e2e4)
+  const fadeEase = smooth(clamp01((t - 0.68) / 0.32));
+  const skyLum = Math.round(lerp(5, 226, fadeEase));
 
   return {
-    scale: Number(lerp(1, 0.48, pullEase).toFixed(4)),
-    translateX: Number(lerp(0, -10, pullEase).toFixed(2)),
-    translateY: Number(lerp(0, 14, pullEase).toFixed(2)),
+    scale: Number(scale.toFixed(4)),
+    translateX: Number(translateX.toFixed(2)),
+    translateY: Number(translateY.toFixed(2)),
+    doorSwing: Number(doorSwing.toFixed(4)),
+    interiorOpacity,
+    edgeFireIntensity,
     tiltPct: Number(lerp(0, -42, tiltEase).toFixed(2)),
     smokeOpacity: Number(lerp(0, 0.92, smoke).toFixed(4)),
     greyFade: Number(fadeEase.toFixed(4)),

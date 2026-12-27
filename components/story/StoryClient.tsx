@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BurningHouseAct } from "@/components/story/BurningHouseAct";
+import { Frame9FrostedGlass } from "@/components/story/Frame9FrostedGlass";
 import { SERVER_STORY_COPY } from "@/content/copy";
 import { KEYS } from "@/lib/storage";
 import {
@@ -71,7 +72,6 @@ export function StoryClient({ data }: StoryClientProps) {
   const stripRef = useRef<HTMLDivElement | null>(null);
   const orbitNodeRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const orbitSvgRef = useRef<SVGSVGElement | null>(null);
-  const frame9ItemRefs = useRef<Array<HTMLLIElement | null>>([]);
   const orbitLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const iconSeqRef = useRef(0);
   const loaderClosedRef = useRef(false);
@@ -360,18 +360,7 @@ export function StoryClient({ data }: StoryClientProps) {
 
       // FRAME 7 & 8 handled at 60 FPS inside <BurningHouseAct />
 
-      // FRAME 9: Rolling fog + rising silhouette + staggered SvS war log reveal
-      if (frame9Ref.current) {
-        const r9 = frame9Ref.current.getBoundingClientRect();
-        const p9 = clamp((vh * 0.85 - r9.top) / (vh * 1.1));
-        frame9Ref.current.style.setProperty("--p", p9.toFixed(4));
-        frame9ItemRefs.current.forEach((el, i) => {
-          if (!el) return;
-          const local = clamp((p9 - 0.15 - i * 0.11) / 0.28);
-          el.style.opacity = local.toFixed(3);
-          el.style.transform = `translate3d(${((1 - local) * -28).toFixed(1)}px, 0, 0)`;
-        });
-      }
+      // FRAME 9 handled inside <Frame9FrostedGlass /> (offscreen-paused rAF loop)
 
       // FRAME 10: Eyelids open wide as you scroll in + mark completed
       if (frame10Ref.current) {
@@ -884,46 +873,12 @@ export function StoryClient({ data }: StoryClientProps) {
         {/* FRAMES 7 -> 8 -> 9 SEAMLESS BURNING HOUSE ACT */}
         <BurningHouseAct reducedMotion={reducedMotion} />
 
-        {/* FRAME 9: Rolling fog bands + rising silhouette + staggered SvS war record */}
-        <section id="frame-9" ref={frame9Ref} className="nf-scene nf-f9" aria-label="SvS battle log">
-          <div className="nf-fog-band b1" aria-hidden="true" />
-          <div className="nf-fog-band b2" aria-hidden="true" />
-          <svg className="nf-silhouette" viewBox="0 0 260 440" aria-hidden="true">
-            <defs>
-              <filter id="nfBlur" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="8" />
-              </filter>
-            </defs>
-            <g filter="url(#nfBlur)" fill="rgba(236,234,228,0.28)">
-              <circle cx="130" cy="74" r="36" />
-              <path d="M56,162 C56,128 84,114 130,114 C176,114 204,128 204,162 L214,310 L176,314 L168,430 L92,430 L84,314 L46,310 Z" />
-            </g>
-          </svg>
-
-          <div className="nf-f9-content">
-            <span className="nf-kicker">{SERVER_STORY_COPY.frame9.kicker}</span>
-            <h2 className="nf-f9-heading">{SERVER_STORY_COPY.frame9.heading}</h2>
-            <p className="nf-f9-subline">{SERVER_STORY_COPY.frame9.subline}</p>
-            <ul className="nf-svs-list">
-              {data.svsLog.map((m, i) => (
-                <li
-                  key={`${m.srv}-${i}`}
-                  ref={(el) => {
-                    frame9ItemRefs.current[i] = el;
-                  }}
-                >
-                  <span className="nf-svs-dot" aria-hidden="true" />
-                  <span>
-                    <strong>248</strong>{" "}
-                    {m.war === "W" ? SERVER_STORY_COPY.frame9.wonLabel : SERVER_STORY_COPY.frame9.lostLabel}{" "}
-                    <strong>#{m.srv}</strong>
-                    {m.prep === "W" ? ` · ${SERVER_STORY_COPY.frame9.prepLabel} #${m.srv}` : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {/* FRAME 9: Pale frosted glass + blurred silhouette + pointer-tracking hand + data/server-results.json */}
+        <Frame9FrostedGlass
+          sectionRef={frame9Ref}
+          results={data.results}
+          reducedMotion={reducedMotion}
+        />
 
         {/* FRAME 10: Wide-set hooded crimson glowing eyes tracking the cursor */}
         <section id="frame-10" ref={frame10Ref} className="nf-scene nf-f10" aria-label="Join Server 248">

@@ -1,9 +1,9 @@
-import hubData from "@/data/server-hub.json";
+import resultsData from "@/data/server-results.json";
 import storyConfig from "@/data/server-story.json";
 import { ACTIVE_ALLIANCES, GBK_MENTION } from "@/lib/alliances";
 import { StoryClient } from "@/components/story/StoryClient";
 import { buildPageMetadata } from "@/lib/seo";
-import type { ServerStoryData, SvsLogEntry } from "@/lib/story/types";
+import type { ServerResultEntry, ServerStoryData } from "@/lib/story/types";
 
 export const metadata = buildPageMetadata({
   title: "Our story",
@@ -15,7 +15,7 @@ const combinedData: ServerStoryData = {
   icons: storyConfig.icons,
   gbkMention: GBK_MENTION,
   alliances: ACTIVE_ALLIANCES,
-  svsLog: hubData.sampleSvs as SvsLogEntry[]
+  results: resultsData.results as ServerResultEntry[]
 };
 
 export default function ServerStoryPage() {

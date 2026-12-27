@@ -29,10 +29,22 @@ export interface ServerStoryConfig {
   };
 }
 
+export interface ServerResultEntry {
+  winner: string;
+  opponentServer: string;
+  type: "war" | "prep";
+  date: string;
+}
+
+export interface ServerResultsFile {
+  note?: string;
+  results: ServerResultEntry[];
+}
+
 export interface ServerStoryData extends ServerStoryConfig {
   gbkMention: string;
   alliances: StoryAllianceItem[];
-  svsLog: SvsLogEntry[];
+  results: ServerResultEntry[];
 }
 
 export interface SpawnedIcon {

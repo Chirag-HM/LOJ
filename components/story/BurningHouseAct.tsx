@@ -26,7 +26,7 @@ interface FirePuff {
   r: number;
   life: number;
   maxLife: number;
-  kind: "flame" | "smoke" | "ember" | "plume" | "ground";
+  kind: "flame" | "smoke" | "ember" | "plume" | "ground" | "edgeL" | "edgeR";
 }
 
 interface BurningHouseActProps {
@@ -58,6 +58,8 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
   const whisperRef = useRef<HTMLDivElement | null>(null);
   const standCueRef = useRef<HTMLParagraphElement | null>(null);
   const houseGroupRef = useRef<HTMLDivElement | null>(null);
+  const doorPanelRef = useRef<SVGGElement | null>(null);
+  const interiorRef = useRef<HTMLDivElement | null>(null);
   const winGlowRef = useRef<SVGGElement | null>(null);
   const winBlowRef = useRef<SVGGElement | null>(null);
   const lighterRef = useRef<HTMLButtonElement | null>(null);
@@ -192,8 +194,33 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       return { x: sRect.width * 0.34, y: sRect.height * 0.52 };
     };
 
+    const isLowEnd =
+      typeof navigator !== "undefined" &&
+      ((navigator.hardwareConcurrency || 8) <= 4 ||
+        ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
+    const maxEdgePerSide = isLowEnd ? 40 : 80;
+
     const spawn = (kind: FirePuff["kind"], x: number, y: number, spread: number, scaleFactor: number) => {
-      if (puffs.length > 160) return;
+      if (kind === "edgeL" || kind === "edgeR") {
+        let sideCount = 0;
+        for (let i = 0; i < puffs.length; i++) {
+          if (puffs[i].kind === kind) sideCount++;
+        }
+        if (sideCount >= maxEdgePerSide) return;
+        const fromLeft = kind === "edgeL";
+        puffs.push({
+          x: fromLeft ? Math.random() * Math.min(180, w * 0.22) : w - Math.random() * Math.min(180, w * 0.22),
+          y: h * (0.2 + Math.random() * 0.8),
+          vx: (fromLeft ? 1 : -1) * (0.25 + Math.random() * 0.65),
+          vy: -(1.4 + Math.random() * 2.8),
+          r: (26 + Math.random() * 48) * Math.max(0.7, scaleFactor),
+          life: 0,
+          maxLife: 34 + Math.random() * 28,
+          kind
+        });
+        return;
+      }
+      if (puffs.length > 160 + maxEdgePerSide * 2) return;
       const sf = Math.max(0.6, scaleFactor);
       if (kind === "flame") {
         puffs.push({
@@ -407,19 +434,27 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
             grassFireRef.current.style.transform = `scaleX(${(0.15 + fireGrowth.groundCreep * 0.85).toFixed(3)})`;
           }
 
-          // Quiet cue between ignition & Frame 8 lines
+          // Quiet cue between ignition & Frame 8 lines (fades out cleanly BEFORE lines appear at 0.66)
           if (standCueRef.current) {
             const sIn = ignitedRef.current ? clamp(fireGrowth.progress / 0.12) : 0;
-            const sOut = 1 - clamp((p - 0.68) / 0.05);
+            const sOut = 1 - clamp((p - 0.58) / 0.05);
             standCueRef.current.style.opacity = (sIn * sOut).toFixed(3);
           }
 
-          // 5) Continuous pull-back + upward tilt camera transition into Frame 9's pale haze
-          const scrollAfterIgnition = ignitedRef.current ? clamp((p - 0.62) / 0.38) : 0;
+          // 5) Continuous door push -> swing open -> warm interior -> edge fire -> pullback -> pale grey haze
+          const scrollAfterIgnition = ignitedRef.current ? clamp((p - 0.56) / 0.44) : 0;
           const cam = computePullbackCamera(scrollAfterIgnition);
 
           if (houseGroupRef.current) {
             houseGroupRef.current.style.transform = `translate3d(${cam.translateX.toFixed(2)}%, ${cam.translateY.toFixed(2)}%, 0) scale(${cam.scale.toFixed(3)})`;
+          }
+          if (doorPanelRef.current) {
+            // Hinge on left edge of porch door (x=392 in viewBox 560x320) -> scaleX swings door cleanly open
+            const openScale = Math.max(0.08, 1 - cam.doorSwing * 0.88);
+            doorPanelRef.current.style.transform = `scaleX(${openScale.toFixed(3)})`;
+          }
+          if (interiorRef.current) {
+            interiorRef.current.style.opacity = cam.interiorOpacity.toFixed(3);
           }
           if (cameraRef.current) {
             cameraRef.current.style.transform = `translate3d(0, ${(cam.tiltPct * 0.38).toFixed(2)}%, 0)`;
@@ -482,6 +517,15 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
               }
             }
 
+            // Edge fire along both left and right viewport edges (strongest at edges, fades toward center)
+            if (cam.edgeFireIntensity > 0.04) {
+              const eCount = Math.ceil(cam.edgeFireIntensity * (isLowEnd ? 2 : 4));
+              for (let k = 0; k < eCount; k++) {
+                spawn("edgeL", 0, 0, 0, 0.75 + cam.edgeFireIntensity * 0.65);
+                spawn("edgeR", 0, 0, 0, 0.75 + cam.edgeFireIntensity * 0.65);
+              }
+            }
+
             // Rising billowing cloud/smoke during camera tilt-up
             if (cam.smokeOpacity > 0.05 && Math.random() < 0.65) {
               spawn("plume", w * 0.5, h * 0.46, 0, 1);
@@ -497,7 +541,20 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
               const t = pf.life / pf.maxLife;
               pf.x += pf.vx + Math.sin(pf.life * 0.08 + i) * 0.35;
               pf.y += pf.vy;
-              if (pf.kind === "flame") {
+              if (pf.kind === "edgeL" || pf.kind === "edgeR") {
+                const rad = pf.r * (1 - t * 0.35);
+                const distFromEdge = pf.kind === "edgeL" ? pf.x : w - pf.x;
+                const centerFade = clamp(1 - distFromEdge / Math.max(120, w * 0.34));
+                const alpha = (1 - t) * cam.edgeFireIntensity * centerFade * 0.58;
+                const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
+                g.addColorStop(0, `rgba(255,212,150,${alpha.toFixed(3)})`);
+                g.addColorStop(0.45, `rgba(235,96,38,${(alpha * 0.75).toFixed(3)})`);
+                g.addColorStop(1, "rgba(120,24,10,0)");
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
+                ctx.fill();
+              } else if (pf.kind === "flame") {
                 const rad = pf.r * (1 - t * 0.42);
                 const alpha = (1 - t) * 0.44;
                 const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
@@ -635,8 +692,6 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
             ))}
           </div>
 
-          <canvas ref={canvasRef} className="bh-fire-canvas" aria-hidden="true" />
-
           <div className="bh-horizon" aria-hidden="true">
             <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
               <path
@@ -692,9 +747,23 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
                 <line x1="354" y1="206" x2="354" y2="244" />
                 <line x1="336" y1="225" x2="372" y2="225" />
               </g>
+
+              {/* Porch door (dark warm interior + swinging panel anchored at left hinge) */}
+              <rect x="388" y="218" width="28" height="62" fill="#2c160b" stroke="rgba(236,234,228,.22)" strokeWidth="1" />
+              <g ref={doorPanelRef} className="bh-door-panel">
+                <rect x="388" y="218" width="28" height="62" fill="#0d0e11" stroke="rgba(236,234,228,.28)" strokeWidth="1.2" />
+                <rect x="393" y="226" width="18" height="18" fill="none" stroke="rgba(236,234,228,.16)" strokeWidth="1" />
+                <circle cx="410" cy="252" r="2" fill="#d8c094" />
+              </g>
             </svg>
           </div>
         </div>
+
+        {/* Dark warm interior fade while camera passes through doorway */}
+        <div ref={interiorRef} className="bh-door-interior" aria-hidden="true" />
+
+        {/* Fire & left/right edge-fire emitters render cleanly above the interior fade and below Frame 8 text */}
+        <canvas ref={canvasRef} className="bh-fire-canvas" aria-hidden="true" />
 
         {/* Quiet whispered trio (staircase indent, small tight-spaced text) */}
         <div ref={whisperRef} className="bh-whispers">

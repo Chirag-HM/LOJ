@@ -2,7 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import alliancesJson from "@/data/alliances.json";
+import serverResultsJson from "@/data/server-results.json";
 import storyConfig from "@/data/server-story.json";
+import { validateServerResults } from "@/lib/story/results";
 import { ACTIVE_ALLIANCES, GBK_MENTION, validateAlliancesData } from "@/lib/alliances";
 import { KEYS } from "@/lib/storage";
 import {
@@ -296,20 +298,48 @@ describe("Frame 7 ignition pure functions", () => {
     expect(full.groundCreep).toBe(1);
   });
 
-  it("computes monotonic pull-back camera keyframes fading slowly into Frame 9 without flashing", () => {
-    const samples = [0, 0.25, 0.5, 0.75, 1].map((t) => computePullbackCamera(t));
-    // House shrinks smoothly
-    expect(samples[0].scale).toBe(1);
-    expect(samples[4].scale).toBeCloseTo(0.48, 3);
-    for (let i = 1; i < samples.length; i++) {
-      expect(samples[i].scale).toBeLessThanOrEqual(samples[i - 1].scale);
-      expect(samples[i].tiltPct).toBeLessThanOrEqual(samples[i - 1].tiltPct);
-      expect(samples[i].skyLum).toBeGreaterThanOrEqual(samples[i - 1].skyLum);
-      expect(samples[i].greyFade).toBeGreaterThanOrEqual(samples[i - 1].greyFade);
-      expect(samples[i].smokeOpacity).toBeGreaterThanOrEqual(samples[i - 1].smokeOpacity);
+  it("validates data/server-results.json schema and rejects invalid records", () => {
+    expect(validateServerResults(serverResultsJson)).toEqual({ ok: true, errors: [] });
+    expect(validateServerResults(null).ok).toBe(false);
+    expect(validateServerResults({ results: [] }).ok).toBe(false);
+    expect(
+      validateServerResults({
+        results: [{ winner: "abc", opponentServer: "991", type: "invalid", date: "not-a-date" }]
+      }).ok
+    ).toBe(false);
+  });
+
+  it("computes continuous Frame 8 door push, edge fire, interior fade, and pullback into Frame 9", () => {
+    const start = computePullbackCamera(0);
+    const doorPush = computePullbackCamera(0.34);
+    const passing = computePullbackCamera(0.42);
+    const midSmoke = computePullbackCamera(0.8);
+    const end = computePullbackCamera(1);
+
+    // Pushes toward porch door (1 -> 2.2x) while swinging door open
+    expect(start.scale).toBe(1);
+    expect(start.doorSwing).toBe(0);
+    expect(doorPush.scale).toBeCloseTo(2.2, 2);
+    expect(doorPush.doorSwing).toBe(1);
+
+    // Interior dark warm fade + edge fire peak while passing through doorway
+    expect(passing.interiorOpacity).toBeGreaterThan(0.5);
+    expect(passing.edgeFireIntensity).toBeGreaterThan(0.8);
+
+    // Pulls back after interior, tilts up through smoke, fades monotonically into pale Frame 9 grey
+    expect(midSmoke.scale).toBeLessThan(doorPush.scale);
+    expect(midSmoke.tiltPct).toBeLessThan(0);
+    expect(midSmoke.smokeOpacity).toBeGreaterThan(0.5);
+
+    expect(end.scale).toBeCloseTo(0.48, 3);
+    expect(end.skyLum).toBe(226);
+    expect(end.greyFade).toBe(1);
+    expect(end.edgeFireIntensity).toBe(0);
+
+    // Monotonic slow grey fade (zero flashing)
+    const fades = [0, 0.25, 0.5, 0.72, 0.85, 1].map((t) => computePullbackCamera(t).skyLum);
+    for (let i = 1; i < fades.length; i++) {
+      expect(fades[i]).toBeGreaterThanOrEqual(fades[i - 1]);
     }
-    expect(samples[0].skyLum).toBe(5);
-    expect(samples[4].skyLum).toBeGreaterThan(180);
-    expect(samples[4].greyFade).toBe(1);
   });
 });
