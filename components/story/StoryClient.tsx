@@ -35,6 +35,7 @@ export function StoryClient({ data }: StoryClientProps) {
   const [poppedCount, setPoppedCount] = useState(0);
 
   const [overallProgress, setOverallProgress] = useState(0);
+  const [activeScene, setActiveScene] = useState<StorySceneId>("frame-2");
   const [frame4Progress, setFrame4Progress] = useState(0);
   const [frame5Progress, setFrame5Progress] = useState(0);
   const [bulletFired, setBulletFired] = useState(false);
@@ -43,6 +44,7 @@ export function StoryClient({ data }: StoryClientProps) {
   const [returningCompleted, setReturningCompleted] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
+  const frame2Ref = useRef<HTMLElement | null>(null);
   const frame3Ref = useRef<HTMLElement | null>(null);
   const frame4Ref = useRef<HTMLElement | null>(null);
   const frame5Ref = useRef<HTMLElement | null>(null);
@@ -205,6 +207,27 @@ export function StoryClient({ data }: StoryClientProps) {
       const scrollY = window.scrollY;
       setOverallProgress(Math.max(0, Math.min(1, scrollY / docMax)));
 
+      // Track exact visible frame relative to viewport midline for ?admin=1 HUD label
+      const midY = vh * 0.5;
+      const frameEntries: Array<[StorySceneId, HTMLElement | null]> = [
+        ["frame-2", frame2Ref.current],
+        ["frame-3", frame3Ref.current],
+        ["frame-4", frame4Ref.current],
+        ["frame-5", frame5Ref.current],
+        ["frame-5-1", orbitRef.current],
+        ["frame-6", frame6Ref.current]
+      ];
+      let detected: StorySceneId = scrollProgressToScene(Math.max(0, Math.min(1, scrollY / docMax)));
+      for (const [id, el] of frameEntries) {
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= midY && r.bottom >= midY) {
+          detected = id;
+          break;
+        }
+      }
+      setActiveScene(detected);
+
       // Frame 3: first scroll into view fires the bullet
       if (frame3Ref.current) {
         const r3 = frame3Ref.current.getBoundingClientRect();
@@ -279,15 +302,29 @@ export function StoryClient({ data }: StoryClientProps) {
     orbitRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
   };
 
-  const activeScene: StorySceneId = scrollProgressToScene(overallProgress);
   const shards = computeShardTransforms(reducedMotion ? 0 : frame4Progress, CRACK_SHARDS);
   const spread = computeWordSpread(reducedMotion ? 1 : frame5Progress, SERVER_STORY_COPY.frame5.spreadWords.length);
   const orbitPositions = computeOrbitPositions(data.alliances, reducedMotion ? 0 : orbitRotDeg, 36);
   const ringOffset = RING_CIRCUMFERENCE * (1 - loadPercent / 100);
+  const sceneLabel = activeScene === "frame-5-1" ? "FRAME 5.1" : activeScene.replace("-", " ").toUpperCase();
+
+  const shardPolygonPoints = (clipPath: string): string => {
+    const inner = clipPath.replace(/^polygon\(/, "").replace(/\)$/, "");
+    return inner
+      .split(",")
+      .map((pair) =>
+        pair
+          .trim()
+          .split(/\s+/)
+          .map((n) => n.replace("%", ""))
+          .join(",")
+      )
+      .join(" ");
+  };
 
   return (
     <div className={`ss2-root ${reducedMotion ? "ss2-reduced" : ""}`}>
-      {/* Persistent Skip story bar + scroll progress indicator */}
+      {/* Persistent Skip story bar + scroll progress indicator (FRAME N only with ?admin=1) */}
       <div className="ss2-top-hud">
         <div className="ss2-progress-track" aria-hidden="true">
           <div
@@ -296,19 +333,12 @@ export function StoryClient({ data }: StoryClientProps) {
           />
         </div>
         <div className="ss2-hud-row">
-          <span className="ss2-scene-tag mono">
-            {activeScene.replace("-", " ").toUpperCase()}
-          </span>
+          {isAdmin ? (
+            <span className="ss2-scene-tag mono">{sceneLabel}</span>
+          ) : (
+            <span className="ss2-hud-spacer" aria-hidden="true" />
+          )}
           <div className="ss2-hud-actions">
-            {returningCompleted && (
-              <button
-                type="button"
-                className="ss2-replay-btn"
-                onClick={replayStory}
-              >
-                {SERVER_STORY_COPY.replayStoryBtn}
-              </button>
-            )}
             <a
               href="#orbit"
               className="ss2-skip-link"
@@ -406,12 +436,12 @@ export function StoryClient({ data }: StoryClientProps) {
 
       <main>
         {/* FRAME 2: Giant 248 background + "You are not alone" + scroll arrow */}
-        <section id="frame-2" className="ss2-scene ss2-f2" aria-label="Intro">
+        <section id="frame-2" ref={frame2Ref} className="ss2-scene ss2-f2" aria-label="Intro">
           <div className="ss2-bg-248" aria-hidden="true">
             {SERVER_STORY_COPY.frame2.bgNumber}
           </div>
           <div className="ss2-fg">
-            <h1>{SERVER_STORY_COPY.frame2.headline}</h1>
+            <h1 className="ss2-fade-in">{SERVER_STORY_COPY.frame2.headline}</h1>
             <a href="#frame-3" className="ss2-scroll-arrow">
               <span>{SERVER_STORY_COPY.frame2.scrollHint}</span>
               <span aria-hidden="true" className="ss2-arrow-glyph">↓</span>
@@ -446,11 +476,12 @@ export function StoryClient({ data }: StoryClientProps) {
           <p className="ss2-f3-prompt">{SERVER_STORY_COPY.frame3.prompt}</p>
         </section>
 
-        {/* FRAME 4: Screen cracks into 7 polygon shards that tilt, fall, and fade */}
+        {/* FRAME 4: Giant "248" visibly cracks into 7 polygon shards with 1px gold edges */}
         <section id="frame-4" ref={frame4Ref} className="ss2-f4-wrap" aria-label="Shatter transition">
           <div className="ss2-f4-sticky">
-            <p className="ss2-f4-under">{SERVER_STORY_COPY.frame4.caption}</p>
-            {!reducedMotion && (
+            {reducedMotion ? (
+              <div className="ss2-f4-static-num" aria-hidden="true">248</div>
+            ) : (
               <div className="ss2-shard-stage" aria-hidden="true">
                 {shards.map((s) => (
                   <div
@@ -462,7 +493,21 @@ export function StoryClient({ data }: StoryClientProps) {
                       transform: `translate3d(${s.xPct}%, ${s.yPct}%, 0) rotate(${s.rotateDeg}deg)`
                     }}
                   >
-                    <span>248</span>
+                    <span className="ss2-shard-num">248</span>
+                    <svg
+                      className="ss2-shard-edge"
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <polygon
+                        points={shardPolygonPoints(s.clipPath)}
+                        fill="none"
+                        stroke="rgba(240, 194, 107, 0.35)"
+                        strokeWidth="1"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
                   </div>
                 ))}
               </div>
@@ -480,11 +525,11 @@ export function StoryClient({ data }: StoryClientProps) {
                 <span
                   key={word}
                   className="ss2-spread-word"
-                  style={{
-                    transform: reducedMotion
-                      ? "none"
-                      : `translate3d(${spread.offsetsPct[i]}%, 0, 0)`
-                  }}
+                  style={
+                    reducedMotion
+                      ? undefined
+                      : ({ ["--ox" as string]: spread.offsetsPct[i] } as React.CSSProperties)
+                  }
                 >
                   {word}
                 </span>
@@ -507,9 +552,9 @@ export function StoryClient({ data }: StoryClientProps) {
                   className="ss2-alliance-box"
                   style={{ ["--ac" as string]: a.accent }}
                   onClick={() => jumpToOrbit(a.tag)}
+                  aria-label={`Open ${a.heading} in the orbit`}
                 >
                   <strong>{a.tag}</strong>
-                  <span>{SERVER_STORY_COPY.frame5.pickPrompt}</span>
                 </button>
               ))}
             </div>
@@ -567,19 +612,24 @@ export function StoryClient({ data }: StoryClientProps) {
             </nav>
           </div>
 
-          {/* Plain text, intentionally NOT a link */}
-          <p className="ss2-gbk">{data.gbkMention || SERVER_STORY_COPY.frame51.gbkMention}</p>
+          <div className="ss2-f51-notes">
+            <p className="ss2-tap-hint">{SERVER_STORY_COPY.frame51.tapHint}</p>
+            {/* Plain text, intentionally NOT a link */}
+            <p className="ss2-gbk">{data.gbkMention || SERVER_STORY_COPY.frame51.gbkMention}</p>
+          </div>
         </section>
 
-        {/* FRAME 6: "Aren't you curious?" / "Just ask - SvS" + admin-only TODO-FRAME-7 */}
+        {/* FRAME 6: "Aren't you curious?" / "Just ask - SvS" + single Replay story + admin-only TODO-FRAME-7 */}
         <section id="frame-6" ref={frame6Ref} className="ss2-scene ss2-f6" aria-label="Curiosity teaser">
           <div className="ss2-f6-inner">
             <h2 className="ss2-f6-q">{SERVER_STORY_COPY.frame6.question}</h2>
             <p className="ss2-f6-a">{SERVER_STORY_COPY.frame6.answer}</p>
-            <p className="ss2-note">{SERVER_STORY_COPY.frame6.svsExplain}</p>
-            <button type="button" className="ss2-replay-btn" style={{ marginTop: 12 }} onClick={replayStory}>
-              {SERVER_STORY_COPY.replayStoryBtn}
-            </button>
+            <p className="ss2-support">{SERVER_STORY_COPY.frame6.svsExplain}</p>
+            {returningCompleted && (
+              <button type="button" className="ss2-replay-btn" style={{ marginTop: 14 }} onClick={replayStory}>
+                {SERVER_STORY_COPY.replayStoryBtn}
+              </button>
+            )}
           </div>
           {isAdmin && (
             <div className="ss2-todo-f7" data-marker="TODO-FRAME-7" aria-label="Admin placeholder for Frame 7">

@@ -19,6 +19,9 @@ WhatsApp Image *.jpeg
 # Local guide cover source images (converted by npm run covers)
 covers-src/
 
+# Local verification screenshots
+screenshots/
+
 # Original root HTML files (backups live in legacy/)
 /index.html
 /Lands of Jail Bag Scanner.html

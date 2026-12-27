@@ -787,6 +787,7 @@ export const SERVER_STORY_COPY = {
   frame51: {
     centerNumber: "248", // TODO-REWRITE
     orbitAria: "Three alliances orbiting Server 248", // TODO-REWRITE
+    tapHint: "Tap an alliance", // TODO-REWRITE
     gbkMention: "Honorable mention to GBK" // TODO-REWRITE
   },
   frame6: {

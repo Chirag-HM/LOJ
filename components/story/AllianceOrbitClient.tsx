@@ -64,8 +64,8 @@ export function AllianceOrbitClient({ alliance, initialEventSlug }: AllianceOrbi
           <div className="ss2-al-nodes">
             {alliance.events.map((ev, idx) => {
               const rad = (nodeAngles[idx % nodeAngles.length] * Math.PI) / 180;
-              const xPct = 50 + Math.cos(rad) * 39;
-              const yPct = 50 + Math.sin(rad) * 39;
+              const xPct = 50 + Math.cos(rad) * 33;
+              const yPct = 50 + Math.sin(rad) * 33;
               const active = ev.slug === selectedSlug;
               return (
                 <button
