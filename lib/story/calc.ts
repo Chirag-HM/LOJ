@@ -7,33 +7,6 @@ export const ICON_MIN_SIZE = 16;
 export const ICON_MAX_SIZE = 32;
 export const ICON_LIFETIME_MS = 1200;
 
-export const FRAME10_DESKTOP_EYES_SRC = "/story/eyes.webp";
-export const FRAME10_MOBILE_EYES_SRC = "/story/eyes-mobile.webp";
-
-export interface Frame10EyesAvailability {
-  desktopExists: boolean;
-  mobileExists: boolean;
-}
-
-export type Frame10EyesSelection =
-  | { mode: "picture"; desktopSrc: string; mobileSrc: string }
-  | { mode: "fallback" };
-
-/**
- * Selects Frame 10's static artwork <picture> sources when WebP files exist,
- * otherwise falls back to the static SVG artwork.
- */
-export function selectFrame10EyesMedia(media: Frame10EyesAvailability): Frame10EyesSelection {
-  if (!media.desktopExists && !media.mobileExists) {
-    return { mode: "fallback" };
-  }
-  return {
-    mode: "picture",
-    desktopSrc: media.desktopExists ? FRAME10_DESKTOP_EYES_SRC : FRAME10_MOBILE_EYES_SRC,
-    mobileSrc: media.mobileExists ? FRAME10_MOBILE_EYES_SRC : FRAME10_DESKTOP_EYES_SRC
-  };
-}
-
 export const SCENE_IDS: StorySceneId[] = [
   "frame-2",
   "frame-3",

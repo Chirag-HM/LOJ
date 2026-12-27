@@ -13,15 +13,12 @@ import {
   computeWordSpread,
   CRACK_SHARDS,
   formatEventWindow,
-  FRAME10_DESKTOP_EYES_SRC,
-  FRAME10_MOBILE_EYES_SRC,
   ICON_LIFETIME_MS,
   ICON_MAX_ACTIVE,
   ICON_MAX_SIZE,
   ICON_MIN_SIZE,
   pruneExpiredIcons,
   scrollProgressToScene,
-  selectFrame10EyesMedia,
   validateServerStoryData
 } from "@/lib/story/calc";
 import { SERVER_STORY_COPY } from "@/content/copy";
@@ -80,7 +77,7 @@ describe("Server 248 Our story data & SVGs", () => {
     expect(SERVER_STORY_COPY.frame6.question).toBe("Aren't you curious?");
     expect(SERVER_STORY_COPY.frame6.answer).toBe("Just ask - SvS");
     expect(SERVER_STORY_COPY.frame8.lines).toEqual(["I am", "glad", "you", "are", "still", "here...."]);
-    expect(SERVER_STORY_COPY.frame10.links.map((l) => l.label)).toEqual(["Tools", "Guides", "Graveyard", "Bag"]);
+    expect(SERVER_STORY_COPY.frame10.links.map((l) => l.label)).toEqual(["Tools", "Guide", "Graveyard", "Bag"]);
   });
 });
 
@@ -162,46 +159,6 @@ describe("Our story pure functions", () => {
       expect(ic.size).toBeLessThanOrEqual(ICON_MAX_SIZE);
     }
     expect(pruneExpiredIcons(icons, baseMs + 40 * 10 + ICON_LIFETIME_MS).length).toBe(0);
-  });
-
-  it("selects Frame 10 static <picture> artwork or SVG fallback based on file availability", () => {
-    expect(selectFrame10EyesMedia({ desktopExists: false, mobileExists: false })).toEqual({
-      mode: "fallback"
-    });
-    expect(selectFrame10EyesMedia({ desktopExists: true, mobileExists: true })).toEqual({
-      mode: "picture",
-      desktopSrc: FRAME10_DESKTOP_EYES_SRC,
-      mobileSrc: FRAME10_MOBILE_EYES_SRC
-    });
-    expect(selectFrame10EyesMedia({ desktopExists: true, mobileExists: false })).toEqual({
-      mode: "picture",
-      desktopSrc: FRAME10_DESKTOP_EYES_SRC,
-      mobileSrc: FRAME10_DESKTOP_EYES_SRC
-    });
-    expect(selectFrame10EyesMedia({ desktopExists: false, mobileExists: true })).toEqual({
-      mode: "picture",
-      desktopSrc: FRAME10_MOBILE_EYES_SRC,
-      mobileSrc: FRAME10_MOBILE_EYES_SRC
-    });
-  });
-
-  it("keeps Frame 10 WebP assets present, valid WebP, and within size budgets (150 KB / 120 KB)", () => {
-    const desktop = path.resolve("public/story/eyes.webp");
-    const mobile = path.resolve("public/story/eyes-mobile.webp");
-    expect(fs.existsSync(desktop)).toBe(true);
-    expect(fs.existsSync(mobile)).toBe(true);
-
-    const dBuf = fs.readFileSync(desktop);
-    const mBuf = fs.readFileSync(mobile);
-    expect(dBuf.subarray(0, 4).toString("ascii")).toBe("RIFF");
-    expect(dBuf.subarray(8, 12).toString("ascii")).toBe("WEBP");
-    expect(mBuf.subarray(0, 4).toString("ascii")).toBe("RIFF");
-    expect(mBuf.subarray(8, 12).toString("ascii")).toBe("WEBP");
-
-    expect(dBuf.byteLength).toBeGreaterThan(1024);
-    expect(dBuf.byteLength).toBeLessThanOrEqual(150 * 1024);
-    expect(mBuf.byteLength).toBeGreaterThan(1024);
-    expect(mBuf.byteLength).toBeLessThanOrEqual(120 * 1024);
   });
 
   it("converts alliance event windows between UTC and local time via lib/guides/time.ts", () => {
