@@ -1,3 +1,5 @@
+import type { ActiveAlliance, AllianceEvent } from "@/lib/alliances";
+
 export type StorySceneId =
   | "frame-2"
   | "frame-3"
@@ -6,32 +8,18 @@ export type StorySceneId =
   | "frame-5-1"
   | "frame-6";
 
-export interface AllianceEventItem {
-  slug: "cage" | "crystal-clash" | "sandsea" | "turmoil-surge" | string;
-  name: string;
-  icon: string;
-  startUtc: string;
-  endUtc: string;
-  cadence: string;
-  rules: string[];
-}
+export type AllianceEventItem = AllianceEvent;
+export type StoryAllianceItem = ActiveAlliance;
 
-export interface StoryAllianceItem {
-  tag: "FAP" | "SIN" | "KTM" | string;
-  slug: string;
-  heading: string;
-  tagline: string;
-  accent: string;
-  orbitAngleDeg: number;
-  events: AllianceEventItem[];
-}
-
-export interface ServerStoryData {
+export interface ServerStoryConfig {
   icons: {
     emblem: string;
     penguin: string;
     lion: string;
   };
+}
+
+export interface ServerStoryData extends ServerStoryConfig {
   gbkMention: string;
   alliances: StoryAllianceItem[];
 }

@@ -1,4 +1,5 @@
 import hubData from "@/data/server-hub.json";
+import { ACTIVE_ALLIANCES, GBK_MENTION, MERGED_ALLIANCES } from "@/lib/alliances";
 
 export interface HubEvent {
   id: string;
@@ -67,9 +68,43 @@ export interface HubBuildingDef {
   core: boolean;
 }
 
-export const HUB_SLICE_COLORS: string[] = hubData.sliceColors;
-export const HUB_DEFAULT_ALLIANCES: HubAlliance[] = hubData.alliances;
-export const HUB_SCHEDULE: HubScheduleItem[] = hubData.schedule;
+// Single source of truth: data/alliances.json
+export const HUB_SLICE_COLORS: string[] = ACTIVE_ALLIANCES.map((a) => a.accent);
+export const HUB_DEFAULT_ALLIANCES: HubAlliance[] = ACTIVE_ALLIANCES.map((a) => ({
+  tag: a.tag,
+  name: a.name
+}));
+export const HUB_MERGED_ALLIANCES = MERGED_ALLIANCES;
+export const HUB_GBK_MENTION = GBK_MENTION;
+
+export const HUB_DEFAULT_RECRUITS: HubRecruit[] = ACTIVE_ALLIANCES.map((a) => ({
+  id: `default-${a.slug}`,
+  tag: a.tag,
+  name: a.name,
+  minPow: a.recruiting.minPow,
+  tz: a.recruiting.tz,
+  lang: a.recruiting.lang,
+  contact: a.recruiting.contact,
+  pitch: a.recruiting.pitch
+}));
+
+/**
+ * Returns the recurring UTC event schedule for a given active alliance tag
+ * (defaults to the first active alliance, FAP).
+ */
+export function getScheduleForAlliance(tag?: string): HubScheduleItem[] {
+  const clean = (tag || "").toUpperCase();
+  const target = ACTIVE_ALLIANCES.find((a) => a.tag === clean) || ACTIVE_ALLIANCES[0];
+  return target.events.map((ev) => ({
+    id: ev.slug,
+    name: ev.name,
+    color: ev.color,
+    utcTimes: [ev.startUtc],
+    freq: ev.cadence
+  }));
+}
+
+export const HUB_SCHEDULE: HubScheduleItem[] = getScheduleForAlliance();
 export const HUB_SAMPLE_SVS: HubSvsMatch[] = hubData.sampleSvs as HubSvsMatch[];
 export const HUB_SAMPLE_EVENTS = hubData.sampleEvents;
 export const HUB_BUILDINGS: HubBuildingDef[] = hubData.buildings;

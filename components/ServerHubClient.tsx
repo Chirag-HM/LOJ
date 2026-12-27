@@ -6,13 +6,15 @@ import { formatUtcSlot, getLocalTimeZone } from "@/lib/guides/time";
 import {
   HUB_BUILDINGS,
   HUB_DEFAULT_ALLIANCES,
+  HUB_DEFAULT_RECRUITS,
   HUB_DEFAULT_TOWN,
+  HUB_GBK_MENTION,
   HUB_SAMPLE_EVENTS,
   HUB_SAMPLE_SVS,
-  HUB_SCHEDULE,
   HUB_SLICE_COLORS,
   formatCountdownMs,
   getNextScheduledRun,
+  getScheduleForAlliance,
   type HubExtrasStore,
   type HubStore,
   type HubSvsMatch
@@ -26,7 +28,7 @@ const DEFAULT_HUB: HubStore = {
   events: [],
   rules: "",
   milestones: [],
-  recruits: [],
+  recruits: HUB_DEFAULT_RECRUITS,
   town: {}
 };
 
@@ -103,17 +105,21 @@ export function ServerHubClient() {
         events: Array.isArray(saved.events) ? saved.events : [],
         rules: typeof saved.rules === "string" ? saved.rules : "",
         milestones: Array.isArray(saved.milestones) ? saved.milestones : [],
-        recruits: Array.isArray(saved.recruits) ? saved.recruits : [],
+        recruits:
+          Array.isArray(saved.recruits) && saved.recruits.length > 0
+            ? saved.recruits
+            : HUB_DEFAULT_RECRUITS,
         town: saved.town && typeof saved.town === "object" ? saved.town : {}
       };
       setStore(next);
       setRulesDraft(next.rules);
     }
 
+    const expectedCount = HUB_DEFAULT_ALLIANCES.length;
     const savedEx = readJson<Partial<HubExtrasStore> | null>(KEYS.HUB_EXTRAS, null);
-    if (savedEx && Array.isArray(savedEx.alliances) && savedEx.alliances.length === 6) {
+    if (savedEx && Array.isArray(savedEx.alliances) && savedEx.alliances.length === expectedCount) {
       const idx =
-        typeof savedEx.selTag === "number" && savedEx.selTag >= 0 && savedEx.selTag < 6
+        typeof savedEx.selTag === "number" && savedEx.selTag >= 0 && savedEx.selTag < expectedCount
           ? savedEx.selTag
           : 0;
       const nextEx: HubExtrasStore = {
@@ -125,6 +131,17 @@ export function ServerHubClient() {
       setExtras(nextEx);
       setAlTagDraft(nextEx.alliances[idx].tag);
       setAlNameDraft(nextEx.alliances[idx].name);
+    } else if (savedEx && typeof savedEx === "object") {
+      // Preserve saved tz and SvS history while migrating old 6-sample alliances to data/alliances.json
+      const migrated: HubExtrasStore = {
+        tz: savedEx.tz === "local" ? "local" : "utc",
+        selTag: 0,
+        alliances: HUB_DEFAULT_ALLIANCES,
+        svs: Array.isArray(savedEx.svs) ? savedEx.svs : []
+      };
+      setExtras(migrated);
+      setAlTagDraft(HUB_DEFAULT_ALLIANCES[0].tag);
+      setAlNameDraft(HUB_DEFAULT_ALLIANCES[0].name);
     }
 
     const rep = readJson<{ battles?: unknown[]; feed?: unknown[]; vault?: unknown[] } | null>(
@@ -181,8 +198,10 @@ export function ServerHubClient() {
 
   const profLabel = profile.tag ? `[${profile.tag}] ${profile.name}` : profile.name;
 
-  // Derived schedule countdown & display
-  const nextRun = nowMs ? getNextScheduledRun(HUB_SCHEDULE, new Date(nowMs)) : null;
+  // Derived schedule countdown & display (sourced from data/alliances.json)
+  const activeTag = extras.alliances[extras.selTag]?.tag || HUB_DEFAULT_ALLIANCES[0].tag;
+  const activeSchedule = getScheduleForAlliance(activeTag);
+  const nextRun = nowMs ? getNextScheduledRun(activeSchedule, new Date(nowMs)) : null;
   const formatTime = (utcTime: string) =>
     formatUtcSlot(utcTime, {
       mode: extras.tz,
@@ -190,14 +209,16 @@ export function ServerHubClient() {
       showZone: false
     });
 
-  // Alliance Wheel SVG geometry
+  // Alliance Wheel SVG geometry (dynamic slice count from data/alliances.json)
+  const sliceCount = Math.max(1, extras.alliances.length);
+  const sliceDeg = 360 / sliceCount;
   const wheelSlices = extras.alliances.map((al, i) => {
     const cx = 120;
     const cy = 120;
     const rOut = 108;
     const rIn = 50;
-    const a0 = ((i * 60 - 120) * Math.PI) / 180;
-    const a1 = (((i + 1) * 60 - 120) * Math.PI) / 180;
+    const a0 = ((i * sliceDeg - 90 - sliceDeg / 2) * Math.PI) / 180;
+    const a1 = (((i + 1) * sliceDeg - 90 - sliceDeg / 2) * Math.PI) / 180;
     const x0 = cx + rOut * Math.cos(a0);
     const y0 = cy + rOut * Math.sin(a0);
     const x1 = cx + rOut * Math.cos(a1);
@@ -209,10 +230,11 @@ export function ServerHubClient() {
     const am = (a0 + a1) / 2;
     const tx = cx + 79 * Math.cos(am);
     const ty = cy + 79 * Math.sin(am);
+    const largeArc = sliceDeg > 180 ? 1 : 0;
     return {
       i,
       al,
-      d: `M${x0},${y0} A${rOut},${rOut} 0 0 1 ${x1},${y1} L${ix1},${iy1} A${rIn},${rIn} 0 0 0 ${ix0},${iy0} Z`,
+      d: `M${x0},${y0} A${rOut},${rOut} 0 ${largeArc} 1 ${x1},${y1} L${ix1},${iy1} A${rIn},${rIn} 0 ${largeArc} 0 ${ix0},${iy0} Z`,
       tx,
       ty,
       fill: HUB_SLICE_COLORS[i] || "#3a6fa8",
@@ -551,6 +573,10 @@ export function ServerHubClient() {
                   </span>
                 </div>
               ))}
+              {/* Merged alliance shown strictly as plain text, never clickable */}
+              <p className="sh-note" style={{ marginTop: 10 }}>
+                Merged alliance: {HUB_GBK_MENTION}
+              </p>
 
               <div className="sh-inline-edit">
                 <div className="sh-edit-lbl">{SERVER_HUB_COPY.wheel.editTitle}</div>
@@ -637,7 +663,7 @@ export function ServerHubClient() {
             <div className="sh-wpw-next">
               <div>
                 <div className="sh-kicker" style={{ margin: 0 }}>
-                  {SERVER_HUB_COPY.schedule.nextUp} · [{extras.alliances[extras.selTag]?.tag || "AL1"}] ·{" "}
+                  {SERVER_HUB_COPY.schedule.nextUp} · [{activeTag}] ·{" "}
                   {nextRun ? `${formatTime(nextRun.utcTime)} ${extras.tz === "utc" ? "UTC" : localTz}` : "—"}
                 </div>
                 <strong>
@@ -650,7 +676,7 @@ export function ServerHubClient() {
             </div>
 
             <div className="sh-wpw-grid">
-              {HUB_SCHEDULE.map((ev) => (
+              {activeSchedule.map((ev) => (
                 <div
                   key={ev.id}
                   className="sh-wpw-ev"
@@ -668,6 +694,9 @@ export function ServerHubClient() {
                 </div>
               ))}
             </div>
+            <p className="sh-note" style={{ marginTop: 12, marginBottom: 0 }}>
+              {HUB_GBK_MENTION}
+            </p>
           </div>
 
           {/* SvS Matchup Radar */}
@@ -1062,7 +1091,7 @@ export function ServerHubClient() {
                     recruits: [
                       {
                         id: uid(),
-                        tag: rcTag.trim().toUpperCase().slice(0, 6) || "S248",
+                        tag: rcTag.trim().toUpperCase().slice(0, 6) || "FAP",
                         name,
                         minPow: rcMinPow.trim() || "Open",
                         tz: rcTz.trim() || "Flexible",
@@ -1085,7 +1114,20 @@ export function ServerHubClient() {
               >
                 {SERVER_HUB_COPY.recruiting.saveBtn}
               </button>
+              <button
+                type="button"
+                className="sh-btn alt"
+                onClick={() => {
+                  persistStore({ ...store, recruits: HUB_DEFAULT_RECRUITS });
+                  showToast("Loaded FAP / SIN / KTM defaults (this browser only)");
+                }}
+              >
+                Reset to FAP / SIN / KTM Defaults
+              </button>
             </div>
+            <p className="sh-note" style={{ marginTop: 10, marginBottom: 0 }}>
+              Active alliances: FAP, SIN, KTM · {HUB_GBK_MENTION}
+            </p>
           </div>
 
           <div className="sh-grid-2">

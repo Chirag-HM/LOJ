@@ -1,3 +1,4 @@
+import { validateAlliancesData } from "@/lib/alliances";
 import { formatUtcSlot, type TimeDisplayMode } from "@/lib/guides/time";
 import type { OrbitPosition, ServerStoryData, ShardSpec, SpawnedIcon, StorySceneId } from "./types";
 
@@ -49,7 +50,7 @@ export function scrollProgressToScene(progress: number): StorySceneId {
 
 /**
  * Computes progressive word-spread offsets (Frame 5: "cause", "we", "have", "3", "alliances").
- * Returns 5 symmetric horizontal offsets in px plus 1 vertical drop offset and box-rise progress.
+ * Returns 5 symmetric horizontal offsets plus box-rise progress.
  */
 export function computeWordSpread(
   stepProgress: number,
@@ -66,7 +67,6 @@ export function computeWordSpread(
   const spreadFactor = clamp01(p / 0.72);
   const offsetsPct = Array.from({ length: wordCount }, (_, i) => {
     const dist = i - center;
-    // Separate one step at a time as scroll increases
     const active = Math.min(1, Math.max(0, step / wordCount));
     return Number((dist * spreadFactor * (0.65 + active * 0.55) * 26).toFixed(2));
   });
@@ -91,7 +91,7 @@ export function computeShardTransforms(progress: number, shards: ShardSpec[] = C
   opacity: number;
 }> {
   const p = clamp01(progress);
-  const eased = p * p; // accelerating fall
+  const eased = p * p;
   return shards.map((s) => ({
     id: s.id,
     clipPath: s.clipPath,
@@ -173,9 +173,12 @@ export function formatEventWindow(
 }
 
 /**
- * Strict validation for data/server-story.json (FAP, SIN, KTM + 4 events each).
+ * Validates story config (icons) and the assembled ServerStoryData sourced from data/alliances.json.
  */
-export function validateServerStoryData(raw: unknown): { ok: boolean; errors: string[] } {
+export function validateServerStoryData(
+  raw: unknown,
+  alliancesRaw?: unknown
+): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
   if (!raw || typeof raw !== "object") return { ok: false, errors: ["Story data must be an object."] };
   const d = raw as Partial<ServerStoryData>;
@@ -183,39 +186,43 @@ export function validateServerStoryData(raw: unknown): { ok: boolean; errors: st
   if (!d.icons?.emblem || !d.icons?.penguin || !d.icons?.lion) {
     errors.push("Missing required icon paths (emblem, penguin, lion).");
   }
-  if (!d.gbkMention || typeof d.gbkMention !== "string") {
-    errors.push("Missing gbkMention placeholder string.");
-  }
-  if (!Array.isArray(d.alliances) || d.alliances.length !== 3) {
-    errors.push("Expected exactly 3 alliances (FAP, SIN, KTM).");
-    return { ok: false, errors };
-  }
 
-  const expectedTags = ["FAP", "SIN", "KTM"];
-  const expectedEvents = ["cage", "crystal-clash", "sandsea", "turmoil-surge"];
-  const hhmmRe = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-  for (const tag of expectedTags) {
-    const found = d.alliances.find((a) => a.tag === tag);
-    if (!found) {
-      errors.push(`Missing alliance ${tag}.`);
-      continue;
+  if (alliancesRaw !== undefined) {
+    const aRes = validateAlliancesData(alliancesRaw);
+    errors.push(...aRes.errors);
+  } else {
+    if (!d.gbkMention || typeof d.gbkMention !== "string") {
+      errors.push("Missing gbkMention placeholder string.");
     }
-    if (!Array.isArray(found.events) || found.events.length !== 4) {
-      errors.push(`Alliance ${tag} must have exactly 4 events.`);
-      continue;
-    }
-    for (const slug of expectedEvents) {
-      const ev = found.events.find((e) => e.slug === slug);
-      if (!ev) {
-        errors.push(`Alliance ${tag} missing event ${slug}.`);
-        continue;
-      }
-      if (!hhmmRe.test(ev.startUtc) || !hhmmRe.test(ev.endUtc)) {
-        errors.push(`Alliance ${tag} event ${slug} has invalid UTC time.`);
-      }
-      if (!Array.isArray(ev.rules) || ev.rules.length === 0) {
-        errors.push(`Alliance ${tag} event ${slug} must include at least one rule.`);
+    if (!Array.isArray(d.alliances) || d.alliances.length !== 3) {
+      errors.push("Expected exactly 3 active alliances (FAP, SIN, KTM).");
+    } else {
+      const expectedTags = ["FAP", "SIN", "KTM"];
+      const expectedEvents = ["cage", "crystal-clash", "sandsea", "turmoil-surge"];
+      const hhmmRe = /^([01]\d|2[0-3]):[0-5]\d$/;
+      for (const tag of expectedTags) {
+        const found = d.alliances.find((a) => a.tag === tag);
+        if (!found) {
+          errors.push(`Missing alliance ${tag}.`);
+          continue;
+        }
+        if (!Array.isArray(found.events) || found.events.length !== 4) {
+          errors.push(`Alliance ${tag} must have exactly 4 events.`);
+          continue;
+        }
+        for (const slug of expectedEvents) {
+          const ev = found.events.find((e) => e.slug === slug);
+          if (!ev) {
+            errors.push(`Alliance ${tag} missing event ${slug}.`);
+            continue;
+          }
+          if (!hhmmRe.test(ev.startUtc) || !hhmmRe.test(ev.endUtc)) {
+            errors.push(`Alliance ${tag} event ${slug} has invalid UTC time.`);
+          }
+          if (!Array.isArray(ev.rules) || ev.rules.length === 0) {
+            errors.push(`Alliance ${tag} event ${slug} must include at least one rule.`);
+          }
+        }
       }
     }
   }

@@ -24,6 +24,7 @@ export const KEYS = {
   ACADEMY: "loj-s248-academy-v1",
   SERVER_HUB: "loj-s248-serverhub-v1",
   HUB_EXTRAS: "loj-s248-hub-extras-v1",
+  STORY_DONE: "loj-s248-story-done",
   // IndexedDB database names
   IDB_REPORT_MEDIA: "loj-reports-media",
   IDB_GUIDE_COVERS: "loj-guide-covers"

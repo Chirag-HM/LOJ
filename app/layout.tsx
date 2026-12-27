@@ -12,11 +12,11 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`
   },
   description:
-    "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub & Bag Scanner for Lands of Jail.",
+    "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub, Our story & Bag Scanner for Lands of Jail.",
   openGraph: {
     title: SITE_NAME,
     description:
-      "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub & Bag Scanner.",
+      "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub, Our story & Bag Scanner.",
     siteName: SITE_NAME,
     type: "website",
     images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: SITE_NAME }]
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_NAME,
     description:
-      "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub & Bag Scanner.",
+      "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub, Our story & Bag Scanner.",
     images: [OG_IMAGE_PATH]
   }
 };

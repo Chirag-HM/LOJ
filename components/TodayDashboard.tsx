@@ -18,7 +18,8 @@ const TOOLS_RAIL = [
   { href: "/teams", title: "Hero Teams", sub: "5 Mode Lineups", color: "#38d9e8" },
   { href: "/guides", title: "Guides", sub: "10 Events + 3 Tiers", color: "#f0c26b" },
   { href: "/war-room", title: "War Room", sub: "Maps & Drills", color: "#ff6b6b" },
-  { href: "/server-hub", title: "Server 248", sub: "NAP & SvS Radar", color: "#b17bff" }
+  { href: "/server-hub", title: "Server Hub", sub: "Wheel & SvS Radar", color: "#b17bff" },
+  { href: "/server-248", title: "Our story", sub: "Alliances & Orbit", color: "#f0c26b" }
 ];
 
 const activeOnDay = (ev: CalEvent, idx: number) => {

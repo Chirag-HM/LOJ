@@ -1,20 +1,5 @@
 {
   "timeZone": "UTC",
-  "sliceColors": ["#3a6fa8", "#9c812c", "#9c3138", "#7d293f", "#2b6d67", "#3f7255"],
-  "alliances": [
-    { "tag": "AL1", "name": "Alliance 1" },
-    { "tag": "AL2", "name": "Alliance 2" },
-    { "tag": "AL3", "name": "Alliance 3" },
-    { "tag": "AL4", "name": "Alliance 4" },
-    { "tag": "AL5", "name": "Alliance 5" },
-    { "tag": "AL6", "name": "Alliance 6" }
-  ],
-  "schedule": [
-    { "id": "cage", "name": "Cage", "color": "#f3c46b", "utcTimes": ["12:00", "18:00"], "freq": "Every other day" },
-    { "id": "turmoil", "name": "Turmoil Surge", "color": "#ff5a36", "utcTimes": ["12:00"], "freq": "Every Thursday" },
-    { "id": "crystal", "name": "Crystal Clash", "color": "#4dabf7", "utcTimes": ["14:00", "19:00"], "freq": "Every other Sunday" },
-    { "id": "sandsea", "name": "Sandsea", "color": "#51cf66", "utcTimes": ["14:00", "19:00"], "freq": "Every 4 weeks · Sat" }
-  ],
   "sampleSvs": [
     { "srv": "249", "war": "W", "prep": "W" },
     { "srv": "244", "war": "W", "prep": "L" },

@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import storyData from "@/data/server-story.json";
+import alliancesJson from "@/data/alliances.json";
+import storyConfig from "@/data/server-story.json";
+import { ACTIVE_ALLIANCES, GBK_MENTION, validateAlliancesData } from "@/lib/alliances";
+import { KEYS } from "@/lib/storage";
 import {
   addSpawnedIcon,
   computeLoadPercent,
@@ -21,22 +24,41 @@ import {
 import { SERVER_STORY_COPY } from "@/content/copy";
 import type { SpawnedIcon } from "@/lib/story/types";
 
-describe("Server 248 Story data & SVGs", () => {
-  it("validates data/server-story.json (FAP, SIN, KTM + 4 events each)", () => {
-    const res = validateServerStoryData(storyData);
+describe("Server 248 Our story data & SVGs", () => {
+  it("validates data/server-story.json + shared data/alliances.json (FAP, SIN, KTM active + GBK merged)", () => {
+    const aRes = validateAlliancesData(alliancesJson);
+    expect(aRes.errors).toEqual([]);
+    expect(aRes.ok).toBe(true);
+
+    const res = validateServerStoryData(storyConfig, alliancesJson);
     expect(res.errors).toEqual([]);
     expect(res.ok).toBe(true);
 
     // Ensure times/rules actually differ per alliance
     const cageTimes = new Set(
-      storyData.alliances.map((a) => a.events.find((e) => e.slug === "cage")?.startUtc)
+      ACTIVE_ALLIANCES.map((a) => a.events.find((e) => e.slug === "cage")?.startUtc)
     );
     expect(cageTimes.size).toBe(3);
+    expect(GBK_MENTION).toBe("Honorable mention to GBK");
   });
 
-  it("rejects malformed story JSON", () => {
+  it("rejects malformed story config or making GBK active", () => {
     expect(validateServerStoryData(null).ok).toBe(false);
-    expect(validateServerStoryData({ ...storyData, alliances: [] }).ok).toBe(false);
+    expect(validateAlliancesData({ ...alliancesJson, alliances: [] }).ok).toBe(false);
+    expect(
+      validateAlliancesData({
+        ...alliancesJson,
+        alliances: alliancesJson.alliances.map((a) =>
+          a.tag === "GBK" ? { ...a, status: "active" } : a
+        )
+      }).ok
+    ).toBe(false);
+  });
+
+  it("uses loj-s248-story-done storage key and Our story nav label", () => {
+    expect(KEYS.STORY_DONE).toBe("loj-s248-story-done");
+    expect(SERVER_STORY_COPY.navLabel).toBe("OUR STORY");
+    expect(SERVER_STORY_COPY.replayStoryBtn).toBe("Replay story");
   });
 
   it("keeps original placeholder SVGs under 60 KB", () => {
@@ -58,7 +80,7 @@ describe("Server 248 Story data & SVGs", () => {
   });
 });
 
-describe("Server 248 Story pure functions", () => {
+describe("Our story pure functions", () => {
   it("maps scroll progress to the right scene", () => {
     expect(scrollProgressToScene(0)).toBe("frame-2");
     expect(scrollProgressToScene(0.2)).toBe("frame-3");
@@ -97,13 +119,11 @@ describe("Server 248 Story pure functions", () => {
   });
 
   it("computes evenly distributed orbit positions around center", () => {
-    const pos = computeOrbitPositions(storyData.alliances, 0, 36);
+    const pos = computeOrbitPositions(ACTIVE_ALLIANCES, 0, 36);
     expect(pos.map((p) => p.tag)).toEqual(["FAP", "SIN", "KTM"]);
-    // FAP at -90 deg sits straight above center (x=50, y=14)
     expect(pos[0].xPct).toBeCloseTo(50, 1);
     expect(pos[0].yPct).toBeCloseTo(14, 1);
-    // Rotation shifts coordinates around (50, 50)
-    const rotated = computeOrbitPositions(storyData.alliances, 90, 36);
+    const rotated = computeOrbitPositions(ACTIVE_ALLIANCES, 90, 36);
     expect(rotated[0].xPct).toBeCloseTo(86, 1);
     expect(rotated[0].yPct).toBeCloseTo(50, 1);
   });

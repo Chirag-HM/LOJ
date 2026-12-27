@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SERVER_STORY_COPY } from "@/content/copy";
+import { KEYS } from "@/lib/storage";
 import {
   addSpawnedIcon,
   computeLoadPercent,
@@ -17,7 +18,7 @@ import {
 import type { ServerStoryData, SpawnedIcon, StorySceneId } from "@/lib/story/types";
 
 const LOADER_KEY = "loj-story-loader-seen";
-const COMPLETED_KEY = "loj-story-completed";
+const COMPLETED_KEY = KEYS.STORY_DONE;
 const ACTIVE_ALLIANCE_KEY = "loj-story-active-alliance";
 const RING_RADIUS = 44;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -40,6 +41,7 @@ export function StoryClient({ data }: StoryClientProps) {
   const [orbitRotDeg, setOrbitRotDeg] = useState(0);
   const [selectedAlliance, setSelectedAlliance] = useState<string | null>(null);
   const [returningCompleted, setReturningCompleted] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const frame3Ref = useRef<HTMLElement | null>(null);
   const frame4Ref = useRef<HTMLElement | null>(null);
@@ -53,6 +55,7 @@ export function StoryClient({ data }: StoryClientProps) {
   const loadPercent = computeLoadPercent(loadFlags);
 
   const markCompleted = useCallback(() => {
+    setReturningCompleted(true);
     try {
       window.localStorage.setItem(COMPLETED_KEY, "1");
     } catch {
@@ -72,6 +75,33 @@ export function StoryClient({ data }: StoryClientProps) {
     setIcons([]);
   }, []);
 
+  const replayStory = useCallback(() => {
+    try {
+      window.localStorage.removeItem(COMPLETED_KEY);
+      window.sessionStorage.removeItem(LOADER_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    loaderClosedRef.current = false;
+    setReturningCompleted(false);
+    setBulletFired(false);
+    setFrame4Progress(0);
+    setFrame5Progress(0);
+    setOrbitRotDeg(0);
+    setIcons([]);
+    setPoppedCount(0);
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (!reducedMotion) {
+      setLoadFlags({ dataReady: true, emblemReady: true, fontsReady: false });
+      setLoaderOpen(true);
+      window.setTimeout(() => setLoadFlags({ dataReady: true, emblemReady: true, fontsReady: true }), 700);
+      window.setTimeout(closeLoader, 1600);
+    }
+  }, [closeLoader, reducedMotion]);
+
   const spawnAt = useCallback(
     (x: number, y: number) => {
       if (reducedMotion || !loaderOpen) return;
@@ -87,8 +117,14 @@ export function StoryClient({ data }: StoryClientProps) {
     [loaderOpen, reducedMotion]
   );
 
-  // Initial state: reduced-motion, localStorage completion, sessionStorage loader, and #orbit return
+  // Initial state: admin flag, reduced-motion, localStorage completion, sessionStorage loader, and #orbit return
   useEffect(() => {
+    try {
+      setIsAdmin(new URLSearchParams(window.location.search).get("admin") === "1");
+    } catch {
+      setIsAdmin(false);
+    }
+
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const prefersReduced = Boolean(mq?.matches);
     setReducedMotion(prefersReduced);
@@ -262,18 +298,28 @@ export function StoryClient({ data }: StoryClientProps) {
         <div className="ss2-hud-row">
           <span className="ss2-scene-tag mono">
             {activeScene.replace("-", " ").toUpperCase()}
-            {returningCompleted ? " · SKIP READY" : ""}
           </span>
-          <a
-            href="#orbit"
-            className="ss2-skip-link"
-            onClick={(e) => {
-              e.preventDefault();
-              jumpToOrbit();
-            }}
-          >
-            {SERVER_STORY_COPY.skipStoryBtn}
-          </a>
+          <div className="ss2-hud-actions">
+            {returningCompleted && (
+              <button
+                type="button"
+                className="ss2-replay-btn"
+                onClick={replayStory}
+              >
+                {SERVER_STORY_COPY.replayStoryBtn}
+              </button>
+            )}
+            <a
+              href="#orbit"
+              className="ss2-skip-link"
+              onClick={(e) => {
+                e.preventDefault();
+                jumpToOrbit();
+              }}
+            >
+              {SERVER_STORY_COPY.skipStoryBtn}
+            </a>
+          </div>
         </div>
       </div>
 
@@ -522,19 +568,24 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
 
           {/* Plain text, intentionally NOT a link */}
-          <p className="ss2-gbk">{SERVER_STORY_COPY.frame51.gbkMention}</p>
+          <p className="ss2-gbk">{data.gbkMention || SERVER_STORY_COPY.frame51.gbkMention}</p>
         </section>
 
-        {/* FRAME 6: "Aren't you curious?" / "Just ask - SvS" + blank TODO-FRAME-7 section */}
+        {/* FRAME 6: "Aren't you curious?" / "Just ask - SvS" + admin-only TODO-FRAME-7 */}
         <section id="frame-6" ref={frame6Ref} className="ss2-scene ss2-f6" aria-label="Curiosity teaser">
           <div className="ss2-f6-inner">
             <h2 className="ss2-f6-q">{SERVER_STORY_COPY.frame6.question}</h2>
             <p className="ss2-f6-a">{SERVER_STORY_COPY.frame6.answer}</p>
             <p className="ss2-note">{SERVER_STORY_COPY.frame6.svsExplain}</p>
+            <button type="button" className="ss2-replay-btn" style={{ marginTop: 12 }} onClick={replayStory}>
+              {SERVER_STORY_COPY.replayStoryBtn}
+            </button>
           </div>
-          <div className="ss2-todo-f7" data-marker="TODO-FRAME-7" aria-label="Placeholder for Frame 7">
-            <span className="mono">{SERVER_STORY_COPY.frame6.todoMarker}</span>
-          </div>
+          {isAdmin && (
+            <div className="ss2-todo-f7" data-marker="TODO-FRAME-7" aria-label="Admin placeholder for Frame 7">
+              <span className="mono">{SERVER_STORY_COPY.frame6.todoMarker}</span>
+            </div>
+          )}
         </section>
       </main>
 

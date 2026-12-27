@@ -1,14 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import alliancesJson from "@/data/alliances.json";
 import hubJson from "@/data/server-hub.json";
 import { SERVER_HUB_COPY } from "@/content/copy";
+import { ACTIVE_ALLIANCES, GBK_MENTION, MERGED_ALLIANCES, validateAlliancesData } from "@/lib/alliances";
 import { formatUtcSlot } from "@/lib/guides/time";
 import {
   HUB_DEFAULT_ALLIANCES,
+  HUB_DEFAULT_RECRUITS,
   HUB_SCHEDULE,
   formatCountdownMs,
-  getNextScheduledRun
+  getNextScheduledRun,
+  getScheduleForAlliance
 } from "@/lib/server-hub";
 
 const FORBIDDEN = [
@@ -23,7 +27,8 @@ describe("Server Hub copy guardrails", () => {
     const files = [
       path.resolve(__dirname, "..", "content", "copy.ts"),
       path.resolve(__dirname, "..", "components", "ServerHubClient.tsx"),
-      path.resolve(__dirname, "..", "data", "server-hub.json")
+      path.resolve(__dirname, "..", "data", "server-hub.json"),
+      path.resolve(__dirname, "..", "data", "alliances.json")
     ];
     for (const f of files) {
       const text = fs.readFileSync(f, "utf8").toLowerCase();
@@ -42,17 +47,34 @@ describe("Server Hub copy guardrails", () => {
   });
 });
 
-describe("Server Hub data & schedule helpers", () => {
-  it("keeps 6 default alliances and UTC HH:MM schedule times in data/server-hub.json", () => {
+describe("Server Hub shared alliances & schedule helpers", () => {
+  it("reads 3 active alliances (FAP, SIN, KTM) and merged GBK from data/alliances.json", () => {
     expect(hubJson.timeZone).toBe("UTC");
-    expect(HUB_DEFAULT_ALLIANCES).toHaveLength(6);
-    expect(HUB_SCHEDULE.length).toBeGreaterThanOrEqual(4);
-    for (const ev of HUB_SCHEDULE) {
-      expect(ev.utcTimes.length).toBeGreaterThan(0);
-      for (const t of ev.utcTimes) {
-        expect(t).toMatch(/^\d{2}:\d{2}$/);
+    expect(validateAlliancesData(alliancesJson)).toEqual({ ok: true, errors: [] });
+    expect(ACTIVE_ALLIANCES.map((a) => a.tag)).toEqual(["FAP", "SIN", "KTM"]);
+    expect(HUB_DEFAULT_ALLIANCES.map((a) => a.tag)).toEqual(["FAP", "SIN", "KTM"]);
+    expect(HUB_DEFAULT_RECRUITS.map((r) => r.tag)).toEqual(["FAP", "SIN", "KTM"]);
+    expect(MERGED_ALLIANCES.map((a) => a.tag)).toEqual(["GBK"]);
+    expect(GBK_MENTION).toBe("Honorable mention to GBK");
+    // Ensure old 6-sample alliances are gone from server-hub.json
+    expect("alliances" in hubJson).toBe(false);
+  });
+
+  it("derives UTC HH:MM schedule items per active alliance from data/alliances.json", () => {
+    expect(HUB_SCHEDULE.length).toBe(4);
+    for (const tag of ["FAP", "SIN", "KTM"]) {
+      const sched = getScheduleForAlliance(tag);
+      expect(sched).toHaveLength(4);
+      for (const ev of sched) {
+        expect(ev.utcTimes.length).toBeGreaterThan(0);
+        for (const t of ev.utcTimes) {
+          expect(t).toMatch(/^\d{2}:\d{2}$/);
+        }
       }
     }
+    expect(getScheduleForAlliance("FAP")[0].utcTimes[0]).not.toBe(
+      getScheduleForAlliance("SIN")[0].utcTimes[0]
+    );
   });
 
   it("reuses shared formatUtcSlot helper with DST awareness", () => {
@@ -67,16 +89,17 @@ describe("Server Hub data & schedule helpers", () => {
   });
 
   it("getNextScheduledRun picks next upcoming event and wraps past midnight", () => {
-    const beforeCage1 = new Date("2026-12-26T11:30:00Z");
-    const next1 = getNextScheduledRun(HUB_SCHEDULE, beforeCage1);
+    const fapSched = getScheduleForAlliance("FAP");
+    const beforeCage = new Date("2026-12-26T13:30:00Z");
+    const next1 = getNextScheduledRun(fapSched, beforeCage);
     expect(next1?.item.name).toBe("Cage");
-    expect(next1?.utcTime).toBe("12:00");
+    expect(next1?.utcTime).toBe("14:00");
     expect(next1?.countdown).toBe("00:30:00");
 
     const lateNight = new Date("2026-12-26T23:00:00Z");
-    const next2 = getNextScheduledRun(HUB_SCHEDULE, lateNight);
-    expect(next2?.utcTime).toBe("12:00");
-    expect(next2?.countdown).toBe("13:00:00");
+    const next2 = getNextScheduledRun(fapSched, lateNight);
+    expect(next2?.utcTime).toBe("14:00");
+    expect(next2?.countdown).toBe("15:00:00");
   });
 
   it("formatCountdownMs formats days, hours, minutes, and expired cleanly", () => {

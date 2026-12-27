@@ -755,9 +755,10 @@ export const REPORTS_COPY = {
 };
 
 export const SERVER_STORY_COPY = {
-  navLabel: "STORY 248", // TODO-REWRITE
+  navLabel: "OUR STORY", // TODO-REWRITE
   navTag: "Interactive Server 248 story & alliances", // TODO-REWRITE
   skipStoryBtn: "Skip story", // TODO-REWRITE
+  replayStoryBtn: "Replay story", // TODO-REWRITE
   loader: {
     statusLoading: "Loading Server 248 story…", // TODO-REWRITE
     statusReady: "Ready. Tap or press Space to pop an icon.", // TODO-REWRITE

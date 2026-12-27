@@ -17,7 +17,7 @@ export const NAV_LINKS = [
   { href: "/guides", label: "GUIDES" },
   { href: "/reports", label: "REPORTS" },
   { href: "/war-room", label: "WAR ROOM" },
-  { href: "/server-hub", label: "SERVER 248" },
+  { href: "/server-hub", label: "SERVER HUB" },
   { href: "/server-248", label: SERVER_STORY_COPY.navLabel },
   { href: "/bag-scan", label: "BAG SCAN" }
 ];
@@ -31,8 +31,8 @@ const SECTOR_INDEX = [
   { num: "06", word: "GUIDES", tag: "F2P, Avg, Whale & 10 Events", href: "/guides" },
   { num: "07", word: "REPORTS", tag: "Feed, grid & K/D analyzer", href: "/reports" },
   { num: "08", word: "WAR ROOM", tag: "Tactical maps, Sandsea & rallies", href: "/war-room" },
-  { num: "09", word: "SERVER 248", tag: "NAP wheel, events & town", href: "/server-hub" },
-  { num: "10", word: "STORY 248", tag: SERVER_STORY_COPY.navTag, href: "/server-248" },
+  { num: "09", word: "SERVER HUB", tag: "Alliance wheel, events & town", href: "/server-hub" },
+  { num: "10", word: "OUR STORY", tag: SERVER_STORY_COPY.navTag, href: "/server-248" },
   { num: "11", word: "BAG SCAN", tag: "OCR stash & gap check", href: "/bag-scan" }
 ];
 
