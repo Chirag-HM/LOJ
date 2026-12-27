@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BurningHouseAct } from "@/components/story/BurningHouseAct";
 import { SERVER_STORY_COPY } from "@/content/copy";
 import { KEYS } from "@/lib/storage";
 import {
@@ -44,7 +45,6 @@ export function StoryClient({ data }: StoryClientProps) {
 
   const [activeScene, setActiveScene] = useState<StorySceneId>("frame-2");
   const [bulletFired, setBulletFired] = useState(false);
-  const [lighterLit, setLighterLit] = useState(false);
   const [selectedAlliance, setSelectedAlliance] = useState<string | null>(null);
   const [returningCompleted, setReturningCompleted] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -71,17 +71,12 @@ export function StoryClient({ data }: StoryClientProps) {
   const stripRef = useRef<HTMLDivElement | null>(null);
   const orbitNodeRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const orbitSvgRef = useRef<SVGSVGElement | null>(null);
-  const frame8LineRefs = useRef<Array<HTMLParagraphElement | null>>([]);
-  const frame8LeftRef = useRef<HTMLDivElement | null>(null);
-  const frame8RightRef = useRef<HTMLDivElement | null>(null);
   const frame9ItemRefs = useRef<Array<HTMLLIElement | null>>([]);
-  const marqueeTrackRef = useRef<HTMLDivElement | null>(null);
   const orbitLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const iconSeqRef = useRef(0);
   const loaderClosedRef = useRef(false);
   const lastSceneRef = useRef<StorySceneId>("frame-2");
   const bulletFiredRef = useRef(false);
-  const lighterLitRef = useRef(false);
   const completedRef = useRef(false);
 
   const loadPercent = computeLoadPercent(loadFlags);
@@ -119,10 +114,8 @@ export function StoryClient({ data }: StoryClientProps) {
     loaderClosedRef.current = false;
     completedRef.current = false;
     bulletFiredRef.current = false;
-    lighterLitRef.current = false;
     setReturningCompleted(false);
     setBulletFired(false);
-    setLighterLit(false);
     setIcons([]);
     setPoppedCount(0);
     if (window.location.hash) {
@@ -365,44 +358,7 @@ export function StoryClient({ data }: StoryClientProps) {
         frame6Ref.current.style.setProperty("--p", p6.toFixed(4));
       }
 
-      // FRAME 7: Scroll-coupled SVS marquee + house mist + auto-light lighter
-      if (frame7Ref.current) {
-        const r7 = frame7Ref.current.getBoundingClientRect();
-        const p7 = clamp((vh - r7.top) / (vh * 1.6));
-        frame7Ref.current.style.setProperty("--p", p7.toFixed(4));
-        if (marqueeTrackRef.current) {
-          marqueeTrackRef.current.style.transform = `translate3d(${(-p7 * 28).toFixed(2)}%, 0, 0)`;
-        }
-        if (!lighterLitRef.current && r7.top < vh * 0.45 && r7.bottom > vh * 0.2) {
-          lighterLitRef.current = true;
-          setLighterLit(true);
-        }
-      }
-
-      // FRAME 8: Burning side flames climb + stacked lines sharpen into focus
-      if (frame8Ref.current) {
-        const r8 = frame8Ref.current.getBoundingClientRect();
-        const total8 = Math.max(1, r8.height - vh * 0.35);
-        const p8 = clamp((vh * 0.3 - r8.top) / total8);
-        frame8Ref.current.style.setProperty("--p", p8.toFixed(4));
-        const flameScale = 0.72 + p8 * 0.38;
-        const flameOp = 0.25 + p8 * 0.75;
-        if (frame8LeftRef.current) {
-          frame8LeftRef.current.style.opacity = flameOp.toFixed(3);
-          frame8LeftRef.current.style.transform = `scaleY(${flameScale.toFixed(3)})`;
-        }
-        if (frame8RightRef.current) {
-          frame8RightRef.current.style.opacity = flameOp.toFixed(3);
-          frame8RightRef.current.style.transform = `scaleY(${flameScale.toFixed(3)})`;
-        }
-        const count = SERVER_STORY_COPY.frame8.lines.length;
-        frame8LineRefs.current.forEach((el, i) => {
-          if (!el) return;
-          const local = clamp((p8 - (i / count) * 0.72) / 0.24);
-          el.style.opacity = (0.1 + 0.9 * local).toFixed(3);
-          el.style.transform = `translate3d(0, ${((1 - local) * 26).toFixed(1)}px, 0) scale(${(0.92 + 0.08 * local).toFixed(3)})`;
-        });
-      }
+      // FRAME 7 & 8 handled at 60 FPS inside <BurningHouseAct />
 
       // FRAME 9: Rolling fog + rising silhouette + staggered SvS war log reveal
       if (frame9Ref.current) {
@@ -925,123 +881,8 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
         </section>
 
-        {/* FRAME 7: Scroll-linked SVS marquee + noir house + chimney smoke + realistic lighter */}
-        <section
-          id="frame-7"
-          ref={frame7Ref}
-          className={`nf-scene nf-f7 ${lighterLit || reducedMotion ? "lit" : ""}`}
-          aria-label="SvS house and lighter"
-        >
-          <div className="nf-marquee" aria-hidden="true">
-            <div ref={marqueeTrackRef} className="nf-marquee-track">
-              <span>{SERVER_STORY_COPY.frame7.marquee}</span>
-              <span>{SERVER_STORY_COPY.frame7.marquee}</span>
-              <span>{SERVER_STORY_COPY.frame7.marquee}</span>
-              <span>{SERVER_STORY_COPY.frame7.marquee}</span>
-            </div>
-          </div>
-
-          <div className="nf-house-stage">
-            <svg className="nf-house-svg" viewBox="0 0 420 250" aria-hidden="true">
-              <defs>
-                <radialGradient id="nfWinFire" cx="50%" cy="60%" r="65%">
-                  <stop offset="0%" stopColor="#fff3c4" stopOpacity="1" />
-                  <stop offset="45%" stopColor="#ff8820" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#7a1106" stopOpacity="0.65" />
-                </radialGradient>
-              </defs>
-              {/* Drifting chimney smoke wisps */}
-              <g className="nf-smoke">
-                <circle cx="274" cy="48" r="14" fill="rgba(220,222,228,0.14)" />
-                <circle cx="288" cy="30" r="20" fill="rgba(220,222,228,0.1)" />
-                <circle cx="308" cy="14" r="24" fill="rgba(220,222,228,0.06)" />
-              </g>
-              {/* Horizon mist & ground */}
-              <ellipse cx="210" cy="222" rx="205" ry="18" fill="rgba(236,234,228,0.06)" />
-              <rect x="0" y="216" width="420" height="34" fill="#040405" />
-              {/* House body & steep pitched roof */}
-              <polygon points="74,132 210,44 346,132" fill="#0c0d11" stroke="rgba(236,234,228,.26)" strokeWidth="1.5" />
-              <rect x="100" y="131" width="220" height="86" fill="#08090c" stroke="rgba(236,234,228,.22)" strokeWidth="1.5" />
-              {/* Chimney */}
-              <rect x="260" y="58" width="22" height="44" fill="#0b0c10" stroke="rgba(236,234,228,.24)" strokeWidth="1.2" />
-              {/* Roof ridge detail */}
-              <line x1="128" y1="112" x2="292" y2="112" stroke="rgba(236,234,228,.08)" strokeWidth="1" />
-              {/* Arched doorway */}
-              <path
-                d="M190,217 L190,174 A20,20 0 0 1 230,174 L230,217 Z"
-                fill={lighterLit || reducedMotion ? "url(#nfWinFire)" : "#14161b"}
-                stroke="rgba(236,234,228,.28)"
-                strokeWidth="1.2"
-              />
-              {/* Windows with muntins */}
-              <rect x="124" y="150" width="38" height="32" fill={lighterLit || reducedMotion ? "url(#nfWinFire)" : "#13151a"} stroke="rgba(236,234,228,.26)" strokeWidth="1.2" />
-              <line x1="143" y1="150" x2="143" y2="182" stroke="#08090c" strokeWidth="1.5" />
-              <line x1="124" y1="166" x2="162" y2="166" stroke="#08090c" strokeWidth="1.5" />
-              <rect x="258" y="150" width="38" height="32" fill={lighterLit || reducedMotion ? "url(#nfWinFire)" : "#13151a"} stroke="rgba(236,234,228,.26)" strokeWidth="1.2" />
-              <line x1="277" y1="150" x2="277" y2="182" stroke="#08090c" strokeWidth="1.5" />
-              <line x1="258" y1="166" x2="296" y2="166" stroke="#08090c" strokeWidth="1.5" />
-            </svg>
-
-            <button
-              type="button"
-              className="nf-lighter-btn"
-              onClick={() => {
-                lighterLitRef.current = !lighterLitRef.current;
-                setLighterLit(lighterLitRef.current);
-              }}
-              aria-label={lighterLit ? "Extinguish lighter flame" : "Spark lighter flame"}
-              aria-pressed={lighterLit}
-            >
-              <svg viewBox="0 0 80 140" width="74" height="128" aria-hidden="true">
-                {/* Outer roar flame */}
-                <path className="nf-flame" d="M40,4 C54,28 58,44 40,56 C22,44 26,28 40,4 Z" fill="#ff5a1f" />
-                <path className="nf-flame" d="M40,16 C49,33 51,44 40,53 C29,44 31,33 40,16 Z" fill="#ffae42" />
-                <path className="nf-flame-core" d="M40,29 C45,39 45,46 40,52 C35,46 35,39 40,29 Z" fill="#fff8d6" />
-                {/* Flip lid */}
-                <path d="M22,68 L10,36 L24,32 L34,64 Z" fill="#18191d" stroke="rgba(236,234,228,.5)" strokeWidth="1.4" />
-                {/* Guard chimney */}
-                <rect x="30" y="60" width="20" height="16" fill="#23252a" stroke="rgba(236,234,228,.4)" strokeWidth="1.2" />
-                {/* Metallic body */}
-                <rect x="20" y="76" width="40" height="58" fill="#0d0e11" stroke="rgba(236,234,228,.5)" strokeWidth="1.5" />
-                <line x1="27" y1="84" x2="27" y2="126" stroke="rgba(236,234,228,.2)" strokeWidth="1" />
-              </svg>
-            </button>
-          </div>
-
-          <p className="nf-caption">{SERVER_STORY_COPY.frame7.hint}</p>
-        </section>
-
-        {/* FRAME 8: Animated multi-layer SVG flames licking both sides inside the burning house */}
-        <section id="frame-8" ref={frame8Ref} className="nf-f8-wrap" aria-label="Inside the burning house">
-          <div className="nf-f8-sticky">
-            <div ref={frame8LeftRef} className="nf-fire-edge left" aria-hidden="true">
-              <svg viewBox="0 0 180 600" preserveAspectRatio="none">
-                <path d="M0,0 L120,0 C90,70 155,130 95,210 C150,290 70,350 130,440 C85,510 140,560 95,600 L0,600 Z" fill="rgba(255,64,12,0.42)" />
-                <path d="M0,0 L70,0 C105,90 45,170 85,260 C35,340 95,420 55,500 C95,555 50,585 72,600 L0,600 Z" fill="rgba(255,165,45,0.48)" />
-              </svg>
-            </div>
-            <div ref={frame8RightRef} className="nf-fire-edge right" aria-hidden="true">
-              <svg viewBox="0 0 180 600" preserveAspectRatio="none">
-                <path d="M180,0 L60,0 C90,70 25,130 85,210 C30,290 110,350 50,440 C95,510 40,560 85,600 L180,600 Z" fill="rgba(255,64,12,0.42)" />
-                <path d="M180,0 L110,0 C75,90 135,170 95,260 C145,340 85,420 125,500 C85,555 130,585 108,600 L180,600 Z" fill="rgba(255,165,45,0.48)" />
-              </svg>
-            </div>
-
-            <div className="nf-f8-lines">
-              {SERVER_STORY_COPY.frame8.lines.map((line, i) => (
-                <p
-                  key={line}
-                  ref={(el) => {
-                    frame8LineRefs.current[i] = el;
-                  }}
-                  className="nf-f8-line"
-                >
-                  {line}
-                </p>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* FRAMES 7 -> 8 -> 9 SEAMLESS BURNING HOUSE ACT */}
+        <BurningHouseAct reducedMotion={reducedMotion} />
 
         {/* FRAME 9: Rolling fog bands + rising silhouette + staggered SvS war record */}
         <section id="frame-9" ref={frame9Ref} className="nf-scene nf-f9" aria-label="SvS battle log">

@@ -1469,32 +1469,51 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .nf-f6-q{margin:0;font:italic 400 clamp(44px,8.5vw,116px)/.95 var(--font-serif);color:#eceae4}
 .nf-f6-a{margin:0;font:900 clamp(26px,4.5vw,56px)/1 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:#f0c26b}
 
-/* FRAME 7: Scroll-coupled SVS marquee + noir house + chimney smoke + realistic lighter */
-.nf-f7{--p:0;background:#050506;padding-top:116px;gap:28px;justify-content:center}
-.nf-f7.lit{background:radial-gradient(circle at 60% 60%,rgba(255,110,25,.24),rgba(5,5,6,1) 64%)}
+/* FRAMES 7 -> 8 -> 9: Seamless 420svh monochrome burning house act */
+.bh-act{position:relative;height:420svh;background:#050506;z-index:2;border-bottom:0}
+.bh-mid-anchor{position:absolute;top:52%;left:0;width:1px;height:1px;pointer-events:none}
+.bh-sticky{position:sticky;top:0;height:100svh;width:100%;overflow:hidden;background:#050506;transition:background-color .06s linear}
+.bh-marquee{position:absolute;top:52px;left:0;right:0;z-index:12}
+.bh-sinking-words{position:absolute;left:12%;top:18%;display:flex;flex-direction:column;gap:8px;z-index:2;pointer-events:none}
+.bh-sink-word{font:900 clamp(26px,4.2vw,54px)/1 var(--font-display);letter-spacing:.08em;color:#f5f5f2;text-shadow:0 0 18px rgba(255,255,255,.5);will-change:transform,opacity}
+.bh-sink-word.w1{margin-left:clamp(28px,5vw,78px)}
+.bh-sink-word.w2{margin-left:clamp(56px,10vw,154px)}
+.bh-fire-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.bh-horizon{position:absolute;left:0;right:0;bottom:18%;height:18%;z-index:4;pointer-events:none}
+.bh-horizon svg{width:100%;height:100%;display:block}
+.bh-grass-fire{position:absolute;right:0;bottom:13%;width:64vw;height:9%;background:radial-gradient(ellipse at 62% 55%,rgba(255,255,252,.65) 0%,rgba(210,212,216,.28) 38%,transparent 72%);opacity:0;pointer-events:none;z-index:5;will-change:opacity}
+.bh-ground{position:absolute;left:0;right:0;bottom:0;height:19%;background:linear-gradient(180deg,#0c0d0f 0%,#030304 55%);z-index:5;pointer-events:none}
+.bh-house-wrap{position:absolute;left:6%;bottom:16%;width:clamp(280px,46vw,620px);transform-origin:35% 88%;z-index:6;pointer-events:none;will-change:transform}
+.bh-house-svg{width:100%;height:auto;display:block}
+.bh-win-soft,.bh-win-blow{opacity:0;will-change:opacity}
+.bh-win-soft{filter:drop-shadow(0 0 14px rgba(235,237,242,.55))}
+.bh-win-blow{filter:drop-shadow(0 0 28px rgba(255,255,255,.95))}
+.bh-whispers{position:absolute;left:0;right:0;top:48%;padding:0 clamp(16px,5vw,64px);display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:8;opacity:0;pointer-events:none;font:700 clamp(11px,1.1vw,14px)/1.25 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#eceae4;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+@media (max-width:640px){.bh-whispers{top:34%;flex-direction:column;text-align:center}}
+.bh-stand-cue{position:absolute;left:50%;top:49%;margin:0;transform:translateX(-10%);max-width:260px;z-index:8;opacity:0;pointer-events:none;font:700 clamp(12px,1.2vw,15px)/1.35 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#f5f5f2;text-shadow:0 2px 18px rgba(0,0,0,.95)}
+@media (max-width:640px){.bh-stand-cue{left:16px;right:16px;top:30%;transform:none;text-align:center;max-width:none}}
+.bh-lighter{position:absolute;left:50%;bottom:2%;transform:translate3d(-50%,120%,0);transform-origin:50% 80%;opacity:0;z-index:9;pointer-events:none;will-change:transform,opacity}
+.bh-l-flame,.bh-l-core{transform-origin:36px 64px;animation:bh-flicker 1.2s ease-in-out infinite}
+@keyframes bh-flicker{0%,100%{transform:scaleY(1) rotate(-1.5deg)}50%{transform:scaleY(1.14) rotate(2.5deg)}}
+.bh-frame8-lines{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:10;opacity:0;pointer-events:none;padding:20px 20px 20px clamp(20px,14vw,200px);text-align:center}
+@media (max-width:640px){.bh-frame8-lines{padding:20px}}
+.bh-f8-line{margin:0;font:italic 400 clamp(30px,5.8vw,74px)/.95 var(--font-serif);color:#f7f7f4;text-shadow:0 4px 28px rgba(0,0,0,.85);will-change:transform,opacity}
+.bh-fog-cut{position:absolute;inset:0;background:linear-gradient(180deg,#23252a 0%,#14161a 58%,#0b0c0e 100%);opacity:0;pointer-events:none;z-index:11;will-change:opacity}
+.bh-reduced{height:auto;padding:48px 16px}
+.bh-reduced .bh-sticky{position:static;height:auto;padding:24px 0}
+.bh-reduced .bh-sinking-words,.bh-reduced .bh-whispers,.bh-reduced .bh-frame8-lines{position:static;opacity:1 !important;transform:none !important;margin:18px auto}
+.bh-reduced .bh-house-wrap{position:static;margin:0 auto;transform:none !important}
+.bh-reduced .bh-lighter,.bh-reduced .bh-fog-cut,.bh-reduced .bh-fire-canvas{display:none}
+@media (prefers-reduced-motion:reduce){
+  .bh-act{height:auto !important;padding:40px 16px}
+  .bh-sticky{position:static !important;height:auto !important;background:#050506 !important}
+  .bh-fire-canvas,.bh-lighter,.bh-fog-cut{display:none !important}
+  .bh-sinking-words,.bh-whispers,.bh-frame8-lines,.bh-house-wrap{position:static !important;opacity:1 !important;transform:none !important;margin:16px auto}
+  .bh-l-flame,.bh-l-core{animation:none !important}
+}
+
 .nf-marquee{position:absolute;top:52px;left:0;right:0;border-bottom:1px solid rgba(236,234,228,.16);border-top:1px solid rgba(236,234,228,.16);overflow:hidden;padding:12px 0;background:rgba(8,8,10,.92)}
 .nf-marquee-track{display:flex;width:max-content;gap:36px;font:900 clamp(26px,4vw,44px)/1 var(--font-display);letter-spacing:.18em;color:#eceae4;will-change:transform}
-.nf-house-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(14px,4vw,42px);width:min(720px,100%);padding:20px 12px 0;background:transparent}
-.nf-house-svg{width:min(420px,70vw);height:auto;flex:0 1 auto}
-.nf-smoke{animation:nf-smoke-rise 4.8s ease-in-out infinite alternate;transform-origin:280px 48px}
-@keyframes nf-smoke-rise{from{transform:translate3d(0,0,0);opacity:.7}to{transform:translate3d(14px,-16px,0);opacity:1}}
-.nf-lighter-btn{min-width:74px;min-height:128px;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:flex-end;justify-content:center;transition:transform .15s}
-.nf-lighter-btn:hover,.nf-lighter-btn:focus-visible{transform:scale(1.06)}
-.nf-flame,.nf-flame-core{opacity:0;transform-origin:40px 54px;transition:opacity .25s ease}
-.nf-f7.lit .nf-flame,.nf-f7.lit .nf-flame-core{opacity:1;animation:nf-flicker 1.25s ease-in-out infinite}
-@keyframes nf-flicker{0%,100%{transform:scaleY(1) rotate(-1.5deg)}50%{transform:scaleY(1.14) rotate(2.5deg)}}
-
-/* FRAME 8: Animated multi-layer SVG flames licking both sides inside the burning house */
-.nf-f8-wrap{--p:0;height:215svh;position:relative;z-index:2;border-bottom:1px solid rgba(236,234,228,.1);background:radial-gradient(circle at 50% 50%,rgba(120,24,6,calc(0.14 + var(--p) * 0.22)),#050303 72%)}
-.nf-f8-sticky{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:48px 20px}
-.nf-fire-edge{position:absolute;top:0;bottom:0;width:min(22vw,200px);pointer-events:none;z-index:1;transform-origin:50% 100%;will-change:transform,opacity}
-.nf-fire-edge svg{width:100%;height:100%;display:block;animation:nf-wall-lick 2.4s ease-in-out infinite alternate}
-.nf-fire-edge.left{left:0}
-.nf-fire-edge.right{right:0}
-@keyframes nf-wall-lick{from{transform:scaleX(.92) translateY(0)}to{transform:scaleX(1.12) translateY(-10px)}}
-.nf-f8-lines{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-.nf-f8-line{margin:0;font:italic 400 clamp(34px,6.4vw,82px)/.96 var(--font-serif);color:#eceae4;text-shadow:0 4px 28px rgba(0,0,0,.95);will-change:transform,opacity}
-
 /* FRAME 9: Rolling fog bands + rising silhouette + staggered SvS war record */
 .nf-f9{--p:0;background:radial-gradient(circle at 50% 45%,#23252a 0%,#0b0c0e 58%,#040405 100%);overflow:hidden}
 .nf-fog-band{position:absolute;left:-20%;right:-20%;height:34%;background:linear-gradient(90deg,transparent,rgba(236,234,228,.09) 30%,rgba(236,234,228,.12) 70%,transparent);filter:blur(26px);pointer-events:none;will-change:transform}
