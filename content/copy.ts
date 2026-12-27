@@ -798,7 +798,18 @@ export const SERVER_STORY_COPY = {
   },
   frame7: {
     marquee: "SVS · SVS · SVS · SVS · SVS · SVS ·", // TODO-REWRITE
-    hint: "Tap the lighter or scroll to spark it." // TODO-REWRITE
+    hint: "Tap the lighter or scroll to spark it.", // TODO-REWRITE
+    holdLabel: "Hold", // TODO-REWRITE
+    releaseLabel: "You can let go.", // TODO-REWRITE
+    lighterAria: "Hold or tap to carry the flame to the roof beside the chimney", // TODO-REWRITE
+    reducedTitle: "One match changes everything.", // TODO-REWRITE
+    reducedSteps: [
+      "The lighter waits beside the house.",
+      "Carried to the roof, it lights beside the chimney.",
+      "Fire climbs, windows flare white, and the grass catches.",
+      "Smoke clears into pale mist ahead."
+    ], // TODO-REWRITE
+    continueBtn: "Continue" // TODO-REWRITE
   },
   frame8: {
     lines: ["I am", "glad", "you", "are", "still", "here...."] // TODO-REWRITE

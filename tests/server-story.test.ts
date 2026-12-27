@@ -21,6 +21,16 @@ import {
   scrollProgressToScene,
   validateServerStoryData
 } from "@/lib/story/calc";
+import {
+  computeFireGrowth,
+  computeLighterTarget,
+  computePullbackCamera,
+  FIRE_GROW_DURATION_MS,
+  HOLD_DURATION_MS,
+  resolveReleaseTransition,
+  stepHoldProgress,
+  stepReturnPosition
+} from "@/lib/story/ignition";
 import { SERVER_STORY_COPY } from "@/content/copy";
 import type { SpawnedIcon } from "@/lib/story/types";
 
@@ -173,5 +183,119 @@ describe("Our story pure functions", () => {
     });
     expect(ist).toContain("19:30");
     expect(ist).toContain("20:30");
+  });
+});
+
+describe("Frame 7 ignition pure functions", () => {
+  it("advances hold progress from 0 to 1 over 2 seconds and clamps cleanly", () => {
+    expect(stepHoldProgress(0, 0, true)).toBe(0);
+    expect(stepHoldProgress(0, HOLD_DURATION_MS / 2, true)).toBeCloseTo(0.5, 4);
+    expect(stepHoldProgress(0.5, HOLD_DURATION_MS / 2, true)).toBe(1);
+    expect(stepHoldProgress(0.9, 1000, true)).toBe(1);
+    // Releasing eases progress back down toward 0
+    expect(stepHoldProgress(0.6, 200, false)).toBeLessThan(0.6);
+    expect(stepHoldProgress(0.1, 2000, false)).toBe(0);
+  });
+
+  it("returns lighter cleanly to pointer/idle on early release without igniting", () => {
+    const mid = resolveReleaseTransition({ holdProgress: 0.65, ignited: false });
+    expect(mid).toEqual({
+      phase: "returning",
+      shouldIgnite: false,
+      returnToPointer: true
+    });
+
+    const p0 = { x: 240, y: 180 };
+    const pointer = { x: 640, y: 520 };
+    const step1 = stepReturnPosition(p0, pointer, 0.25);
+    expect(step1.x).toBeGreaterThan(p0.x);
+    expect(step1.x).toBeLessThan(pointer.x);
+    expect(step1.y).toBeGreaterThan(p0.y);
+    expect(step1.y).toBeLessThan(pointer.y);
+
+    // Snaps cleanly once within 0.5px
+    expect(stepReturnPosition({ x: 639.8, y: 519.9 }, pointer, 0.14)).toEqual(pointer);
+  });
+
+  it("triggers ignition only once hold progress reaches 1, swapping label from Hold to You can let go.", () => {
+    const idleTarget = computeLighterTarget({
+      idlePos: { x: 640, y: 600 },
+      pointerPos: null,
+      roofPos: { x: 340, y: 240 },
+      holdProgress: 0,
+      phase: "idle"
+    });
+    expect(idleTarget.label).toBe("hold");
+    expect(idleTarget.opacity).toBe(1);
+    expect(idleTarget.tiltDeg).toBe(0);
+
+    const readyTarget = computeLighterTarget({
+      idlePos: { x: 640, y: 600 },
+      pointerPos: { x: 500, y: 520 },
+      roofPos: { x: 340, y: 240 },
+      holdProgress: 1,
+      phase: "ready"
+    });
+    expect(readyTarget.label).toBe("release");
+    expect(readyTarget.x).toBe(340);
+    expect(readyTarget.y).toBe(240);
+    expect(readyTarget.tiltDeg).toBeLessThan(0);
+
+    const release = resolveReleaseTransition({ holdProgress: 1, ignited: false });
+    expect(release).toEqual({
+      phase: "ignited",
+      shouldIgnite: true,
+      returnToPointer: false
+    });
+
+    // Already ignited stays idempotent (no double trigger)
+    expect(resolveReleaseTransition({ holdProgress: 1, ignited: true })).toEqual({
+      phase: "ignited",
+      shouldIgnite: false,
+      returnToPointer: false
+    });
+
+    const ignitedTarget = computeLighterTarget({
+      idlePos: { x: 640, y: 600 },
+      pointerPos: null,
+      roofPos: { x: 340, y: 240 },
+      holdProgress: 1,
+      phase: "ignited"
+    });
+    expect(ignitedTarget.opacity).toBe(0);
+    expect(ignitedTarget.label).toBe("none");
+  });
+
+  it("grows fire across roof, windows, and grass over 10 seconds", () => {
+    const start = computeFireGrowth(0);
+    expect(start.progress).toBe(0);
+    expect(start.windowBlow).toBe(0);
+    expect(start.groundCreep).toBe(0);
+
+    const early = computeFireGrowth(2000);
+    expect(early.roofSpread).toBeGreaterThan(early.groundCreep);
+
+    const full = computeFireGrowth(FIRE_GROW_DURATION_MS);
+    expect(full.progress).toBe(1);
+    expect(full.roofSpread).toBe(1);
+    expect(full.windowBlow).toBe(1);
+    expect(full.groundCreep).toBe(1);
+  });
+
+  it("computes monotonic pull-back camera keyframes fading slowly into Frame 9 without flashing", () => {
+    const samples = [0, 0.25, 0.5, 0.75, 1].map((t) => computePullbackCamera(t));
+    // House shrinks smoothly
+    expect(samples[0].scale).toBe(1);
+    expect(samples[4].scale).toBeCloseTo(0.48, 3);
+    for (let i = 1; i < samples.length; i++) {
+      expect(samples[i].scale).toBeLessThanOrEqual(samples[i - 1].scale);
+      expect(samples[i].tiltPct).toBeLessThanOrEqual(samples[i - 1].tiltPct);
+      expect(samples[i].skyLum).toBeGreaterThanOrEqual(samples[i - 1].skyLum);
+      expect(samples[i].greyFade).toBeGreaterThanOrEqual(samples[i - 1].greyFade);
+      expect(samples[i].smokeOpacity).toBeGreaterThanOrEqual(samples[i - 1].smokeOpacity);
+    }
+    expect(samples[0].skyLum).toBe(5);
+    expect(samples[4].skyLum).toBeGreaterThan(180);
+    expect(samples[4].greyFade).toBe(1);
   });
 });
