@@ -15,6 +15,7 @@ import {
   pruneExpiredIcons,
   scrollProgressToScene
 } from "@/lib/story/calc";
+import { selectFrame10EyesMedia, type Frame10EyesAvailability } from "@/lib/story/calc";
 import type { ServerStoryData, SpawnedIcon, StorySceneId } from "@/lib/story/types";
 
 const LOADER_KEY = "loj-story-loader-seen";
@@ -25,6 +26,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 interface StoryClientProps {
   data: ServerStoryData;
+  frame10Eyes: Frame10EyesAvailability;
 }
 
 interface Particle {
@@ -37,7 +39,7 @@ interface Particle {
   seed: number;
 }
 
-export function StoryClient({ data }: StoryClientProps) {
+export function StoryClient({ data, frame10Eyes }: StoryClientProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [loaderOpen, setLoaderOpen] = useState(false);
   const [loadFlags, setLoadFlags] = useState({ dataReady: true, emblemReady: false, fontsReady: false });
@@ -372,11 +374,9 @@ export function StoryClient({ data }: StoryClientProps) {
         });
       }
 
-      // FRAME 10: Eyelids open wide as you scroll in + mark completed
+      // FRAME 10: Mark story completed once scrolled into view (eyes are a static art piece)
       if (frame10Ref.current) {
         const r10 = frame10Ref.current.getBoundingClientRect();
-        const p10 = clamp((vh * 0.9 - r10.top) / (vh * 0.85));
-        frame10Ref.current.style.setProperty("--p", p10.toFixed(4));
         if (r10.top < vh * 0.65) markCompleted();
       }
     };
@@ -478,7 +478,7 @@ export function StoryClient({ data }: StoryClientProps) {
     };
   }, [reducedMotion]);
 
-  // Frame 10 eye tracking & blinking live inside <Frame10Eyes /> (single offscreen-pausing rAF loop)
+  // Frame 10 renders static eye artwork with zero pointer tracking or animation
 
   const jumpToOrbit = (allianceTag?: string) => {
     markCompleted();
@@ -878,10 +878,10 @@ export function StoryClient({ data }: StoryClientProps) {
           </div>
         </section>
 
-        {/* FRAME 10: Soft glowing eyes in near-black darkness (#050304) */}
+        {/* FRAME 10: Static crimson eyes artwork in near-black darkness (#050304) */}
         <Frame10Eyes
           sectionRef={frame10Ref}
-          reducedMotion={reducedMotion}
+          media={selectFrame10EyesMedia(frame10Eyes)}
           returningCompleted={returningCompleted}
           onReplay={replayStory}
         />

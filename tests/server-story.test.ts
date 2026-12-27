@@ -13,12 +13,15 @@ import {
   computeWordSpread,
   CRACK_SHARDS,
   formatEventWindow,
+  FRAME10_DESKTOP_EYES_SRC,
+  FRAME10_MOBILE_EYES_SRC,
   ICON_LIFETIME_MS,
   ICON_MAX_ACTIVE,
   ICON_MAX_SIZE,
   ICON_MIN_SIZE,
   pruneExpiredIcons,
   scrollProgressToScene,
+  selectFrame10EyesMedia,
   validateServerStoryData
 } from "@/lib/story/calc";
 import { SERVER_STORY_COPY } from "@/content/copy";
@@ -159,6 +162,38 @@ describe("Our story pure functions", () => {
       expect(ic.size).toBeLessThanOrEqual(ICON_MAX_SIZE);
     }
     expect(pruneExpiredIcons(icons, baseMs + 40 * 10 + ICON_LIFETIME_MS).length).toBe(0);
+  });
+
+  it("selects Frame 10 static <picture> artwork or SVG fallback based on file availability", () => {
+    expect(selectFrame10EyesMedia({ desktopExists: false, mobileExists: false })).toEqual({
+      mode: "fallback"
+    });
+    expect(selectFrame10EyesMedia({ desktopExists: true, mobileExists: true })).toEqual({
+      mode: "picture",
+      desktopSrc: FRAME10_DESKTOP_EYES_SRC,
+      mobileSrc: FRAME10_MOBILE_EYES_SRC
+    });
+    expect(selectFrame10EyesMedia({ desktopExists: true, mobileExists: false })).toEqual({
+      mode: "picture",
+      desktopSrc: FRAME10_DESKTOP_EYES_SRC,
+      mobileSrc: FRAME10_DESKTOP_EYES_SRC
+    });
+    expect(selectFrame10EyesMedia({ desktopExists: false, mobileExists: true })).toEqual({
+      mode: "picture",
+      desktopSrc: FRAME10_MOBILE_EYES_SRC,
+      mobileSrc: FRAME10_MOBILE_EYES_SRC
+    });
+  });
+
+  it("keeps Frame 10 WebP assets within size budgets when present", () => {
+    const desktop = path.resolve("public/story/eyes.webp");
+    const mobile = path.resolve("public/story/eyes-mobile.webp");
+    if (fs.existsSync(desktop)) {
+      expect(fs.statSync(desktop).size).toBeLessThanOrEqual(150 * 1024);
+    }
+    if (fs.existsSync(mobile)) {
+      expect(fs.statSync(mobile).size).toBeLessThanOrEqual(120 * 1024);
+    }
   });
 
   it("converts alliance event windows between UTC and local time via lib/guides/time.ts", () => {
