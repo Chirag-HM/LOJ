@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BurningHouseAct } from "@/components/story/BurningHouseAct";
 import { Frame9FrostedGlass } from "@/components/story/Frame9FrostedGlass";
+import { Server248CinemaIntro } from "@/components/story/Server248CinemaIntro";
 import { SERVER_STORY_COPY } from "@/content/copy";
 import { KEYS } from "@/lib/storage";
 import {
@@ -277,12 +278,12 @@ export function StoryClient({ data }: StoryClientProps) {
         frame2Ref.current.style.setProperty("--p", p2.toFixed(4));
       }
 
-      // FRAME 3: Fire diagonal bullet when frame enters view
+      // FRAME 3: Fire diagonal bullet when frame enters view (well inside viewport so uncracked state is seen first)
       if (frame3Ref.current) {
         const r3 = frame3Ref.current.getBoundingClientRect();
         const p3 = clamp((vh - r3.top) / (vh * 1.4));
         frame3Ref.current.style.setProperty("--p", p3.toFixed(4));
-        if (!bulletFiredRef.current && r3.top < vh * 0.52 && r3.bottom > vh * 0.15) {
+        if (!bulletFiredRef.current && r3.top < vh * 0.14 && r3.bottom > vh * 0.35) {
           bulletFiredRef.current = true;
           setBulletFired(true);
         }
@@ -303,13 +304,13 @@ export function StoryClient({ data }: StoryClientProps) {
           const rz = s.rot * eased;
           const rx = (i % 2 === 0 ? 1 : -1) * 18 * eased;
           const ry = (i % 3 === 0 ? -1 : 1) * 22 * eased;
-          const op = clamp(1 - Math.max(0, p4 - 0.28) * 1.45);
+          const op = clamp(1 - Math.max(0, p4 - 0.64) * 2.8);
           el.style.transform = `perspective(1100px) translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(2)}deg)`;
           el.style.opacity = op.toFixed(3);
         });
       }
 
-      // FRAME 5: Underlined "It is weird!" retreats as words spread & [FAP|SIN|KTM] rises
+      // FRAME 5: Underlined "It is weird!" retreats as words spread EVENLY & [FAP|SIN|KTM] doors rise
       if (frame5Ref.current) {
         const r5 = frame5Ref.current.getBoundingClientRect();
         const total5 = Math.max(1, r5.height - vh);
@@ -317,20 +318,22 @@ export function StoryClient({ data }: StoryClientProps) {
         frame5Ref.current.style.setProperty("--p", p5.toFixed(4));
         const wordCount = SERVER_STORY_COPY.frame5.spreadWords.length;
         const center = (wordCount - 1) / 2;
-        const spreadFactor = clamp(p5 / 0.72);
-        const mobileScale = vw <= 600 ? 0.14 : 1;
+        const spreadFactor = clamp(p5 / 0.65);
+        const stepPx = vw <= 420 ? 4 : vw <= 760 ? 12 : Math.min(34, vw * 0.025);
         wordRefs.current.forEach((el, i) => {
           if (!el) return;
           const dist = i - center;
-          const ox = dist * spreadFactor * 30 * mobileScale;
-          const oy = Math.max(0, 1 - clamp(p5 / 0.45)) * 18;
-          el.style.transform = `translate3d(${ox.toFixed(2)}%, ${oy.toFixed(1)}px, 0)`;
-          el.style.opacity = (0.35 + 0.65 * clamp((p5 + 0.15) / 0.45)).toFixed(3);
+          const ox = dist * spreadFactor * stepPx;
+          const oy = Math.max(0, 1 - clamp(p5 / 0.36)) * 16;
+          el.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)`;
+          el.style.opacity = (0.5 + 0.5 * clamp((p5 + 0.18) / 0.38)).toFixed(3);
         });
         if (stripRef.current) {
-          const rise = clamp((p5 - 0.42) / 0.42);
-          stripRef.current.style.opacity = (0.15 + 0.85 * rise).toFixed(3);
-          stripRef.current.style.transform = `translate3d(0, ${((1 - rise) * 68).toFixed(1)}px, 0)`;
+          const rise = clamp((p5 - 0.24) / 0.42);
+          const easedRise = 1 - Math.pow(1 - rise, 3);
+          stripRef.current.style.opacity = easedRise.toFixed(3);
+          stripRef.current.style.transform = `translate3d(0, ${((1 - easedRise) * 52).toFixed(1)}px, 0)`;
+          stripRef.current.style.pointerEvents = rise > 0.35 ? "auto" : "none";
         }
       }
 
@@ -663,202 +666,14 @@ export function StoryClient({ data }: StoryClientProps) {
       )}
 
       <main>
-        {/* FRAME 2: Giant outlined "248" zooming forward with scroll parallax */}
-        <section id="frame-2" ref={frame2Ref} className="nf-scene nf-f2" aria-label="Intro">
-          <div className="nf-f2-beam" aria-hidden="true" />
-          <div className="nf-frame-chrome" aria-hidden="true" />
-          <div className="nf-bg-248" aria-hidden="true">248</div>
-          <div className="nf-f2-fg">
-            <h1 className="nf-f2-title">
-              <span>YOU ARE NOT</span>
-              <span>ALONE</span>
-            </h1>
-            <a href="#frame-3" className="nf-scroll-cue">
-              <span>scroll</span>
-              <span aria-hidden="true" className="nf-arrow-glyph">↓</span>
-            </a>
-          </div>
-        </section>
-
-        {/* FRAME 3: Stark "248" + diagonal bullet streak + spiderweb crack overlay on impact */}
-        <section
-          id="frame-3"
-          ref={frame3Ref}
-          className={`nf-scene nf-f3 ${bulletFired ? "fired" : ""}`}
-          aria-label="Impact scene"
-          tabIndex={0}
-          onClick={() => {
-            bulletFiredRef.current = true;
-            setBulletFired(true);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              bulletFiredRef.current = true;
-              setBulletFired(true);
-            }
-          }}
-        >
-          <div className="nf-f3-num" aria-hidden="true">248</div>
-          {!reducedMotion && (
-            <>
-              <div className="nf-bullet-diag" aria-hidden="true" />
-              <div className="nf-impact-flash" aria-hidden="true" />
-              <div className="nf-impact-ring" aria-hidden="true" />
-              <svg className="nf-crack-web" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-                <g stroke="rgba(236,234,228,0.62)" strokeWidth="1.6" fill="none">
-                  <path d="M500,300 L420,220 L260,110 L0,0" />
-                  <path d="M500,300 L590,235 L780,140 L1000,0" />
-                  <path d="M500,300 L390,340 L180,460 L0,600" />
-                  <path d="M500,300 L615,355 L810,470 L1000,600" />
-                  <path d="M420,220 L480,165 L590,235" />
-                  <path d="M390,340 L485,405 L615,355" />
-                </g>
-              </svg>
-            </>
-          )}
-          <p className="nf-caption">{SERVER_STORY_COPY.frame3.prompt}</p>
-        </section>
-
-        {/* FRAME 4: 3D perspective fracture shards glowing fissure light peeking underneath */}
-        <section id="frame-4" ref={frame4Ref} className="nf-f4-wrap" aria-label="Screen falling apart">
-          <div className="nf-f4-sticky">
-            <div className="nf-f4-fissure" aria-hidden="true" />
-            {reducedMotion ? (
-              <div className="nf-f4-static" aria-hidden="true">248</div>
-            ) : (
-              <div className="nf-shard-stage" aria-hidden="true">
-                {CRACK_SHARDS.map((s, i) => (
-                  <div
-                    key={s.id}
-                    ref={(el) => {
-                      shardRefs.current[i] = el;
-                    }}
-                    className="nf-shard"
-                    style={{ clipPath: s.clipPath }}
-                  >
-                    <span className="nf-shard-num">248</span>
-                    <svg
-                      className="nf-shard-edge"
-                      viewBox="0 0 100 100"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                    >
-                      <polygon
-                        points={shardPolygonPoints(s.clipPath)}
-                        fill="none"
-                        stroke="rgba(240, 194, 107, 0.45)"
-                        strokeWidth="1"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </svg>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* FRAME 5: Underlined "It is weird!" -> words separate smoothly -> sharp [FAP | SIN | KTM] bar */}
-        <section id="frame-5" ref={frame5Ref} className="nf-f5-wrap" aria-label="Three alliances">
-          <div className="nf-f5-sticky">
-            <div className="nf-f5-axis" aria-hidden="true" />
-            <h2 className="nf-f5-weird">It is weird!</h2>
-
-            <div className="nf-spread-row" aria-label={SERVER_STORY_COPY.frame5.spreadWords.join(" ")}>
-              {SERVER_STORY_COPY.frame5.spreadWords.map((word, i) => (
-                <span
-                  key={word}
-                  ref={(el) => {
-                    wordRefs.current[i] = el;
-                  }}
-                  className="nf-spread-word"
-                >
-                  {word}
-                </span>
-              ))}
-            </div>
-
-            <div ref={stripRef} className="nf-alliance-strip">
-              {data.alliances.map((a) => (
-                <button
-                  key={a.tag}
-                  type="button"
-                  className="nf-strip-cell"
-                  style={{ ["--ac" as string]: a.accent }}
-                  onClick={() => jumpToOrbit(a.tag)}
-                  aria-label={`Open ${a.heading} in the orbit`}
-                >
-                  <span>{a.tag}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* FRAME 5.1: Counter-rotating orbital rings + nodes gliding smoothly on the path */}
-        <section id="orbit" ref={orbitRef} className="nf-scene nf-f51" aria-label={SERVER_STORY_COPY.frame51.orbitAria}>
-          <div className="nf-orbit-glow" aria-hidden="true" />
-          <div className="nf-orbit-stage">
-            <svg ref={orbitSvgRef} className="nf-orbit-svg" viewBox="0 0 400 400" aria-hidden="true">
-              <circle cx="200" cy="200" r="144" fill="none" stroke="rgba(236,234,228,0.28)" strokeWidth="1" strokeDasharray="6 6" />
-              <circle cx="200" cy="200" r="172" fill="none" stroke="rgba(240,194,107,0.14)" strokeWidth="1" strokeDasharray="2 12" />
-              <path d="M200,56 A144,144 0 0 1 324,128" fill="none" stroke="rgba(240,194,107,0.55)" strokeWidth="1.5" />
-              <path d="M200,344 A144,144 0 0 1 76,272" fill="none" stroke="rgba(56,217,232,0.45)" strokeWidth="1.5" />
-            </svg>
-            <div className="nf-orbit-center">
-              <span>248</span>
-            </div>
-
-            <nav className="nf-orbit-nav" aria-label={SERVER_STORY_COPY.frame51.orbitAria}>
-              {data.alliances.map((a, idx) => {
-                const pos = initialOrbit[idx];
-                const isSelected = selectedAlliance === a.tag;
-                return (
-                  <Link
-                    key={a.tag}
-                    href={`/server-248/alliances/${a.slug}`}
-                    ref={(el) => {
-                      orbitLinkRefs.current[idx] = el;
-                      orbitNodeRefs.current[idx] = el;
-                    }}
-                    className={`nf-orbit-node ${isSelected ? "selected" : ""}`}
-                    style={{
-                      ["--ac" as string]: a.accent,
-                      left: `${pos.xPct}%`,
-                      top: `${pos.yPct}%`
-                    }}
-                    aria-label={`Open ${a.heading} events`}
-                    onClick={() => {
-                      markCompleted();
-                      try {
-                        window.sessionStorage.setItem(ACTIVE_ALLIANCE_KEY, a.tag);
-                      } catch {
-                        // Ignore storage errors
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                        orbitLinkRefs.current[(idx + 1) % data.alliances.length]?.focus();
-                      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                        e.preventDefault();
-                        orbitLinkRefs.current[(idx - 1 + data.alliances.length) % data.alliances.length]?.focus();
-                      }
-                    }}
-                  >
-                    <strong>{a.tag}</strong>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className="nf-f51-notes">
-            <p className="nf-tap-hint">{SERVER_STORY_COPY.frame51.tapHint}</p>
-            <p className="nf-gbk">{data.gbkMention || SERVER_STORY_COPY.frame51.gbkMention}</p>
-          </div>
-        </section>
+        {/* 30-BEAT FRAMER MOTION CINEMATIC INTRO (Acts I-VI, replacing old Frames 2-5) */}
+        <Server248CinemaIntro
+          alliances={data.alliances}
+          gbkMention={data.gbkMention || SERVER_STORY_COPY.frame51.gbkMention}
+          results={data.results}
+          reducedMotion={reducedMotion}
+          onJumpToOrbit={jumpToOrbit}
+        />
 
         {/* FRAME 6: Ghost SVS parallax + expanding crimson tension */}
         <section id="frame-6" ref={frame6Ref} className="nf-scene nf-f6" aria-label="Curiosity teaser">
