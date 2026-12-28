@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { HousePlates } from "@/components/story/HousePlates";
 import { SERVER_STORY_COPY } from "@/content/copy";
+import storyHouseData from "@/data/story-house.json";
+import type { HouseProfileAnchors } from "@/lib/story/house";
 import {
   computeFireGrowth,
   computeLighterTarget,
@@ -43,6 +46,29 @@ interface BurningHouseActProps {
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+function projectAnchor(
+  pt: { x: number; y: number },
+  profile: HouseProfileAnchors,
+  containerW: number,
+  containerH: number
+): Point2D {
+  const imgRatio = profile.width / profile.height;
+  const boxRatio = containerW / Math.max(1, containerH);
+  let drawW = containerW;
+  let drawH = containerH;
+  if (boxRatio > imgRatio) {
+    drawH = containerW / imgRatio;
+  } else {
+    drawW = containerH * imgRatio;
+  }
+  const offsetX = (containerW - drawW) * 0.5;
+  const offsetY = (containerH - drawH) * 0.5;
+  return {
+    x: offsetX + pt.x * drawW,
+    y: offsetY + pt.y * drawH
+  };
+}
+
 /**
  * Seamless pinned 420svh act bridging Frames 7 -> 8 -> 9:
  *  - Idle lighter sits at bottom centre; follows pointer/touch with easing, labelled "Hold".
@@ -76,10 +102,20 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
   const fogVeilRef = useRef<HTMLDivElement | null>(null);
   const grassFireRef = useRef<HTMLDivElement | null>(null);
   const marqueeTrackRef = useRef<HTMLDivElement | null>(null);
+  const plateSkyRef = useRef<HTMLDivElement | null>(null);
+  const plateTreelineRef = useRef<HTMLDivElement | null>(null);
+  const plateFieldRef = useRef<HTMLDivElement | null>(null);
+  const plateTreeRef = useRef<HTMLDivElement | null>(null);
+  const plateFenceRef = useRef<HTMLDivElement | null>(null);
+  const plateHouseRef = useRef<HTMLDivElement | null>(null);
+  const plateWinLitRef = useRef<HTMLDivElement | null>(null);
+  const plateWinBlowRef = useRef<HTMLDivElement | null>(null);
+  const plateLanternRef = useRef<HTMLDivElement | null>(null);
 
   const [ignitedUi, setIgnitedUi] = useState(false);
   const [labelUi, setLabelUi] = useState<"hold" | "release" | "none">("hold");
   const [perfStatic, setPerfStatic] = useState(false);
+  const [platesFailed, setPlatesFailed] = useState(false);
   const isStatic = reducedMotion || perfStatic;
 
   const pRef = useRef(0);
@@ -234,8 +270,14 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
 
     const getStickyRect = () => skyRef.current?.getBoundingClientRect() ?? { left: 0, top: 0, width: w, height: h };
 
+    const getActiveProfile = (): HouseProfileAnchors =>
+      w < 768 ? storyHouseData.mobile : storyHouseData.desktop;
+
     const getRoofAnchor = (): Point2D => {
       const sRect = getStickyRect();
+      if (!platesFailed) {
+        return projectAnchor(getActiveProfile().roofIgnition, getActiveProfile(), sRect.width, sRect.height);
+      }
       const svg = houseSvgRef.current;
       if (svg) {
         const r = svg.getBoundingClientRect();
@@ -513,9 +555,21 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           const fireGrowth = computeFireGrowth(derived.fireIntensity * FIRE_GROW_DURATION_MS, FIRE_GROW_DURATION_MS);
           fireProgressRef.current = derived.fireIntensity;
 
-          const wSoft = clamp((p - 0.14) / 0.14);
+          const wSoft = clamp((p - 0.1) / 0.14);
           if (winGlowRef.current) winGlowRef.current.style.opacity = wSoft.toFixed(3);
           if (winBlowRef.current) winBlowRef.current.style.opacity = (derived.ignited ? fireGrowth.windowBlow : 0).toFixed(3);
+          // Cross-fade layered WebP windows-lit -> windows-blowout during fire
+          if (plateWinLitRef.current) {
+            const litOp = derived.ignited ? Math.max(0, 1 - fireGrowth.windowBlow * 0.9) : Math.max(0.25, wSoft);
+            plateWinLitRef.current.style.opacity = litOp.toFixed(3);
+          }
+          if (plateWinBlowRef.current) {
+            plateWinBlowRef.current.style.opacity = (derived.ignited ? fireGrowth.windowBlow : 0).toFixed(3);
+          }
+          if (plateLanternRef.current) {
+            const lanOp = derived.ignited ? Math.max(0.35, 1 - fireGrowth.roofSpread * 0.55) : 1;
+            plateLanternRef.current.style.opacity = lanOp.toFixed(3);
+          }
 
           if (grassFireRef.current) {
             const gOp = derived.ignited ? fireGrowth.groundCreep * (1 - clamp((p - 0.84) / 0.14)) * 0.92 : 0;
@@ -535,6 +589,16 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
 
           if (houseGroupRef.current) {
             houseGroupRef.current.style.transform = `translate3d(${cam.translateX.toFixed(2)}%, ${cam.translateY.toFixed(2)}%, 0) scale(${cam.scale.toFixed(3)})`;
+          }
+          // Independent parallax speeds across all 9 cottage plates + door push-through transform
+          const parShift = (p - 0.35) * 42;
+          if (plateSkyRef.current) plateSkyRef.current.style.transform = `translate3d(0, ${(parShift * 0.08).toFixed(1)}px, 0)`;
+          if (plateTreelineRef.current) plateTreelineRef.current.style.transform = `translate3d(0, ${(parShift * 0.22).toFixed(1)}px, 0)`;
+          if (plateFieldRef.current) plateFieldRef.current.style.transform = `translate3d(0, ${(parShift * 0.45).toFixed(1)}px, 0)`;
+          if (plateFenceRef.current) plateFenceRef.current.style.transform = `translate3d(0, ${(parShift * 0.58).toFixed(1)}px, 0)`;
+          if (plateTreeRef.current) plateTreeRef.current.style.transform = `translate3d(0, ${(parShift * 0.65).toFixed(1)}px, 0)`;
+          if (plateHouseRef.current) {
+            plateHouseRef.current.style.transform = `translate3d(${(cam.translateX * 0.45).toFixed(2)}%, ${(cam.translateY * 0.45).toFixed(2)}%, 0) scale(${cam.scale.toFixed(3)})`;
           }
           if (doorPanelRef.current) {
             const openScale = Math.max(0.08, 1 - derived.doorOpen * 0.88);
@@ -576,14 +640,31 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
               puffs.length = 0;
             } else {
               const canvasRect = canvas.getBoundingClientRect();
+              const profile = getActiveProfile();
+              const sRect = getStickyRect();
+              const anchorRoof = !platesFailed
+                ? projectAnchor(profile.roofIgnition, profile, sRect.width, sRect.height)
+                : null;
+              const anchorDoor = !platesFailed
+                ? projectAnchor(profile.doorCenter, profile, sRect.width, sRect.height)
+                : null;
+              const anchorHorizon = !platesFailed ? profile.horizonY * sRect.height : h * 0.82;
               const svgRect = houseSvgRef.current?.getBoundingClientRect();
-              const roofX = svgRect ? svgRect.left - canvasRect.left + (336 / 560) * svgRect.width : w * 0.34;
-              const roofY = svgRect ? svgRect.top - canvasRect.top + (138 / 320) * svgRect.height : h * 0.5;
-              const houseCenterX = svgRect ? svgRect.left - canvasRect.left + svgRect.width * 0.52 : w * 0.29;
-              const groundY = svgRect ? svgRect.bottom - canvasRect.top - svgRect.height * 0.1 : h * 0.82;
+              const roofX = anchorRoof
+                ? anchorRoof.x
+                : svgRect ? svgRect.left - canvasRect.left + (336 / 560) * svgRect.width : w * 0.34;
+              const roofY = anchorRoof
+                ? anchorRoof.y
+                : svgRect ? svgRect.top - canvasRect.top + (138 / 320) * svgRect.height : h * 0.5;
+              const houseCenterX = anchorDoor
+                ? anchorDoor.x - w * 0.08
+                : svgRect ? svgRect.left - canvasRect.left + svgRect.width * 0.52 : w * 0.29;
+              const groundY = !platesFailed
+                ? anchorHorizon + h * 0.025
+                : svgRect ? svgRect.bottom - canvasRect.top - svgRect.height * 0.1 : h * 0.82;
               const houseScale = cam.scale;
 
-              const roofWidth = (svgRect ? svgRect.width : 420) * (0.14 + fireGrowth.roofSpread * 0.62);
+              const roofWidth = (platesFailed ? (svgRect ? svgRect.width : 420) : Math.min(w * 0.42, 460)) * (0.14 + fireGrowth.roofSpread * 0.62);
               const originX = roofX + (houseCenterX - roofX) * fireGrowth.roofSpread * 0.85;
               const flameCount = Math.max(1, Math.ceil(fireGrowth.roofSpread * 4));
               for (let k = 0; k < flameCount; k++) {
@@ -717,7 +798,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       window.removeEventListener("pointercancel", onGlobalPointerUp);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [endHold, igniteNow, isStatic, resetIgnitionState, setLabelText]);
+  }, [endHold, igniteNow, isStatic, platesFailed, resetIgnitionState, setLabelText]);
 
   // Reduced-motion (or perf-guard fallback) static illustrated sequence with Continue button
   if (isStatic) {
@@ -797,71 +878,66 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
             ))}
           </div>
 
-          <div className="bh-horizon" aria-hidden="true">
-            <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-              <path
-                d="M0,160 L0,96 L40,84 L75,98 L120,76 L170,92 L225,82 L270,98 L330,86 L390,94 L445,74 L500,90 L555,80 L610,96 L675,78 L735,92 L790,72 L845,88 L905,76 L960,94 L1025,80 L1085,96 L1150,74 L1210,90 L1275,78 L1335,92 L1395,82 L1440,94 L1440,160 Z"
-                fill="#0b0c0e"
-              />
-            </svg>
-          </div>
+          {!platesFailed ? (
+            <HousePlates
+              refs={{
+                sky: plateSkyRef,
+                treeline: plateTreelineRef,
+                field: plateFieldRef,
+                tree: plateTreeRef,
+                fence: plateFenceRef,
+                house: plateHouseRef,
+                windowsLit: plateWinLitRef,
+                windowsBlowout: plateWinBlowRef,
+                lantern: plateLanternRef
+              }}
+              doorOrigin={storyHouseData.desktop.doorCenter}
+              onLoadError={() => setPlatesFailed(true)}
+            />
+          ) : (
+            <>
+              <div className="bh-horizon" aria-hidden="true">
+                <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+                  <path
+                    d="M0,160 L0,96 L40,84 L75,98 L120,76 L170,92 L225,82 L270,98 L330,86 L390,94 L445,74 L500,90 L555,80 L610,96 L675,78 L735,92 L790,72 L845,88 L905,76 L960,94 L1025,80 L1085,96 L1150,74 L1210,90 L1275,78 L1335,92 L1395,82 L1440,94 L1440,160 Z"
+                    fill="#0b0c0e"
+                  />
+                </svg>
+              </div>
+              <div className="bh-ground" aria-hidden="true" />
+              <div ref={houseGroupRef} className="bh-house-wrap">
+                <svg ref={houseSvgRef} className="bh-house-svg" viewBox="0 0 560 320" aria-hidden="true">
+                  <g stroke="#0c0d0f" strokeLinecap="round" fill="none">
+                    <path d="M98,278 L96,170 L80,126 M96,170 L114,132 M90,152 L58,128 M104,158 L134,138 M80,126 L62,102 M80,126 L94,96 M114,132 L136,106" strokeWidth="4" />
+                    <path d="M62,102 L48,88 M136,106 L152,94 M58,128 L38,118" strokeWidth="2" />
+                  </g>
+                  <rect x="350" y="128" width="28" height="44" fill="#070809" stroke="rgba(236,234,228,.16)" strokeWidth="1" />
+                  <polygon points="154,186 244,82 334,186" fill="#060708" stroke="rgba(236,234,228,.18)" strokeWidth="1.2" />
+                  <rect x="168" y="184" width="152" height="96" fill="#050607" stroke="rgba(236,234,228,.16)" strokeWidth="1.2" />
+                  <polygon points="320,188 320,148 418,148 438,188" fill="#070809" stroke="rgba(236,234,228,.16)" strokeWidth="1.2" />
+                  <rect x="320" y="188" width="108" height="92" fill="#050607" stroke="rgba(236,234,228,.14)" strokeWidth="1.2" />
+                  <g ref={winGlowRef} className="bh-win-soft">
+                    <rect x="228" y="122" width="32" height="36" fill="#d8dae0" opacity="0.88" />
+                    <rect x="194" y="204" width="52" height="44" fill="#cfd2da" opacity="0.88" />
+                    <rect x="336" y="206" width="36" height="38" fill="#c8cbd4" opacity="0.85" />
+                    <rect x="386" y="210" width="22" height="34" fill="#c0c3cc" opacity="0.8" />
+                  </g>
+                  <g ref={winBlowRef} className="bh-win-blow">
+                    <rect x="228" y="122" width="32" height="36" fill="#ffffff" />
+                    <rect x="194" y="204" width="52" height="44" fill="#ffffff" />
+                    <rect x="336" y="206" width="36" height="38" fill="#ffffff" />
+                    <rect x="386" y="210" width="22" height="34" fill="#ffffff" />
+                  </g>
+                  <rect x="388" y="218" width="28" height="62" fill="#2c160b" stroke="rgba(236,234,228,.22)" strokeWidth="1" />
+                  <g ref={doorPanelRef} className="bh-door-panel">
+                    <rect x="388" y="218" width="28" height="62" fill="#0d0e11" stroke="rgba(236,234,228,.28)" strokeWidth="1.2" />
+                    <circle cx="410" cy="252" r="2" fill="#d8c094" />
+                  </g>
+                </svg>
+              </div>
+            </>
+          )}
           <div ref={grassFireRef} className="bh-grass-fire" aria-hidden="true" />
-          <div className="bh-ground" aria-hidden="true" />
-
-          {/* Noir silhouette house */}
-          <div ref={houseGroupRef} className="bh-house-wrap">
-            <svg ref={houseSvgRef} className="bh-house-svg" viewBox="0 0 560 320" aria-hidden="true">
-              <g stroke="#0c0d0f" strokeLinecap="round" fill="none">
-                <path d="M98,278 L96,170 L80,126 M96,170 L114,132 M90,152 L58,128 M104,158 L134,138 M80,126 L62,102 M80,126 L94,96 M114,132 L136,106" strokeWidth="4" />
-                <path d="M62,102 L48,88 M136,106 L152,94 M58,128 L38,118" strokeWidth="2" />
-              </g>
-              <g stroke="rgba(180,182,188,.18)" strokeWidth="2">
-                <line x1="20" y1="262" x2="20" y2="282" />
-                <line x1="60" y1="264" x2="60" y2="282" />
-                <line x1="452" y1="262" x2="452" y2="282" />
-                <line x1="504" y1="264" x2="504" y2="282" />
-              </g>
-              <g stroke="rgba(236,234,228,.22)" strokeWidth="1.5">
-                <line x1="364" y1="100" x2="364" y2="140" />
-                <line x1="346" y1="110" x2="382" y2="110" />
-                <line x1="352" y1="120" x2="376" y2="120" />
-              </g>
-              <rect x="350" y="128" width="28" height="44" fill="#070809" stroke="rgba(236,234,228,.16)" strokeWidth="1" />
-              <polygon points="154,186 244,82 334,186" fill="#060708" stroke="rgba(236,234,228,.18)" strokeWidth="1.2" />
-              <rect x="168" y="184" width="152" height="96" fill="#050607" stroke="rgba(236,234,228,.16)" strokeWidth="1.2" />
-              <polygon points="320,188 320,148 418,148 438,188" fill="#070809" stroke="rgba(236,234,228,.16)" strokeWidth="1.2" />
-              <rect x="320" y="188" width="108" height="92" fill="#050607" stroke="rgba(236,234,228,.14)" strokeWidth="1.2" />
-
-              <g ref={winGlowRef} className="bh-win-soft">
-                <rect x="228" y="122" width="32" height="36" fill="#d8dae0" opacity="0.88" />
-                <rect x="194" y="204" width="52" height="44" fill="#cfd2da" opacity="0.88" />
-                <rect x="336" y="206" width="36" height="38" fill="#c8cbd4" opacity="0.85" />
-                <rect x="386" y="210" width="22" height="34" fill="#c0c3cc" opacity="0.8" />
-              </g>
-              <g ref={winBlowRef} className="bh-win-blow">
-                <rect x="228" y="122" width="32" height="36" fill="#ffffff" />
-                <rect x="194" y="204" width="52" height="44" fill="#ffffff" />
-                <rect x="336" y="206" width="36" height="38" fill="#ffffff" />
-                <rect x="386" y="210" width="22" height="34" fill="#ffffff" />
-              </g>
-              <g stroke="#060708" strokeWidth="2.5">
-                <line x1="244" y1="122" x2="244" y2="158" />
-                <line x1="228" y1="140" x2="260" y2="140" />
-                <line x1="220" y1="204" x2="220" y2="248" />
-                <line x1="194" y1="226" x2="246" y2="226" />
-                <line x1="354" y1="206" x2="354" y2="244" />
-                <line x1="336" y1="225" x2="372" y2="225" />
-              </g>
-
-              {/* Porch door (dark warm interior + swinging panel anchored at left hinge) */}
-              <rect x="388" y="218" width="28" height="62" fill="#2c160b" stroke="rgba(236,234,228,.22)" strokeWidth="1" />
-              <g ref={doorPanelRef} className="bh-door-panel">
-                <rect x="388" y="218" width="28" height="62" fill="#0d0e11" stroke="rgba(236,234,228,.28)" strokeWidth="1.2" />
-                <rect x="393" y="226" width="18" height="18" fill="none" stroke="rgba(236,234,228,.16)" strokeWidth="1" />
-                <circle cx="410" cy="252" r="2" fill="#d8c094" />
-              </g>
-            </svg>
-          </div>
         </div>
 
         {/* Dark warm interior fade while camera passes through doorway */}

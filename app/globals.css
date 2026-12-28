@@ -1485,6 +1485,18 @@ canvas#game{display:block;width:100%;height:auto;aspect-ratio:16/9;image-renderi
 .bh-grass-fire{position:absolute;left:28%;right:0;bottom:13%;height:10%;transform-origin:12% 50%;transform:scaleX(0.15);background:radial-gradient(ellipse at 42% 60%,rgba(255,255,252,.78) 0%,rgba(218,220,224,.36) 42%,transparent 76%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 76%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 76%,transparent 100%);opacity:0;pointer-events:none;z-index:5;will-change:opacity,transform}
 .bh-ground{position:absolute;left:0;right:0;bottom:0;height:19%;background:linear-gradient(180deg,#0c0d0f 0%,#030304 55%);z-index:5;pointer-events:none}
 .bh-house-wrap{position:absolute;left:6%;bottom:16%;width:clamp(280px,46vw,620px);transform-origin:72% 78%;z-index:6;pointer-events:none;will-change:transform}
+.bh-plates-root{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.bh-plate-layer{position:absolute;inset:0;will-change:transform}
+.bh-plate-layer.z-sky{z-index:1}
+.bh-plate-layer.z-treeline{z-index:2}
+.bh-plate-layer.z-field{z-index:3}
+.bh-plate-layer.z-house{z-index:5}
+.bh-plate-sub{position:absolute;inset:0;will-change:transform,opacity}
+.bh-plate-pic{display:block;width:100%;height:100%}
+.bh-plate-img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;user-select:none;-webkit-user-drag:none}
+.bh-plate-win-lit{opacity:0.65}
+.bh-plate-win-blow{opacity:0}
+.bh-plate-lantern{opacity:1}
 .bh-door-panel{transform-box:fill-box;transform-origin:0% 50%;will-change:transform}
 .bh-door-interior{position:absolute;inset:0;background:radial-gradient(circle at 52% 54%,rgba(84,38,18,.94) 0%,rgba(28,13,8,.98) 54%,#0a0707 100%);opacity:0;pointer-events:none;z-index:7;will-change:opacity}
 .bh-house-svg{width:100%;height:auto;display:block}

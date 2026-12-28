@@ -5,6 +5,8 @@ import alliancesJson from "@/data/alliances.json";
 import serverResultsJson from "@/data/server-results.json";
 import storyConfig from "@/data/server-story.json";
 import { validateServerResults } from "@/lib/story/results";
+import storyHouseJson from "@/data/story-house.json";
+import { validateStoryHouseData } from "@/lib/story/house";
 import { createPerfGuardState, recordPerfFrame } from "@/lib/story/perfGuard";
 import { ACTIVE_ALLIANCES, GBK_MENTION, validateAlliancesData } from "@/lib/alliances";
 import { KEYS } from "@/lib/storage";
@@ -423,5 +425,25 @@ describe("Frame 7 ignition pure functions", () => {
       expect(reset.afterFireVisible).toBe(false);
       expect(reset.lighterVisible).toBe(true);
     }
+  });
+
+  it("validates data/story-house.json anchors inside [0, 1] and all 18 WebP plates (<= 60 KB each, <= 300 KB total)", () => {
+    const check = validateStoryHouseData(storyHouseJson);
+    expect(check.errors).toEqual([]);
+    expect(check.ok).toBe(true);
+
+    let totalBytes = 0;
+    for (const plate of storyHouseJson.plates) {
+      for (const file of [`${plate}.webp`, `${plate}-mobile.webp`]) {
+        const full = path.resolve("public/story/house", file);
+        expect(fs.existsSync(full), file).toBe(true);
+        const buf = fs.readFileSync(full);
+        expect(buf.subarray(0, 4).toString("ascii"), `${file} RIFF`).toBe("RIFF");
+        expect(buf.subarray(8, 12).toString("ascii"), `${file} WEBP`).toBe("WEBP");
+        expect(buf.byteLength, `${file} <= 60 KB`).toBeLessThanOrEqual(60 * 1024);
+        totalBytes += buf.byteLength;
+      }
+    }
+    expect(totalBytes, "total 18 plates <= 300 KB").toBeLessThanOrEqual(300 * 1024);
   });
 });
