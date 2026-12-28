@@ -95,7 +95,7 @@ export function deriveActState(
     };
   }
 
-  const scrollIgnited = p >= 0.5;
+  const scrollIgnited = p >= 0.49;
   const ignited = ignition.ignited || scrollIgnited;
 
   if (!ignited) {

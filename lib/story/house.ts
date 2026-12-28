@@ -15,6 +15,9 @@ export interface HouseProfileAnchors {
   width: number;
   height: number;
   horizonY: number;
+  roofPeak?: NormalizedPoint;
+  houseBounds?: { x: number; y: number; w: number; h: number };
+  wingRidge?: { x1: number; x2: number; y: number; eaveY: number };
   roofIgnition: NormalizedPoint;
   chimneyTop: NormalizedPoint;
   porchLantern: NormalizedPoint;

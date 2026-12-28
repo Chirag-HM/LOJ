@@ -46,36 +46,38 @@ function buildSvg(plate, profile, variant) {
   const roundWin = profile.windows.find((w) => w.id === "attic-round");
   const wingWin = profile.windows.find((w) => w.id === "wing-window");
 
-  const mainX1 = (gLeft.x - 0.025) * W;
-  const mainX2 = (gRight.x + gRight.w + 0.022) * W;
-  const mainPeakX = (gableWin.x + gableWin.w * 0.5) * W;
-  const mainPeakY = (roundWin.y - 0.085) * H;
-  const mainEaveY = (gableWin.y + gableWin.h + 0.025) * H;
-  const baseY = (hy / H + 0.032) * H;
+  const mainX1 = profile.houseBounds.x * W;
+  const mainX2 = (gRight.x + gRight.w + 0.016) * W;
+  const mainPeakX = profile.roofPeak.x * W;
+  const mainPeakY = profile.roofPeak.y * H;
+  const mainEaveY = (gableWin.y + gableWin.h + 0.008) * H;
+  const baseY = (profile.houseBounds.y + profile.houseBounds.h) * H;
 
   const porchX1 = mainX2 - 4;
-  const porchX2 = (pRight.x + pRight.w + 0.018) * W;
-  const porchRoofY = (pLeft.y - 0.048) * H;
+  const porchX2 = (pRight.x + pRight.w + 0.008) * W;
+  const porchRoofY = (pLeft.y - 0.032) * H;
   const porchFloorY = baseY - H * 0.008;
-  const railTopY = baseY - H * 0.045;
+  const railTopY = baseY - H * 0.042;
 
-  const wingX1 = porchX2 - 6;
-  const wingX2 = (profile.chimneyTop.x + 0.02) * W;
-  const wingEaveY = (wingWin.y - 0.035) * H;
-  const wingRidgeY = (profile.roofIgnition.y - 0.04) * H;
+  // Lower right wing: exactly 60% of main gable height with pitched roof & chimney on its ridge
+  const wingX1 = profile.wingRidge.x1 * W;
+  const wingX2 = profile.wingRidge.x2 * W;
+  const wingRidgeY = profile.wingRidge.y * H;
+  const wingEaveY = profile.wingRidge.eaveY * H;
 
-  const chimX = (profile.chimneyTop.x - 0.014) * W;
-  const chimW = (variant === "desktop" ? 0.026 : 0.044) * W;
+  const chimW = (variant === "desktop" ? 0.022 : 0.034) * W;
+  const chimX = profile.chimneyTop.x * W - chimW * 0.5;
   const chimTopY = profile.chimneyTop.y * H;
 
   const shedX1 = wingX2 - 4;
-  const shedX2 = wingX2 + (variant === "desktop" ? 0.055 : 0.095) * W;
-  const shedTopY = wingEaveY + H * 0.045;
-  const shedEaveY = wingEaveY + H * 0.092;
+  const shedX2 = (profile.houseBounds.x + profile.houseBounds.w) * W;
+  const shedTopY = wingEaveY + H * 0.048;
+  const shedEaveY = wingEaveY + H * 0.088;
 
-  const doorCx = profile.doorCenter.x * W;
-  const doorW = (variant === "desktop" ? 0.026 : 0.048) * W;
-  const doorH = H * 0.095;
+  // Purely visual porch door centered neatly between porch windows (no anchor stored)
+  const doorCx = (pLeft.x + pLeft.w + pRight.x) * 0.5 * W;
+  const doorW = (variant === "desktop" ? 0.016 : 0.022) * W;
+  const doorH = H * 0.066;
   const doorTopY = porchFloorY - doorH;
 
   const lanX = profile.porchLantern.x * W;
@@ -190,9 +192,9 @@ function buildSvg(plate, profile, variant) {
       const half = f * ((mainX2 - mainX1) * 0.56);
       shingles += `<line x1="${(mainPeakX - half).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(mainPeakX + half).toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(220,220,224,0.09)" stroke-width="1.4"/>`;
     }
-    // Stone chimney masonry
+    // Stone chimney masonry (down to pitched wing ridge)
     let stones = "";
-    for (let sy = chimTopY + 12; sy < wingEaveY + H * 0.04; sy += H * 0.016) {
+    for (let sy = chimTopY + 12; sy < wingRidgeY + H * 0.025; sy += H * 0.014) {
       const off = (Math.floor(sy) % 2) * (chimW * 0.25);
       stones += `<line x1="${chimX}" y1="${sy.toFixed(1)}" x2="${chimX + chimW}" y2="${sy.toFixed(1)}" stroke="rgba(215,215,220,0.22)" stroke-width="1.2"/>`;
       stones += `<line x1="${chimX + chimW * 0.48 - off * 0.4}" y1="${sy.toFixed(1)}" x2="${chimX + chimW * 0.48 - off * 0.4}" y2="${(sy + H * 0.016).toFixed(1)}" stroke="rgba(215,215,220,0.18)" stroke-width="1.2"/>`;
@@ -231,15 +233,18 @@ function buildSvg(plate, profile, variant) {
           <stop offset="100%" stop-color="#141417"/>
         </linearGradient>
       </defs>
-      <!-- Stone chimney at right end of lower wing -->
-      <rect x="${chimX}" y="${chimTopY}" width="${chimW}" height="${wingEaveY - chimTopY + H * 0.04}" fill="#2b2b2f" stroke="#626266" stroke-width="2"/>
+      <!-- Stone chimney rising directly from the pitched wing ridge -->
+      <rect x="${chimX}" y="${chimTopY}" width="${chimW}" height="${wingRidgeY - chimTopY + H * 0.035}" fill="#2b2b2f" stroke="#626266" stroke-width="2"/>
       <rect x="${chimX - 6}" y="${chimTopY - 8}" width="${chimW + 12}" height="12" fill="#3a3a3f" stroke="#76767b" stroke-width="1.8"/>
       ${stones}
       <!-- Lean-to shed on far right -->
       <polygon points="${shedX1},${shedTopY} ${shedX2},${shedEaveY} ${shedX2},${baseY} ${shedX1},${baseY}" fill="#17171a" stroke="#525256" stroke-width="2"/>
       <line x1="${shedX1 - 4}" y1="${shedTopY - 4}" x2="${shedX2 + 12}" y2="${shedEaveY + 4}" stroke="#727277" stroke-width="6" stroke-linecap="round"/>
-      <!-- Lower right wing -->
-      <polygon points="${wingX1 - 8},${wingRidgeY} ${wingX2 + 8},${wingRidgeY} ${wingX2 + 14},${wingEaveY} ${wingX1 - 8},${wingEaveY}" fill="url(#roofG)" stroke="#68686d" stroke-width="2"/>
+      <!-- Lower right wing (~60% height of main gable) with pitched roof & shingle lines -->
+      <polygon points="${wingX1 - 10},${wingRidgeY} ${wingX2 + 10},${wingRidgeY} ${wingX2 + 18},${wingEaveY} ${wingX1 - 14},${wingEaveY}" fill="url(#roofG)" stroke="#727278" stroke-width="2.6" stroke-linejoin="round"/>
+      <line x1="${wingX1 - 10}" y1="${wingRidgeY}" x2="${wingX2 + 10}" y2="${wingRidgeY}" stroke="#8d8d94" stroke-width="2.8"/>
+      <line x1="${wingX1 - 11}" y1="${wingRidgeY + (wingEaveY - wingRidgeY) * 0.34}" x2="${wingX2 + 13}" y2="${wingRidgeY + (wingEaveY - wingRidgeY) * 0.34}" stroke="rgba(220,220,224,0.12)" stroke-width="1.4"/>
+      <line x1="${wingX1 - 12}" y1="${wingRidgeY + (wingEaveY - wingRidgeY) * 0.67}" x2="${wingX2 + 15}" y2="${wingRidgeY + (wingEaveY - wingRidgeY) * 0.67}" stroke="rgba(220,220,224,0.12)" stroke-width="1.4"/>
       <rect x="${wingX1}" y="${wingEaveY}" width="${wingX2 - wingX1}" height="${baseY - wingEaveY}" fill="url(#wallG)" stroke="#555559" stroke-width="2"/>
       <!-- Covered front porch wall & pitched roof -->
       <rect x="${porchX1}" y="${porchRoofY + 12}" width="${porchX2 - porchX1}" height="${baseY - porchRoofY - 12}" fill="#18181b" stroke="#505054" stroke-width="1.8"/>

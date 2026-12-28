@@ -7,6 +7,13 @@ import storyConfig from "@/data/server-story.json";
 import { validateServerResults } from "@/lib/story/results";
 import storyHouseJson from "@/data/story-house.json";
 import { validateStoryHouseData } from "@/lib/story/house";
+import {
+  computeFrame7Layout,
+  computeLighterLabelRect,
+  computeSvSMarqueeOpacity,
+  projectAnchor,
+  rectsOverlap
+} from "@/lib/story/layout";
 import { createPerfGuardState, recordPerfFrame } from "@/lib/story/perfGuard";
 import { ACTIVE_ALLIANCES, GBK_MENTION, validateAlliancesData } from "@/lib/alliances";
 import { KEYS } from "@/lib/storage";
@@ -453,5 +460,93 @@ describe("Frame 7 ignition pure functions", () => {
       }
     }
     expect(totalBytes, "total 18 plates <= 300 KB").toBeLessThanOrEqual(300 * 1024);
+  });
+
+  it("ships flame sprite sheet (<= 40 KB) and 3 irregular smoke sprites (<= 20 KB each)", () => {
+    const firePath = path.resolve("public/story/fire-sheet.webp");
+    expect(fs.existsSync(firePath)).toBe(true);
+    expect(fs.statSync(firePath).size).toBeLessThanOrEqual(40 * 1024);
+
+    for (const name of ["smoke-1.webp", "smoke-2.webp", "smoke-3.webp"]) {
+      const sp = path.resolve("public/story", name);
+      expect(fs.existsSync(sp), name).toBe(true);
+      expect(fs.statSync(sp).size, `${name} <= 20 KB`).toBeLessThanOrEqual(20 * 1024);
+    }
+  });
+
+  it("fades SvS marquee band out as soon as ignition starts and keeps it hidden in Frames 8 and 9", () => {
+    expect(computeSvSMarqueeOpacity(0.1, false)).toBe(1);
+    expect(computeSvSMarqueeOpacity(0.34, false)).toBe(1);
+    expect(computeSvSMarqueeOpacity(0.41, false)).toBeGreaterThan(0);
+    expect(computeSvSMarqueeOpacity(0.41, false)).toBeLessThan(1);
+    expect(computeSvSMarqueeOpacity(0.48, false)).toBe(0);
+    expect(computeSvSMarqueeOpacity(0.5, true)).toBe(0);
+    expect(computeSvSMarqueeOpacity(0.85, true)).toBe(0);
+    expect(computeSvSMarqueeOpacity(0.3, true)).toBe(0);
+  });
+
+  it("keeps right wing ~60% height of main gable and places words, callouts, afterFire, and Hold label clear of all windows on desktop and mobile", () => {
+    const cases: Array<{ label: string; profile: typeof storyHouseJson.desktop; vw: number; vh: number }> = [
+      { label: "desktop-1280x720", profile: storyHouseJson.desktop, vw: 1280, vh: 720 },
+      { label: "mobile-360x740", profile: storyHouseJson.mobile, vw: 360, vh: 740 }
+    ];
+
+    for (const { label, profile, vw, vh } of cases) {
+      // Right wing ridge height should be ~60% (55-65%) of main gable height
+      const base = profile.houseBounds.y + profile.houseBounds.h;
+      const mainH = base - profile.roofPeak.y;
+      const wingH = base - profile.wingRidge.y;
+      const ratio = wingH / mainH;
+      expect(ratio, `${label} wing height ratio`).toBeGreaterThanOrEqual(0.55);
+      expect(ratio, `${label} wing height ratio`).toBeLessThanOrEqual(0.65);
+
+      const layout = computeFrame7Layout(profile, vw, vh);
+      const textBoxes = [
+        ...layout.wordEndRects.map((r, i) => ({ name: `word-${i}`, rect: r })),
+        { name: "callout-left", rect: layout.callouts.left },
+        { name: "callout-center", rect: layout.callouts.center },
+        { name: "callout-right", rect: layout.callouts.right },
+        { name: "afterFire", rect: layout.afterFire }
+      ];
+
+      // None of the words, callouts, or afterFire may intersect ANY window rect
+      for (const box of textBoxes) {
+        for (const win of layout.windowRects) {
+          expect(
+            rectsOverlap(box.rect, win),
+            `${label}: ${box.name} overlaps window ${win.id}`
+          ).toBe(false);
+        }
+      }
+
+      // All 3 sinking words end strictly above the roof peak
+      for (let i = 0; i < layout.wordEndRects.length; i++) {
+        const wr = layout.wordEndRects[i];
+        expect(
+          wr.y + wr.h,
+          `${label}: word-${i} ends above roof peak`
+        ).toBeLessThanOrEqual(layout.roofPeakPt.y);
+      }
+
+      // Center callout & afterFire never overlap wing or chimney
+      for (const name of ["callout-center", "afterFire"] as const) {
+        const r = name === "afterFire" ? layout.afterFire : layout.callouts.center;
+        expect(rectsOverlap(r, layout.wingRect), `${label}: ${name} avoids wing`).toBe(false);
+        if (vw >= 768) {
+          expect(r.x, `${label}: ${name} sits right of house`).toBeGreaterThanOrEqual(
+            layout.houseRect.x + layout.houseRect.w
+          );
+        }
+      }
+
+      // Horizontal "Hold the flame" label at idle AND at roofIgnition avoids all windows
+      const idleLabel = computeLighterLabelRect({ x: vw * 0.5, y: vh - 104 }, layout.windowRects, vw);
+      const roofPt = projectAnchor(profile.roofIgnition, profile, vw, vh);
+      const roofLabel = computeLighterLabelRect(roofPt, layout.windowRects, vw);
+      for (const win of layout.windowRects) {
+        expect(rectsOverlap(idleLabel, win), `${label}: idle Hold label avoids ${win.id}`).toBe(false);
+        expect(rectsOverlap(roofLabel, win), `${label}: roof Hold label avoids ${win.id}`).toBe(false);
+      }
+    }
   });
 });

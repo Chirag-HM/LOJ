@@ -22,6 +22,12 @@ import {
   type Point2D
 } from "@/lib/story/ignition";
 import {
+  computeFrame7Layout,
+  computeLighterLabelRect,
+  computeSvSMarqueeOpacity,
+  projectAnchor
+} from "@/lib/story/layout";
+import {
   createPerfGuardState,
   recordPerfFrame,
   type PerfGuardState
@@ -32,9 +38,13 @@ interface FirePuff {
   y: number;
   vx: number;
   vy: number;
-  r: number;
+  w: number;
+  h: number;
+  rot: number;
+  vRot: number;
   life: number;
   maxLife: number;
+  spriteIdx: number;
   kind: "flame" | "smoke" | "ember" | "plume";
 }
 
@@ -45,38 +55,15 @@ interface BurningHouseActProps {
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-function projectAnchor(
-  pt: { x: number; y: number },
-  profile: HouseProfileAnchors,
-  containerW: number,
-  containerH: number
-): Point2D {
-  const imgRatio = profile.width / profile.height;
-  const boxRatio = containerW / Math.max(1, containerH);
-  let drawW = containerW;
-  let drawH = containerH;
-  if (boxRatio > imgRatio) {
-    drawH = containerW / imgRatio;
-  } else {
-    drawW = containerH * imgRatio;
-  }
-  const offsetX = (containerW - drawW) * 0.5;
-  const offsetY = (containerH - drawH) * 0.5;
-  return {
-    x: offsetX + pt.x * drawW,
-    y: offsetY + pt.y * drawH
-  };
-}
-
 /**
  * Seamless pinned 420svh act bridging Frames 7 -> 8 -> 9:
- *  - Hold / tap / scroll carries the SVG lighter to the roof beside the stone chimney and ignites.
- *  - Scrolling back above IGNITE_START - 0.02 (0.32) fully resets everything (zero smoke/fire).
- *  - From PULLBACK_START (0.56) -> 1.0, one continuous camera move pulls back and tilts upward
- *    (house shrinks 1 -> 0.45, horizon drops, fire/smoke stay attached to the house), thick rising
- *    smoke fills the frame, Frame 8 lines appear blurry -> sharp then fade out into Frame 9's
- *    pale frosted-glass grey (#e1e2e4).
- *  - Reduced motion: 4 static stills (house, lighter, burning house, smoke) with a Continue button.
+ *  - Uses pre-rendered flame sprite sheet (additive blending, tall flickering tongues)
+ *    and 3 irregular noise-textured smoke plume sprites, with film grain over them.
+ *  - SvS marquee band fades out as soon as ignition starts (0 by progress 0.5) and stays hidden.
+ *  - Words (FAP/SIN/KTM), callouts, after-fire caption, and horizontal "Hold the flame" label
+ *    are positioned dynamically from data/story-house.json anchors via lib/story/layout.ts.
+ *  - Scroll-back reset below IGNITE_START - 0.02 (0.32) fully resets everything.
+ *  - Continuous pullback & upward-tilt camera move from PULLBACK_START (0.56) -> 1.0.
  */
 export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActProps) {
   const wrapRef = useRef<HTMLElement | null>(null);
@@ -84,19 +71,22 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
   const houseSvgRef = useRef<SVGSVGElement | null>(null);
   const skyRef = useRef<HTMLDivElement | null>(null);
 
+  const marqueeRef = useRef<HTMLDivElement | null>(null);
+  const marqueeTrackRef = useRef<HTMLDivElement | null>(null);
   const wordRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const calloutRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const whisperRef = useRef<HTMLDivElement | null>(null);
   const standCueRef = useRef<HTMLParagraphElement | null>(null);
   const houseGroupRef = useRef<HTMLDivElement | null>(null);
   const winGlowRef = useRef<SVGGElement | null>(null);
   const winBlowRef = useRef<SVGGElement | null>(null);
   const lighterRef = useRef<HTMLButtonElement | null>(null);
-  const lighterLabelRef = useRef<HTMLSpanElement | null>(null);
+  const lighterLabelRef = useRef<HTMLDivElement | null>(null);
+  const ridgeGlowRef = useRef<HTMLDivElement | null>(null);
   const frame8WrapRef = useRef<HTMLDivElement | null>(null);
   const frame8LineRefs = useRef<Array<HTMLParagraphElement | null>>([]);
   const fogVeilRef = useRef<HTMLDivElement | null>(null);
   const grassFireRef = useRef<HTMLDivElement | null>(null);
-  const marqueeTrackRef = useRef<HTMLDivElement | null>(null);
 
   const plateSkyRef = useRef<HTMLDivElement | null>(null);
   const plateTreelineRef = useRef<HTMLDivElement | null>(null);
@@ -216,7 +206,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
     [igniteNow]
   );
 
-  // Main animation loop: lighter physics, pure deriveActState reset, continuous pullback & smoke canvas
+  // Main animation loop: sprite-based fire/smoke, anchor-driven text placement, pullback & reset
   useEffect(() => {
     if (isStatic) return;
     const wrapEl = wrapRef.current;
@@ -225,15 +215,64 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
     const ctx = canvas ? canvas.getContext("2d") : null;
     const puffs: FirePuff[] = [];
 
+    // Preload flame sprite sheet + 3 irregular smoke plume sprites
+    const fireSheet = new Image();
+    fireSheet.decoding = "async";
+    fireSheet.src = "/story/fire-sheet.webp";
+
+    const smokeImgs = [1, 2, 3].map((n) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = `/story/smoke-${n}.webp`;
+      return img;
+    });
+
     let w = window.innerWidth;
     let h = window.innerHeight;
     let isPhone = w < 768;
-    let renderScale = isPhone ? 0.35 : 1; // cap devicePixelRatio at 1; 0.35x buffer on phones
+    let renderScale = isPhone ? 0.35 : 1; // 0.35x canvas buffer on phones; DPR capped at 1
     let rafId = 0;
     let prevMs = performance.now();
     let lastDrawMs = 0;
     let perfState: PerfGuardState = createPerfGuardState();
     let canvasAllocated = false;
+
+    const getStickyRect = () =>
+      skyRef.current?.getBoundingClientRect() ?? { left: 0, top: 0, width: w, height: h };
+
+    const getActiveProfile = (): HouseProfileAnchors =>
+      w < 768 ? storyHouseData.mobile : storyHouseData.desktop;
+
+    let layout = computeFrame7Layout(getActiveProfile(), w, h);
+
+    const applyAnchorTextLayout = () => {
+      const sRect = getStickyRect();
+      layout = computeFrame7Layout(getActiveProfile(), sRect.width, sRect.height);
+
+      wordRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const r = layout.wordStartRects[i];
+        if (!r) return;
+        el.style.left = `${r.x}px`;
+        el.style.top = `${r.y}px`;
+      });
+
+      const cRects = [layout.callouts.left, layout.callouts.center, layout.callouts.right];
+      calloutRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const r = cRects[i];
+        if (!r) return;
+        el.style.left = `${r.x}px`;
+        el.style.top = `${r.y}px`;
+        el.style.width = `${r.w}px`;
+      });
+
+      if (standCueRef.current) {
+        standCueRef.current.style.left = `${layout.afterFire.x}px`;
+        standCueRef.current.style.top = `${layout.afterFire.y}px`;
+        standCueRef.current.style.width = `${layout.afterFire.w}px`;
+      }
+    };
 
     const allocateCanvas = () => {
       if (!canvas || !ctx) return;
@@ -245,6 +284,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       canvas.height = Math.max(1, Math.round(h * renderScale));
       ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
       canvasAllocated = true;
+      applyAnchorTextLayout();
     };
 
     const freeCanvas = () => {
@@ -257,12 +297,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
     };
 
     currentLighterPosRef.current = { x: w * 0.5, y: h - 104 };
-
-    const getStickyRect = () =>
-      skyRef.current?.getBoundingClientRect() ?? { left: 0, top: 0, width: w, height: h };
-
-    const getActiveProfile = (): HouseProfileAnchors =>
-      w < 768 ? storyHouseData.mobile : storyHouseData.desktop;
+    applyAnchorTextLayout();
 
     const getRoofAnchor = (): Point2D => {
       const sRect = getStickyRect();
@@ -277,61 +312,85 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           y: r.top - sRect.top + (134 / 320) * r.height
         };
       }
-      return { x: sRect.width * 0.34, y: sRect.height * 0.52 };
+      return { x: sRect.width * 0.44, y: sRect.height * 0.52 };
     };
 
-    // Particle caps stay strictly at 50 on phones and 120 on desktop (never increased)
+    // Strict particle caps: 50 on phones, 120 on desktop (never increased)
     const getMaxParticles = () => {
       const base = isPhone ? 50 : 120;
       const halfMul = perfState.stage === "halved" ? 0.5 : 1;
       return Math.max(1, Math.round(base * halfMul));
     };
 
-    const spawn = (kind: FirePuff["kind"], x: number, y: number, spread: number, scaleFactor: number) => {
+    const spawn = (kind: FirePuff["kind"], x: number, y: number, spread: number, heightBase: number) => {
       if (puffs.length >= getMaxParticles()) return;
-      const sf = Math.max(0.55, scaleFactor);
       if (kind === "flame") {
+        // Tall, narrow flickering teardrop flame tongue
+        const fh = heightBase * (0.72 + Math.random() * 0.68);
+        const fw = fh * (0.28 + Math.random() * 0.16);
         puffs.push({
-          x: x + (Math.random() - 0.5) * spread * sf,
-          y: y + (Math.random() - 0.5) * 24 * sf,
-          vx: (Math.random() - 0.5) * 1.1,
-          vy: -(2.1 + Math.random() * 3.4) * sf,
-          r: (18 + Math.random() * 34) * sf,
+          x: x + (Math.random() - 0.5) * spread,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: -(1.4 + Math.random() * 1.9),
+          w: fw,
+          h: fh,
+          rot: (Math.random() - 0.5) * 0.18,
+          vRot: (Math.random() - 0.5) * 0.008,
           life: 0,
-          maxLife: 28 + Math.random() * 26,
+          maxLife: 20 + Math.random() * 20,
+          spriteIdx: Math.floor(Math.random() * 4),
           kind
         });
       } else if (kind === "smoke") {
+        // Elongated, irregular turbulent smoke plume drifting with wind
+        const sh = heightBase * (0.85 + Math.random() * 0.65);
+        const sw = sh * (0.72 + Math.random() * 0.25);
         puffs.push({
-          x: x + (Math.random() - 0.5) * Math.max(36, spread) * sf,
-          y,
-          vx: (Math.random() - 0.35) * 0.6,
-          vy: -(0.9 + Math.random() * 1.5),
-          r: (22 + Math.random() * 44) * sf,
+          x: x + (Math.random() - 0.5) * Math.max(24, spread * 0.85),
+          y: y - Math.random() * 18,
+          vx: 0.45 + Math.random() * 0.85,
+          vy: -(1.05 + Math.random() * 1.45),
+          w: sw,
+          h: sh,
+          rot: (Math.random() - 0.5) * 0.9,
+          vRot: (Math.random() - 0.5) * 0.012,
           life: 0,
-          maxLife: 62 + Math.random() * 42,
+          maxLife: 68 + Math.random() * 48,
+          spriteIdx: Math.floor(Math.random() * 3),
           kind
         });
       } else if (kind === "plume") {
+        // Broad rolling smoke sheet filling sky during pullback into Frame 9
+        const sh = 190 + Math.random() * 210;
+        const sw = sh * (1.1 + Math.random() * 0.45);
         puffs.push({
-          x: x + (Math.random() - 0.5) * w * 0.9,
-          y: y + (Math.random() - 0.5) * h * 0.28,
-          vx: (Math.random() - 0.5) * 1.4,
-          vy: -(0.85 + Math.random() * 1.8),
-          r: 86 + Math.random() * 150,
+          x: x + (Math.random() - 0.5) * w * 1.05,
+          y: y + (Math.random() - 0.5) * h * 0.34,
+          vx: (Math.random() - 0.35) * 1.1,
+          vy: -(0.75 + Math.random() * 1.3),
+          w: sw,
+          h: sh,
+          rot: (Math.random() - 0.5) * 1.6,
+          vRot: (Math.random() - 0.5) * 0.006,
           life: 0,
-          maxLife: 88 + Math.random() * 42,
+          maxLife: 92 + Math.random() * 46,
+          spriteIdx: Math.floor(Math.random() * 3),
           kind
         });
       } else {
         puffs.push({
-          x: x + (Math.random() - 0.5) * spread * sf,
+          x: x + (Math.random() - 0.5) * spread,
           y,
-          vx: (Math.random() - 0.5) * 1.8,
-          vy: -(2.5 + Math.random() * 3.2),
-          r: 1.4 + Math.random() * 2.1,
+          vx: 0.35 + (Math.random() - 0.5) * 1.6,
+          vy: -(2.6 + Math.random() * 3.1),
+          w: 1.4 + Math.random() * 2.0,
+          h: 1.4 + Math.random() * 2.0,
+          rot: 0,
+          vRot: 0,
           life: 0,
-          maxLife: 45 + Math.random() * 35,
+          maxLife: 42 + Math.random() * 34,
+          spriteIdx: 0,
           kind
         });
       }
@@ -341,6 +400,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       w = window.innerWidth;
       h = window.innerHeight;
       if (visibleRef.current) allocateCanvas();
+      else applyAnchorTextLayout();
     };
 
     const stopLoop = () => {
@@ -403,12 +463,12 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           marqueeTrackRef.current.style.transform = `translate3d(${(-mShift * 26).toFixed(2)}%, 0, 0)`;
         }
 
-        // 1) Words FAP / SIN / KTM sink visibly (z-index 7 above house) then fade cleanly
-        const sinkP = clamp(p / 0.28);
+        // 1) Words FAP / SIN / KTM fall cleanly within open sky above & left of roof
+        const sinkP = clamp(p / 0.25);
         const sinkEase = sinkP * sinkP;
         wordRefs.current.forEach((el, i) => {
           if (!el) return;
-          const dropPx = sinkEase * (96 + i * 18);
+          const dropPx = sinkEase * (layout.wordDropsPx[i] ?? 26);
           const fade = 1 - clamp((p - 0.22) / 0.08);
           el.style.transform = `translate3d(0, ${dropPx.toFixed(1)}px, 0)`;
           el.style.opacity = fade.toFixed(3);
@@ -461,15 +521,20 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           }
         }
 
-        // Quiet callout trio fades in cleanly after FAP/SIN/KTM exit
-        if (whisperRef.current) {
-          const wIn = clamp((p - 0.27) / 0.08);
-          const wOut = derived.ignited ? 0 : 1 - clamp((p - 0.46) / 0.06);
-          whisperRef.current.style.opacity = (wIn * wOut * (holdingRef.current ? 0.3 : 1)).toFixed(3);
-          whisperRef.current.style.transform = `translate3d(0, ${((1 - wIn) * 14).toFixed(1)}px, 0)`;
+        // Fade SvS marquee band out as soon as ignition starts (0 by p=0.5, hidden in F8/F9)
+        if (marqueeRef.current) {
+          marqueeRef.current.style.opacity = computeSvSMarqueeOpacity(p, derived.ignited).toFixed(3);
         }
 
-        // 3) Lighter positioning
+        // Quiet callouts (strictly anchored in open sky)
+        if (whisperRef.current) {
+          const wIn = clamp((p - 0.25) / 0.06);
+          const wOut = derived.ignited ? 0 : 1 - clamp((p - 0.45) / 0.05);
+          whisperRef.current.style.opacity = (wIn * wOut * (holdingRef.current ? 0.3 : 1)).toFixed(3);
+          whisperRef.current.style.transform = `translate3d(0, ${((1 - wIn) * 10).toFixed(1)}px, 0)`;
+        }
+
+        // 3) Lighter positioning + separate horizontal non-overlapping label
         const idlePos: Point2D = { x: w * 0.5, y: h - 104 };
         const roofPos = getRoofAnchor();
         const target = computeLighterTarget({
@@ -492,17 +557,32 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
         if (derived.shouldReset) currentTiltRef.current = 0;
         else currentTiltRef.current += (target.tiltDeg - currentTiltRef.current) * 0.16;
 
+        const finalLighterOp = derived.ignited ? 0 : derived.lighterVisible ? target.opacity : 0;
         if (lighterRef.current) {
-          const finalOp = derived.ignited ? 0 : derived.lighterVisible ? target.opacity : 0;
           lighterRef.current.style.left = `${nextPos.x.toFixed(1)}px`;
           lighterRef.current.style.top = `${nextPos.y.toFixed(1)}px`;
           lighterRef.current.style.transform = `translate3d(-50%, -48%, 0) rotate(${currentTiltRef.current.toFixed(2)}deg)`;
-          lighterRef.current.style.opacity = finalOp.toFixed(3);
+          lighterRef.current.style.opacity = finalLighterOp.toFixed(3);
           lighterRef.current.style.pointerEvents = derived.ignited || !derived.lighterVisible ? "none" : "auto";
         }
         setLabelText(target.label);
 
-        // 4) Fire growth & window blowout cross-fade
+        if (lighterLabelRef.current) {
+          const sRect = getStickyRect();
+          const lRect = computeLighterLabelRect(
+            nextPos,
+            layout.windowRects,
+            sRect.width,
+            target.label === "release" ? 142 : 132,
+            26
+          );
+          lighterLabelRef.current.style.left = `${lRect.x}px`;
+          lighterLabelRef.current.style.top = `${lRect.y}px`;
+          lighterLabelRef.current.style.opacity =
+            !derived.ignited && derived.lighterVisible && target.label !== "none" ? "1" : "0";
+        }
+
+        // 4) Fire growth, window blowout, roof ridge glow, and grass light spill
         const fireGrowth = computeFireGrowth(derived.fireIntensity * FIRE_GROW_DURATION_MS, FIRE_GROW_DURATION_MS);
         const wSoft = clamp((p - 0.1) / 0.14);
         if (winGlowRef.current) winGlowRef.current.style.opacity = wSoft.toFixed(3);
@@ -518,34 +598,29 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           plateLanternRef.current.style.opacity = (derived.ignited ? Math.max(0.35, 1 - fireGrowth.roofSpread * 0.55) : 1).toFixed(3);
         }
 
-        if (grassFireRef.current) {
-          const gOp = derived.ignited ? fireGrowth.groundCreep * (1 - clamp((p - 0.8) / 0.14)) * 0.9 : 0;
-          grassFireRef.current.style.opacity = gOp.toFixed(3);
-          grassFireRef.current.style.transform = `scaleX(${(0.15 + fireGrowth.groundCreep * 0.85).toFixed(3)})`;
-        }
-
+        // After-fire line in clear sky right of house
         if (standCueRef.current) {
-          const cueOp = derived.afterFireVisible ? clamp(derived.fireIntensity / 0.12) : 0;
+          const cueOp = derived.afterFireVisible ? clamp(derived.fireIntensity / 0.1) : 0;
           standCueRef.current.style.opacity = cueOp.toFixed(3);
         }
 
-        // 5) One continuous pull-back & upward-tilt camera move (pure function of progress)
+        // 5) One continuous pull-back & upward-tilt camera move
         const cam = derived.ignited ? computePullbackCamera(p) : computePullbackCamera(0);
-        const parShift = (p - 0.35) * 42;
+        const parShift = (p - 0.35) * 34;
         if (plateSkyRef.current) {
           plateSkyRef.current.style.transform = `translate3d(0, ${(parShift * 0.08 + cam.tiltPct * 0.35).toFixed(1)}px, 0)`;
         }
         if (plateTreelineRef.current) {
-          plateTreelineRef.current.style.transform = `translate3d(0, ${(parShift * 0.22 + cam.translateY * 1.1).toFixed(1)}%, 0)`;
+          plateTreelineRef.current.style.transform = `translate3d(0, ${(parShift * 0.2 + cam.translateY * 1.1).toFixed(1)}%, 0)`;
         }
         if (plateFieldRef.current) {
-          plateFieldRef.current.style.transform = `translate3d(0, ${(parShift * 0.45 + cam.translateY * 1.4).toFixed(1)}%, 0)`;
+          plateFieldRef.current.style.transform = `translate3d(0, ${(parShift * 0.4 + cam.translateY * 1.4).toFixed(1)}%, 0)`;
         }
         if (plateFenceRef.current) {
-          plateFenceRef.current.style.transform = `translate3d(0, ${(parShift * 0.58).toFixed(1)}px, 0)`;
+          plateFenceRef.current.style.transform = `translate3d(0, ${(parShift * 0.52).toFixed(1)}px, 0)`;
         }
         if (plateTreeRef.current) {
-          plateTreeRef.current.style.transform = `translate3d(0, ${(parShift * 0.65).toFixed(1)}px, 0)`;
+          plateTreeRef.current.style.transform = `translate3d(0, ${(parShift * 0.58).toFixed(1)}px, 0)`;
         }
         if (plateHouseRef.current) {
           plateHouseRef.current.style.transform = `translate3d(0, ${cam.translateY.toFixed(2)}%, 0) scale(${cam.scale.toFixed(3)})`;
@@ -554,7 +629,49 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           houseGroupRef.current.style.transform = `translate3d(0, ${cam.translateY.toFixed(2)}%, 0) scale(${cam.scale.toFixed(3)})`;
         }
 
-        // Frame 8 sequential lines over rising smoke (blurry -> sharp, then fade out into pale grey)
+        // Attach roof ridge glow & grass fire light spill to house anchors
+        const sRect = getStickyRect();
+        const profile = getActiveProfile();
+        const baseRoof = !platesFailed
+          ? projectAnchor(profile.roofIgnition, profile, sRect.width, sRect.height)
+          : { x: w * 0.42, y: h * 0.48 };
+        const baseChimney = !platesFailed
+          ? projectAnchor(profile.chimneyTop, profile, sRect.width, sRect.height)
+          : { x: w * 0.45, y: h * 0.44 };
+
+        const ox = sRect.width * 0.44;
+        const oy = sRect.height * 0.72;
+        const tyPx = (cam.translateY / 100) * sRect.height;
+        const attach = (pt: Point2D): Point2D => ({
+          x: ox + (pt.x - ox) * cam.scale,
+          y: oy + (pt.y - oy) * cam.scale + tyPx
+        });
+        const roofPt = attach(baseRoof);
+        const chimPt = attach(baseChimney);
+        const houseHeightPx = Math.max(120, layout.houseRect.h * cam.scale);
+
+        if (ridgeGlowRef.current) {
+          const glowOp = derived.ignited ? Math.min(0.85, fireGrowth.roofSpread * 0.9) * (1 - cam.fadeToGrey * 0.85) : 0;
+          ridgeGlowRef.current.style.left = `${roofPt.x.toFixed(1)}px`;
+          ridgeGlowRef.current.style.top = `${roofPt.y.toFixed(1)}px`;
+          ridgeGlowRef.current.style.width = `${(Math.max(120, layout.wingRect.w * 2.1) * cam.scale).toFixed(1)}px`;
+          ridgeGlowRef.current.style.height = `${(houseHeightPx * 0.95).toFixed(1)}px`;
+          ridgeGlowRef.current.style.opacity = glowOp.toFixed(3);
+        }
+
+        if (grassFireRef.current) {
+          const gOp = derived.ignited
+            ? (0.28 + fireGrowth.groundCreep * 0.72) * (1 - cam.fadeToGrey * 0.9)
+            : 0;
+          const houseBottomY = oy + (layout.houseRect.y + layout.houseRect.h - oy) * cam.scale + tyPx;
+          grassFireRef.current.style.left = `${(layout.houseRect.x * 0.85).toFixed(1)}px`;
+          grassFireRef.current.style.top = `${(houseBottomY - 10).toFixed(1)}px`;
+          grassFireRef.current.style.width = `${Math.max(220, layout.houseRect.w * 1.35 * cam.scale).toFixed(1)}px`;
+          grassFireRef.current.style.opacity = gOp.toFixed(3);
+          grassFireRef.current.style.transform = `scaleX(${(0.35 + fireGrowth.groundCreep * 0.65).toFixed(3)})`;
+        }
+
+        // Frame 8 sequential lines (blurry -> sharp, then fade out into pale grey)
         if (frame8WrapRef.current) {
           const anyVisible = derived.ignited && cam.textOpacity.some((o) => o > 0.01);
           frame8WrapRef.current.style.opacity = anyVisible ? "1" : "0";
@@ -577,105 +694,157 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           fogVeilRef.current.style.opacity = (derived.ignited ? cam.fadeToGrey : 0).toFixed(3);
         }
 
-        // 6) Fire & rising smoke attached to the shrinking house (no edge fire!)
+        // 6) Sprite-based tall additive flames + turbulent noise-textured smoke plumes
         if (ctx && canvas) {
+          ctx.globalCompositeOperation = "source-over";
           ctx.clearRect(0, 0, w, h);
           if (!derived.ignited || (derived.fireIntensity <= 0 && derived.smokeIntensity <= 0)) {
             puffs.length = 0;
           } else {
-            const canvasRect = canvas.getBoundingClientRect();
-            const profile = getActiveProfile();
-            const sRect = getStickyRect();
-            const baseRoof = !platesFailed
-              ? projectAnchor(profile.roofIgnition, profile, sRect.width, sRect.height)
-              : { x: w * 0.42, y: h * 0.48 };
-            const baseChimney = !platesFailed
-              ? projectAnchor(profile.chimneyTop, profile, sRect.width, sRect.height)
-              : { x: w * 0.45, y: h * 0.44 };
+            const wingSpread = Math.max(36, layout.wingRect.w * cam.scale * 0.72);
+            // Flame height target: ~1/3 of full house height clearly visible at p ~ 0.5
+            const targetFlameH = Math.max(72, houseHeightPx * (0.32 + fireGrowth.roofSpread * 0.16));
+            const flameGate = Math.max(0.1, 1 - cam.fadeToGrey * 0.88);
+            const smokeReady = smokeImgs.every((im) => im.complete && im.naturalWidth > 0);
+            const fireReady = fireSheet.complete && fireSheet.naturalWidth > 0;
 
-            // Keep fire & smoke attached to the scaled/translated house layer (transformOrigin: 44% 72%)
-            const ox = sRect.width * 0.44;
-            const oy = sRect.height * 0.72;
-            const tyPx = (cam.translateY / 100) * sRect.height;
-            const attach = (pt: Point2D): Point2D => ({
-              x: ox + (pt.x - ox) * cam.scale,
-              y: oy + (pt.y - oy) * cam.scale + tyPx
-            });
-
-            const roofPt = attach(baseRoof);
-            const chimPt = attach(baseChimney);
-            const houseScale = cam.scale;
-            const svgRect = houseSvgRef.current?.getBoundingClientRect();
-            const roofWidth = (platesFailed ? (svgRect ? svgRect.width : 420) : Math.min(w * 0.42, 440)) * (0.18 + fireGrowth.roofSpread * 0.65);
-
-            // Fade flames gradually as smoke covers the frame
-            const flameGate = Math.max(0.12, 1 - cam.fadeToGrey * 0.85);
-            const flameCount = Math.max(1, Math.ceil(fireGrowth.roofSpread * 3 * flameGate));
-            for (let k = 0; k < flameCount; k++) {
-              spawn("flame", roofPt.x, roofPt.y + 8 * houseScale, roofWidth, (0.72 + fireGrowth.roofSpread * 0.55) * Math.max(0.55, houseScale));
-            }
-            if (Math.random() < 0.42 * flameGate) {
-              spawn("ember", roofPt.x, roofPt.y - 6 * houseScale, roofWidth, Math.max(0.6, houseScale));
-            }
-            if (derived.smokeIntensity > 0.05) {
-              const sCount = Math.max(1, Math.ceil(derived.smokeIntensity * (isPhone ? 2 : 3)));
-              for (let k = 0; k < sCount; k++) {
-                spawn("smoke", chimPt.x, chimPt.y, roofWidth * 0.8, 0.8 + cam.smokeCoverage * 0.9);
+            // Spawn smoke plumes from chimney / ridge
+            if (derived.smokeIntensity > 0.04) {
+              const sSpawn = Math.max(1, Math.ceil(derived.smokeIntensity * (isPhone ? 1 : 2)));
+              for (let k = 0; k < sSpawn; k++) {
+                if (Math.random() < 0.72) {
+                  spawn("smoke", chimPt.x - 10 * cam.scale, chimPt.y, wingSpread * 0.9, Math.max(90, houseHeightPx * (0.48 + cam.smokeCoverage * 0.45)));
+                }
               }
             }
-            if (cam.smokeCoverage > 0.18 && Math.random() < 0.45 + cam.smokeCoverage * 0.45) {
-              spawn("plume", w * 0.5, h * (0.58 - cam.smokeCoverage * 0.2), 0, 1);
+            if (cam.smokeCoverage > 0.15 && Math.random() < 0.35 + cam.smokeCoverage * 0.4) {
+              spawn("plume", w * 0.5, h * (0.56 - cam.smokeCoverage * 0.18), 0, 1);
             }
 
+            // Spawn tall narrow flickering flame particles rising beside chimney
+            const fCount = Math.max(2, Math.ceil((0.6 + fireGrowth.roofSpread * 2.2) * (isPhone ? 1.5 : 2.2) * flameGate));
+            for (let k = 0; k < fCount; k++) {
+              spawn("flame", roofPt.x, roofPt.y + 10 * cam.scale, wingSpread, targetFlameH);
+            }
+            if (Math.random() < 0.35 * flameGate) {
+              spawn("ember", roofPt.x, roofPt.y - 6 * cam.scale, wingSpread * 1.15, 2);
+            }
+
+            // Pass 1: Draw elongated turbulent smoke sprites behind flames (source-over)
+            ctx.globalCompositeOperation = "source-over";
             for (let i = puffs.length - 1; i >= 0; i--) {
               const pf = puffs[i];
+              if (pf.kind !== "smoke" && pf.kind !== "plume") continue;
               pf.life += 1;
               if (pf.life >= pf.maxLife) {
                 puffs.splice(i, 1);
                 continue;
               }
               const t = pf.life / pf.maxLife;
-              pf.x += pf.vx + Math.sin(pf.life * 0.08 + i) * 0.35;
+              pf.x += pf.vx + Math.sin(pf.life * 0.05 + i) * 0.45;
               pf.y += pf.vy;
+              pf.rot += pf.vRot;
+
+              const grow = pf.kind === "plume" ? 1 + t * 0.85 : 1 + t * 1.35;
+              const dw = pf.w * grow;
+              const dh = pf.h * grow;
+              const alpha =
+                pf.kind === "plume"
+                  ? Math.sin(t * Math.PI) * (0.28 + cam.smokeCoverage * 0.34)
+                  : Math.sin(Math.min(1, t * 2.2) * Math.PI * 0.5) * (1 - t) * (0.34 + cam.smokeCoverage * 0.28) * derived.smokeIntensity;
+
+              if (smokeReady && alpha > 0.01) {
+                const img = smokeImgs[pf.spriteIdx % 3];
+                ctx.save();
+                ctx.globalAlpha = Math.min(0.85, alpha);
+                ctx.translate(pf.x, pf.y);
+                ctx.rotate(pf.rot);
+                ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+                ctx.restore();
+              }
+            }
+
+            // Pass 2: Draw anchored hero flame tongues + flame particles with additive blending
+            ctx.globalCompositeOperation = "lighter";
+            if (fireReady && derived.fireIntensity > 0.04) {
+              const fwCell = fireSheet.naturalWidth / 4;
+              const fhCell = fireSheet.naturalHeight;
+              const baseCount = isPhone ? 5 : 8;
+              for (let b = 0; b < baseCount; b++) {
+                const frac = b / (baseCount - 1);
+                const bx = roofPt.x + (frac - 0.5) * wingSpread * 1.05;
+                const by = roofPt.y + (Math.sin(b * 2.1) * 4 + 8) * cam.scale;
+                const frame = Math.floor((nowMs * 0.01 + b * 1.7) % 4);
+                const hVar = targetFlameH * (0.78 + 0.42 * Math.sin(nowMs * 0.013 + b * 2.4) ** 2) * (frac > 0.2 && frac < 0.85 ? 1.15 : 0.85);
+                const wVar = hVar * 0.38;
+                const tilt = Math.sin(nowMs * 0.008 + b * 1.3) * 0.09 + 0.06;
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, (0.58 + derived.fireIntensity * 0.35) * flameGate);
+                ctx.translate(bx, by);
+                ctx.rotate(tilt);
+                ctx.drawImage(
+                  fireSheet,
+                  frame * fwCell,
+                  0,
+                  fwCell,
+                  fhCell,
+                  -wVar * 0.5,
+                  -hVar * 0.92,
+                  wVar,
+                  hVar
+                );
+                ctx.restore();
+              }
+            }
+
+            for (let i = puffs.length - 1; i >= 0; i--) {
+              const pf = puffs[i];
+              if (pf.kind !== "flame" && pf.kind !== "ember") continue;
+              pf.life += 1;
+              if (pf.life >= pf.maxLife) {
+                puffs.splice(i, 1);
+                continue;
+              }
+              const t = pf.life / pf.maxLife;
+              pf.x += pf.vx + Math.sin(pf.life * 0.14 + i) * 0.4;
+              pf.y += pf.vy;
+              pf.rot += pf.vRot;
+
               if (pf.kind === "flame") {
-                const rad = pf.r * (1 - t * 0.42);
-                const alpha = (1 - t) * 0.46 * derived.fireIntensity * flameGate;
-                const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
-                g.addColorStop(0, `rgba(255,255,252,${alpha.toFixed(3)})`);
-                g.addColorStop(0.45, `rgba(220,222,226,${(alpha * 0.72).toFixed(3)})`);
-                g.addColorStop(1, "rgba(110,112,118,0)");
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
-                ctx.fill();
-              } else if (pf.kind === "smoke") {
-                const rad = pf.r * (1 + t * 1.4);
-                const alpha = (1 - t) * (0.2 + cam.smokeCoverage * 0.26) * derived.smokeIntensity;
-                const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
-                g.addColorStop(0, `rgba(196,198,202,${alpha.toFixed(3)})`);
-                g.addColorStop(1, "rgba(120,122,128,0)");
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
-                ctx.fill();
-              } else if (pf.kind === "plume") {
-                const rad = pf.r * (1 + t * 0.7);
-                const alpha = Math.sin(t * Math.PI) * (0.22 + cam.smokeCoverage * 0.26);
-                const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
-                g.addColorStop(0, `rgba(204,206,210,${alpha.toFixed(3)})`);
-                g.addColorStop(1, "rgba(140,142,148,0)");
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
-                ctx.fill();
+                const alpha = (1 - t) * 0.68 * derived.fireIntensity * flameGate;
+                if (fireReady && alpha > 0.01) {
+                  const fwCell = fireSheet.naturalWidth / 4;
+                  const fhCell = fireSheet.naturalHeight;
+                  const frame = Math.floor((pf.life * 0.35 + pf.spriteIdx) % 4);
+                  const dw = pf.w * (1 - t * 0.25);
+                  const dh = pf.h * (0.95 + t * 0.35);
+                  ctx.save();
+                  ctx.globalAlpha = alpha;
+                  ctx.translate(pf.x, pf.y);
+                  ctx.rotate(pf.rot);
+                  ctx.drawImage(
+                    fireSheet,
+                    frame * fwCell,
+                    0,
+                    fwCell,
+                    fhCell,
+                    -dw * 0.5,
+                    -dh * 0.85,
+                    dw,
+                    dh
+                  );
+                  ctx.restore();
+                }
               } else {
-                ctx.fillStyle = `rgba(255,255,255,${((1 - t) * 0.85 * derived.fireIntensity * flameGate).toFixed(3)})`;
+                ctx.globalAlpha = (1 - t) * 0.9 * derived.fireIntensity * flameGate;
+                ctx.fillStyle = "#ffffff";
                 ctx.beginPath();
-                ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
+                ctx.arc(pf.x, pf.y, pf.w, 0, Math.PI * 2);
                 ctx.fill();
               }
             }
-            void canvasRect;
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = "source-over";
           }
         }
       }
@@ -773,7 +942,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       <div id="frame-8" className="bh-mid-anchor" aria-hidden="true" />
 
       <div ref={skyRef} className="bh-sticky">
-        <div className="nf-marquee bh-marquee" aria-hidden="true">
+        <div ref={marqueeRef} className="nf-marquee bh-marquee" aria-hidden="true">
           <div ref={marqueeTrackRef} className="nf-marquee-track">
             <span>{SERVER_STORY_COPY.frame7.marquee}</span>
             <span>{SERVER_STORY_COPY.frame7.marquee}</span>
@@ -782,7 +951,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           </div>
         </div>
 
-        {/* Sinking words above house (z-index 7) */}
+        {/* Sinking words strictly anchored in open sky above & left of the house */}
         <div className="bh-sinking-words" aria-hidden="true">
           {["FAP", "SIN", "KTM"].map((word, i) => (
             <span
@@ -790,7 +959,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
               ref={(el) => {
                 wordRefs.current[i] = el;
               }}
-              className={`bh-sink-word w${i}`}
+              className="bh-sink-word"
             >
               {word}
             </span>
@@ -828,10 +997,10 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
                 <g stroke="#0c0d0f" strokeLinecap="round" fill="none">
                   <path d="M98,278 L96,170 L80,126 M96,170 L114,132 M90,152 L58,128 M104,158 L134,138" strokeWidth="4" />
                 </g>
-                <rect x="350" y="128" width="28" height="44" fill="#070809" stroke="rgba(236,234,228,.16)" strokeWidth="1" />
+                <rect x="350" y="138" width="28" height="44" fill="#070809" stroke="rgba(236,234,228,.16)" strokeWidth="1" />
                 <polygon points="154,186 244,82 334,186" fill="#060708" stroke="rgba(236,234,228,.18)" strokeWidth="1.2" />
                 <rect x="168" y="184" width="152" height="96" fill="#050607" stroke="rgba(236,234,228,.16)" strokeWidth="1.2" />
-                <polygon points="320,188 320,148 418,148 438,188" fill="#070809" stroke="rgba(236,234,228,.16)" strokeWidth="1.2" />
+                <polygon points="320,188 320,164 418,164 438,188" fill="#070809" stroke="rgba(236,234,228,.16)" strokeWidth="1.2" />
                 <rect x="320" y="188" width="108" height="92" fill="#050607" stroke="rgba(236,234,228,.14)" strokeWidth="1.2" />
                 <g ref={winGlowRef} className="bh-win-soft">
                   <rect x="228" y="122" width="32" height="36" fill="#d8dae0" opacity="0.88" />
@@ -848,82 +1017,110 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           </>
         )}
 
+        {/* Roof ridge glow + light spilling onto foreground grass */}
+        <div ref={ridgeGlowRef} className="bh-ridge-glow" aria-hidden="true" />
         <div ref={grassFireRef} className="bh-grass-fire" aria-hidden="true" />
+
+        {/* Pre-rendered flame sprite sheet + 3 irregular smoke plume sprites */}
         <canvas ref={canvasRef} className="bh-fire-canvas" aria-hidden="true" />
 
+        {/* Static film grain overlaid ON TOP of flames and smoke */}
+        <div className="bh-grain-over" aria-hidden="true" />
+
+        {/* Anchor-positioned quiet callouts in clear sky */}
         <div ref={whisperRef} className="bh-whispers">
-          <span className="bh-callout c0">{SERVER_STORY_COPY.frame7.callouts.left}</span>
-          <span className="bh-callout c1">{SERVER_STORY_COPY.frame7.callouts.center}</span>
-          <span className="bh-callout c2">{SERVER_STORY_COPY.frame7.callouts.right}</span>
+          {[
+            SERVER_STORY_COPY.frame7.callouts.left,
+            SERVER_STORY_COPY.frame7.callouts.center,
+            SERVER_STORY_COPY.frame7.callouts.right
+          ].map((txt, i) => (
+            <span
+              key={txt}
+              ref={(el) => {
+                calloutRefs.current[i] = el;
+              }}
+              className={`bh-callout c${i}`}
+            >
+              {txt}
+            </span>
+          ))}
         </div>
 
+        {/* Anchor-positioned "Server versus server. We answer as one." in clear sky right of house */}
         <p ref={standCueRef} className="bh-stand-cue">
           {SERVER_STORY_COPY.frame7.afterFire}
         </p>
 
         {!ignitedUi && (
-          <button
-            ref={lighterRef}
-            type="button"
-            className={`bh-lighter-btn ${labelUi === "release" ? "is-ready" : ""}`}
-            aria-label={SERVER_STORY_COPY.frame7.lighterAria}
-            onContextMenu={(e) => e.preventDefault()}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              try {
-                e.currentTarget.setPointerCapture(e.pointerId);
-              } catch {
-                // ignore
-              }
-              const sRect = skyRef.current?.getBoundingClientRect();
-              pointerPosRef.current = sRect
-                ? { x: e.clientX - sRect.left, y: e.clientY - sRect.top }
-                : { x: e.clientX, y: e.clientY };
-              startHold(e.clientX, e.clientY);
-            }}
-            onPointerUp={(e) => {
-              e.preventDefault();
-              endHold(e.clientX, e.clientY, true);
-            }}
-            onPointerCancel={() => endHold(undefined, undefined, false)}
-            onKeyDown={(e) => {
-              if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+          <>
+            <button
+              ref={lighterRef}
+              type="button"
+              className={`bh-lighter-btn ${labelUi === "release" ? "is-ready" : ""}`}
+              aria-label={SERVER_STORY_COPY.frame7.lighterAria}
+              onContextMenu={(e) => e.preventDefault()}
+              onPointerDown={(e) => {
                 e.preventDefault();
-                startHold();
-              }
-            }}
-            onKeyUp={(e) => {
-              if (e.key === " " || e.key === "Enter") {
+                try {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                } catch {
+                  // ignore
+                }
+                const sRect = skyRef.current?.getBoundingClientRect();
+                pointerPosRef.current = sRect
+                  ? { x: e.clientX - sRect.left, y: e.clientY - sRect.top }
+                  : { x: e.clientX, y: e.clientY };
+                startHold(e.clientX, e.clientY);
+              }}
+              onPointerUp={(e) => {
                 e.preventDefault();
-                endHold(undefined, undefined, false);
-              }
-            }}
-          >
-            <svg viewBox="0 0 90 190" width="64" height="136" aria-hidden="true">
-              <defs>
-                <linearGradient id="bhMetal" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#1b1c20" />
-                  <stop offset="28%" stopColor="#08090a" />
-                  <stop offset="76%" stopColor="#141518" />
-                  <stop offset="100%" stopColor="#2a2b30" />
-                </linearGradient>
-              </defs>
-              <path className="bh-l-flame" d="M36,4 C47,30 49,48 36,62 C23,48 25,30 36,4 Z" fill="#f3f3f0" />
-              <path className="bh-l-core" d="M36,20 C42,38 42,48 36,60 C30,48 30,38 36,20 Z" fill="#ffffff" />
-              <path d="M52,74 L72,50 L82,58 L64,82 Z" fill="#17181c" stroke="rgba(236,234,228,.35)" strokeWidth="1.2" />
-              <rect x="26" y="60" width="22" height="18" fill="#232428" stroke="rgba(236,234,228,.32)" strokeWidth="1" />
-              <circle cx="52" cy="68" r="6" fill="#1e1f24" stroke="rgba(236,234,228,.4)" strokeWidth="1" />
-              <rect x="18" y="78" width="54" height="106" rx="4" fill="url(#bhMetal)" stroke="rgba(236,234,228,.34)" strokeWidth="1.2" />
-              <line x1="25" y1="88" x2="25" y2="176" stroke="rgba(236,234,228,.18)" strokeWidth="1" />
-            </svg>
+                endHold(e.clientX, e.clientY, true);
+              }}
+              onPointerCancel={() => endHold(undefined, undefined, false)}
+              onKeyDown={(e) => {
+                if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+                  e.preventDefault();
+                  startHold();
+                }
+              }}
+              onKeyUp={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  endHold(undefined, undefined, false);
+                }
+              }}
+            >
+              <svg viewBox="0 0 90 190" width="64" height="136" aria-hidden="true">
+                <defs>
+                  <linearGradient id="bhMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#1b1c20" />
+                    <stop offset="28%" stopColor="#08090a" />
+                    <stop offset="76%" stopColor="#141518" />
+                    <stop offset="100%" stopColor="#2a2b30" />
+                  </linearGradient>
+                </defs>
+                <path className="bh-l-flame" d="M36,4 C47,30 49,48 36,62 C23,48 25,30 36,4 Z" fill="#f3f3f0" />
+                <path className="bh-l-core" d="M36,20 C42,38 42,48 36,60 C30,48 30,38 36,20 Z" fill="#ffffff" />
+                <path d="M52,74 L72,50 L82,58 L64,82 Z" fill="#17181c" stroke="rgba(236,234,228,.35)" strokeWidth="1.2" />
+                <rect x="26" y="60" width="22" height="18" fill="#232428" stroke="rgba(236,234,228,.32)" strokeWidth="1" />
+                <circle cx="52" cy="68" r="6" fill="#1e1f24" stroke="rgba(236,234,228,.4)" strokeWidth="1" />
+                <rect x="18" y="78" width="54" height="106" rx="4" fill="url(#bhMetal)" stroke="rgba(236,234,228,.34)" strokeWidth="1.2" />
+                <line x1="25" y1="88" x2="25" y2="176" stroke="rgba(236,234,228,.18)" strokeWidth="1" />
+              </svg>
+            </button>
+            {/* Horizontal label kept separate from tilted lighter so it stays horizontal & clear of windows */}
             {labelUi !== "none" && (
-              <span ref={lighterLabelRef} className="bh-lighter-label">
+              <div
+                ref={lighterLabelRef}
+                className={`bh-lighter-label ${labelUi === "release" ? "is-ready" : ""}`}
+                aria-hidden="true"
+              >
                 {labelUi === "release"
                   ? SERVER_STORY_COPY.frame7.releaseLabel
                   : SERVER_STORY_COPY.frame7.holdLabel}
-              </span>
+              </div>
             )}
-          </button>
+          </>
         )}
 
         {/* Frame 8 sequential lines over rising smoke (blurry -> sharp, then fade into pale grey) */}
