@@ -23,87 +23,6 @@ export interface DerivedActState {
   fireIntensity: number;
   smokeIntensity: number;
   afterFireVisible: boolean;
-  doorOpen: number;
-  edgeFire: number;
-}
-
-/**
- * Pure derivation of the entire Frame 7 & 8 scene state from scroll progress [0..1]
- * plus the current ignition state.
- * - Dropping below IGNITE_START - 0.02 (0.32) fully resets everything (including hold/tap ignition).
- * - Between IGNITE_START and PULLBACK_START, scrolling back smoothly lowers fireIntensity & smokeIntensity.
- * - Smoke and the afterFire caption are ONLY visible when ignited === true and fireIntensity > 0.
- */
-export function deriveActState(
-  progress: number,
-  ignition: ActIgnitionInput
-): DerivedActState {
-  const p = clamp01(progress);
-
-  if (p < IGNITE_RESET_THRESHOLD) {
-    return {
-      lighterVisible: p >= 0.08,
-      holdProgress: 0,
-      ignited: false,
-      shouldReset: true,
-      fireIntensity: 0,
-      smokeIntensity: 0,
-      afterFireVisible: false,
-      doorOpen: 0,
-      edgeFire: 0
-    };
-  }
-
-  const scrollIgnited = p >= 0.5;
-  const ignited = ignition.ignited || scrollIgnited;
-
-  if (!ignited) {
-    const scrollHold = clamp01((p - IGNITE_START) / (0.5 - IGNITE_START));
-    return {
-      lighterVisible: true,
-      holdProgress: Number(Math.max(clamp01(ignition.holdProgress), scrollHold).toFixed(4)),
-      ignited: false,
-      shouldReset: false,
-      fireIntensity: 0,
-      smokeIntensity: 0,
-      afterFireVisible: false,
-      doorOpen: 0,
-      edgeFire: 0
-    };
-  }
-
-  const scrollFire =
-    p >= PULLBACK_START
-      ? 1
-      : clamp01((p - IGNITE_START) / (PULLBACK_START - IGNITE_START));
-  const manualBoost =
-    ignition.ignited &&
-    (ignition.manualSource === "hold" || ignition.manualSource === "tap") &&
-    p >= IGNITE_START + 0.04
-      ? clamp01(ignition.timeFireProgress ?? 0)
-      : 0;
-  const fireIntensity = Number(Math.max(scrollFire, manualBoost).toFixed(4));
-
-  const scrollAfterIgnition = clamp01((p - PULLBACK_START) / (1 - PULLBACK_START));
-  const cam = computePullbackCamera(scrollAfterIgnition);
-  const smokeIntensity =
-    fireIntensity <= 0
-      ? 0
-      : Number(Math.max(fireIntensity * 0.65, cam.smokeOpacity).toFixed(4));
-
-  const afterFireVisible = ignited && fireIntensity > 0 && p < 0.63;
-
-  return {
-    lighterVisible: false,
-    holdProgress: 1,
-    ignited: true,
-    shouldReset: false,
-    fireIntensity,
-    smokeIntensity,
-    afterFireVisible,
-    doorOpen: cam.doorSwing,
-    edgeFire: fireIntensity > 0 ? cam.edgeFireIntensity : 0
-  };
 }
 
 export type IgnitionPhase =
@@ -122,15 +41,12 @@ export interface Point2D {
 
 export interface CameraKeyframe {
   scale: number;
-  translateX: number;
   translateY: number;
-  doorSwing: number;
-  interiorOpacity: number;
-  edgeFireIntensity: number;
   tiltPct: number;
-  smokeOpacity: number;
-  greyFade: number;
+  smokeCoverage: number;
+  fadeToGrey: number;
   skyLum: number;
+  textOpacity: [number, number, number];
 }
 
 export interface FireGrowthState {
@@ -149,9 +65,85 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+function smoothstep(x: number): number {
+  const c = clamp01(x);
+  return c * c * (3 - 2 * c);
+}
+
+/**
+ * Pure derivation of the Frame 7 & 8 scene state from scroll progress [0..1]
+ * plus the current ignition state.
+ * - Dropping below IGNITE_START - 0.02 (0.32) fully resets everything (including hold/tap ignition).
+ * - Between IGNITE_START and PULLBACK_START, scrolling back smoothly lowers fireIntensity & smokeIntensity.
+ * - Smoke and the afterFire caption render ONLY when ignited === true and fireIntensity > 0.
+ */
+export function deriveActState(
+  progress: number,
+  ignition: ActIgnitionInput
+): DerivedActState {
+  const p = clamp01(progress);
+
+  if (p < IGNITE_RESET_THRESHOLD) {
+    return {
+      lighterVisible: p >= 0.08,
+      holdProgress: 0,
+      ignited: false,
+      shouldReset: true,
+      fireIntensity: 0,
+      smokeIntensity: 0,
+      afterFireVisible: false
+    };
+  }
+
+  const scrollIgnited = p >= 0.5;
+  const ignited = ignition.ignited || scrollIgnited;
+
+  if (!ignited) {
+    const scrollHold = clamp01((p - IGNITE_START) / (0.5 - IGNITE_START));
+    return {
+      lighterVisible: true,
+      holdProgress: Number(Math.max(clamp01(ignition.holdProgress), scrollHold).toFixed(4)),
+      ignited: false,
+      shouldReset: false,
+      fireIntensity: 0,
+      smokeIntensity: 0,
+      afterFireVisible: false
+    };
+  }
+
+  const scrollFire =
+    p >= PULLBACK_START
+      ? 1
+      : clamp01((p - IGNITE_START) / (PULLBACK_START - IGNITE_START));
+  const manualBoost =
+    ignition.ignited &&
+    (ignition.manualSource === "hold" || ignition.manualSource === "tap") &&
+    p >= IGNITE_START + 0.04
+      ? clamp01(ignition.timeFireProgress ?? 0)
+      : 0;
+  const fireIntensity = Number(Math.max(scrollFire, manualBoost).toFixed(4));
+
+  const cam = computePullbackCamera(p);
+  const smokeIntensity =
+    fireIntensity <= 0
+      ? 0
+      : Number(Math.max(fireIntensity * 0.55, cam.smokeCoverage).toFixed(4));
+
+  const afterFireVisible = ignited && fireIntensity > 0 && p < 0.6;
+
+  return {
+    lighterVisible: false,
+    holdProgress: 1,
+    ignited: true,
+    shouldReset: false,
+    fireIntensity,
+    smokeIntensity,
+    afterFireVisible
+  };
+}
+
 /**
  * Advances hold progress from 0 to 1 linearly over durationMs (default 2000 ms).
- * When holding is false, progress steps back toward 0 smoothly.
  */
 export function stepHoldProgress(
   current: number,
@@ -162,16 +154,13 @@ export function stepHoldProgress(
   const c = clamp01(current);
   const dt = Math.max(0, Number.isFinite(deltaMs) ? deltaMs : 0);
   const dur = Math.max(1, durationMs);
-  if (holding) {
-    return clamp01(c + dt / dur);
-  }
+  if (holding) return clamp01(c + dt / dur);
   return clamp01(c - (dt / dur) * 2.2);
 }
 
 /**
- * Resolves what happens when the visitor releases pointer/finger/Space/Enter.
- * - Ignites ONLY if holdProgress reached 1 (the lighter reached the roof).
- * - Otherwise triggers smooth return back to the pointer/idle position.
+ * Resolves pointer/finger/Space/Enter release:
+ * ignites ONLY once holdProgress reaches 1; otherwise returns to pointer/idle.
  */
 export function resolveReleaseTransition(state: {
   holdProgress: number;
@@ -191,8 +180,7 @@ export function resolveReleaseTransition(state: {
 }
 
 /**
- * Smoothly eases a point toward a target (used for pointer follow & early-release return).
- * Snaps cleanly once within 0.5px so coordinates settle without drifting forever.
+ * Smoothly eases a point toward a target (snaps cleanly within 0.5px).
  */
 export function stepReturnPosition(
   current: Point2D,
@@ -211,9 +199,6 @@ export function stepReturnPosition(
   };
 }
 
-/**
- * Computes the lighter's label state based on ignition phase and hold progress.
- */
 export function getLighterLabelKind(
   phase: IgnitionPhase,
   holdProgress: number
@@ -223,10 +208,6 @@ export function getLighterLabelKind(
   return "hold";
 }
 
-/**
- * Computes the lighter's target position, tilt angle, and opacity across idle,
- * follow, hold, early-return, scroll-driven auto advance, and ignited phases.
- */
 export function computeLighterTarget(params: {
   idlePos: Point2D;
   pointerPos: Point2D | null;
@@ -236,30 +217,22 @@ export function computeLighterTarget(params: {
 }): { x: number; y: number; tiltDeg: number; opacity: number; label: "hold" | "release" | "none" } {
   const { idlePos, pointerPos, roofPos, phase } = params;
   const hp = clamp01(params.holdProgress);
-  const eased = hp * hp * (3 - 2 * hp); // smoothstep
+  const eased = smoothstep(hp);
 
   if (phase === "ignited") {
     return { x: roofPos.x, y: roofPos.y, tiltDeg: -26, opacity: 0, label: "none" };
   }
 
   const base = pointerPos ?? idlePos;
-  const x = lerp(base.x, roofPos.x, eased);
-  const y = lerp(base.y, roofPos.y, eased);
-  const tiltDeg = Number((-26 * eased).toFixed(2));
   return {
-    x: Number(x.toFixed(2)),
-    y: Number(y.toFixed(2)),
-    tiltDeg,
+    x: Number(lerp(base.x, roofPos.x, eased).toFixed(2)),
+    y: Number(lerp(base.y, roofPos.y, eased).toFixed(2)),
+    tiltDeg: Number((-26 * eased).toFixed(2)),
     opacity: 1,
     label: getLighterLabelKind(phase, hp)
   };
 }
 
-/**
- * Computes continuous fire growth over FIRE_GROW_DURATION_MS (default 10 seconds):
- * starts at the roof beside the chimney, spreads, blows windows to pure white,
- * and creeps across the grass.
- */
 export function computeFireGrowth(
   elapsedMs: number,
   durationMs = FIRE_GROW_DURATION_MS
@@ -274,64 +247,43 @@ export function computeFireGrowth(
 }
 
 /**
- * Single continuous camera motion after ignition completes (scrollProgress 0..1):
- *  - 0.00-0.34: pushes toward the porch door (scale 1 -> 2.2), swings door open, reveals warm interior
- *  - 0.24-0.58: passes through doorway while edge fire grows along both sides
- *  - 0.56-1.00: pulls back (scale -> 0.48), tilts up through smoke & cloud, fades monotonically
- *               through grey into Frame 9's pale frosted-glass backdrop (#e1e2e4 / lum 226)
+ * One continuous pull-back and upward-tilt camera move driven by act scroll progress [0..1]:
+ *  - <= PULLBACK_START (0.56): house at scale 1, zero tilt, zero grey fade, text hidden
+ *  - 0.56 -> 0.94: house shrinks smoothly (1 -> 0.45), view tilts upward (horizon drops),
+ *                  rising smoke thickens to cover the viewport
+ *  - 0.62 -> 0.92: Frame 8 lines appear one after another (blurry -> sharp), then fade out
+ *  - 0.80 -> 1.00: monotonic smooth fade through grey to Frame 9's pale frosted glass (#e1e2e4 / lum 225)
  */
-export function computePullbackCamera(scrollAfterIgnition: number): CameraKeyframe {
-  const t = clamp01(scrollAfterIgnition);
-  const smooth = (x: number) => x * x * (3 - 2 * x);
+export function computePullbackCamera(progress: number): CameraKeyframe {
+  const t = clamp01((clamp01(progress) - PULLBACK_START) / (1 - PULLBACK_START));
 
-  // Stage A: push in toward porch door (0.00 -> 0.34)
-  const pushIn = smooth(clamp01(t / 0.34));
-  // Stage B: door swings open as camera approaches (0.10 -> 0.34)
-  const doorSwing = smooth(clamp01((t - 0.1) / 0.24));
-  // Stage C: pass through dark warm interior (0.28 -> 0.42 peak, clears by 0.60)
-  const interiorIn = smooth(clamp01((t - 0.26) / 0.14));
-  const interiorOut = 1 - smooth(clamp01((t - 0.46) / 0.16));
-  const interiorOpacity = Number((interiorIn * interiorOut).toFixed(4));
+  const pullEase = smoothstep(t / 0.82);
+  const tiltEase = smoothstep(t / 0.92);
+  const smokeCoverage = smoothstep((t - 0.04) / 0.82);
 
-  // Stage D: edge fire grows strong along both edges during door pass-through, fades in final smoke
-  const edgeIn = smooth(clamp01((t - 0.18) / 0.24));
-  const edgeOut = 1 - smooth(clamp01((t - 0.68) / 0.22));
-  const edgeFireIntensity = Number((edgeIn * edgeOut).toFixed(4));
+  // Monotonic slow fade (no flashing or sudden jumps) into Frame 9's pale #e1e2e4 (rgb 225,226,228)
+  const fadeToGrey = smoothstep((t - 0.36) / 0.64);
+  const skyLum = Math.round(lerp(5, 225, fadeToGrey));
 
-  // Stage E: continuous pullback after doorway (0.50 -> 0.86)
-  const pullBack = smooth(clamp01((t - 0.5) / 0.36));
-
-  let scale: number;
-  let translateX: number;
-  let translateY: number;
-  if (t <= 0.5) {
-    scale = lerp(1, 2.2, pushIn);
-    translateX = lerp(0, 6, pushIn);
-    translateY = lerp(0, 4, pushIn);
-  } else {
-    scale = lerp(2.2, 0.48, pullBack);
-    translateX = lerp(6, -10, pullBack);
-    translateY = lerp(4, 14, pullBack);
-  }
-
-  // Tilt upward through billowing smoke & cloud (0.58 -> 0.94)
-  const tiltEase = smooth(clamp01((t - 0.58) / 0.36));
-  const smoke = clamp01((t - 0.54) / 0.32);
-
-  // Monotonic slow fade (zero flashing) through grey into Frame 9 pale frosted backdrop (#e1e2e4)
-  const fadeEase = smooth(clamp01((t - 0.68) / 0.32));
-  const skyLum = Math.round(lerp(5, 226, fadeEase));
+  // Sequential Frame 8 text line opacity envelopes (enter blurry->sharp, exit into full smoke)
+  const lineWindow = (inStart: number, inEnd: number, outStart: number, outEnd: number) => {
+    const enter = smoothstep((t - inStart) / Math.max(0.001, inEnd - inStart));
+    const exit = 1 - smoothstep((t - outStart) / Math.max(0.001, outEnd - outStart));
+    return Number((enter * exit).toFixed(4));
+  };
+  const textOpacity: [number, number, number] = [
+    lineWindow(0.08, 0.24, 0.72, 0.88),
+    lineWindow(0.24, 0.42, 0.76, 0.92),
+    lineWindow(0.4, 0.58, 0.8, 0.95)
+  ];
 
   return {
-    scale: Number(scale.toFixed(4)),
-    translateX: Number(translateX.toFixed(2)),
-    translateY: Number(translateY.toFixed(2)),
-    doorSwing: Number(doorSwing.toFixed(4)),
-    interiorOpacity,
-    edgeFireIntensity,
-    tiltPct: Number(lerp(0, -42, tiltEase).toFixed(2)),
-    smokeOpacity: Number(lerp(0, 0.92, smoke).toFixed(4)),
-    greyFade: Number(fadeEase.toFixed(4)),
-    skyLum
+    scale: Number(lerp(1, 0.45, pullEase).toFixed(4)),
+    translateY: Number(lerp(0, 22, pullEase).toFixed(2)),
+    tiltPct: Number(lerp(0, -34, tiltEase).toFixed(2)),
+    smokeCoverage: Number(smokeCoverage.toFixed(4)),
+    fadeToGrey: Number(fadeToGrey.toFixed(4)),
+    skyLum,
+    textOpacity
   };
 }

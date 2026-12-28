@@ -314,38 +314,48 @@ describe("Frame 7 ignition pure functions", () => {
     ).toBe(false);
   });
 
-  it("computes continuous Frame 8 door push, edge fire, interior fade, and pullback into Frame 9", () => {
-    const start = computePullbackCamera(0);
-    const doorPush = computePullbackCamera(0.34);
-    const passing = computePullbackCamera(0.42);
-    const midSmoke = computePullbackCamera(0.8);
-    const end = computePullbackCamera(1);
+  it("computes continuous pullback and upward-tilt keyframes at 0.56, 0.62, 0.72, 0.82, 0.92, and 1.0", () => {
+    const p56 = computePullbackCamera(0.56);
+    const p62 = computePullbackCamera(0.62);
+    const p72 = computePullbackCamera(0.72);
+    const p82 = computePullbackCamera(0.82);
+    const p92 = computePullbackCamera(0.92);
+    const p100 = computePullbackCamera(1.0);
 
-    // Pushes toward porch door (1 -> 2.2x) while swinging door open
-    expect(start.scale).toBe(1);
-    expect(start.doorSwing).toBe(0);
-    expect(doorPush.scale).toBeCloseTo(2.2, 2);
-    expect(doorPush.doorSwing).toBe(1);
+    // At PULLBACK_START (0.56): untouched house, zero smoke, zero grey fade, text hidden
+    expect(p56.scale).toBe(1);
+    expect(p56.translateY).toBe(0);
+    expect(p56.tiltPct).toBe(0);
+    expect(p56.smokeCoverage).toBe(0);
+    expect(p56.fadeToGrey).toBe(0);
+    expect(p56.textOpacity).toEqual([0, 0, 0]);
 
-    // Interior dark warm fade + edge fire peak while passing through doorway
-    expect(passing.interiorOpacity).toBeGreaterThan(0.5);
-    expect(passing.edgeFireIntensity).toBeGreaterThan(0.8);
-
-    // Pulls back after interior, tilts up through smoke, fades monotonically into pale Frame 9 grey
-    expect(midSmoke.scale).toBeLessThan(doorPush.scale);
-    expect(midSmoke.tiltPct).toBeLessThan(0);
-    expect(midSmoke.smokeOpacity).toBeGreaterThan(0.5);
-
-    expect(end.scale).toBeCloseTo(0.48, 3);
-    expect(end.skyLum).toBe(226);
-    expect(end.greyFade).toBe(1);
-    expect(end.edgeFireIntensity).toBe(0);
-
-    // Monotonic slow grey fade (zero flashing)
-    const fades = [0, 0.25, 0.5, 0.72, 0.85, 1].map((t) => computePullbackCamera(t).skyLum);
-    for (let i = 1; i < fades.length; i++) {
-      expect(fades[i]).toBeGreaterThanOrEqual(fades[i - 1]);
+    // Continuous pullback & upward tilt across keyframes
+    const seq = [p56, p62, p72, p82, p92, p100];
+    for (let i = 1; i < seq.length; i++) {
+      expect(seq[i].scale).toBeLessThanOrEqual(seq[i - 1].scale);
+      expect(seq[i].translateY).toBeGreaterThanOrEqual(seq[i - 1].translateY);
+      expect(seq[i].tiltPct).toBeLessThanOrEqual(seq[i - 1].tiltPct);
+      expect(seq[i].smokeCoverage).toBeGreaterThanOrEqual(seq[i - 1].smokeCoverage);
+      expect(seq[i].fadeToGrey).toBeGreaterThanOrEqual(seq[i - 1].fadeToGrey);
+      expect(seq[i].skyLum).toBeGreaterThanOrEqual(seq[i - 1].skyLum);
     }
+
+    // Frame 8 lines appear sequentially then fade out as smoke covers everything
+    expect(p72.textOpacity[0]).toBeGreaterThan(0);
+    expect(p82.textOpacity[1]).toBeGreaterThan(0);
+    expect(p82.textOpacity[2]).toBeGreaterThan(0);
+    expect(p100.textOpacity).toEqual([0, 0, 0]);
+
+    // Ends shrunk (~0.45), full smoke, faded smoothly to Frame 9 pale #e1e2e4 (lum 225)
+    expect(p100.scale).toBeCloseTo(0.45, 3);
+    expect(p100.smokeCoverage).toBe(1);
+    expect(p100.fadeToGrey).toBe(1);
+    expect(p100.skyLum).toBe(225);
+
+    // Pure function: scrolling back reverses the move identically
+    expect(computePullbackCamera(0.72)).toEqual(p72);
+    expect(computePullbackCamera(0.56)).toEqual(p56);
   });
 
   it("ships small pre-rendered static grain.webp and fog.webp textures", () => {
@@ -405,8 +415,6 @@ describe("Frame 7 ignition pure functions", () => {
         expect(actual.fireIntensity).toBe(0);
         expect(actual.smokeIntensity).toBe(0);
         expect(actual.afterFireVisible).toBe(false);
-        expect(actual.doorOpen).toBe(0);
-        expect(actual.edgeFire).toBe(0);
       }
     }
 

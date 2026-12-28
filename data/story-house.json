@@ -5,7 +5,6 @@
     "horizonY": 0.72,
     "roofIgnition": { "x": 0.515, "y": 0.425 },
     "chimneyTop": { "x": 0.538, "y": 0.345 },
-    "doorCenter": { "x": 0.415, "y": 0.655 },
     "porchLantern": { "x": 0.382, "y": 0.585 },
     "windows": [
       { "id": "attic-round", "x": 0.326, "y": 0.37, "w": 0.024, "h": 0.048 },
@@ -23,7 +22,6 @@
     "horizonY": 0.7,
     "roofIgnition": { "x": 0.648, "y": 0.455 },
     "chimneyTop": { "x": 0.692, "y": 0.39 },
-    "doorCenter": { "x": 0.458, "y": 0.642 },
     "porchLantern": { "x": 0.396, "y": 0.582 },
     "windows": [
       { "id": "attic-round", "x": 0.289, "y": 0.41, "w": 0.045, "h": 0.036 },

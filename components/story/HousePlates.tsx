@@ -16,7 +16,6 @@ interface HousePlateRefs {
 
 interface HousePlatesProps {
   refs: HousePlateRefs;
-  doorOrigin: { x: number; y: number };
   onLoadError: () => void;
 }
 
@@ -54,7 +53,7 @@ function PlateImg({
  * 9 original layered monochrome cottage WebP plates with independent parallax layers.
  * Automatically switches to 1200x1500 mobile plates below 768px and preserves exact aspect ratios.
  */
-export function HousePlates({ refs, doorOrigin, onLoadError }: HousePlatesProps) {
+export function HousePlates({ refs, onLoadError }: HousePlatesProps) {
   return (
     <div className="bh-plates-root" aria-hidden="true">
       <div ref={refs.sky} className="bh-plate-layer z-sky">
@@ -69,7 +68,7 @@ export function HousePlates({ refs, doorOrigin, onLoadError }: HousePlatesProps)
       <div
         ref={refs.house}
         className="bh-plate-layer z-house"
-        style={{ transformOrigin: `${(doorOrigin.x * 100).toFixed(2)}% ${(doorOrigin.y * 100).toFixed(2)}%` }}
+        style={{ transformOrigin: "44% 72%" }}
       >
         <div ref={refs.tree} className="bh-plate-sub">
           <PlateImg name="tree" onError={onLoadError} />

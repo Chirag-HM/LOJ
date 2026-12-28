@@ -17,7 +17,6 @@ export interface HouseProfileAnchors {
   horizonY: number;
   roofIgnition: NormalizedPoint;
   chimneyTop: NormalizedPoint;
-  doorCenter: NormalizedPoint;
   porchLantern: NormalizedPoint;
   windows: NormalizedWindowRect[];
 }
@@ -41,7 +40,7 @@ function validateProfile(label: string, raw: unknown, errors: string[]) {
   if (typeof p.height !== "number" || p.height <= 0) errors.push(`${label}.height invalid`);
   if (!inUnit(p.horizonY)) errors.push(`${label}.horizonY must be in [0, 1]`);
 
-  for (const key of ["roofIgnition", "chimneyTop", "doorCenter", "porchLantern"] as const) {
+  for (const key of ["roofIgnition", "chimneyTop", "porchLantern"] as const) {
     const pt = p[key];
     if (!pt || !inUnit(pt.x) || !inUnit(pt.y)) {
       errors.push(`${label}.${key} must have x,y in [0, 1]`);
