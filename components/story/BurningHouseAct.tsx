@@ -6,9 +6,11 @@ import {
   computeFireGrowth,
   computeLighterTarget,
   computePullbackCamera,
+  deriveActState,
   FIRE_GROW_DURATION_MS,
   FOLLOW_LERP,
   HOLD_DURATION_MS,
+  PULLBACK_START,
   resolveReleaseTransition,
   RETURN_LERP,
   stepHoldProgress,
@@ -90,6 +92,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
   const holdingRef = useRef(false);
   const holdProgressRef = useRef(0);
   const ignitedRef = useRef(false);
+  const manualSourceRef = useRef<"none" | "hold" | "tap" | "scroll">("none");
   const ignitedAtMsRef = useRef<number | null>(null);
   const autoReadyAtMsRef = useRef<number | null>(null);
   const fireProgressRef = useRef(0);
@@ -107,9 +110,10 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
   }, []);
 
   const igniteNow = useCallback(
-    (nowMs = performance.now()) => {
+    (nowMs = performance.now(), source: "hold" | "tap" | "scroll" = "hold") => {
       if (ignitedRef.current) return;
       ignitedRef.current = true;
+      manualSourceRef.current = source;
       holdingRef.current = false;
       holdProgressRef.current = 1;
       phaseRef.current = "ignited";
@@ -117,6 +121,25 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       autoReadyAtMsRef.current = null;
       setIgnitedUi(true);
       setLabelText("none");
+    },
+    [setLabelText]
+  );
+
+  const resetIgnitionState = useCallback(
+    (viewportW: number, viewportH: number) => {
+      ignitedRef.current = false;
+      manualSourceRef.current = "none";
+      holdingRef.current = false;
+      holdProgressRef.current = 0;
+      ignitedAtMsRef.current = null;
+      autoReadyAtMsRef.current = null;
+      fireProgressRef.current = 0;
+      pointerPosRef.current = null;
+      phaseRef.current = "idle";
+      currentLighterPosRef.current = { x: viewportW * 0.5, y: viewportH - 104 };
+      currentTiltRef.current = 0;
+      setIgnitedUi(false);
+      setLabelText("hold");
     },
     [setLabelText]
   );
@@ -389,38 +412,27 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
             marqueeTrackRef.current.style.transform = `translate3d(${(-mShift * 26).toFixed(2)}%, 0, 0)`;
           }
 
-          // 1) Words FAP / SIN / KTM sink behind house roof (0.00 -> 0.22)
-          const sinkP = clamp(p / 0.22);
+          // 1) Words FAP / SIN / KTM sink downward fully visible (above roof z-index 7) then fade cleanly
+          const sinkP = clamp(p / 0.28);
           const sinkEase = sinkP * sinkP;
           wordRefs.current.forEach((el, i) => {
             if (!el) return;
-            const dropPx = sinkEase * (210 + i * 24);
-            const fade = 1 - clamp((p - 0.16) / 0.08);
+            const dropPx = sinkEase * (96 + i * 18);
+            const fade = 1 - clamp((p - 0.22) / 0.08);
             el.style.transform = `translate3d(0, ${dropPx.toFixed(1)}px, 0)`;
             el.style.opacity = fade.toFixed(3);
           });
 
-          // 2) Quiet whispers (0.20 -> 0.42) fade out cleanly once ignited or holding
-          if (whisperRef.current) {
-            const wIn = clamp((p - 0.18) / 0.1);
-            const wOut = ignitedRef.current
-              ? 0
-              : 1 - clamp((p - 0.46) / 0.06);
-            whisperRef.current.style.opacity = (wIn * wOut * (holdingRef.current ? 0.3 : 1)).toFixed(3);
-            whisperRef.current.style.transform = `translate3d(0, ${((1 - wIn) * 14).toFixed(1)}px, 0)`;
-          }
+          // 2) Derive pure scene state from progress + ignition state (with hysteresis reset at IGNITE_START - 0.02)
+          const timeFireProgress =
+            ignitedRef.current && ignitedAtMsRef.current !== null
+              ? clamp((nowMs - ignitedAtMsRef.current) / FIRE_GROW_DURATION_MS)
+              : 0;
 
-          // 3) Advance lighter hold state (manual hold, quick-tap auto, or scroll alternative!)
-          const idlePos: Point2D = { x: w * 0.5, y: h - 104 };
-          const roofPos = getRoofAnchor();
-          const scrollDrive = clamp((p - 0.34) / 0.16);
-
-          if (!ignitedRef.current) {
+          if (!ignitedRef.current && p >= 0.32) {
             if (holdingRef.current) {
               holdProgressRef.current = stepHoldProgress(holdProgressRef.current, dt, true, HOLD_DURATION_MS);
-              if (holdProgressRef.current >= 1) {
-                phaseRef.current = "ready";
-              }
+              if (holdProgressRef.current >= 1) phaseRef.current = "ready";
             } else if (phaseRef.current === "auto") {
               holdProgressRef.current = stepHoldProgress(holdProgressRef.current, dt, true, HOLD_DURATION_MS);
               if (holdProgressRef.current >= 1) {
@@ -429,95 +441,107 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
                   phaseRef.current = "ready";
                 }
               }
-            } else {
-              // If visitor scrolls past 0.34, scroll advances lighter automatically
-              if (scrollDrive > 0) {
-                holdProgressRef.current = Math.max(
-                  stepHoldProgress(holdProgressRef.current, dt, false, HOLD_DURATION_MS),
-                  scrollDrive
-                );
-                if (scrollDrive >= 1) {
-                  igniteNow(nowMs);
-                }
-              } else {
-                holdProgressRef.current = stepHoldProgress(holdProgressRef.current, dt, false, HOLD_DURATION_MS);
-                if (holdProgressRef.current === 0 && phaseRef.current === "returning") {
-                  phaseRef.current = pointerPosRef.current ? "following" : "idle";
-                }
-              }
             }
             if (phaseRef.current === "ready" && autoReadyAtMsRef.current !== null && nowMs - autoReadyAtMsRef.current >= 320) {
-              igniteNow(nowMs);
+              igniteNow(nowMs, "tap");
             }
           }
 
+          const derived = deriveActState(p, {
+            ignited: ignitedRef.current,
+            holdProgress: holdProgressRef.current,
+            manualSource: manualSourceRef.current,
+            timeFireProgress
+          });
+
+          if (derived.shouldReset) {
+            puffs.length = 0;
+            if (ctx && canvas) ctx.clearRect(0, 0, w, h);
+            if (ignitedRef.current || holdProgressRef.current > 0 || phaseRef.current !== "idle") {
+              resetIgnitionState(w, h);
+            }
+          } else {
+            if (derived.ignited && !ignitedRef.current) {
+              igniteNow(nowMs, "scroll");
+            }
+            if (!derived.ignited && !holdingRef.current && phaseRef.current !== "auto") {
+              holdProgressRef.current = derived.holdProgress;
+              if (holdProgressRef.current === 0 && phaseRef.current === "returning") {
+                phaseRef.current = pointerPosRef.current ? "following" : "idle";
+              }
+            }
+          }
+
+          // Quiet whispers fade in cleanly AFTER FAP/SIN/KTM finish fading out so zero text overlaps
+          if (whisperRef.current) {
+            const wIn = clamp((p - 0.27) / 0.08);
+            const wOut = derived.ignited ? 0 : 1 - clamp((p - 0.46) / 0.06);
+            whisperRef.current.style.opacity = (wIn * wOut * (holdingRef.current ? 0.3 : 1)).toFixed(3);
+            whisperRef.current.style.transform = `translate3d(0, ${((1 - wIn) * 14).toFixed(1)}px, 0)`;
+          }
+
+          // 3) Position lighter cleanly (resets to bottom-center idle when derived.shouldReset)
+          const idlePos: Point2D = { x: w * 0.5, y: h - 104 };
+          const roofPos = getRoofAnchor();
           const target = computeLighterTarget({
             idlePos,
-            pointerPos: pointerPosRef.current,
+            pointerPos: derived.shouldReset ? null : pointerPosRef.current,
             roofPos,
-            holdProgress: holdProgressRef.current,
-            phase: ignitedRef.current ? "ignited" : phaseRef.current
+            holdProgress: derived.holdProgress,
+            phase: derived.ignited ? "ignited" : phaseRef.current
           });
 
           const lerpRate = holdingRef.current || phaseRef.current === "auto" ? 0.22 : phaseRef.current === "returning" ? RETURN_LERP : FOLLOW_LERP;
-          const nextPos = stepReturnPosition(currentLighterPosRef.current, { x: target.x, y: target.y }, lerpRate);
+          const nextPos = derived.shouldReset
+            ? idlePos
+            : stepReturnPosition(currentLighterPosRef.current, { x: target.x, y: target.y }, lerpRate);
           currentLighterPosRef.current = nextPos;
-          currentTiltRef.current += (target.tiltDeg - currentTiltRef.current) * 0.16;
+          if (derived.shouldReset) currentTiltRef.current = 0;
+          else currentTiltRef.current += (target.tiltDeg - currentTiltRef.current) * 0.16;
 
           if (lighterRef.current) {
-            const visibleByScroll = p >= 0.14 || phaseRef.current === "following" || holdingRef.current || phaseRef.current === "auto";
-            const finalOp = ignitedRef.current ? 0 : visibleByScroll ? target.opacity : 0.9;
+            const finalOp = derived.ignited ? 0 : derived.lighterVisible ? target.opacity : 0;
             lighterRef.current.style.left = `${nextPos.x.toFixed(1)}px`;
             lighterRef.current.style.top = `${nextPos.y.toFixed(1)}px`;
             lighterRef.current.style.transform = `translate3d(-50%, -48%, 0) rotate(${currentTiltRef.current.toFixed(2)}deg)`;
             lighterRef.current.style.opacity = finalOp.toFixed(3);
-            lighterRef.current.style.pointerEvents = ignitedRef.current ? "none" : "auto";
+            lighterRef.current.style.pointerEvents = derived.ignited || !derived.lighterVisible ? "none" : "auto";
           }
           setLabelText(target.label);
 
-          // 4) Fire growth over 10 seconds once ignited (boosted smoothly if user scrolls ahead)
-          let fireGrowth = { progress: 0, roofSpread: 0, windowBlow: 0, groundCreep: 0 };
-          if (ignitedRef.current && ignitedAtMsRef.current !== null) {
-            const timeGrowth = computeFireGrowth(nowMs - ignitedAtMsRef.current, FIRE_GROW_DURATION_MS);
-            const scrollBoost = clamp((p - 0.5) / 0.16);
-            const blendedMs = Math.max(nowMs - ignitedAtMsRef.current, scrollBoost * FIRE_GROW_DURATION_MS);
-            fireGrowth = computeFireGrowth(blendedMs, FIRE_GROW_DURATION_MS);
-            fireProgressRef.current = Math.max(timeGrowth.progress, fireGrowth.progress);
-          }
+          // 4) Fire growth derived from derived.fireIntensity (clears cleanly on scroll-back)
+          const fireGrowth = computeFireGrowth(derived.fireIntensity * FIRE_GROW_DURATION_MS, FIRE_GROW_DURATION_MS);
+          fireProgressRef.current = derived.fireIntensity;
 
-          // Windows glow gently before ignition, then blow out pure white as fire grows
           const wSoft = clamp((p - 0.14) / 0.14);
           if (winGlowRef.current) winGlowRef.current.style.opacity = wSoft.toFixed(3);
-          if (winBlowRef.current) winBlowRef.current.style.opacity = fireGrowth.windowBlow.toFixed(3);
+          if (winBlowRef.current) winBlowRef.current.style.opacity = (derived.ignited ? fireGrowth.windowBlow : 0).toFixed(3);
 
-          // Reflected grass fire creeps out along horizon as fire grows
           if (grassFireRef.current) {
-            const gOp = fireGrowth.groundCreep * (1 - clamp((p - 0.84) / 0.14)) * 0.92;
+            const gOp = derived.ignited ? fireGrowth.groundCreep * (1 - clamp((p - 0.84) / 0.14)) * 0.92 : 0;
             grassFireRef.current.style.opacity = gOp.toFixed(3);
             grassFireRef.current.style.transform = `scaleX(${(0.15 + fireGrowth.groundCreep * 0.85).toFixed(3)})`;
           }
 
-          // Quiet cue between ignition & Frame 8 lines (fades out cleanly BEFORE lines appear at 0.66)
+          // afterFire caption ONLY renders when ignited && fireIntensity > 0
           if (standCueRef.current) {
-            const sIn = ignitedRef.current ? clamp(fireGrowth.progress / 0.12) : 0;
-            const sOut = 1 - clamp((p - 0.58) / 0.05);
-            standCueRef.current.style.opacity = (sIn * sOut).toFixed(3);
+            const cueOp = derived.afterFireVisible ? clamp(derived.fireIntensity / 0.12) : 0;
+            standCueRef.current.style.opacity = cueOp.toFixed(3);
           }
 
           // 5) Continuous door push -> swing open -> warm interior -> edge fire -> pullback -> pale grey haze
-          const scrollAfterIgnition = ignitedRef.current ? clamp((p - 0.56) / 0.44) : 0;
+          const scrollAfterIgnition = derived.ignited ? clamp((p - PULLBACK_START) / (1 - PULLBACK_START)) : 0;
           const cam = computePullbackCamera(scrollAfterIgnition);
 
           if (houseGroupRef.current) {
             houseGroupRef.current.style.transform = `translate3d(${cam.translateX.toFixed(2)}%, ${cam.translateY.toFixed(2)}%, 0) scale(${cam.scale.toFixed(3)})`;
           }
           if (doorPanelRef.current) {
-            // Hinge on left edge of porch door (x=392 in viewBox 560x320) -> scaleX swings door cleanly open
-            const openScale = Math.max(0.08, 1 - cam.doorSwing * 0.88);
+            const openScale = Math.max(0.08, 1 - derived.doorOpen * 0.88);
             doorPanelRef.current.style.transform = `scaleX(${openScale.toFixed(3)})`;
           }
           if (interiorRef.current) {
-            interiorRef.current.style.opacity = cam.interiorOpacity.toFixed(3);
+            interiorRef.current.style.opacity = (derived.ignited ? cam.interiorOpacity : 0).toFixed(3);
           }
           if (cameraRef.current) {
             cameraRef.current.style.transform = `translate3d(0, ${(cam.tiltPct * 0.38).toFixed(2)}%, 0)`;
@@ -525,7 +549,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
 
           // Frame 8 stacked lines inside smoke during camera pull-back
           if (frame8WrapRef.current) {
-            const f8In = clamp((p - 0.66) / 0.06);
+            const f8In = derived.ignited ? clamp((p - 0.66) / 0.06) : 0;
             const f8Out = 1 - clamp((p - 0.9) / 0.08);
             frame8WrapRef.current.style.opacity = (f8In * f8Out).toFixed(3);
             const lines = SERVER_STORY_COPY.frame8.lines.length;
@@ -537,33 +561,28 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
             });
           }
 
-          // Slow, continuous fade (no flashing!) through grey to Frame 9 pale mist (#c6c9cf)
           if (skyRef.current) {
-            const L = cam.skyLum;
+            const L = derived.ignited ? cam.skyLum : 5;
             skyRef.current.style.backgroundColor = `rgb(${L}, ${L}, ${Math.min(255, L + 3)})`;
           }
           if (fogVeilRef.current) {
-            fogVeilRef.current.style.opacity = cam.greyFade.toFixed(3);
+            fogVeilRef.current.style.opacity = (derived.ignited ? cam.greyFade : 0).toFixed(3);
           }
 
-          // 6) Procedural monochrome fire, chimney ignition, creeping grass fire & smoke plumes
+          // 6) Procedural monochrome fire, smoke & edge fire ONLY when ignited && fireIntensity > 0
           if (ctx && canvas) {
             ctx.clearRect(0, 0, w, h);
-            const canvasRect = canvas.getBoundingClientRect();
-            const svgRect = houseSvgRef.current?.getBoundingClientRect();
-            const roofX = svgRect ? svgRect.left - canvasRect.left + (336 / 560) * svgRect.width : w * 0.34;
-            const roofY = svgRect ? svgRect.top - canvasRect.top + (138 / 320) * svgRect.height : h * 0.5;
-            const houseCenterX = svgRect ? svgRect.left - canvasRect.left + svgRect.width * 0.52 : w * 0.29;
-            const groundY = svgRect ? svgRect.bottom - canvasRect.top - svgRect.height * 0.1 : h * 0.82;
-            const houseScale = cam.scale;
+            if (!derived.ignited || (derived.fireIntensity <= 0 && derived.smokeIntensity <= 0)) {
+              puffs.length = 0;
+            } else {
+              const canvasRect = canvas.getBoundingClientRect();
+              const svgRect = houseSvgRef.current?.getBoundingClientRect();
+              const roofX = svgRect ? svgRect.left - canvasRect.left + (336 / 560) * svgRect.width : w * 0.34;
+              const roofY = svgRect ? svgRect.top - canvasRect.top + (138 / 320) * svgRect.height : h * 0.5;
+              const houseCenterX = svgRect ? svgRect.left - canvasRect.left + svgRect.width * 0.52 : w * 0.29;
+              const groundY = svgRect ? svgRect.bottom - canvasRect.top - svgRect.height * 0.1 : h * 0.82;
+              const houseScale = cam.scale;
 
-            // Gentle chimney smoke when unignited
-            if (!ignitedRef.current && Math.random() < 0.32) {
-              spawn("smoke", roofX + 26 * houseScale, roofY - 10 * houseScale, 0, houseScale);
-            }
-
-            // Once ignited: fire starts right at the roof beside the chimney, then spreads & grows over 10s
-            if (ignitedRef.current) {
               const roofWidth = (svgRect ? svgRect.width : 420) * (0.14 + fireGrowth.roofSpread * 0.62);
               const originX = roofX + (houseCenterX - roofX) * fireGrowth.roofSpread * 0.85;
               const flameCount = Math.max(1, Math.ceil(fireGrowth.roofSpread * 4));
@@ -573,86 +592,83 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
               if (Math.random() < 0.4 + fireGrowth.roofSpread * 0.35) {
                 spawn("ember", originX, roofY - 6 * houseScale, roofWidth, houseScale);
               }
-              // Creeping ground fire across grass right of house
               if (fireGrowth.groundCreep > 0.04 && Math.random() < 0.55) {
                 const grassStart = svgRect ? svgRect.right - 30 : w * 0.42;
                 spawn("ground", grassStart, groundY, w * 0.42 * fireGrowth.groundCreep, 0.75 + fireGrowth.groundCreep * 0.4);
               }
-            }
 
-            // Edge fire along both left and right viewport edges (strongest at edges, fades toward center)
-            if (cam.edgeFireIntensity > 0.04) {
-              const eCount = Math.ceil(cam.edgeFireIntensity * (isPhone ? 2 : 3));
-              for (let k = 0; k < eCount; k++) {
-                spawn("edgeL", 0, 0, 0, 0.75 + cam.edgeFireIntensity * 0.65);
-                spawn("edgeR", 0, 0, 0, 0.75 + cam.edgeFireIntensity * 0.65);
+              if (derived.edgeFire > 0.04) {
+                const eCount = Math.ceil(derived.edgeFire * (isPhone ? 2 : 3));
+                for (let k = 0; k < eCount; k++) {
+                  spawn("edgeL", 0, 0, 0, 0.75 + derived.edgeFire * 0.65);
+                  spawn("edgeR", 0, 0, 0, 0.75 + derived.edgeFire * 0.65);
+                }
               }
-            }
 
-            // Rising billowing cloud/smoke during camera tilt-up
-            if (cam.smokeOpacity > 0.05 && Math.random() < 0.65) {
-              spawn("plume", w * 0.5, h * 0.46, 0, 1);
-            }
-
-            for (let i = puffs.length - 1; i >= 0; i--) {
-              const pf = puffs[i];
-              pf.life += 1;
-              if (pf.life >= pf.maxLife) {
-                puffs.splice(i, 1);
-                continue;
+              if (derived.smokeIntensity > 0.05 && Math.random() < 0.65) {
+                spawn("plume", w * 0.5, h * 0.46, 0, 1);
               }
-              const t = pf.life / pf.maxLife;
-              pf.x += pf.vx + Math.sin(pf.life * 0.08 + i) * 0.35;
-              pf.y += pf.vy;
-              if (pf.kind === "edgeL" || pf.kind === "edgeR") {
-                const rad = pf.r * (1 - t * 0.35);
-                const distFromEdge = pf.kind === "edgeL" ? pf.x : w - pf.x;
-                const centerFade = clamp(1 - distFromEdge / Math.max(120, w * 0.34));
-                const alpha = (1 - t) * cam.edgeFireIntensity * centerFade * 0.58;
-                const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
-                g.addColorStop(0, `rgba(255,212,150,${alpha.toFixed(3)})`);
-                g.addColorStop(0.45, `rgba(235,96,38,${(alpha * 0.75).toFixed(3)})`);
-                g.addColorStop(1, "rgba(120,24,10,0)");
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
-                ctx.fill();
-              } else if (pf.kind === "flame") {
-                const rad = pf.r * (1 - t * 0.42);
-                const alpha = (1 - t) * 0.44;
-                const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
-                g.addColorStop(0, `rgba(255,255,252,${alpha.toFixed(3)})`);
-                g.addColorStop(0.45, `rgba(220,222,226,${(alpha * 0.72).toFixed(3)})`);
-                g.addColorStop(1, "rgba(110,112,118,0)");
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
-                ctx.fill();
-              } else if (pf.kind === "smoke") {
-                const rad = pf.r * (1 + t * 1.4);
-                const alpha = (1 - t) * 0.16;
-                const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
-                g.addColorStop(0, `rgba(180,182,188,${alpha.toFixed(3)})`);
-                g.addColorStop(1, "rgba(90,92,98,0)");
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
-                ctx.fill();
-              } else if (pf.kind === "plume") {
-                const rad = pf.r * (1 + t * 0.65);
-                const alpha = Math.sin(t * Math.PI) * 0.28;
-                const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
-                g.addColorStop(0, `rgba(166,170,178,${alpha.toFixed(3)})`);
-                g.addColorStop(1, "rgba(120,124,132,0)");
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
-                ctx.fill();
-              } else {
-                ctx.fillStyle = `rgba(255,255,255,${((1 - t) * 0.85).toFixed(3)})`;
-                ctx.beginPath();
-                ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
-                ctx.fill();
+
+              for (let i = puffs.length - 1; i >= 0; i--) {
+                const pf = puffs[i];
+                pf.life += 1;
+                if (pf.life >= pf.maxLife) {
+                  puffs.splice(i, 1);
+                  continue;
+                }
+                const t = pf.life / pf.maxLife;
+                pf.x += pf.vx + Math.sin(pf.life * 0.08 + i) * 0.35;
+                pf.y += pf.vy;
+                if (pf.kind === "edgeL" || pf.kind === "edgeR") {
+                  const rad = pf.r * (1 - t * 0.35);
+                  const distFromEdge = pf.kind === "edgeL" ? pf.x : w - pf.x;
+                  const centerFade = clamp(1 - distFromEdge / Math.max(120, w * 0.34));
+                  const alpha = (1 - t) * derived.edgeFire * centerFade * 0.58;
+                  const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
+                  g.addColorStop(0, `rgba(255,212,150,${alpha.toFixed(3)})`);
+                  g.addColorStop(0.45, `rgba(235,96,38,${(alpha * 0.75).toFixed(3)})`);
+                  g.addColorStop(1, "rgba(120,24,10,0)");
+                  ctx.fillStyle = g;
+                  ctx.beginPath();
+                  ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
+                  ctx.fill();
+                } else if (pf.kind === "flame") {
+                  const rad = pf.r * (1 - t * 0.42);
+                  const alpha = (1 - t) * 0.44 * derived.fireIntensity;
+                  const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
+                  g.addColorStop(0, `rgba(255,255,252,${alpha.toFixed(3)})`);
+                  g.addColorStop(0.45, `rgba(220,222,226,${(alpha * 0.72).toFixed(3)})`);
+                  g.addColorStop(1, "rgba(110,112,118,0)");
+                  ctx.fillStyle = g;
+                  ctx.beginPath();
+                  ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
+                  ctx.fill();
+                } else if (pf.kind === "smoke") {
+                  const rad = pf.r * (1 + t * 1.4);
+                  const alpha = (1 - t) * 0.16 * derived.smokeIntensity;
+                  const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
+                  g.addColorStop(0, `rgba(180,182,188,${alpha.toFixed(3)})`);
+                  g.addColorStop(1, "rgba(90,92,98,0)");
+                  ctx.fillStyle = g;
+                  ctx.beginPath();
+                  ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
+                  ctx.fill();
+                } else if (pf.kind === "plume") {
+                  const rad = pf.r * (1 + t * 0.65);
+                  const alpha = Math.sin(t * Math.PI) * 0.28 * derived.smokeIntensity;
+                  const g = ctx.createRadialGradient(pf.x, pf.y, 0, pf.x, pf.y, rad);
+                  g.addColorStop(0, `rgba(166,170,178,${alpha.toFixed(3)})`);
+                  g.addColorStop(1, "rgba(120,124,132,0)");
+                  ctx.fillStyle = g;
+                  ctx.beginPath();
+                  ctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
+                  ctx.fill();
+                } else {
+                  ctx.fillStyle = `rgba(255,255,255,${((1 - t) * 0.85 * derived.fireIntensity).toFixed(3)})`;
+                  ctx.beginPath();
+                  ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
+                  ctx.fill();
+                }
               }
             }
           }
@@ -701,7 +717,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
       window.removeEventListener("pointercancel", onGlobalPointerUp);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [endHold, igniteNow, isStatic, setLabelText]);
+  }, [endHold, igniteNow, isStatic, resetIgnitionState, setLabelText]);
 
   // Reduced-motion (or perf-guard fallback) static illustrated sequence with Continue button
   if (isStatic) {

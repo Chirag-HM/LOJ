@@ -3,6 +3,108 @@ export const FIRE_GROW_DURATION_MS = 10000;
 export const TAP_MAX_DURATION_MS = 260;
 export const FOLLOW_LERP = 0.14;
 export const RETURN_LERP = 0.14;
+export const IGNITE_START = 0.34;
+export const IGNITE_HYSTERESIS = 0.02;
+export const IGNITE_RESET_THRESHOLD = Number((IGNITE_START - IGNITE_HYSTERESIS).toFixed(4)); // 0.32
+export const PULLBACK_START = 0.56;
+
+export interface ActIgnitionInput {
+  ignited: boolean;
+  holdProgress: number;
+  manualSource?: "none" | "hold" | "tap" | "scroll";
+  timeFireProgress?: number;
+}
+
+export interface DerivedActState {
+  lighterVisible: boolean;
+  holdProgress: number;
+  ignited: boolean;
+  shouldReset: boolean;
+  fireIntensity: number;
+  smokeIntensity: number;
+  afterFireVisible: boolean;
+  doorOpen: number;
+  edgeFire: number;
+}
+
+/**
+ * Pure derivation of the entire Frame 7 & 8 scene state from scroll progress [0..1]
+ * plus the current ignition state.
+ * - Dropping below IGNITE_START - 0.02 (0.32) fully resets everything (including hold/tap ignition).
+ * - Between IGNITE_START and PULLBACK_START, scrolling back smoothly lowers fireIntensity & smokeIntensity.
+ * - Smoke and the afterFire caption are ONLY visible when ignited === true and fireIntensity > 0.
+ */
+export function deriveActState(
+  progress: number,
+  ignition: ActIgnitionInput
+): DerivedActState {
+  const p = clamp01(progress);
+
+  if (p < IGNITE_RESET_THRESHOLD) {
+    return {
+      lighterVisible: p >= 0.08,
+      holdProgress: 0,
+      ignited: false,
+      shouldReset: true,
+      fireIntensity: 0,
+      smokeIntensity: 0,
+      afterFireVisible: false,
+      doorOpen: 0,
+      edgeFire: 0
+    };
+  }
+
+  const scrollIgnited = p >= 0.5;
+  const ignited = ignition.ignited || scrollIgnited;
+
+  if (!ignited) {
+    const scrollHold = clamp01((p - IGNITE_START) / (0.5 - IGNITE_START));
+    return {
+      lighterVisible: true,
+      holdProgress: Number(Math.max(clamp01(ignition.holdProgress), scrollHold).toFixed(4)),
+      ignited: false,
+      shouldReset: false,
+      fireIntensity: 0,
+      smokeIntensity: 0,
+      afterFireVisible: false,
+      doorOpen: 0,
+      edgeFire: 0
+    };
+  }
+
+  const scrollFire =
+    p >= PULLBACK_START
+      ? 1
+      : clamp01((p - IGNITE_START) / (PULLBACK_START - IGNITE_START));
+  const manualBoost =
+    ignition.ignited &&
+    (ignition.manualSource === "hold" || ignition.manualSource === "tap") &&
+    p >= IGNITE_START + 0.04
+      ? clamp01(ignition.timeFireProgress ?? 0)
+      : 0;
+  const fireIntensity = Number(Math.max(scrollFire, manualBoost).toFixed(4));
+
+  const scrollAfterIgnition = clamp01((p - PULLBACK_START) / (1 - PULLBACK_START));
+  const cam = computePullbackCamera(scrollAfterIgnition);
+  const smokeIntensity =
+    fireIntensity <= 0
+      ? 0
+      : Number(Math.max(fireIntensity * 0.65, cam.smokeOpacity).toFixed(4));
+
+  const afterFireVisible = ignited && fireIntensity > 0 && p < 0.63;
+
+  return {
+    lighterVisible: false,
+    holdProgress: 1,
+    ignited: true,
+    shouldReset: false,
+    fireIntensity,
+    smokeIntensity,
+    afterFireVisible,
+    doorOpen: cam.doorSwing,
+    edgeFire: fireIntensity > 0 ? cam.edgeFireIntensity : 0
+  };
+}
 
 export type IgnitionPhase =
   | "idle"

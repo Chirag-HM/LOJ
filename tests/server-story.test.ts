@@ -28,8 +28,10 @@ import {
   computeFireGrowth,
   computeLighterTarget,
   computePullbackCamera,
+  deriveActState,
   FIRE_GROW_DURATION_MS,
   HOLD_DURATION_MS,
+  IGNITE_START,
   resolveReleaseTransition,
   stepHoldProgress,
   stepReturnPosition
@@ -376,5 +378,50 @@ describe("Frame 7 ignition pure functions", () => {
 
     // Stays static even if fast frames arrive later
     expect(recordPerfFrame(state, 16).stage).toBe("static");
+  });
+
+  it("derives pure act state identically on scroll down -> 1 -> back to 0 -> down again (no stale smoke/caption)", () => {
+    const checkPoints = [0.1, 0.3, 0.5, 0.9, 0.5, 0.2, 0.1];
+    // Simulate a visitor scrolling through 0.1 -> 0.3 -> 0.5 -> 0.9 -> 0.5 -> 0.2 -> 0.1
+    let ignited = false;
+    let holdProgress = 0;
+    const manualSource: "scroll" = "scroll";
+
+    for (const p of checkPoints) {
+      const fresh = deriveActState(p, { ignited: false, holdProgress: 0, manualSource: "none" });
+      const actual = deriveActState(p, { ignited, holdProgress, manualSource });
+      if (actual.shouldReset) {
+        ignited = false;
+        holdProgress = 0;
+      } else {
+        ignited = actual.ignited;
+        holdProgress = actual.holdProgress;
+      }
+      expect(actual, `progress=${p}`).toEqual(fresh);
+      if (p < IGNITE_START - 0.02) {
+        expect(actual.ignited).toBe(false);
+        expect(actual.fireIntensity).toBe(0);
+        expect(actual.smokeIntensity).toBe(0);
+        expect(actual.afterFireVisible).toBe(false);
+        expect(actual.doorOpen).toBe(0);
+        expect(actual.edgeFire).toBe(0);
+      }
+    }
+
+    // Even if ignition came from hold or tap, scrolling back below IGNITE_START - 0.02 fully resets
+    for (const src of ["hold", "tap"] as const) {
+      const reset = deriveActState(0.2, {
+        ignited: true,
+        holdProgress: 1,
+        manualSource: src,
+        timeFireProgress: 1
+      });
+      expect(reset.shouldReset).toBe(true);
+      expect(reset.ignited).toBe(false);
+      expect(reset.fireIntensity).toBe(0);
+      expect(reset.smokeIntensity).toBe(0);
+      expect(reset.afterFireVisible).toBe(false);
+      expect(reset.lighterVisible).toBe(true);
+    }
   });
 });
