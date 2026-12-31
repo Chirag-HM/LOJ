@@ -1,13 +1,20 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { TEAMS_COPY, type TeamModeKey } from "@/content/copy";
-import { KEYS, readJson, writeJson } from "@/lib/storage";
+import { KEYS, readJson, readString, writeJson, writeString } from "@/lib/storage";
 import type { Hero, HeroOverrides } from "@/lib/types";
 import { MagneticButton } from "@/components/ui/MotionPrimitives";
+import type { RecommendedModeOverride, TeamsAdminOverrides } from "@/components/teams/RecommendedEditorModal";
+
+const RecommendedEditorModal = dynamic(
+  () => import("@/components/teams/RecommendedEditorModal").then((m) => m.RecommendedEditorModal),
+  { ssr: false }
+);
 
 type TroopType = "Shield" | "Bomber" | "Shooter";
 type CageRole = "lead" | "join";
@@ -216,7 +223,43 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
   const [pickerTarget, setPickerTarget] = useState<{ marchIdx: number; troop: TroopType } | null>(null);
   const [pickerSearch, setPickerSearch] = useState("");
   const [pickerAllTroops, setPickerAllTroops] = useState(false);
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminOverrides, setAdminOverrides] = useState<TeamsAdminOverrides>({});
+  const [recEditorOpen, setRecEditorOpen] = useState(false);
   const [toast, setToast] = useState("");
+
+  const adminOverrideCount = Object.keys(adminOverrides).length;
+
+  const persistAdminOverrides = (next: TeamsAdminOverrides) => {
+    setAdminOverrides(next);
+    writeJson(KEYS.TEAMS_ADMIN, next);
+  };
+
+  const handleToggleAdmin = () => {
+    if (adminUnlocked) {
+      setAdminUnlocked(false);
+      setRecEditorOpen(false);
+      showToast("Recommended heroes locked (read-only)");
+      return;
+    }
+    const pin = readString(KEYS.ADMIN_PIN, "");
+    if (!pin) {
+      const np = window.prompt("Set your Owner Admin PIN (unlocks calendar, hero & recommended team edits on this browser):");
+      if (!np?.trim()) return;
+      writeString(KEYS.ADMIN_PIN, np.trim());
+      setAdminUnlocked(true);
+      showToast("PIN set · Recommended Admin Mode unlocked!");
+      return;
+    }
+    const entered = window.prompt("Enter Owner Admin PIN to edit recommended heroes:");
+    if (entered === null) return;
+    if (entered.trim() === pin) {
+      setAdminUnlocked(true);
+      showToast("Recommended Admin Mode unlocked!");
+    } else {
+      showToast("Incorrect PIN — recommended heroes stay locked.");
+    }
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -229,6 +272,9 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
 
     const savedOv = readJson<Partial<HeroOverrides> | null>(KEYS.HEROES_CUSTOM, null);
     if (savedOv) setHeroes(mergeHeroOverrides(baseHeroes, savedOv));
+
+    const savedAdmin = readJson<TeamsAdminOverrides | null>(KEYS.TEAMS_ADMIN, null);
+    if (savedAdmin && typeof savedAdmin === "object") setAdminOverrides(savedAdmin);
 
     const savedOwned = readJson<string[]>(KEYS.OWNED_HEROES, []);
     if (Array.isArray(savedOwned)) setOwnedIds(savedOwned);
@@ -264,6 +310,7 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        setRecEditorOpen(false);
         setPickerTarget(null);
         setActiveHeroId(null);
       }
@@ -298,8 +345,23 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
     });
   };
 
+  const effectiveRank = useMemo(
+    () => adminOverrides[state.mode]?.rank || MODE_CONFIG[state.mode].rank,
+    [adminOverrides, state.mode]
+  );
+
+  const effectiveRatio = useMemo(
+    () => adminOverrides[state.mode]?.ratio || MODE_CONFIG[state.mode].ratio,
+    [adminOverrides, state.mode]
+  );
+
+  const effectiveCageJoiners = useMemo(
+    () => adminOverrides.cage?.cageJoiners || CAGE_JOINERS,
+    [adminOverrides]
+  );
+
   const marches = useMemo<MarchResult[]>(() => {
-    const ranksByTroop = MODE_CONFIG[state.mode].rank;
+    const ranksByTroop = effectiveRank;
     const pools = Object.fromEntries(
       TROOPS.map((troop) => {
         const ranks = ranksByTroop[troop] || [];
@@ -351,16 +413,17 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
     });
 
     return built;
-  }, [heroes, heroMap, ownedSet, state.mode, state.marches, state.maxS, state.onlyMine, state.swaps]);
+  }, [effectiveRank, heroes, heroMap, ownedSet, state.mode, state.marches, state.maxS, state.onlyMine, state.swaps]);
 
   const anyHero = marches.some((m) => m.Shield || m.Bomber || m.Shooter);
 
   const cageJoiners = useMemo(
     () =>
-      CAGE_JOINERS.map((id) => heroMap.get(id))
+      effectiveCageJoiners
+        .map((id) => heroMap.get(id))
         .filter((h): h is Hero => Boolean(h))
         .filter((h) => seasonNum(h.season) <= state.maxS),
-    [heroMap, state.maxS]
+    [effectiveCageJoiners, heroMap, state.maxS]
   );
 
   const activeHero = activeHeroId ? heroMap.get(activeHeroId) || null : null;
@@ -370,8 +433,8 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
     state.mode === "gorilla"
       ? { Shield: 0, Bomber: GORILLA_RATIOS[state.day].b, Shooter: GORILLA_RATIOS[state.day].s }
       : state.mode === "cage"
-        ? CAGE_RATIOS[state.cageRatio]
-        : MODE_CONFIG[state.mode].ratio;
+        ? adminOverrides.cage?.ratio || CAGE_RATIOS[state.cageRatio]
+        : effectiveRatio;
 
   const ratioLabel =
     state.mode === "gorilla"
@@ -522,17 +585,97 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
   return (
     <main className="tm-wrap">
       <motion.header
-        className="tm-head"
+        className="tm-head tm-head-row"
         initial={reduced ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="tm-kicker">
-          <Link href="/heroes">{TEAMS_COPY.breadcrumbParent}</Link> › {TEAMS_COPY.kickerSuffix}
+        <div>
+          <div className="tm-kicker">
+            <Link href="/heroes">{TEAMS_COPY.breadcrumbParent}</Link> › {TEAMS_COPY.kickerSuffix}
+          </div>
+          <h1>{TEAMS_COPY.heading}</h1>
+          <p className="tm-lead">{TEAMS_COPY.lead}</p>
         </div>
-        <h1>{TEAMS_COPY.heading}</h1>
-        <p className="tm-lead">{TEAMS_COPY.lead}</p>
+        <MagneticButton
+          type="button"
+          strength={0.18}
+          className={`lock-btn hr-admin-toggle ${adminUnlocked ? "unlocked" : ""}`}
+          onClick={handleToggleAdmin}
+        >
+          {adminUnlocked ? "🔓 Lock Meta" : "🔒 Admin"}
+        </MagneticButton>
       </motion.header>
+
+      <AnimatePresence>
+        {adminUnlocked && (
+          <motion.section
+            className="admin-strip hr-admin-strip"
+            aria-label="Recommended heroes admin controls"
+            initial={reduced ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+          >
+            <button type="button" className="sm-link" onClick={() => setRecEditorOpen(true)}>
+              ✎ Edit {modeCopy.name} Recommended
+            </button>
+            <button
+              type="button"
+              className="sm-link"
+              onClick={() => {
+                const blob = new Blob([JSON.stringify(adminOverrides, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "s248-recommended-teams.json";
+                a.click();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast("Exported recommended teams JSON");
+              }}
+            >
+              Export JSON
+            </button>
+            <label className="sm-link" style={{ margin: 0, cursor: "pointer" }}>
+              Import JSON
+              <input
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  try {
+                    const parsed = JSON.parse(await f.text()) as TeamsAdminOverrides;
+                    if (!parsed || typeof parsed !== "object") throw new Error("bad");
+                    persistAdminOverrides(parsed);
+                    showToast("Imported recommended meta!");
+                  } catch {
+                    showToast("Invalid JSON file");
+                  }
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {adminOverrideCount > 0 && (
+              <button
+                type="button"
+                className="sm-link"
+                onClick={() => {
+                  if (!window.confirm("Reset all recommended hero overrides back to default?")) return;
+                  persistAdminOverrides({});
+                  showToast("Recommended meta reset to default");
+                }}
+              >
+                Reset Meta ({adminOverrideCount})
+              </button>
+            )}
+            <span className="hr-admin-hint">
+              Recommended hero rankings are Admin-only · Players use Set Your Own Combination.
+            </span>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       <div className="tm-mode-row" role="tablist" aria-label="Game modes">
         {MODE_KEYS.map((k) => {
@@ -588,9 +731,11 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
           <span className="tm-vtile-ico" aria-hidden="true">✦</span>
           <span className="tm-vtile-txt">
             <strong>Recommended Combinations</strong>
-            <small>Top {modeCopy.name} picks with ranked War skills, troop ratios &amp; quick swaps</small>
+            <small>Admin-curated {modeCopy.name} picks with ranked War skills &amp; ratios</small>
           </span>
-          <span className="tm-vtile-badge">{state.marches} MARCH{state.marches > 1 ? "ES" : ""}</span>
+          <span className="tm-vtile-badge">
+            {adminUnlocked ? "✎ EDITABLE" : "🔒 ADMIN"}
+          </span>
         </motion.button>
 
         <motion.button
@@ -692,9 +837,16 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
                     <option value={1}>{TEAMS_COPY.controls.maxSeasonS1}</option>
                   </select>
                 </label>
-                <MagneticButton type="button" strength={0.16} className="tm-pill" onClick={handleResetSwaps}>
-                  {TEAMS_COPY.controls.resetSwaps}
-                </MagneticButton>
+                {adminUnlocked && (
+                  <>
+                    <MagneticButton type="button" strength={0.16} className="tm-pill" onClick={() => setRecEditorOpen(true)}>
+                      ✎ Edit Recommended
+                    </MagneticButton>
+                    <MagneticButton type="button" strength={0.16} className="tm-pill" onClick={handleResetSwaps}>
+                      {TEAMS_COPY.controls.resetSwaps}
+                    </MagneticButton>
+                  </>
+                )}
               </>
             ) : (
               <>
@@ -1103,7 +1255,7 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
                   })}
                 </div>
 
-                {m.alts.length > 0 && (
+                {adminUnlocked && m.alts.length > 0 && (
                   <div className="tm-swaps">
                     <span className="tm-sw-lbl">{TEAMS_COPY.labels.swapSection}</span>
                     {m.alts.map((a) => (
@@ -1452,6 +1604,37 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
             )}
           </motion.div>
         </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Lazy-loaded Admin Recommended Meta Editor */}
+      <AnimatePresence>
+        {recEditorOpen && adminUnlocked && (
+          <RecommendedEditorModal
+            key={`rec-${state.mode}`}
+            mode={state.mode}
+            modeName={modeCopy.name}
+            heroes={heroes}
+            initial={{
+              rank: effectiveRank,
+              ratio: effectiveRatio,
+              ...(state.mode === "cage" ? { cageJoiners: effectiveCageJoiners } : {})
+            }}
+            isOverridden={Boolean(adminOverrides[state.mode])}
+            onSave={(next: RecommendedModeOverride) => {
+              persistAdminOverrides({ ...adminOverrides, [state.mode]: next });
+              setRecEditorOpen(false);
+              showToast(`Saved recommended ${modeCopy.name} heroes!`);
+            }}
+            onResetMode={() => {
+              const copy = { ...adminOverrides };
+              delete copy[state.mode];
+              persistAdminOverrides(copy);
+              setRecEditorOpen(false);
+              showToast(`Restored default ${modeCopy.name} meta`);
+            }}
+            onClose={() => setRecEditorOpen(false)}
+          />
         )}
       </AnimatePresence>
 

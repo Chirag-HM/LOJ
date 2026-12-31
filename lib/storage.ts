@@ -12,6 +12,7 @@ export const KEYS = {
   OWNED_HEROES: "loj-s248-owned-heroes",
   HEROES_CUSTOM: "loj-s248-heroes-v1",
   TEAMS: "loj-s248-teams-v1",
+  TEAMS_ADMIN: "loj-s248-teams-admin-v1",
   FORTICLAD: "loj-s248-fort-v1",
   PLAN: "loj-plan",
   CHECKLIST: "loj-checklist",
