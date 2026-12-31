@@ -50,7 +50,7 @@ export function AllianceOrbitClient({ alliance, initialEventSlug }: AllianceOrbi
   const defaultSlug =
     alliance.events.find((e) => e.slug === initialEventSlug)?.slug || alliance.events[0]?.slug || "";
   const [selectedSlug, setSelectedSlug] = useState(defaultSlug);
-  const [timeMode, setTimeMode] = useState<TimeDisplayMode>("utc");
+  const [timeMode, setTimeMode] = useState<TimeDisplayMode>("st");
   const btnRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
@@ -176,9 +176,10 @@ export function AllianceOrbitClient({ alliance, initialEventSlug }: AllianceOrbi
                   <div className="alx-tz-row" role="group" aria-label="Time display mode">
                     <button
                       type="button"
-                      className={`alx-tz-btn ${timeMode === "utc" ? "is-active" : ""}`}
-                      aria-pressed={timeMode === "utc"}
-                      onClick={() => setTimeMode("utc")}
+                      className={`alx-tz-btn ${timeMode !== "local" ? "is-active" : ""}`}
+                      aria-pressed={timeMode !== "local"}
+                      title="00:00 ST = 07:30 AM IST (02:00 UTC)"
+                      onClick={() => setTimeMode("st")}
                     >
                       {SERVER_STORY_COPY.alliancePage.utcBtn}
                     </button>

@@ -322,7 +322,7 @@ export const GUIDES_COPY = {
     serverPlayTitle: "Our routine",
     schedWhen: "Cadence",
     schedNotes: "Format",
-    tzServer: "Server Time (UTC)",
+    tzServer: "Server Time (ST)",
     tzLocal: "Local Time",
     quickTips: "Quick Playbook Tips"
   },
@@ -417,7 +417,7 @@ export const SERVER_HUB_COPY = {
   },
   schedule: {
     heading: "Recurring Event Schedule", // TODO-REWRITE
-    tzUtc: "Server Time (UTC)",
+    tzUtc: "Server Time (ST)",
     tzLocal: "Local Time",
     nextUp: "Next Scheduled", // TODO-REWRITE
     runPrefix: "Run"
@@ -847,7 +847,7 @@ export const SERVER_STORY_COPY = {
     timeLabel: "Time", // TODO-REWRITE
     rulesLabel: "Rules", // TODO-REWRITE
     cadenceLabel: "Schedule", // TODO-REWRITE
-    utcBtn: "Server Time (UTC)", // TODO-REWRITE
+    utcBtn: "Server Time (ST)", // TODO-REWRITE
     localBtn: "Local Time", // TODO-REWRITE
     emptyEvent: "Select an event to inspect its time and rules.", // TODO-REWRITE
     allAlliancesLink: "All 3 Alliances" // TODO-REWRITE

@@ -89,7 +89,7 @@ export function GuidesClient() {
   const [snap, setSnap] = useState({ planCount: 0, bagLabel: "–", kd: "–" });
   const [activeCard, setActiveCard] = useState<GuideCard | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
-  const [timeMode, setTimeMode] = useState<TimeDisplayMode>("utc");
+  const [timeMode, setTimeMode] = useState<TimeDisplayMode>("st");
   const [localTz, setLocalTz] = useState("UTC");
   const [todayIdx, setTodayIdx] = useState(0);
   const [previews, setPreviews] = useState<Record<string, string>>({});
@@ -963,8 +963,9 @@ export function GuidesClient() {
                       <div className="gd-tz-toggle">
                         <button
                           type="button"
-                          className={timeMode === "utc" ? "active" : ""}
-                          onClick={() => setTimeMode("utc")}
+                          className={timeMode !== "local" ? "active" : ""}
+                          onClick={() => setTimeMode("st")}
+                          title="00:00 ST = 07:30 AM IST (02:00 UTC)"
                         >
                           {GUIDES_COPY.playbooks.tzServer}
                         </button>

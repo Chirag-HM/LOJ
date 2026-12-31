@@ -1,11 +1,41 @@
 import { describe, expect, it } from "vitest";
 import { GUIDE_CARDS, GUIDE_PLAYBOOKS, SHARED_EVENT_LIST } from "@/lib/guides/events";
-import { formatUtcSlot } from "@/lib/guides/time";
+import {
+  formatLiveClock,
+  formatUtcSlot,
+  getNextServerResetCountdown,
+  getResetTimeLabel
+} from "@/lib/guides/time";
 
 describe("Guide UTC → local time conversion (DST-aware)", () => {
   it("formats UTC mode verbatim", () => {
     expect(formatUtcSlot("12:00", { mode: "utc" })).toBe("12:00 UTC");
     expect(formatUtcSlot("18:30", { mode: "utc" })).toBe("18:30 UTC");
+  });
+
+  it("converts UTC to Server Time (ST) where 00:00 ST = 07:30 AM IST = 02:00 UTC", () => {
+    // 02:00 UTC === 00:00 ST === 07:30 IST
+    expect(formatUtcSlot("02:00", { mode: "st" })).toBe("00:00 ST");
+    expect(
+      formatUtcSlot("02:00", { mode: "local", timeZone: "Asia/Kolkata", referenceDate: new Date("2026-01-15T00:00:00Z"), locale: "en-GB" })
+    ).toBe("07:30");
+
+    // Wrap across midnight cleanly
+    expect(formatUtcSlot("00:00", { mode: "st" })).toBe("22:00 ST");
+    expect(formatUtcSlot("14:00", { mode: "st" })).toBe("12:00 ST");
+    expect(formatUtcSlot("14:00", { mode: "st", showZone: false })).toBe("12:00");
+
+    // Live clock & daily reset countdown anchor to 02:00 UTC (00:00 ST / 07:30 AM IST)
+    const atReset = new Date("2026-12-31T02:00:00Z");
+    expect(formatLiveClock(atReset, "st")).toEqual({ time: "00:00:00", zone: "ST" });
+    expect(formatLiveClock(atReset, "local", { timeZone: "Asia/Kolkata", locale: "en-GB" })).toEqual({
+      time: "07:30:00",
+      zone: "IST"
+    });
+    expect(getNextServerResetCountdown(new Date("2026-12-31T01:30:00Z"))).toBe("00:30:00");
+    expect(getNextServerResetCountdown(new Date("2026-12-31T02:30:00Z"))).toBe("23:30:00");
+    expect(getResetTimeLabel("st")).toBe("00:00 ST");
+    expect(getResetTimeLabel("local", { timeZone: "Asia/Kolkata", referenceDate: new Date("2026-01-15T00:00:00Z"), locale: "en-GB" })).toBe("07:30 IST");
   });
 
   it("handles America/New_York winter (EST) vs summer (EDT) DST", () => {

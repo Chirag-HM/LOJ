@@ -9,6 +9,13 @@ import { DEFAULT_PROFILE, type ProfileData } from "@/lib/types";
 import { Modal } from "@/components/Modal";
 import { MagneticButton } from "@/components/ui/MotionPrimitives";
 import { SERVER_STORY_COPY, TEAMS_COPY } from "@/content/copy";
+import {
+  CLOCK_MODE_EVENT,
+  formatLiveClock,
+  readClockMode,
+  writeClockMode,
+  type ClockMode
+} from "@/lib/guides/time";
 
 export const NAV_LINKS = [
   { href: "/", label: "TODAY" },
@@ -40,7 +47,8 @@ const SECTOR_INDEX = [
 
 export function Nav() {
   const pathname = usePathname();
-  const [clock, setClock] = useState("UTC --:--:--");
+  const [clockMode, setClockMode] = useState<ClockMode>("st");
+  const [clock, setClock] = useState({ time: "--:--:--", zone: "ST" });
   const [profile, setProfile] = useState<ProfileData>(DEFAULT_PROFILE);
   const [profOpen, setProfOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,13 +56,35 @@ export function Nav() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
+    const initialMode = readClockMode();
+    setClockMode(initialMode);
     const p = readJson<ProfileData>(KEYS.PROFILE, DEFAULT_PROFILE);
     if (p?.name) setProfile({ ...DEFAULT_PROFILE, ...p });
-    const tick = () => setClock("UTC " + new Date().toISOString().slice(11, 19));
+
+    const onMode = (e: Event) => {
+      const m = (e as CustomEvent<ClockMode>).detail;
+      if (m === "st" || m === "local") setClockMode(m);
+    };
+    window.addEventListener(CLOCK_MODE_EVENT, onMode);
+    return () => window.removeEventListener(CLOCK_MODE_EVENT, onMode);
+  }, []);
+
+  useEffect(() => {
+    const tick = () => setClock(formatLiveClock(new Date(), clockMode));
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [clockMode]);
+
+  const switchClockMode = (next: ClockMode) => {
+    setClockMode(next);
+    writeClockMode(next);
+    showToast(
+      next === "st"
+        ? "Server Time (00:00 ST = 07:30 AM IST)"
+        : "Showing your Local Time"
+    );
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -111,9 +141,30 @@ export function Nav() {
               SERVER 248
             </small>
           </Link>
-          <div className="srv-status">
+          <div className="srv-status" title="Server Time (00:00 ST = 07:30 AM IST) or Local Time">
             <span className="srv-dot" />
-            <span>{clock}</span>
+            <span className="srv-clock-val">{clock.zone} {clock.time}</span>
+            <span className="tz-switch" role="group" aria-label="Clock mode">
+              {(["st", "local"] as ClockMode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={`tz-opt ${clockMode === m ? "is-on" : ""}`}
+                  aria-pressed={clockMode === m}
+                  onClick={() => switchClockMode(m)}
+                >
+                  {clockMode === m && (
+                    <motion.span
+                      layoutId="tz-pill-glide"
+                      className="tz-glide"
+                      transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="tz-opt-lbl">{m === "st" ? "ST" : "LOC"}</span>
+                </button>
+              ))}
+            </span>
           </div>
           <nav className="tb-links" aria-label="Main navigation">
             {NAV_LINKS.map((l) => {

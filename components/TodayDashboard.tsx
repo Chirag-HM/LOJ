@@ -8,6 +8,14 @@ import { KEYS, readJson, readString, writeJson, writeString } from "@/lib/storag
 import type { CalEvent, ScheduleData } from "@/lib/types";
 import { Modal } from "@/components/Modal";
 import { DashboardSkeleton, MagneticButton } from "@/components/ui/MotionPrimitives";
+import {
+  CLOCK_MODE_EVENT,
+  getLocalTimeZone,
+  getNextServerResetCountdown,
+  getResetTimeLabel,
+  readClockMode,
+  type ClockMode
+} from "@/lib/guides/time";
 
 const DEFAULT_SECTIONS = ["Gator Stash", "Special Offers", "Regular Events"];
 
@@ -58,6 +66,8 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
   const [hiScore, setHiScore] = useState(0);
   const [gcal, setGcal] = useState<ScheduleData>(defaultSchedule);
   const [selDayIdx, setSelDayIdx] = useState<number | null>(null);
+  const [clockMode, setClockMode] = useState<ClockMode>("st");
+  const [localTz, setLocalTz] = useState("UTC");
   const [timer, setTimer] = useState("--:--:--");
   const [setupHidden, setSetupHidden] = useState(false);
   const [setupDone, setSetupDone] = useState({ hero: false, bag: false, plan: false, rep: false });
@@ -108,17 +118,21 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
       rep: !!((r?.battles?.length || 0) > 0 || (r?.power?.length || 0) > 0)
     });
 
-    const tick = () => {
-      const now = new Date();
-      const nextMid = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0);
-      const s = Math.max(0, Math.floor((nextMid - now.getTime()) / 1000));
-      setTimer(
-        `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
-      );
+    setClockMode(readClockMode());
+    setLocalTz(getLocalTimeZone());
+    const onClockMode = (e: Event) => {
+      const m = (e as CustomEvent<ClockMode>).detail;
+      if (m === "st" || m === "local") setClockMode(m);
     };
+    window.addEventListener(CLOCK_MODE_EVENT, onClockMode);
+
+    const tick = () => setTimer(getNextServerResetCountdown(new Date()));
     tick();
     const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener(CLOCK_MODE_EVENT, onClockMode);
+    };
   }, []);
 
   const days = useMemo(() => {
@@ -395,7 +409,8 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
             </div>
             <div style={{ minWidth: 0 }}>
               <div className="eh-kicker">
-                {curDay.isToday ? "TODAY'S SCHEDULE" : `${curDay.wd.toUpperCase()} ${curDay.md}`} · UTC
+                {curDay.isToday ? "TODAY'S SCHEDULE" : `${curDay.wd.toUpperCase()} ${curDay.md}`} ·{" "}
+                {clockMode === "st" ? "SERVER TIME (ST)" : `LOCAL (${localTz})`}
               </div>
               <h1 className="eh-title">{headlineEv ? headlineEv.name.toUpperCase() : "NO EVENTS"}</h1>
               <div className="eh-sub">
@@ -410,8 +425,10 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
-            <div className="timer-box">
-              <label>DAY ENDS IN (UTC)</label>
+            <div className="timer-box" title="00:00 ST = 07:30 AM IST (02:00 UTC)">
+              <label>
+                DAY ENDS IN ({getResetTimeLabel(clockMode, { timeZone: localTz })})
+              </label>
               <div className="tval">{timer}</div>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

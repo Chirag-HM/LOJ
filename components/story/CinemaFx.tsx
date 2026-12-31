@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  CLOCK_MODE_EVENT,
+  formatLiveClock,
+  readClockMode,
+  type ClockMode
+} from "@/lib/guides/time";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import {
   useCallback,
@@ -600,21 +606,27 @@ export function ChapterProgressRail({
   );
 }
 
-/* ---------------- 8. Live UTC Telemetry Clock Badge ---------------- */
+/* ---------------- 8. Live Server / Local Telemetry Clock Badge ---------------- */
 export function TelemetryClockBadge({ onScan, onOpenCmd }: { onScan: () => void; onOpenCmd: () => void }) {
-  const [utc, setUtc] = useState("--:--:--");
+  const [clockMode, setClockMode] = useState<ClockMode>("st");
+  const [clock, setClock] = useState({ time: "--:--:--", zone: "ST" });
 
   useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setUtc(
-        `${String(now.getUTCHours()).padStart(2, "0")}:${String(now.getUTCMinutes()).padStart(2, "0")}:${String(now.getUTCSeconds()).padStart(2, "0")}`
-      );
+    setClockMode(readClockMode());
+    const onMode = (e: Event) => {
+      const m = (e as CustomEvent<ClockMode>).detail;
+      if (m === "st" || m === "local") setClockMode(m);
     };
+    window.addEventListener(CLOCK_MODE_EVENT, onMode);
+    return () => window.removeEventListener(CLOCK_MODE_EVENT, onMode);
+  }, []);
+
+  useEffect(() => {
+    const update = () => setClock(formatLiveClock(new Date(), clockMode));
     update();
     const id = window.setInterval(update, 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [clockMode]);
 
   return (
     <div className="sc-telemetry-bar" role="region" aria-label="Server 248 live telemetry">
@@ -622,7 +634,9 @@ export function TelemetryClockBadge({ onScan, onOpenCmd }: { onScan: () => void;
         <span className="sc-tele-dot" aria-hidden="true" />
         LINK ACTIVE
       </span>
-      <span className="sc-tele-pill sc-tele-clock">UTC {utc}</span>
+      <span className="sc-tele-pill sc-tele-clock" title="00:00 ST = 07:30 AM IST">
+        {clock.zone} {clock.time}
+      </span>
       <button type="button" className="sc-tele-btn" onClick={onScan}>
         RADAR SCAN
       </button>

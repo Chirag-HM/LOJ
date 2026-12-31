@@ -204,7 +204,7 @@ export function ServerHubClient() {
   const nextRun = nowMs ? getNextScheduledRun(activeSchedule, new Date(nowMs)) : null;
   const formatTime = (utcTime: string) =>
     formatUtcSlot(utcTime, {
-      mode: extras.tz,
+      mode: extras.tz === "local" ? "local" : "st",
       timeZone: localTz,
       showZone: false
     });
@@ -664,7 +664,7 @@ export function ServerHubClient() {
               <div>
                 <div className="sh-kicker" style={{ margin: 0 }}>
                   {SERVER_HUB_COPY.schedule.nextUp} · [{activeTag}] ·{" "}
-                  {nextRun ? `${formatTime(nextRun.utcTime)} ${extras.tz === "utc" ? "UTC" : localTz}` : "—"}
+                  {nextRun ? `${formatTime(nextRun.utcTime)} ${extras.tz === "utc" ? "ST" : localTz}` : "—"}
                 </div>
                 <strong>
                   {nextRun
@@ -689,7 +689,7 @@ export function ServerHubClient() {
                     ))}
                   </div>
                   <small>
-                    {ev.freq} · {extras.tz === "utc" ? "UTC" : localTz}
+                    {ev.freq} · {extras.tz === "utc" ? "ST" : localTz}
                   </small>
                 </div>
               ))}

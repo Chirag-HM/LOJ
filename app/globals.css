@@ -2287,3 +2287,12 @@ body:not(.mode-arcade){
 .sec-mgr-edit input,.sec-mgr-add input{flex:1;min-width:0;min-height:44px}
 .sec-mgr-add{display:flex;gap:8px;align-items:center}
 .sec-mgr-add .cta,.sec-mgr-edit .cta{min-height:44px;flex:0 0 auto}
+
+/* Topbar ST | LOCAL clock toggle */
+.srv-clock-val{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tz-switch{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:2px;border-radius:4px;border:1px solid rgba(242,235,220,.16);background:rgba(0,0,0,.45)}
+.tz-opt{position:relative;border:0;background:transparent;color:var(--muted);font:700 .58rem/1 "JetBrains Mono",monospace;letter-spacing:.06em;padding:4px 6px;border-radius:3px;cursor:pointer;transition:color .14s}
+.tz-opt:hover{color:var(--ink)}
+.tz-opt.is-on{color:#0b0a09}
+.tz-opt-lbl{position:relative;z-index:1}
+.tz-glide{position:absolute;inset:0;border-radius:3px;background:var(--gold);z-index:0}
