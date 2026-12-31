@@ -1,10 +1,61 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Hero, HeroSkill } from "@/lib/types";
 
 type EditorTab = "basics" | "skills" | "equip";
+
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const PORTRAIT_SIZE = 256;
+
+/**
+ * Crops any uploaded image into a 256×256 square (top-biased for portraits)
+ * and compresses it to a compact WebP data URL (falls back to JPEG).
+ */
+async function compressPortraitToDataUrl(file: File): Promise<{ dataUrl: string; kb: number }> {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Please select an image file (PNG, JPG, WebP, etc.).");
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("Image is too large (max 10 MB).");
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new window.Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not read that image."));
+      el.src = objectUrl;
+    });
+
+    const sw = img.naturalWidth || img.width;
+    const sh = img.naturalHeight || img.height;
+    if (!sw || !sh) throw new Error("Invalid image dimensions.");
+
+    const side = Math.min(sw, sh);
+    const sx = (sw - side) / 2;
+    // Slight top bias so hero faces/heads aren't cropped off
+    const sy = Math.max(0, Math.min(sh - side, (sh - side) * 0.2));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = PORTRAIT_SIZE;
+    canvas.height = PORTRAIT_SIZE;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas is unavailable in this browser.");
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
+
+    let dataUrl = canvas.toDataURL("image/webp", 0.82);
+    if (!dataUrl.startsWith("data:image/webp")) {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+    }
+    const kb = Math.round(((dataUrl.length * 3) / 4) / 1024);
+    return { dataUrl, kb };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 interface HeroEditorModalProps {
   initialHero: Hero;
@@ -76,6 +127,26 @@ export function HeroEditorModal({
   const [bestWay, setBestWay] = useState(initialHero.bestWayToObtain || "");
   const [note, setNote] = useState(initialHero.note || "");
   const [err, setErr] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoInfo, setPhotoInfo] = useState("");
+  const [dragOver, setDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handlePhotoFile = async (file: File | null | undefined) => {
+    if (!file) return;
+    setErr("");
+    setPhotoBusy(true);
+    setPhotoInfo("");
+    try {
+      const { dataUrl, kb } = await compressPortraitToDataUrl(file);
+      setImage(dataUrl);
+      setPhotoInfo(`Ready (${PORTRAIT_SIZE}×${PORTRAIT_SIZE}, ~${kb} KB)`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not process image.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const parseOptNum = (v: string): number | null => {
     const clean = v.replace(/,/g, "").trim();
@@ -252,6 +323,69 @@ export function HeroEditorModal({
 
         {tab === "basics" && (
           <div className="hr-ed-form">
+            <div
+              className={`hr-ed-photo-drop ${dragOver ? "is-drag" : ""}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                void handlePhotoFile(e.dataTransfer.files?.[0]);
+              }}
+            >
+              <div className="hr-ed-photo-prev">
+                {image ? (
+                  <img src={image} alt={name || "Hero portrait preview"} width={96} height={96} />
+                ) : (
+                  <span className="hr-img-fallback" style={{ fontSize: "2.1rem" }}>
+                    {(name || "?").slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="hr-ed-photo-info">
+                <div className="hr-ed-sub">Hero Portrait</div>
+                <p className="hr-ed-photo-hint">
+                  Drop a photo here or upload from your phone/PC. Auto-cropped to 256×256 WebP and saved in this browser (included in Export heroes.json).
+                </p>
+                <div className="hr-ed-photo-btns">
+                  <button
+                    type="button"
+                    className="hr-act-btn on"
+                    disabled={photoBusy}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {photoBusy ? "Processing…" : image ? "Change Photo" : "Upload Photo"}
+                  </button>
+                  {image && (
+                    <button
+                      type="button"
+                      className="hr-act-btn"
+                      onClick={() => {
+                        setImage("");
+                        setPhotoInfo("");
+                      }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => {
+                      void handlePhotoFile(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </div>
+                {photoInfo && <span className="hr-ed-photo-ok">{photoInfo}</span>}
+              </div>
+            </div>
+
             <div className="hr-ed-grid-2">
               <label>
                 Hero Name *
@@ -281,11 +415,14 @@ export function HeroEditorModal({
                 <input value={title} placeholder="e.g. The Iron Warden" onChange={(e) => setTitle(e.target.value)} />
               </label>
               <label>
-                Image Path (optional)
+                Or paste image path / URL (optional)
                 <input
-                  value={image}
-                  placeholder="/images/heroes/kane.webp"
-                  onChange={(e) => setImage(e.target.value)}
+                  value={image.startsWith("data:") ? "" : image}
+                  placeholder={image.startsWith("data:") ? "Uploaded photo active" : "/images/heroes/kane.webp"}
+                  onChange={(e) => {
+                    setImage(e.target.value);
+                    setPhotoInfo("");
+                  }}
                 />
               </label>
             </div>
