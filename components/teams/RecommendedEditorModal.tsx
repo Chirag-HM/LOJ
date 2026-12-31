@@ -206,7 +206,7 @@ export function RecommendedEditorModal({
         </div>
 
         <p className="hr-ed-note">
-          Saved locally in this browser. Use <strong>Export JSON</strong> in the admin strip to back up or share your server&apos;s recommended meta.
+          Saving publishes these <strong>Recommended Combinations</strong> directly to the shared database so <strong>all players across every device</strong> see the updated lineup on refresh.
         </p>
 
         <div className="hr-ed-tabs" role="tablist" aria-label="Recommended editor sections">

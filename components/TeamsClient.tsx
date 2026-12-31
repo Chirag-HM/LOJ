@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { TEAMS_COPY, type TeamModeKey } from "@/content/copy";
-import { KEYS, readJson, readString, writeJson, writeString } from "@/lib/storage";
+import { KEYS, readJson, writeJson } from "@/lib/storage";
 import type { Hero, HeroOverrides } from "@/lib/types";
 import { MagneticButton } from "@/components/ui/MotionPrimitives";
 import type { RecommendedModeOverride, TeamsAdminOverrides } from "@/components/teams/RecommendedEditorModal";
@@ -224,40 +224,100 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
   const [pickerSearch, setPickerSearch] = useState("");
   const [pickerAllTroops, setPickerAllTroops] = useState(false);
   const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminSecret, setAdminSecret] = useState("");
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [metaSource, setMetaSource] = useState<"default" | "db">("default");
+  const [metaConfigured, setMetaConfigured] = useState<boolean | null>(null);
   const [adminOverrides, setAdminOverrides] = useState<TeamsAdminOverrides>({});
   const [recEditorOpen, setRecEditorOpen] = useState(false);
   const [toast, setToast] = useState("");
 
+  const ADMIN_SESSION_KEY = "loj-admin-teams-secret";
   const adminOverrideCount = Object.keys(adminOverrides).length;
 
-  const persistAdminOverrides = (next: TeamsAdminOverrides) => {
+  const publishAdminOverrides = async (next: TeamsAdminOverrides, toastMsg: string) => {
     setAdminOverrides(next);
     writeJson(KEYS.TEAMS_ADMIN, next);
+    if (!adminSecret) {
+      showToast(`${toastMsg} (local only)`);
+      return;
+    }
+    setAdminBusy(true);
+    try {
+      const res = await fetch("/api/teams/recommended", {
+        method: Object.keys(next).length ? "PUT" : "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminSecret}`
+        },
+        body: Object.keys(next).length ? JSON.stringify(next) : undefined
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        if (res.status === 401) {
+          setAdminUnlocked(false);
+          setAdminSecret("");
+          window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        }
+        showToast(data.error || "Could not publish to server — saved locally");
+        return;
+      }
+      setMetaSource(Object.keys(next).length ? "db" : "default");
+      setMetaConfigured(true);
+      showToast(`${toastMsg} — live for all players!`);
+    } catch {
+      showToast("Network error — saved locally only");
+    } finally {
+      setAdminBusy(false);
+    }
   };
 
-  const handleToggleAdmin = () => {
+  const handleToggleAdmin = async () => {
     if (adminUnlocked) {
       setAdminUnlocked(false);
+      setAdminSecret("");
       setRecEditorOpen(false);
+      try {
+        window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch {
+        // ignore
+      }
       showToast("Recommended heroes locked (read-only)");
       return;
     }
-    const pin = readString(KEYS.ADMIN_PIN, "");
-    if (!pin) {
-      const np = window.prompt("Set your Owner Admin PIN (unlocks calendar, hero & recommended team edits on this browser):");
-      if (!np?.trim()) return;
-      writeString(KEYS.ADMIN_PIN, np.trim());
+    const entered = window.prompt(
+      "Enter your server ADMIN_SECRET to edit Recommended Heroes for ALL players:"
+    );
+    if (!entered?.trim()) return;
+    const sec = entered.trim();
+    setAdminBusy(true);
+    try {
+      const res = await fetch("/api/teams/recommended", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${sec}` }
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; configured?: boolean };
+      if (!res.ok) {
+        showToast(data.error || "Invalid ADMIN_SECRET");
+        return;
+      }
+      setAdminSecret(sec);
       setAdminUnlocked(true);
-      showToast("PIN set · Recommended Admin Mode unlocked!");
-      return;
-    }
-    const entered = window.prompt("Enter Owner Admin PIN to edit recommended heroes:");
-    if (entered === null) return;
-    if (entered.trim() === pin) {
-      setAdminUnlocked(true);
-      showToast("Recommended Admin Mode unlocked!");
-    } else {
-      showToast("Incorrect PIN — recommended heroes stay locked.");
+      if (typeof data.configured === "boolean") setMetaConfigured(data.configured);
+      try {
+        window.sessionStorage.setItem(ADMIN_SESSION_KEY, sec);
+      } catch {
+        // ignore
+      }
+      showToast(
+        data.configured
+          ? "Admin unlocked · Edits publish to all players!"
+          : "Admin unlocked · Set DATABASE_URL to sync across devices"
+      );
+    } catch {
+      showToast("Could not verify ADMIN_SECRET right now");
+    } finally {
+      setAdminBusy(false);
     }
   };
 
@@ -275,6 +335,31 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
 
     const savedAdmin = readJson<TeamsAdminOverrides | null>(KEYS.TEAMS_ADMIN, null);
     if (savedAdmin && typeof savedAdmin === "object") setAdminOverrides(savedAdmin);
+
+    // Restore admin session secret if previously unlocked in this tab
+    try {
+      const sec = window.sessionStorage.getItem(ADMIN_SESSION_KEY);
+      if (sec) {
+        setAdminSecret(sec);
+        setAdminUnlocked(true);
+      }
+    } catch {
+      // ignore
+    }
+
+    // Fetch live shared admin-curated recommended teams so ALL players see updates
+    fetch("/api/teams/recommended", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data: { overrides?: TeamsAdminOverrides; source?: "db" | "default"; configured?: boolean }) => {
+        if (typeof data.configured === "boolean") setMetaConfigured(data.configured);
+        if (data.source === "db" && data.overrides && typeof data.overrides === "object") {
+          setMetaSource("db");
+          setAdminOverrides(data.overrides);
+        }
+      })
+      .catch(() => {
+        // Keep built-in defaults / cached local preview on offline error
+      });
 
     const savedOwned = readJson<string[]>(KEYS.OWNED_HEROES, []);
     if (Array.isArray(savedOwned)) setOwnedIds(savedOwned);
@@ -648,8 +733,7 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
                   try {
                     const parsed = JSON.parse(await f.text()) as TeamsAdminOverrides;
                     if (!parsed || typeof parsed !== "object") throw new Error("bad");
-                    persistAdminOverrides(parsed);
-                    showToast("Imported recommended meta!");
+                    await publishAdminOverrides(parsed, "Imported recommended meta");
                   } catch {
                     showToast("Invalid JSON file");
                   }
@@ -661,17 +745,19 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
               <button
                 type="button"
                 className="sm-link"
+                disabled={adminBusy}
                 onClick={() => {
-                  if (!window.confirm("Reset all recommended hero overrides back to default?")) return;
-                  persistAdminOverrides({});
-                  showToast("Recommended meta reset to default");
+                  if (!window.confirm("Reset recommended heroes back to default for ALL players?")) return;
+                  void publishAdminOverrides({}, "Recommended meta reset");
                 }}
               >
                 Reset Meta ({adminOverrideCount})
               </button>
             )}
             <span className="hr-admin-hint">
-              Recommended hero rankings are Admin-only · Players use Set Your Own Combination.
+              {metaConfigured === false
+                ? "Shared DB not configured yet — add DATABASE_URL in Vercel & run npm run db:migrate."
+                : "LIVE · Changes publish to ALL players' devices."}
             </span>
           </motion.section>
         )}
@@ -734,7 +820,7 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
             <small>Admin-curated {modeCopy.name} picks with ranked War skills &amp; ratios</small>
           </span>
           <span className="tm-vtile-badge">
-            {adminUnlocked ? "✎ EDITABLE" : "🔒 ADMIN"}
+            {adminUnlocked ? "✎ EDITABLE" : metaSource === "db" ? "● LIVE META" : "🔒 ADMIN"}
           </span>
         </motion.button>
 
@@ -1622,16 +1708,14 @@ export function TeamsClient({ heroes: baseHeroes }: { heroes: Hero[] }) {
             }}
             isOverridden={Boolean(adminOverrides[state.mode])}
             onSave={(next: RecommendedModeOverride) => {
-              persistAdminOverrides({ ...adminOverrides, [state.mode]: next });
               setRecEditorOpen(false);
-              showToast(`Saved recommended ${modeCopy.name} heroes!`);
+              void publishAdminOverrides({ ...adminOverrides, [state.mode]: next }, `Published ${modeCopy.name} meta`);
             }}
             onResetMode={() => {
               const copy = { ...adminOverrides };
               delete copy[state.mode];
-              persistAdminOverrides(copy);
               setRecEditorOpen(false);
-              showToast(`Restored default ${modeCopy.name} meta`);
+              void publishAdminOverrides(copy, `Restored default ${modeCopy.name} meta`);
             }}
             onClose={() => setRecEditorOpen(false)}
           />
