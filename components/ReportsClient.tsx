@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { REPORTS_COPY } from "@/content/copy";
@@ -28,11 +29,22 @@ import type {
 } from "@/lib/reports/types";
 import { ALLOWED_TAGS } from "@/lib/reports/validation";
 import { KEYS, readJson, writeJson } from "@/lib/storage";
-import { AllianceEventsTab } from "./reports/AllianceEventsTab";
-import { BattleReportsTab } from "./reports/BattleReportsTab";
-import { OverviewTab } from "./reports/OverviewTab";
-import { PowerTrackerTab } from "./reports/PowerTrackerTab";
-import { ScreenshotVaultTab } from "./reports/ScreenshotVaultTab";
+
+const AllianceEventsTab = dynamic(() =>
+  import("./reports/AllianceEventsTab").then((m) => m.AllianceEventsTab)
+);
+const BattleReportsTab = dynamic(() =>
+  import("./reports/BattleReportsTab").then((m) => m.BattleReportsTab)
+);
+const OverviewTab = dynamic(() =>
+  import("./reports/OverviewTab").then((m) => m.OverviewTab)
+);
+const PowerTrackerTab = dynamic(() =>
+  import("./reports/PowerTrackerTab").then((m) => m.PowerTrackerTab)
+);
+const ScreenshotVaultTab = dynamic(() =>
+  import("./reports/ScreenshotVaultTab").then((m) => m.ScreenshotVaultTab)
+);
 
 const ALL_TABS: ReportTab[] = ["feed", "overview", "battle", "alliance", "power", "vault"];
 const ANALYZER_TABS: AnalyzerTab[] = ["overview", "battle", "alliance", "power", "vault"];

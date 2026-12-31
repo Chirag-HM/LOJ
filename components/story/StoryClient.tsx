@@ -1,10 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BurningHouseAct } from "@/components/story/BurningHouseAct";
-import { Frame9FrostedGlass } from "@/components/story/Frame9FrostedGlass";
 import { Server248CinemaIntro } from "@/components/story/Server248CinemaIntro";
+
+const BurningHouseAct = dynamic(
+  () => import("@/components/story/BurningHouseAct").then((m) => m.BurningHouseAct),
+  {
+    loading: () => <section id="frame-7" className="bh-act" style={{ minHeight: "100svh", background: "#050506" }} aria-hidden="true" />
+  }
+);
+const Frame9FrostedGlass = dynamic(
+  () => import("@/components/story/Frame9FrostedGlass").then((m) => m.Frame9FrostedGlass),
+  {
+    loading: () => <section id="frame-9" className="f9-scene" style={{ minHeight: "100svh" }} aria-hidden="true" />
+  }
+);
 import { SERVER_STORY_COPY } from "@/content/copy";
 import { KEYS } from "@/lib/storage";
 import {

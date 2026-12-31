@@ -1,11 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { KEYS, readJson, readString, writeJson, writeString } from "@/lib/storage";
 import type { CalEvent, ScheduleData } from "@/lib/types";
 import { Modal } from "@/components/Modal";
-import { TodayArcade } from "@/components/TodayArcade";
+
+const TodayArcade = dynamic(
+  () => import("@/components/TodayArcade").then((m) => m.TodayArcade),
+  { ssr: false }
+);
 
 const pad5 = (n: number) => String(Math.max(0, Math.floor(n))).padStart(5, "0");
 

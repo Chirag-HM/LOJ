@@ -1,26 +1,54 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
-import { ForticladCalc } from "@/components/planner/ForticladCalc";
-import {
-  ArmorCalc,
-  CollectionCalc,
-  EquipmentCalc,
-  FcLabCalc,
-  HeroEquipCalc,
-  HeroStarCalc,
-  SatelliteCalc,
-  TomeCalc,
-  VipCalc
-} from "@/components/planner/StandardCalcs";
 import { ToolIconView } from "@/components/planner/ToolIcons";
-import {
-  ChecklistCalc,
-  MyPlanView,
-  ResourceGoalCalc,
-  SpeedupsCalc,
-  UpgradeCalc
-} from "@/components/planner/UtilityCalcs";
+
+const ForticladCalc = dynamic(() =>
+  import("@/components/planner/ForticladCalc").then((m) => m.ForticladCalc)
+);
+const ArmorCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.ArmorCalc)
+);
+const CollectionCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.CollectionCalc)
+);
+const EquipmentCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.EquipmentCalc)
+);
+const FcLabCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.FcLabCalc)
+);
+const HeroEquipCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.HeroEquipCalc)
+);
+const HeroStarCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.HeroStarCalc)
+);
+const SatelliteCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.SatelliteCalc)
+);
+const TomeCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.TomeCalc)
+);
+const VipCalc = dynamic(() =>
+  import("@/components/planner/StandardCalcs").then((m) => m.VipCalc)
+);
+const ChecklistCalc = dynamic(() =>
+  import("@/components/planner/UtilityCalcs").then((m) => m.ChecklistCalc)
+);
+const MyPlanView = dynamic(() =>
+  import("@/components/planner/UtilityCalcs").then((m) => m.MyPlanView)
+);
+const ResourceGoalCalc = dynamic(() =>
+  import("@/components/planner/UtilityCalcs").then((m) => m.ResourceGoalCalc)
+);
+const SpeedupsCalc = dynamic(() =>
+  import("@/components/planner/UtilityCalcs").then((m) => m.SpeedupsCalc)
+);
+const UpgradeCalc = dynamic(() =>
+  import("@/components/planner/UtilityCalcs").then((m) => m.UpgradeCalc)
+);
 import {
   TOOL_CATEGORIES,
   TOOL_REGISTRY,

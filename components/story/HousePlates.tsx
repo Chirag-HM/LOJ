@@ -41,6 +41,7 @@ function PlateImg({
         alt=""
         width={2400}
         height={1200}
+        loading="lazy"
         decoding="async"
         className={`bh-plate-img ${className ?? ""}`}
         onError={onError}

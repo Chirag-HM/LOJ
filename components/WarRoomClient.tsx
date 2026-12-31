@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WAR_ROOM_COPY } from "@/content/copy";
 import supremePrisonData from "@/data/war-room/supreme-prison.json";
@@ -16,10 +17,19 @@ import type {
   WarRoomTab
 } from "@/lib/war-room/types";
 import { TacticalMaps } from "./war-room/TacticalMaps";
-import { SandseaPractice } from "./war-room/SandseaPractice";
-import { FormationsTab } from "./war-room/FormationsTab";
-import { WarRoomOpsTab } from "./war-room/WarRoomOpsTab";
-import { GraveyardTab } from "./war-room/GraveyardTab";
+
+const SandseaPractice = dynamic(() =>
+  import("./war-room/SandseaPractice").then((m) => m.SandseaPractice)
+);
+const FormationsTab = dynamic(() =>
+  import("./war-room/FormationsTab").then((m) => m.FormationsTab)
+);
+const WarRoomOpsTab = dynamic(() =>
+  import("./war-room/WarRoomOpsTab").then((m) => m.WarRoomOpsTab)
+);
+const GraveyardTab = dynamic(() =>
+  import("./war-room/GraveyardTab").then((m) => m.GraveyardTab)
+);
 
 const TABS: WarRoomTab[] = ["maps", "sandsea", "formations", "warroom", "graveyard"];
 

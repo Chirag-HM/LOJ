@@ -902,7 +902,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
           <p className="bh-reduced-kicker">{SERVER_STORY_COPY.frame7.reducedTitle}</p>
           <div className="bh-stills-grid">
             <figure className="bh-still">
-              <img src="/story/house/house-body.webp" alt="" width={2400} height={1200} />
+              <img src="/story/house/house-body.webp" alt="" width={2400} height={1200} loading="lazy" decoding="async" />
               <figcaption>{SERVER_STORY_COPY.frame7.callouts.left}</figcaption>
             </figure>
             <figure className="bh-still bh-still-lighter">
@@ -913,7 +913,7 @@ export function BurningHouseAct({ reducedMotion, onProgress }: BurningHouseActPr
               <figcaption>{SERVER_STORY_COPY.frame7.holdLabel}</figcaption>
             </figure>
             <figure className="bh-still">
-              <img src="/story/house/windows-blowout.webp" alt="" width={2400} height={1200} />
+              <img src="/story/house/windows-blowout.webp" alt="" width={2400} height={1200} loading="lazy" decoding="async" />
               <figcaption>{SERVER_STORY_COPY.frame7.afterFire}</figcaption>
             </figure>
             <figure className="bh-still bh-still-smoke">
