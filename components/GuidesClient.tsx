@@ -1,10 +1,21 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GuideFallbackIcon } from "@/components/guides/GuideIcons";
+import { MagneticButton } from "@/components/ui/MotionPrimitives";
 import { GUIDES_COPY } from "@/content/copy";
+import {
+  DEFAULT_SPECIAL_GUIDES,
+  sanitizeGuidesConfig,
+  type CustomGuideEntry,
+  type GuidePillar,
+  type GuidesConfig,
+  type GuidesHistoryEntry
+} from "@/lib/guides/config-schema";
 import {
   deleteAdminPreviewCover,
   getAdminPreviewCover,
@@ -28,7 +39,28 @@ import { formatUtcSlot, getLocalTimeZone, type TimeDisplayMode } from "@/lib/gui
 import { KEYS, readJson, writeJson } from "@/lib/storage";
 import { DEFAULT_PROFILE, type ProfileData } from "@/lib/types";
 
-const MODES: GuideMode[] = ["f2p", "average", "whale", "events", "compare", "matrix", "notes"];
+const GuideEditorModal = dynamic(
+  () => import("@/components/guides/GuideEditorModal").then((m) => m.GuideEditorModal),
+  { ssr: false }
+);
+
+const PLAYER_SUB_MODES: GuideMode[] = ["f2p", "average", "whale", "compare", "matrix", "notes"];
+
+function makeBlankGuide(pillar: GuidePillar): CustomGuideEntry {
+  return {
+    id: "",
+    pillar,
+    title: "",
+    tag: pillar === "special" ? "SPECIAL EVENT" : pillar === "event" ? "EVENT GUIDE" : "PLAYER GUIDE",
+    summary: "",
+    body: "",
+    tips: [""],
+    accent: pillar === "special" ? "#51cf66" : pillar === "event" ? "#ff6b6b" : "#e6be6a",
+    coverImage: null,
+    scheduleNote: ""
+  };
+}
+
 const DECK_MODES: GuideDeckMode[] = ["events", "f2p", "average", "whale"];
 
 const BREAKPOINT_ROWS: { sys: string; stage: string; detail: string; badges: { cls: string; txt: string }[] }[] = [
@@ -83,11 +115,14 @@ function Accordion({
 }
 
 export function GuidesClient() {
+  const reduced = useReducedMotion();
+  const [pillar, setPillar] = useState<GuidePillar>("event");
   const [mode, setMode] = useState<GuideMode>("events");
   const [store, setStore] = useState<GuidesStore>(DEFAULT_STORE);
   const [profile, setProfile] = useState<ProfileData>(DEFAULT_PROFILE);
   const [snap, setSnap] = useState({ planCount: 0, bagLabel: "–", kd: "–" });
   const [activeCard, setActiveCard] = useState<GuideCard | null>(null);
+  const [activeCustom, setActiveCustom] = useState<CustomGuideEntry | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [timeMode, setTimeMode] = useState<TimeDisplayMode>("st");
   const [localTz, setLocalTz] = useState("UTC");
@@ -95,6 +130,17 @@ export function GuidesClient() {
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
   const [adminMode, setAdminMode] = useState(false);
+
+  // Shared Neon Postgres Admin Config (memory-only ADMIN_SECRET, cleared when tab hides)
+  const [liveConfig, setLiveConfig] = useState<GuidesConfig>({});
+  const [configSource, setConfigSource] = useState<"default" | "db">("default");
+  const [configConfigured, setConfigConfigured] = useState<boolean | null>(null);
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminSecret, setAdminSecret] = useState("");
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [historyList, setHistoryList] = useState<GuidesHistoryEntry[]>([]);
+  const [editorEntry, setEditorEntry] = useState<CustomGuideEntry | null>(null);
+  const [editorIsNew, setEditorIsNew] = useState(false);
   const [toast, setToast] = useState("");
 
   // Alliance notes form state
@@ -159,13 +205,245 @@ export function GuidesClient() {
     });
 
     const syncHash = () => {
-      const h = window.location.hash.replace(/^#/, "") as GuideMode;
-      if (MODES.includes(h)) setMode(h);
+      const h = window.location.hash.replace(/^#/, "");
+      if (h === "special") {
+        setPillar("special");
+      } else if (PLAYER_SUB_MODES.includes(h as GuideMode)) {
+        setPillar("player");
+        setMode(h as GuideMode);
+      } else if (h === "events") {
+        setPillar("event");
+        setMode("events");
+      }
     };
     syncHash();
     window.addEventListener("hashchange", syncHash);
+
+    // Fetch live shared guides config (special events, extra/edited guides, covers)
+    fetch("/api/guides/config")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("bad status"))))
+      .then((data: { config?: unknown; source?: "db" | "default"; configured?: boolean }) => {
+        if (typeof data?.configured === "boolean") setConfigConfigured(data.configured);
+        if (data?.source === "db") {
+          const checked = sanitizeGuidesConfig(data.config);
+          if (checked.valid) {
+            setLiveConfig(checked.config);
+            setConfigSource("db");
+            return;
+          }
+        }
+        setLiveConfig({});
+        setConfigSource("default");
+      })
+      .catch(() => {
+        setLiveConfig({});
+        setConfigSource("default");
+      });
+
     return () => window.removeEventListener("hashchange", syncHash);
   }, []);
+
+  const lockAdmin = (msg?: string) => {
+    setAdminUnlocked(false);
+    setAdminSecret("");
+    setEditorEntry(null);
+    setHistoryList([]);
+    if (msg) showToast(msg);
+  };
+
+  useEffect(() => {
+    const clearOnHide = () => {
+      if (document.hidden) lockAdmin();
+    };
+    const clearOnPageHide = () => lockAdmin();
+    document.addEventListener("visibilitychange", clearOnHide);
+    window.addEventListener("pagehide", clearOnPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", clearOnHide);
+      window.removeEventListener("pagehide", clearOnPageHide);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const mergedCustomGuides = useMemo(() => {
+    const deleted = new Set(liveConfig.deletedIds || []);
+    const updated = liveConfig.updated || {};
+    const added = liveConfig.added || [];
+    const base = DEFAULT_SPECIAL_GUIDES.filter((g) => !deleted.has(g.id)).map((g) =>
+      updated[g.id] ? updated[g.id] : g
+    );
+    const seen = new Set(base.map((g) => g.id));
+    for (const g of added) {
+      if (g?.id && !deleted.has(g.id) && !seen.has(g.id)) {
+        seen.add(g.id);
+        base.push(updated[g.id] ? updated[g.id] : g);
+      }
+    }
+    return base;
+  }, [liveConfig]);
+
+  const customIds = useMemo(() => new Set(mergedCustomGuides.map((g) => g.id)), [mergedCustomGuides]);
+  const extraPlayerGuides = useMemo(
+    () => mergedCustomGuides.filter((g) => g.pillar === "player"),
+    [mergedCustomGuides]
+  );
+  const extraEventGuides = useMemo(
+    () => mergedCustomGuides.filter((g) => g.pillar === "event"),
+    [mergedCustomGuides]
+  );
+  const specialEventGuides = useMemo(
+    () => mergedCustomGuides.filter((g) => g.pillar === "special"),
+    [mergedCustomGuides]
+  );
+
+  const handleToggleAdmin = async () => {
+    if (adminUnlocked) {
+      lockAdmin("Guides locked (read-only)");
+      return;
+    }
+    const entered = window.prompt(
+      "Enter your server ADMIN_SECRET to edit Guides & Special Events for ALL players (kept in memory only):"
+    );
+    if (!entered?.trim()) return;
+    const sec = entered.trim();
+    setAdminBusy(true);
+    try {
+      const res = await fetch("/api/guides/config", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sec}`
+        },
+        body: JSON.stringify({ action: "history" })
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        configured?: boolean;
+        history?: GuidesHistoryEntry[];
+      };
+      if (!res.ok) {
+        showToast(data.error || "Invalid ADMIN_SECRET");
+        return;
+      }
+      setAdminSecret(sec);
+      setAdminUnlocked(true);
+      setAdminMode(true);
+      if (typeof data.configured === "boolean") setConfigConfigured(data.configured);
+      if (Array.isArray(data.history)) setHistoryList(data.history);
+      showToast("Admin unlocked · Edits publish live to all players!");
+    } catch {
+      showToast("Could not verify ADMIN_SECRET right now");
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+
+  const publishGuidesConfig = async (next: GuidesConfig, toastMsg: string) => {
+    if (!adminSecret) {
+      showToast("Unlock Admin first.");
+      return;
+    }
+    setAdminBusy(true);
+    try {
+      const res = await fetch("/api/guides/config", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminSecret}`
+        },
+        body: JSON.stringify(next)
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        config?: unknown;
+        history?: GuidesHistoryEntry[];
+      };
+      if (!res.ok) {
+        if (res.status === 401) lockAdmin();
+        showToast(data.error || "Could not publish guides.");
+        return;
+      }
+      const checked = sanitizeGuidesConfig(data.config ?? next);
+      if (checked.valid) {
+        setLiveConfig(checked.config);
+        setConfigSource("db");
+      }
+      if (Array.isArray(data.history)) setHistoryList(data.history);
+      setEditorEntry(null);
+      showToast(`${toastMsg} — live for all players!`);
+    } catch {
+      showToast("Network error — could not publish.");
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+
+  const handleSaveCustomGuide = async (entry: CustomGuideEntry) => {
+    const isStarter = DEFAULT_SPECIAL_GUIDES.some((g) => g.id === entry.id);
+    const next: GuidesConfig = {
+      added: [...(liveConfig.added || [])],
+      updated: { ...(liveConfig.updated || {}) },
+      deletedIds: (liveConfig.deletedIds || []).filter((x) => x !== entry.id)
+    };
+    if (isStarter) {
+      next.updated![entry.id] = entry;
+    } else {
+      const idx = next.added!.findIndex((g) => g.id === entry.id);
+      if (idx >= 0) next.added![idx] = entry;
+      else next.added!.push(entry);
+    }
+    if (activeCustom?.id === entry.id) setActiveCustom(entry);
+    await publishGuidesConfig(next, `Saved "${entry.title}"`);
+  };
+
+  const handleDeleteCustomGuide = async (id: string) => {
+    if (!window.confirm("Delete this guide card for ALL players?")) return;
+    const isStarter = DEFAULT_SPECIAL_GUIDES.some((g) => g.id === id);
+    const next: GuidesConfig = {
+      added: (liveConfig.added || []).filter((g) => g.id !== id),
+      updated: { ...(liveConfig.updated || {}) },
+      deletedIds: [...(liveConfig.deletedIds || [])]
+    };
+    delete next.updated![id];
+    if (isStarter && !next.deletedIds!.includes(id)) next.deletedIds!.push(id);
+    if (activeCustom?.id === id) setActiveCustom(null);
+    await publishGuidesConfig(next, "Guide deleted");
+  };
+
+  const handleRestorePrevious = async () => {
+    if (!adminSecret) return;
+    if (!window.confirm("Restore the previous saved Guides version for ALL players?")) return;
+    setAdminBusy(true);
+    try {
+      const res = await fetch("/api/guides/config", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminSecret}`
+        },
+        body: JSON.stringify({ action: "restore" })
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        config?: unknown;
+        history?: GuidesHistoryEntry[];
+      };
+      if (!res.ok) {
+        if (res.status === 401) lockAdmin();
+        showToast(data.error || "No previous version found.");
+        return;
+      }
+      const checked = sanitizeGuidesConfig(data.config ?? {});
+      setLiveConfig(checked.valid ? checked.config : {});
+      setConfigSource(checked.valid && Object.keys(checked.config).length > 0 ? "db" : "default");
+      if (Array.isArray(data.history)) setHistoryList(data.history);
+      showToast("Restored previous guides version!");
+    } catch {
+      showToast("Network error.");
+    } finally {
+      setAdminBusy(false);
+    }
+  };
 
   // Load any admin preview covers stored locally in IndexedDB for current deck
   useEffect(() => {
@@ -189,7 +467,11 @@ export function GuidesClient() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveCard(null);
+      if (e.key === "Escape") {
+        setEditorEntry(null);
+        setActiveCustom(null);
+        setActiveCard(null);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -327,25 +609,188 @@ export function GuidesClient() {
 
   return (
     <main className="gd-wrap">
-      <header className="gd-head">
-        <h1 className="gd-title">{modeCopy.title}</h1>
-        <p className="gd-sub">{modeCopy.sub}</p>
-
-        <div className="gd-deck-bar" role="tablist" aria-label="Guide sections">
-          {MODES.map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={mode === m}
-              className={`gd-tab ${mode === m ? `active m-${m}` : ""}`}
-              onClick={() => switchMode(m, true)}
-            >
-              {GUIDES_COPY.modes[m].tab}
-            </button>
-          ))}
+      <motion.header
+        className="gd-head"
+        initial={reduced ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="pl-head-row" style={{ marginBottom: 8 }}>
+          <div>
+            <h1 className="gd-title">{pillar === "special" ? "SPECIAL EVENTS." : modeCopy.title}</h1>
+            <p className="gd-sub">
+              {pillar === "special"
+                ? "Limited-time & seasonal playbooks like Gator Stash, Christmas Event, and alliance specials."
+                : modeCopy.sub}
+            </p>
+          </div>
+          <MagneticButton
+            type="button"
+            strength={0.18}
+            disabled={adminBusy}
+            className={`lock-btn hr-admin-toggle ${adminUnlocked ? "unlocked" : ""}`}
+            onClick={() => void handleToggleAdmin()}
+          >
+            {adminUnlocked ? "🔓 Lock Guides" : "🔒 Admin"}
+          </MagneticButton>
         </div>
-      </header>
+
+        <AnimatePresence>
+          {adminUnlocked && (
+            <motion.section
+              className="admin-strip hr-admin-strip"
+              aria-label="Guides admin controls"
+              initial={reduced ? false : { opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <button
+                type="button"
+                className="sm-link"
+                onClick={() => {
+                  setEditorIsNew(true);
+                  setEditorEntry(makeBlankGuide(pillar));
+                }}
+              >
+                + Add {pillar === "special" ? "Special Event" : pillar === "event" ? "Event" : "Player"} Guide
+              </button>
+              {historyList.length > 0 && (
+                <button type="button" className="sm-link" disabled={adminBusy} onClick={() => void handleRestorePrevious()}>
+                  ↺ Restore previous ({historyList.length})
+                </button>
+              )}
+              {configSource === "db" && (
+                <button
+                  type="button"
+                  className="sm-link"
+                  disabled={adminBusy}
+                  onClick={() => {
+                    if (!window.confirm("Reset all custom guides & covers back to defaults?")) return;
+                    void publishGuidesConfig({}, "Guides reset");
+                  }}
+                >
+                  Reset All Defaults
+                </button>
+              )}
+              <span className="hr-admin-hint">
+                {configConfigured === false
+                  ? "Add DATABASE_URL in Vercel & run npm run db:migrate."
+                  : "LIVE · Secret stays in memory only (cleared when tab hides)."}
+              </span>
+            </motion.section>
+          )}
+        </AnimatePresence>
+
+        {/* INNOVATIVE 3-PILLAR HUB CARDS */}
+        <div className="gd-pillars" role="tablist" aria-label="Guide categories">
+          {(
+            [
+              {
+                id: "player" as GuidePillar,
+                num: "01",
+                title: "Player Guides",
+                sub: "F2P, Average Spender & Whale paths, Compare All 3 & Breakpoints",
+                tags: ["F2P", "AVG", "WHALE"],
+                badge: `${3 + extraPlayerGuides.length} PATHS`,
+                accent: "#e6be6a"
+              },
+              {
+                id: "event" as GuidePillar,
+                num: "02",
+                title: "Event Guides",
+                sub: "Cage, Turmoil Surge, Crystal Clash, SvS Prep/War, Sandsea & Gorilla",
+                tags: ["CAGE", "TURMOIL", "CLASH"],
+                badge: `${GUIDE_CARDS.events.length + extraEventGuides.length} EVENTS`,
+                accent: "#ff6b6b"
+              },
+              {
+                id: "special" as GuidePillar,
+                num: "03",
+                title: "Special Event Guides",
+                sub: "Gator Stash, Christmas Event, seasonal exchanges & limited specials",
+                tags: ["GATOR", "XMAS", "LIMITED"],
+                badge: `${specialEventGuides.length} SPECIAL${specialEventGuides.length === 1 ? "" : "S"}`,
+                accent: "#51cf66"
+              }
+            ]
+          ).map((p) => {
+            const active = pillar === p.id;
+            return (
+              <motion.button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`gd-pillar-card ${active ? "is-active" : ""}`}
+                style={{ ["--pc" as string]: p.accent } as CSSProperties}
+                whileHover={reduced ? undefined : { y: -4 }}
+                whileTap={reduced ? undefined : { scale: 0.985 }}
+                onClick={() => {
+                  setPillar(p.id);
+                  if (p.id === "event") {
+                    switchMode("events", false);
+                  } else if (p.id === "player") {
+                    if (!PLAYER_SUB_MODES.includes(mode)) switchMode("f2p", false);
+                  } else if (typeof window !== "undefined") {
+                    window.history.replaceState(null, "", "#special");
+                  }
+                }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="gd-pillar-glow"
+                    className="gd-pillar-glow"
+                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="gd-pillar-num" aria-hidden="true">{p.num}</span>
+                <div className="gd-pillar-top">
+                  <span className="gd-pillar-badge">{p.badge}</span>
+                  <span className="gd-pillar-arrow" aria-hidden="true">→</span>
+                </div>
+                <strong className="gd-pillar-title">{p.title}</strong>
+                <span className="gd-pillar-sub">{p.sub}</span>
+                <div className="gd-pillar-tags">
+                  {p.tags.map((tg) => (
+                    <span key={tg}>{tg}</span>
+                  ))}
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Sub-tabs for Player Guides */}
+        {pillar === "player" && (
+          <div className="gd-deck-bar" role="tablist" aria-label="Player guide sections">
+            {PLAYER_SUB_MODES.map((m) => {
+              const active = mode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`gd-tab pl-glide-btn ${active ? `active m-${m}` : ""}`}
+                  onClick={() => switchMode(m, true)}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="gd-sub-glide"
+                      className="gd-sub-bg"
+                      transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="pl-glide-lbl">{GUIDES_COPY.modes[m].tab}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </motion.header>
 
       {/* Live snapshot bar reading user's browser data */}
       <div className="gd-live-strip">
@@ -373,8 +818,181 @@ export function GuidesClient() {
         </div>
       </div>
 
+      {/* SPECIAL EVENT GUIDES PILLAR */}
+      {pillar === "special" && (
+        <section aria-label="Special event guides">
+          <div className="gd-deck">
+            {specialEventGuides.map((g, i) => (
+              <motion.article
+                key={g.id}
+                className="gd-card gd-special-card"
+                style={{ ["--gc" as string]: g.accent } as CSSProperties}
+                initial={reduced ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: reduced ? 0 : i * 0.04, duration: 0.24 }}
+                onClick={() => setActiveCustom(g)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveCustom(g);
+                  }
+                }}
+              >
+                {g.coverImage ? (
+                  <img src={g.coverImage} alt="" className="gd-special-cover" />
+                ) : (
+                  <div
+                    className="gd-special-grad"
+                    style={{
+                      background: `radial-gradient(ellipse 80% 70% at 80% 15%, ${g.accent}44, #0c0b09 74%)`
+                    }}
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="gd-special-inner">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <span className="gd-tag" style={{ color: g.accent }}>{g.tag}</span>
+                    {adminUnlocked && (
+                      <button
+                        type="button"
+                        className="gcal-act-btn"
+                        aria-label={`Edit ${g.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEditorIsNew(false);
+                          setEditorEntry(g);
+                        }}
+                      >
+                        ✎
+                      </button>
+                    )}
+                  </div>
+                  <h3>{g.title}</h3>
+                  <p>{g.summary}</p>
+                  <div className="gd-special-foot">
+                    <span>{g.scheduleNote || "Special event"}</span>
+                    <span className="gd-special-arrow" aria-hidden="true">→</span>
+                  </div>
+                </div>
+              </motion.article>
+            ))}
+            {adminUnlocked && (
+              <button
+                type="button"
+                className="gd-card gd-add-tile"
+                onClick={() => {
+                  setEditorIsNew(true);
+                  setEditorEntry(makeBlankGuide("special"));
+                }}
+              >
+                <span>+</span>
+                <strong>Add Special Event</strong>
+                <small>Gator, Christmas, Anniversary…</small>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* EXTRA ADMIN-ADDED GUIDES inside Player or Event pillars */}
+      {pillar === "event" && extraEventGuides.length > 0 && (
+        <section style={{ marginBottom: 18 }}>
+          <div className="rail-lbl">EXTRA EVENT GUIDES</div>
+          <div className="gd-deck">
+            {extraEventGuides.map((g) => (
+              <article
+                key={g.id}
+                className="gd-card gd-special-card"
+                style={{ ["--gc" as string]: g.accent } as CSSProperties}
+                onClick={() => setActiveCustom(g)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveCustom(g);
+                  }
+                }}
+              >
+                {g.coverImage ? <img src={g.coverImage} alt="" className="gd-special-cover" /> : null}
+                <div className="gd-special-inner">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <span className="gd-tag" style={{ color: g.accent }}>{g.tag}</span>
+                    {adminUnlocked && (
+                      <button
+                        type="button"
+                        className="gcal-act-btn"
+                        aria-label={`Edit ${g.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEditorIsNew(false);
+                          setEditorEntry(g);
+                        }}
+                      >
+                        ✎
+                      </button>
+                    )}
+                  </div>
+                  <h3>{g.title}</h3>
+                  <p>{g.summary}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {pillar === "player" && extraPlayerGuides.length > 0 && (
+        <section style={{ marginBottom: 18 }}>
+          <div className="rail-lbl">CUSTOM PLAYER GUIDES</div>
+          <div className="gd-deck">
+            {extraPlayerGuides.map((g) => (
+              <article
+                key={g.id}
+                className="gd-card gd-special-card"
+                style={{ ["--gc" as string]: g.accent } as CSSProperties}
+                onClick={() => setActiveCustom(g)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveCustom(g);
+                  }
+                }}
+              >
+                {g.coverImage ? <img src={g.coverImage} alt="" className="gd-special-cover" /> : null}
+                <div className="gd-special-inner">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <span className="gd-tag" style={{ color: g.accent }}>{g.tag}</span>
+                    {adminUnlocked && (
+                      <button
+                        type="button"
+                        className="gcal-act-btn"
+                        aria-label={`Edit ${g.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEditorIsNew(false);
+                          setEditorEntry(g);
+                        }}
+                      >
+                        ✎
+                      </button>
+                    )}
+                  </div>
+                  <h3>{g.title}</h3>
+                  <p>{g.summary}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* DECK VIEW */}
-      {isDeck && (
+      {pillar !== "special" && isDeck && (
         <section>
           <div className="gd-deck">
             {deckCards.map((c) => {
@@ -484,7 +1102,7 @@ export function GuidesClient() {
       )}
 
       {/* COMPARE ALL 3 */}
-      {mode === "compare" && (
+      {pillar === "player" && mode === "compare" && (
         <section className="gd-panel">
           <h2>{GUIDES_COPY.compare.heading}</h2>
           <div className="gd-scroll">
@@ -521,7 +1139,7 @@ export function GuidesClient() {
       )}
 
       {/* BREAKPOINTS */}
-      {mode === "matrix" && (
+      {pillar === "player" && mode === "matrix" && (
         <section className="gd-panel">
           <h2>{GUIDES_COPY.breakpoints.heading}</h2>
           <div className="gd-scroll">
@@ -560,7 +1178,7 @@ export function GuidesClient() {
       )}
 
       {/* NOTES */}
-      {mode === "notes" && (
+      {pillar === "player" && mode === "notes" && (
         <section>
           <div className="gd-panel">
             <div className="gd-row-between">
@@ -1100,6 +1718,111 @@ export function GuidesClient() {
         </button>
       </p>
       {adminMode && <p className="gd-disclaimer">{GUIDES_COPY.adminFooterNote}</p>}
+      {/* Custom / Special Guide Reader Modal */}
+      <AnimatePresence>
+        {activeCustom && (
+          <motion.div
+            className="pmodal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeCustom.title}
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduced ? undefined : { opacity: 0 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveCustom(null);
+            }}
+          >
+            <motion.div
+              className="hf-box"
+              style={{ borderColor: activeCustom.accent }}
+              initial={reduced ? false : { opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, scale: 0.95, y: 12 }}
+              transition={{ type: "spring", stiffness: 340, damping: 28 }}
+            >
+              <div className="hf-sticky-top">
+                <span className="hf-kicker" style={{ margin: 0, color: activeCustom.accent }}>
+                  {activeCustom.tag}
+                </span>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {adminUnlocked && (
+                    <button
+                      type="button"
+                      className="hr-act-btn on"
+                      style={{ minHeight: 40, padding: "6px 12px" }}
+                      onClick={() => {
+                        setEditorIsNew(false);
+                        setEditorEntry(activeCustom);
+                      }}
+                    >
+                      ✎ Edit
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="hf-close"
+                    aria-label="Close guide"
+                    onClick={() => setActiveCustom(null)}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+              {activeCustom.coverImage && (
+                <img
+                  src={activeCustom.coverImage}
+                  alt={activeCustom.title}
+                  style={{ width: "100%", borderRadius: 8, marginBottom: 14, display: "block", objectFit: "cover", maxHeight: 280 }}
+                />
+              )}
+              <h2 className="hf-name" style={{ marginBottom: 6 }}>{activeCustom.title}</h2>
+              {activeCustom.scheduleNote && (
+                <p style={{ margin: "0 0 12px", font: "600 .76rem var(--font-mono)", color: activeCustom.accent }}>
+                  {activeCustom.scheduleNote}
+                </p>
+              )}
+              {activeCustom.summary && (
+                <p style={{ margin: "0 0 12px", color: "var(--ink)", fontSize: ".96rem", lineHeight: 1.55 }}>
+                  {activeCustom.summary}
+                </p>
+              )}
+              {activeCustom.body && (
+                <div style={{ margin: "0 0 14px", color: "#d7d2c6", fontSize: ".9rem", lineHeight: 1.6, whiteSpace: "pre-line" }}>
+                  {activeCustom.body}
+                </div>
+              )}
+              {activeCustom.tips.length > 0 && (
+                <div className="hf-foot-bar" style={{ flexDirection: "column", gap: 6 }}>
+                  <strong>Key Tips</strong>
+                  <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 5 }}>
+                    {activeCustom.tips.map((tip, i) => (
+                      <li key={i}>{tip}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Lazy-loaded Admin Guide Editor */}
+      <AnimatePresence>
+        {editorEntry && adminUnlocked && (
+          <GuideEditorModal
+            key={editorIsNew ? "new-guide" : editorEntry.id}
+            initial={editorEntry}
+            isNew={editorIsNew}
+            existingIds={customIds}
+            busy={adminBusy}
+            onSave={handleSaveCustomGuide}
+            onDelete={handleDeleteCustomGuide}
+            onClose={() => setEditorEntry(null)}
+          />
+        )}
+      </AnimatePresence>
+
       {toast && <div className="toast">{toast}</div>}
     </main>
   );
