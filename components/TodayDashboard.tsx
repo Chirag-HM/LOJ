@@ -1,11 +1,30 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { KEYS, readJson, readString, writeJson, writeString } from "@/lib/storage";
 import type { CalEvent, ScheduleData } from "@/lib/types";
 import { Modal } from "@/components/Modal";
+import { DashboardSkeleton, MagneticButton } from "@/components/ui/MotionPrimitives";
+
+const DEFAULT_SECTIONS = ["Gator Stash", "Special Offers", "Regular Events"];
+
+function getScheduleSections(cal: ScheduleData): string[] {
+  const base = Array.isArray(cal.sections) && cal.sections.length > 0
+    ? cal.sections.map((s) => String(s).trim()).filter(Boolean)
+    : [...DEFAULT_SECTIONS];
+  const seen = new Set(base);
+  for (const ev of cal.events) {
+    const g = String(ev.group || "").trim();
+    if (g && !seen.has(g)) {
+      seen.add(g);
+      base.push(g);
+    }
+  }
+  return base.length > 0 ? base : [...DEFAULT_SECTIONS];
+}
 
 const TodayArcade = dynamic(
   () => import("@/components/TodayArcade").then((m) => m.TodayArcade),
@@ -45,6 +64,10 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [editEv, setEditEv] = useState<CalEvent | null>(null);
   const [evModalOpen, setEvModalOpen] = useState(false);
+  const [secModalOpen, setSecModalOpen] = useState(false);
+  const [newSecName, setNewSecName] = useState("");
+  const [renamingSec, setRenamingSec] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState("");
   const [toast, setToast] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -132,9 +155,72 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
   const pick1 = futureStarts[0];
   const pick2 = futureStarts.find((e) => pick1 && e.id !== pick1.id && e.group === "Regular Events") || futureStarts[1];
 
+  const sections = useMemo(() => getScheduleSections(gcal), [gcal]);
+
   const saveCal = (next: ScheduleData) => {
     setGcal(next);
     writeJson(KEYS.OFFICIAL_CAL, next);
+  };
+
+  const addSection = (rawName: string) => {
+    const name = rawName.trim().slice(0, 32);
+    if (!name) {
+      showToast("Enter a section name");
+      return;
+    }
+    if (sections.some((s) => s.toLowerCase() === name.toLowerCase())) {
+      showToast(`"${name}" already exists`);
+      return;
+    }
+    saveCal({ ...gcal, sections: [...sections, name] });
+    setNewSecName("");
+    showToast(`Section "${name}" added`);
+  };
+
+  const renameSection = (oldName: string, rawNext: string) => {
+    const nextName = rawNext.trim().slice(0, 32);
+    if (!nextName || nextName === oldName) {
+      setRenamingSec(null);
+      return;
+    }
+    if (sections.some((s) => s !== oldName && s.toLowerCase() === nextName.toLowerCase())) {
+      showToast(`"${nextName}" already exists`);
+      return;
+    }
+    const nextSections = sections.map((s) => (s === oldName ? nextName : s));
+    const nextEvents = gcal.events.map((e) => (e.group === oldName ? { ...e, group: nextName } : e));
+    saveCal({ ...gcal, sections: nextSections, events: nextEvents });
+    setRenamingSec(null);
+    setRenameDraft("");
+    showToast(`Renamed "${oldName}" → "${nextName}"`);
+  };
+
+  const moveSection = (name: string, dir: -1 | 1) => {
+    const idx = sections.indexOf(name);
+    const target = idx + dir;
+    if (idx < 0 || target < 0 || target >= sections.length) return;
+    const nextSections = [...sections];
+    const tmp = nextSections[idx];
+    nextSections[idx] = nextSections[target];
+    nextSections[target] = tmp;
+    saveCal({ ...gcal, sections: nextSections });
+  };
+
+  const deleteSection = (name: string) => {
+    if (sections.length <= 1) {
+      showToast("Keep at least one section");
+      return;
+    }
+    const count = gcal.events.filter((e) => e.group === name).length;
+    const fallback = sections.find((s) => s !== name) || "Regular Events";
+    const msg = count
+      ? `Delete section "${name}"? Its ${count} event${count === 1 ? "" : "s"} will move to "${fallback}".`
+      : `Delete empty section "${name}"?`;
+    if (!window.confirm(msg)) return;
+    const nextSections = sections.filter((s) => s !== name);
+    const nextEvents = gcal.events.map((e) => (e.group === name ? { ...e, group: fallback } : e));
+    saveCal({ ...gcal, sections: nextSections, events: nextEvents });
+    showToast(`Deleted "${name}"`);
   };
 
   const handleToggleLock = () => {
@@ -164,11 +250,19 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
     }
   };
 
-  const openEvModal = (ev: CalEvent | null) => {
+  const openEvModal = (ev: CalEvent | null, presetGroup?: string) => {
     setEditEv(
       ev
         ? { ...ev }
-        : { id: "ev-" + Date.now().toString(36), group: "Regular Events", name: "", start: 0, span: 2, color: "gold", guide: "" }
+        : {
+            id: "ev-" + Date.now().toString(36),
+            group: presetGroup || sections[0] || "Regular Events",
+            name: "",
+            start: 0,
+            span: 2,
+            color: "gold",
+            guide: ""
+          }
     );
     setEvModalOpen(true);
   };
@@ -188,7 +282,7 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
 
   const renderPills = (list: CalEvent[], dayIdx: number, modeTag: "cur" | "tm") => {
     if (!list.length) return <p style={{ fontSize: ".84rem", color: "var(--muted)", margin: "6px 0" }}>No events listed for this day.</p>;
-    return ["Regular Events", "Special Offers", "Gator Stash"].map((grp) => {
+    return sections.map((grp) => {
       const sub = list.filter((e) => e.group === grp);
       if (!sub.length) return null;
       return (
@@ -207,10 +301,17 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
                     ? <small className="new">NEW</small>
                     : <small>Day {dayIdx - e.start + 1}/{e.span}</small>;
               return (
-                <button key={e.id} type="button" className={`epill ${e.color || "gold"}`} onClick={() => handleEventClick(e)}>
+                <motion.button
+                  key={e.id}
+                  type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  className={`epill ${e.color || "gold"}`}
+                  onClick={() => handleEventClick(e)}
+                >
                   <span className="edot" />
                   {e.name} {tag}
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -220,7 +321,7 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
   };
 
   if (mode === "checking") {
-    return null;
+    return <DashboardSkeleton />;
   }
 
   if (mode === "arcade") {
@@ -317,59 +418,86 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
               <span className="mono" style={{ fontSize: ".62rem", color: "var(--muted)" }}>
                 {adminUnlocked ? "UNLOCKED" : "READ-ONLY"}
               </span>
-              <button className={`lock-btn ${adminUnlocked ? "unlocked" : ""}`} type="button" onClick={handleToggleLock}>
+              <MagneticButton
+                className={`lock-btn ${adminUnlocked ? "unlocked" : ""}`}
+                type="button"
+                strength={0.18}
+                onClick={handleToggleLock}
+              >
                 {adminUnlocked ? "🔓 Lock Calendar" : "🔒 Admin Update"}
+              </MagneticButton>
+            </div>
+          </div>
+        </div>
+
+        <div className="week-strip" role="tablist" aria-label="Select day">
+          {days.map((d, i) => {
+            const isAct = i === activeIdx;
+            return (
+              <button
+                key={d.iso}
+                type="button"
+                role="tab"
+                aria-selected={isAct}
+                className={`day-btn ${d.isToday ? "today" : ""} ${isAct ? "active" : ""}`}
+                onClick={() => setSelDayIdx(i)}
+              >
+                {isAct && (
+                  <motion.span
+                    layoutId="day-active-pill"
+                    className="day-glide-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <b>{d.md}</b>
+                <span>
+                  {d.wd.slice(0, 3)}
+                  {d.isToday ? " ★" : ""}
+                </span>
               </button>
-            </div>
-          </div>
+            );
+          })}
         </div>
 
-        <div className="week-strip">
-          {days.map((d, i) => (
-            <button
-              key={d.iso}
-              type="button"
-              className={`day-btn ${d.isToday ? "today" : ""} ${i === activeIdx ? "active" : ""}`}
-              onClick={() => setSelDayIdx(i)}
-            >
-              <b>{d.md}</b>
-              <span>
-                {d.wd.slice(0, 3)}
-                {d.isToday ? " ★" : ""}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <div className="strat-grid">
-          <div className="strat-box">
-            <label>
-              <span>
-                CURRENT EVENTS · <b style={{ color: "var(--gold)" }}>{curDay.md} {curDay.wd.slice(0, 3).toUpperCase()}</b>
-              </span>
-              <span>{activeEvents.length} ACTIVE</span>
-            </label>
-            <div className="ev-list">{renderPills(activeEvents, activeIdx, "cur")}</div>
-          </div>
-          <div className="strat-box">
-            <label>
-              <span>
-                TOMORROW · <b style={{ color: "var(--gold)" }}>{tmDay ? `${tmDay.md} ${tmDay.wd.slice(0, 3).toUpperCase()}` : "NEXT WEEK"}</b>
-              </span>
-              <span>{tmDay ? `${tmNew.length ? tmNew.length + " NEW · " : ""}${tmEvents.length} TOTAL` : "UPDATE NEEDED"}</span>
-            </label>
-            <div className="ev-list">
-              {hasTomorrow ? (
-                renderPills(tmEvents, activeIdx + 1, "tm")
-              ) : (
-                <p style={{ fontSize: ".84rem", color: "var(--muted)", margin: "6px 0" }}>
-                  End of the uploaded 7-day calendar ({days[6].md}). Unlock <strong>Admin Update</strong> to click{" "}
-                  <strong>Next Week (+7 Days)</strong> or import next week&apos;s JSON.
-                </p>
-              )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={curDay.iso}
+            className="strat-grid"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+          >
+            <div className="strat-box">
+              <label>
+                <span>
+                  CURRENT EVENTS · <b style={{ color: "var(--gold)" }}>{curDay.md} {curDay.wd.slice(0, 3).toUpperCase()}</b>
+                </span>
+                <span>{activeEvents.length} ACTIVE</span>
+              </label>
+              <div className="ev-list">{renderPills(activeEvents, activeIdx, "cur")}</div>
             </div>
-          </div>
-        </div>
+            <div className="strat-box">
+              <label>
+                <span>
+                  TOMORROW · <b style={{ color: "var(--gold)" }}>{tmDay ? `${tmDay.md} ${tmDay.wd.slice(0, 3).toUpperCase()}` : "NEXT WEEK"}</b>
+                </span>
+                <span>{tmDay ? `${tmNew.length ? tmNew.length + " NEW · " : ""}${tmEvents.length} TOTAL` : "UPDATE NEEDED"}</span>
+              </label>
+              <div className="ev-list">
+                {hasTomorrow ? (
+                  renderPills(tmEvents, activeIdx + 1, "tm")
+                ) : (
+                  <p style={{ fontSize: ".84rem", color: "var(--muted)", margin: "6px 0" }}>
+                    End of the uploaded 7-day calendar ({days[6].md}). Unlock <strong>Admin Update</strong> to click{" "}
+                    <strong>Next Week (+7 Days)</strong> or import next week&apos;s JSON.
+                  </p>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
 
         <details
           className="gcal-details"
@@ -392,33 +520,101 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
                   </div>
                 ))}
               </div>
-              {["Gator Stash", "Special Offers", "Regular Events"].map((grp) => {
+              {sections.map((grp, grpIdx) => {
                 const evs = gcal.events.filter((e) => e.group === grp);
                 if (!evs.length && !adminUnlocked) return null;
                 return (
                   <div key={grp}>
-                    <div className="gcal-grp">◆ {grp}</div>
+                    <div className="gcal-grp gcal-grp-row">
+                      <span>◆ {grp}</span>
+                      {adminUnlocked && (
+                        <div className="gcal-grp-acts">
+                          <button
+                            type="button"
+                            className="gcal-act-btn"
+                            title={`Move ${grp} up`}
+                            aria-label={`Move ${grp} up`}
+                            disabled={grpIdx === 0}
+                            onClick={() => moveSection(grp, -1)}
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            className="gcal-act-btn"
+                            title={`Move ${grp} down`}
+                            aria-label={`Move ${grp} down`}
+                            disabled={grpIdx === sections.length - 1}
+                            onClick={() => moveSection(grp, 1)}
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            className="gcal-act-btn"
+                            title={`Rename ${grp}`}
+                            aria-label={`Rename ${grp}`}
+                            onClick={() => {
+                              setRenamingSec(grp);
+                              setRenameDraft(grp);
+                              setSecModalOpen(true);
+                            }}
+                          >
+                            ✎
+                          </button>
+                          <button
+                            type="button"
+                            className="gcal-act-btn"
+                            title={`Add event in ${grp}`}
+                            aria-label={`Add event in ${grp}`}
+                            onClick={() => openEvModal(null, grp)}
+                          >
+                            +
+                          </button>
+                          <button
+                            type="button"
+                            className="gcal-act-btn is-del"
+                            title={`Delete ${grp}`}
+                            aria-label={`Delete ${grp}`}
+                            disabled={sections.length <= 1}
+                            onClick={() => deleteSection(grp)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     <div className="gcal-body">
                       {realTd >= 0 && (
                         <div className="gcal-today-col" style={{ left: `${(realTd / 7) * 100}%`, width: `${100 / 7}%` }} />
                       )}
-                      {evs.map((ev) => {
+                      {evs.map((ev, evIdx) => {
                         const s = Math.max(0, Math.min(6, Number(ev.start) || 0));
                         const sp = Math.max(1, Math.min(7 - s, Number(ev.span) || 1));
                         return (
                           <div className="gcal-row" key={ev.id}>
-                            <button
+                            <motion.button
                               type="button"
                               className={`gcal-bar ${ev.color || "gold"}`}
                               style={{ gridColumn: `${s + 1} / span ${sp}` }}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: Math.min(0.28, evIdx * 0.03), duration: 0.22 }}
+                              whileHover={{ y: -2, scale: 1.008 }}
+                              whileTap={{ scale: 0.99 }}
                               onClick={() => handleEventClick(ev)}
                             >
                               <span className="gdot" />
                               {ev.name}
-                            </button>
+                            </motion.button>
                           </div>
                         );
                       })}
+                      {!evs.length && adminUnlocked && (
+                        <div style={{ padding: "8px 12px", fontSize: ".76rem", color: "var(--muted)" }}>
+                          No events yet — click <strong>+</strong> above to add one.
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -429,6 +625,16 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
             <div className="admin-strip">
               <button className="sm-link" type="button" onClick={() => openEvModal(null)}>
                 + Add Event
+              </button>
+              <button
+                className="sm-link"
+                type="button"
+                onClick={() => {
+                  setRenamingSec(null);
+                  setSecModalOpen(true);
+                }}
+              >
+                ▤ Manage Sections
               </button>
               <button
                 className="sm-link"
@@ -552,9 +758,10 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, paddingTop: 6 }}>
-        <button
+        <MagneticButton
           className="hide-btn"
           type="button"
+          strength={0.2}
           style={{ color: "var(--gold)" }}
           onClick={() => {
             setAutoStartGame(true);
@@ -563,7 +770,7 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
           }}
         >
           🕹 PLAY MINI-GAME
-        </button>
+        </MagneticButton>
         <span className="mono" style={{ fontSize: ".72rem", color: "var(--muted)" }}>
           ARCADE BEST: <b style={{ color: "var(--gold)" }}>{pad5(hiScore)}</b>
         </span>
@@ -576,9 +783,11 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
             <input id="eeName" value={editEv.name} onChange={(e) => setEditEv({ ...editEv, name: e.target.value })} />
             <label htmlFor="eeGroup">Section</label>
             <select id="eeGroup" value={editEv.group} onChange={(e) => setEditEv({ ...editEv, group: e.target.value })}>
-              <option value="Gator Stash">Gator Stash</option>
-              <option value="Special Offers">Special Offers</option>
-              <option value="Regular Events">Regular Events</option>
+              {sections.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
             </select>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div>
@@ -657,6 +866,124 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
             </div>
           </>
         )}
+      </Modal>
+
+      <Modal
+        open={secModalOpen}
+        onClose={() => {
+          setSecModalOpen(false);
+          setRenamingSec(null);
+        }}
+        title="Manage Event Sections"
+      >
+        <p style={{ margin: "0 0 12px", fontSize: ".82rem", color: "var(--muted)" }}>
+          Rename, reorder, add, or delete schedule sections (like Gator Stash, Special Offers, Regular Events). Saved locally in this browser.
+        </p>
+        <div className="sec-mgr-list">
+          {sections.map((sec, idx) => {
+            const count = gcal.events.filter((e) => e.group === sec).length;
+            const isEditing = renamingSec === sec;
+            return (
+              <div className="sec-mgr-row" key={sec}>
+                {isEditing ? (
+                  <div className="sec-mgr-edit">
+                    <input
+                      value={renameDraft}
+                      maxLength={32}
+                      autoFocus
+                      aria-label={`New name for ${sec}`}
+                      onChange={(e) => setRenameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") renameSection(sec, renameDraft);
+                        if (e.key === "Escape") setRenamingSec(null);
+                      }}
+                    />
+                    <button className="cta gold" type="button" onClick={() => renameSection(sec, renameDraft)}>
+                      Save
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <b style={{ display: "block", color: "var(--ink)" }}>{sec}</b>
+                      <small style={{ color: "var(--muted)" }}>
+                        {count} event{count === 1 ? "" : "s"}
+                      </small>
+                    </div>
+                    <div className="sec-mgr-acts">
+                      <button
+                        type="button"
+                        className="gcal-act-btn"
+                        aria-label={`Move ${sec} up`}
+                        disabled={idx === 0}
+                        onClick={() => moveSection(sec, -1)}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="gcal-act-btn"
+                        aria-label={`Move ${sec} down`}
+                        disabled={idx === sections.length - 1}
+                        onClick={() => moveSection(sec, 1)}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        className="gcal-act-btn"
+                        aria-label={`Rename ${sec}`}
+                        onClick={() => {
+                          setRenamingSec(sec);
+                          setRenameDraft(sec);
+                        }}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        type="button"
+                        className="gcal-act-btn is-del"
+                        aria-label={`Delete ${sec}`}
+                        disabled={sections.length <= 1}
+                        onClick={() => deleteSection(sec)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div className="sec-mgr-add">
+          <input
+            type="text"
+            maxLength={32}
+            placeholder="New section name (e.g. SvS Prep)"
+            aria-label="New section name"
+            value={newSecName}
+            onChange={(e) => setNewSecName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") addSection(newSecName);
+            }}
+          />
+          <button className="cta gold" type="button" onClick={() => addSection(newSecName)}>
+            + Add
+          </button>
+        </div>
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
+          <button
+            className="cta ghost"
+            type="button"
+            onClick={() => {
+              setSecModalOpen(false);
+              setRenamingSec(null);
+            }}
+          >
+            Done
+          </button>
+        </div>
       </Modal>
 
       {toast && <div className="toast">{toast}</div>}

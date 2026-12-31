@@ -1,11 +1,13 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { KEYS, readJson, writeJson } from "@/lib/storage";
 import { DEFAULT_PROFILE, type ProfileData } from "@/lib/types";
 import { Modal } from "@/components/Modal";
+import { MagneticButton } from "@/components/ui/MotionPrimitives";
 import { SERVER_STORY_COPY, TEAMS_COPY } from "@/content/copy";
 
 export const NAV_LINKS = [
@@ -114,67 +116,96 @@ export function Nav() {
             <span>{clock}</span>
           </div>
           <nav className="tb-links" aria-label="Main navigation">
-            {NAV_LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={pathname === l.href ? "cur" : undefined}
-              >
-                {l.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((l) => {
+              const active = pathname === l.href;
+              return (
+                <Link key={l.href} href={l.href} className={active ? "cur" : undefined}>
+                  {l.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      className="nav-glide-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              );
+            })}
           </nav>
           <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
-            <button
+            <MagneticButton
               className="tb-cta"
               type="button"
+              strength={0.16}
               onClick={() => {
                 setDraft({ ...profile, name: profile.name === "S248 Player" ? "" : profile.name });
                 setProfOpen(true);
               }}
             >
               @{label}
-            </button>
-            <button className="tb-cta" type="button" onClick={() => setMenuOpen(true)}>
+            </MagneticButton>
+            <MagneticButton
+              className="tb-cta"
+              type="button"
+              strength={0.16}
+              onClick={() => setMenuOpen(true)}
+            >
               MENU ☰
-            </button>
+            </MagneticButton>
           </div>
         </div>
       </header>
 
-      {menuOpen && (
-        <div className="menu-ov" role="dialog" aria-label="Sector Index Navigation">
-          <div className="mo-top">
-            <span className="brand" style={{ fontSize: "1.35rem" }}>
-              S248 <small>SECTOR INDEX</small>
-            </span>
-            <span className="mono" style={{ fontSize: ".66rem", color: "var(--muted)", letterSpacing: ".1em" }}>
-              SERVER 248 — ALL FRONTS
-            </span>
-            <button className="tb-cta" type="button" onClick={() => setMenuOpen(false)}>
-              CLOSE ×
-            </button>
-          </div>
-          <div className="mo-list">
-            {SECTOR_INDEX.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`mo-item ${pathname === item.href ? "hi" : ""}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                <span className="mo-num">{item.num}</span>
-                <span className="mo-word">{item.word}</span>
-                <span className="mo-tagline">{item.tag}</span>
-              </Link>
-            ))}
-          </div>
-          <div className="mo-foot">
-            <span>SERVER 248 · LANDS OF JAIL</span>
-            <span>PRESS [ESC] TO CLOSE</span>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="menu-ov"
+            role="dialog"
+            aria-label="Sector Index Navigation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="mo-top">
+              <span className="brand" style={{ fontSize: "1.35rem" }}>
+                S248 <small>SECTOR INDEX</small>
+              </span>
+              <span className="mono" style={{ fontSize: ".66rem", color: "var(--muted)", letterSpacing: ".1em" }}>
+                SERVER 248 — ALL FRONTS
+              </span>
+              <button className="tb-cta" type="button" onClick={() => setMenuOpen(false)}>
+                CLOSE ×
+              </button>
+            </div>
+            <div className="mo-list">
+              {SECTOR_INDEX.map((item, idx) => (
+                <motion.div
+                  key={item.href}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.025, duration: 0.22 }}
+                >
+                  <Link
+                    href={item.href}
+                    className={`mo-item ${pathname === item.href ? "hi" : ""}`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span className="mo-num">{item.num}</span>
+                    <span className="mo-word">{item.word}</span>
+                    <span className="mo-tagline">{item.tag}</span>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+            <div className="mo-foot">
+              <span>SERVER 248 · LANDS OF JAIL</span>
+              <span>PRESS [ESC] TO CLOSE</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Modal open={profOpen} onClose={() => setProfOpen(false)} title="Server 248 Profile">
         <p style={{ margin: "0 0 6px", fontSize: ".84rem", color: "var(--muted)" }}>

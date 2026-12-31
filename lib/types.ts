@@ -17,6 +17,7 @@ export interface CalEvent {
 
 export interface ScheduleData {
   startDate: string;
+  sections?: string[];
   events: CalEvent[];
 }
 

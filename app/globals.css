@@ -2239,3 +2239,51 @@ body:not(.mode-arcade){
   background-clip:text !important;
   color:transparent !important;
 }
+
+/* ========== Framer Motion Tab Pill Glide, Skeleton Loading & Editable Sections ========== */
+.tb-links a{position:relative}
+.tb-links a.cur{border-bottom-color:transparent !important}
+.nav-glide-pill{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--gold2),var(--gold),#fff4d2);border-radius:2px}
+
+.day-btn{position:relative;overflow:hidden}
+.day-btn>b,.day-btn>span{position:relative;z-index:1}
+.day-btn.active{border-color:transparent !important;background:transparent !important;box-shadow:none !important}
+.day-glide-pill{position:absolute;inset:0;border:2px solid var(--gold);border-radius:inherit;background:rgba(240,194,107,.13);box-shadow:0 0 18px rgba(240,194,107,.16);z-index:0}
+
+/* Shimmer skeleton */
+.sk-wrap{display:flex;flex-direction:column;gap:16px}
+.sk-card,.sk-hero{border:1px solid rgba(242,235,220,.12);border-radius:10px;padding:18px;background:#0e0d0a}
+.sk-hero{display:flex;flex-direction:column;gap:16px}
+.sk-row-between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sk-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.sk-grid-7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.sk-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:720px){
+  .sk-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sk-grid-7{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sk-grid-2{grid-template-columns:1fr}
+}
+.sk-bar{
+  border-radius:5px;
+  background:linear-gradient(90deg,rgba(242,235,220,.05) 25%,rgba(230,190,106,.13) 50%,rgba(242,235,220,.05) 75%);
+  background-size:220% 100%;
+  animation:sk-shimmer 1.35s ease-in-out infinite;
+}
+@keyframes sk-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk-bar{animation:none}}
+
+/* Editable Gantt section headers & manager modal */
+.gcal-grp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gcal-grp-acts,.sec-mgr-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.gcal-act-btn{min-width:34px;min-height:34px;padding:0 8px;border:1px solid rgba(242,235,220,.2);border-radius:4px;background:rgba(11,10,9,.75);color:var(--ink);font:700 .8rem "JetBrains Mono",monospace;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s,background .15s}
+.gcal-act-btn:hover:not(:disabled),.gcal-act-btn:focus-visible:not(:disabled){border-color:var(--gold);color:var(--gold);background:rgba(230,190,106,.12)}
+.gcal-act-btn.is-del:hover:not(:disabled){border-color:var(--bad);color:var(--bad);background:rgba(255,107,107,.12)}
+.gcal-act-btn:disabled{opacity:.32;cursor:not-allowed}
+@media (max-width:720px){.gcal-act-btn{min-width:44px;min-height:44px}}
+
+.sec-mgr-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.sec-mgr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(242,235,220,.14);border-radius:6px;background:#0b0a09;flex-wrap:wrap}
+.sec-mgr-edit{display:flex;gap:8px;width:100%;align-items:center}
+.sec-mgr-edit input,.sec-mgr-add input{flex:1;min-width:0;min-height:44px}
+.sec-mgr-add{display:flex;gap:8px;align-items:center}
+.sec-mgr-add .cta,.sec-mgr-edit .cta{min-height:44px;flex:0 0 auto}

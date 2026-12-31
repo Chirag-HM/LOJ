@@ -3,6 +3,7 @@ import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
+import { MotionProvider } from "@/components/ui/MotionPrimitives";
 import { OG_IMAGE_PATH, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const DEFAULT_OG_URL = new URL(OG_IMAGE_PATH, SITE_URL).toString();
@@ -53,10 +54,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="has-bnav">
-        <Nav />
-        {children}
-        <Footer />
-        <BottomNav />
+        <MotionProvider>
+          <Nav />
+          {children}
+          <Footer />
+          <BottomNav />
+        </MotionProvider>
       </body>
     </html>
   );
