@@ -29,7 +29,26 @@ const files = fs
 const sql = neon(databaseUrl);
 
 async function run() {
+  await sql.query(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      filename text PRIMARY KEY,
+      applied_at timestamptz NOT NULL DEFAULT now()
+    )
+  `);
+
+  const existingRows = await sql.query("SELECT filename FROM schema_migrations");
+  const alreadyPresent = new Set(existingRows.map((r) => String(r.filename)));
+
+  const applied = [];
+  const skipped = [];
+
   for (const file of files) {
+    if (alreadyPresent.has(file)) {
+      console.log(`ALREADY PRESENT: ${file}`);
+      skipped.push(file);
+      continue;
+    }
+
     const full = path.join(migrationsDir, file);
     const content = fs.readFileSync(full, "utf8");
     const statements = content
@@ -41,9 +60,14 @@ async function run() {
     for (const stmt of statements) {
       await sql.query(stmt);
     }
-    console.log(`Applied ${file}`);
+    await sql.query("INSERT INTO schema_migrations (filename) VALUES ($1)", [file]);
+    console.log(`APPLIED: ${file}`);
+    applied.push(file);
   }
-  console.log("All migrations complete.");
+
+  console.log("--- Migration Summary ---");
+  console.log(`Applied (${applied.length}): ${applied.length ? applied.join(", ") : "none"}`);
+  console.log(`Already present (${skipped.length}): ${skipped.length ? skipped.join(", ") : "none"}`);
 }
 
 run().catch((err) => {
