@@ -1,8 +1,10 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PressShineButton } from "@/components/reports/ReportMicros";
 import { POINTS_COPY } from "@/content/copy";
 import {
   EP_ITEMS,
@@ -46,6 +48,7 @@ const DEFAULT_SC: ScoresState = {
 };
 
 export function PointsClient() {
+  const reduced = useReducedMotion();
   const [tab, setTab] = useState<MainTab>("points");
   const [epState, setEpState] = useState<EventPointsState>(DEFAULT_EP);
   const [scState, setScState] = useState<ScoresState>(DEFAULT_SC);
@@ -287,47 +290,71 @@ export function PointsClient() {
           {POINTS_COPY.headingSuffix}
         </h1>
         <div className="pt-top-tabs" role="tablist" aria-label="Points sections">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "points"}
-            className={`pt-ttab ${tab === "points" ? "active" : ""}`}
-            onClick={() => switchTab("points")}
-          >
-            {POINTS_COPY.tabs.points}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "scores"}
-            className={`pt-ttab ${tab === "scores" ? "active" : ""}`}
-            onClick={() => switchTab("scores")}
-          >
-            {POINTS_COPY.tabs.scores}
-          </button>
+          {(["points", "scores"] as MainTab[]).map((t) => {
+            const active = tab === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`pt-ttab pt-glide-tab ${active ? "active" : ""}`}
+                onClick={() => switchTab(t)}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="pt-tab-glide"
+                    className="pt-tab-glide-bg"
+                    transition={{ type: "spring", stiffness: 440, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="pt-glide-lbl">{POINTS_COPY.tabs[t]}</span>
+              </button>
+            );
+          })}
         </div>
       </header>
 
+      <AnimatePresence mode="wait">
       {tab === "points" && (
-        <section>
+        <motion.section
+          key="points"
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? undefined : { opacity: 0, y: -8 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="pt-big3" role="tablist" aria-label="Events">
             {POINT_EVENTS.map((ev) => {
               const st = getEventCalStatus(ev, cal);
+              const active = epState.ev === ev.id;
               return (
-                <button
+                <motion.button
                   key={ev.id}
                   type="button"
                   role="tab"
-                  aria-selected={epState.ev === ev.id}
-                  className={`pt-b3 ${epState.ev === ev.id ? "active" : ""}`}
+                  aria-selected={active}
+                  className={`pt-b3 ${active ? "active" : ""}`}
+                  whileHover={reduced ? undefined : { y: -3 }}
+                  whileTap={reduced ? undefined : { scale: 0.975 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 26 }}
                   onClick={() => persistEp({ ...epState, ev: ev.id as PointEventId })}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="pt-ev-glow"
+                      className="pt-b3-glow"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span className="pt-b3-ico" aria-hidden="true">
                     {ev.icon}
                   </span>
                   <strong>{ev.name}</strong>
                   <span className={`pt-b3-sub ${st.live ? "live" : ""}`}>{st.text}</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -456,27 +483,45 @@ export function PointsClient() {
 
             <p className="pt-mono-note">{POINTS_COPY.speedupHint}</p>
           </div>
-        </section>
+        </motion.section>
       )}
 
       {tab === "scores" && (
-        <section>
+        <motion.section
+          key="scores"
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? undefined : { opacity: 0, y: -8 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="pt-big3" role="tablist" aria-label="Score modes">
             {SCORE_MODES.map((m) => {
               const arr = scState.data[m.id] || [];
               const best = arr.length ? Math.max(...arr.map((x) => x.pts)) : 0;
+              const active = scState.mode === m.id;
               return (
-                <button
+                <motion.button
                   key={m.id}
                   type="button"
                   role="tab"
-                  aria-selected={scState.mode === m.id}
-                  className={`pt-b3 ${scState.mode === m.id ? "active" : ""}`}
+                  aria-selected={active}
+                  className={`pt-b3 ${active ? "active" : ""}`}
+                  whileHover={reduced ? undefined : { y: -3 }}
+                  whileTap={reduced ? undefined : { scale: 0.975 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 26 }}
                   onClick={() => {
                     persistSc({ ...scState, mode: m.id });
                     setScMinDraft(scState.mins[m.id] ? fmtN(scState.mins[m.id]) : "");
                   }}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="pt-mode-glow"
+                      className="pt-b3-glow"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span className="pt-b3-ico" aria-hidden="true">
                     {m.icon}
                   </span>
@@ -484,7 +529,7 @@ export function PointsClient() {
                   <span className="pt-b3-sub">
                     {arr.length ? `BEST ${fmtC(best)}` : POINTS_COPY.scores.noScoresYet}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -510,9 +555,9 @@ export function PointsClient() {
                       if (e.key === "Enter") handleSaveScore();
                     }}
                   />
-                  <button type="button" className="pt-sc-save" onClick={handleSaveScore}>
-                    {POINTS_COPY.buttons.save}
-                  </button>
+                  <PressShineButton type="button" className="pt-sc-save-press" onClick={handleSaveScore}>
+                    <span>{POINTS_COPY.buttons.save}</span>
+                  </PressShineButton>
                 </div>
                 <div className="pt-sc-meta-row">
                   <span>{POINTS_COPY.scores.tapBarHint}</span>
@@ -707,11 +752,24 @@ export function PointsClient() {
             </div>
             <p className="pt-mono-note">{POINTS_COPY.scores.localNote}</p>
           </div>
-        </section>
+        </motion.section>
       )}
+      </AnimatePresence>
 
       <p className="pt-disclaimer">{POINTS_COPY.disclaimer}</p>
-      {toast && <div className="toast">{toast}</div>}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            className="toast"
+            initial={reduced ? false : { opacity: 0, y: 14, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 460, damping: 30 }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }

@@ -318,9 +318,10 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
                 <motion.button
                   key={e.id}
                   type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  className={`epill ${e.color || "gold"}`}
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 24 }}
+                  className={`epill ${e.color || "gold"} ${modeTag === "cur" && left === 0 ? "is-ending" : modeTag === "tm" && e.start === dayIdx ? "is-new" : ""}`}
                   onClick={() => handleEventClick(e)}
                 >
                   <span className="edot" />
@@ -412,7 +413,18 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
                 {curDay.isToday ? "TODAY'S SCHEDULE" : `${curDay.wd.toUpperCase()} ${curDay.md}`} ·{" "}
                 {clockMode === "st" ? "SERVER TIME (ST)" : `LOCAL (${localTz})`}
               </div>
-              <h1 className="eh-title">{headlineEv ? headlineEv.name.toUpperCase() : "NO EVENTS"}</h1>
+              <AnimatePresence mode="wait">
+                <motion.h1
+                  key={headlineEv ? `${curDay.iso}-${headlineEv.id}` : `${curDay.iso}-none`}
+                  className="eh-title"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {headlineEv ? headlineEv.name.toUpperCase() : "NO EVENTS"}
+                </motion.h1>
+              </AnimatePresence>
               <div className="eh-sub">
                 <span className="day-pill">
                   {curDay.md} {curDay.wd.slice(0, 3).toUpperCase()}

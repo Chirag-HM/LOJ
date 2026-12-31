@@ -2943,3 +2943,105 @@ body:not(.mode-arcade){
 @media (prefers-reduced-motion:reduce){
   .sh-ring-slow-cw,.sh-ring-slow-ccw,.sh-beam-flow,.sh-node-pulse,.sh-node-halo{animation:none}
 }
+
+/* ========== GLOBAL TACTILE MICRO-INTERACTIONS (TODAY · HEROES · TOOLS · POINTS · GUIDES) ========== */
+
+/* Today Dashboard: Shine sweep, pulsing ending/new dots, emblem tilt, smooth grid caret */
+.eh-emblem{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .28s}
+.event-hero:hover .eh-emblem{transform:rotate(-5deg) scale(1.05);box-shadow:0 0 28px rgba(230,190,106,.28);border-color:rgba(230,190,106,.7)}
+
+.epill{position:relative;overflow:hidden;transition:border-color .2s,box-shadow .22s,background .2s}
+.epill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 28%,rgba(255,255,255,.16) 50%,transparent 72%);transform:translateX(-125%);transition:transform .52s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.epill:hover::after{transform:translateX(125%)}
+.epill:hover{box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12)}
+.epill.is-ending .edot{box-shadow:0 0 0 0 rgba(255,212,59,.7);animation:rp-pulse-dot 1.9s ease-out infinite}
+.epill.is-new .edot{box-shadow:0 0 0 0 rgba(81,207,102,.7);animation:rp-pulse-dot 1.9s ease-out infinite}
+
+.day-btn{transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s,color .2s}
+.day-btn:hover{transform:translateY(-2px);border-color:rgba(230,190,106,.5)}
+.day-btn:active{transform:translateY(1px) scale(.97)}
+
+.step-box{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s}
+.step-box:hover{transform:translateY(-2px);border-color:rgba(230,190,106,.52)}
+.step-box em{transition:transform .2s}
+.step-box:hover em{transform:translateX(3px)}
+
+.gcal-details > summary{transition:color .2s,background .2s;border-radius:8px;padding:6px 8px}
+.gcal-details > summary:hover{color:var(--gold);background:rgba(230,190,106,.06)}
+.gcal-bar{position:relative;overflow:hidden;transition:filter .18s,box-shadow .22s}
+.gcal-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.22) 50%,transparent 75%);transform:translateX(-120%);transition:transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.gcal-bar:hover::after{transform:translateX(120%)}
+.gcal-bar:hover{box-shadow:0 8px 20px rgba(0,0,0,.38)}
+
+/* Quick Launch Tools Rail on Today */
+.tool-card,.rail-card,.tcard,.dash-tile{position:relative;overflow:hidden;transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s,box-shadow .22s}
+.tool-card::after,.rail-card::after,.tcard::after,.dash-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 28%,rgba(255,255,255,.1) 50%,transparent 72%);transform:translateX(-120%);transition:transform .58s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.tool-card:hover::after,.rail-card:hover::after,.tcard:hover::after,.dash-tile:hover::after{transform:translateX(120%)}
+.tool-card:hover,.rail-card:hover,.tcard:hover,.dash-tile:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(0,0,0,.4)}
+.tool-card:active,.rail-card:active,.tcard:active,.dash-tile:active{transform:translateY(0) scale(.98)}
+
+/* Heroes (/heroes): Shine sweep, portrait zoom, crisp spring press */
+.hr-card{position:relative;overflow:hidden;transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s,box-shadow .22s}
+.hr-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(230,190,106,.14) 50%,transparent 70%);transform:translateX(-130%);transition:transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:2}
+.hr-card:hover::after{transform:translateX(130%)}
+.hr-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.44)}
+.hr-card:active{transform:translateY(-1px) scale(.98)}
+.hr-card img{transition:transform .34s cubic-bezier(.22,1,.36,1)}
+.hr-card:hover img{transform:scale(1.06)}
+.hr-kpi{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
+.hr-kpi:hover{transform:translateY(-2px);border-color:rgba(230,190,106,.45)}
+.hr-act-btn{transition:transform .16s,border-color .18s,background .18s,color .18s}
+.hr-act-btn:active{transform:scale(.94)}
+
+/* Tools / Planner (/planner): Card lift, icon hop, shine sweep */
+.pl-card,.pl-tile,.tool-tile{position:relative;overflow:hidden;transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s,box-shadow .22s}
+.pl-card::after,.pl-tile::after,.tool-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(230,190,106,.13) 50%,transparent 70%);transform:translateX(-130%);transition:transform .58s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.pl-card:hover::after,.pl-tile:hover::after,.tool-tile:hover::after{transform:translateX(130%)}
+.pl-card:hover,.pl-tile:hover,.tool-tile:hover{transform:translateY(-4px);border-color:rgba(230,190,106,.5);box-shadow:0 16px 32px rgba(0,0,0,.44)}
+.pl-card:active,.pl-tile:active,.tool-tile:active{transform:translateY(0) scale(.98)}
+.pl-card svg,.pl-tile svg,.tool-tile svg{transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.pl-card:hover svg,.pl-tile:hover svg,.tool-tile:hover svg{transform:scale(1.1) rotate(-4deg)}
+
+/* Points (/points): Gliding tab pill, glowing big-3 event cards, tactile stock inputs */
+.pt-glide-tab{position:relative;overflow:hidden;border-radius:999px !important;transition:color .2s}
+.pt-glide-tab.active{background:transparent !important;border-color:transparent !important;color:#0b0a08 !important}
+.pt-tab-glide-bg{position:absolute;inset:0;border-radius:999px;background:linear-gradient(135deg,#f5d78a,#dfa947);box-shadow:0 4px 16px rgba(230,190,106,.28);z-index:0}
+.pt-glide-lbl{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px}
+
+.pt-b3{position:relative;overflow:hidden;transition:border-color .22s,box-shadow .22s,background .22s}
+.pt-b3::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.1) 50%,transparent 72%);transform:translateX(-125%);transition:transform .58s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.pt-b3:hover::after{transform:translateX(125%)}
+.pt-b3-glow{position:absolute;inset:0;background:radial-gradient(ellipse 90% 80% at 50% 0%,rgba(230,190,106,.2),transparent 72%);pointer-events:none;z-index:0}
+.pt-b3 > *:not(.pt-b3-glow){position:relative;z-index:1}
+
+.pt-scard{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s}
+.pt-scard:hover{transform:translateY(-3px);border-color:rgba(230,190,106,.42);box-shadow:0 12px 24px rgba(0,0,0,.34)}
+.pt-scard.has-val{border-color:rgba(230,190,106,.55);box-shadow:0 0 0 1px rgba(230,190,106,.16),0 10px 22px rgba(0,0,0,.28)}
+.pt-pill{transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .18s,background .18s,color .18s}
+.pt-pill:hover{transform:translateY(-1px)}
+.pt-pill:active{transform:scale(.95)}
+.pt-sc-save-press{min-height:44px;padding:0 20px}
+
+/* Guides (/guides): Shine sweep on pillar & deck cards, rotating arrow, tactile accordion */
+.gd-pillar-card::after,.gd-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.11) 50%,transparent 72%);transform:translateX(-125%);transition:transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:3}
+.gd-pillar-card:hover::after,.gd-card:hover::after{transform:translateX(125%)}
+.gd-card{transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s,box-shadow .22s}
+.gd-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(0,0,0,.46)}
+.gd-card:active{transform:translateY(-1px) scale(.985)}
+.gd-arrow{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.gd-card:hover .gd-arrow{transform:translateX(4px)}
+.gd-acc-btn{transition:background .18s,color .18s}
+.gd-acc-btn:hover{background:rgba(230,190,106,.06);color:var(--gold)}
+.gd-btn{transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .18s,background .18s}
+.gd-btn:active{transform:scale(.95)}
+
+/* Teams / War Room / Bag Scan: Consistent tactile press & subtle hover lift */
+.tm-card,.tm-vtile,.wr-card,.wr-tile,.bs-card{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s}
+.tm-card:hover,.tm-vtile:hover,.wr-card:hover,.wr-tile:hover,.bs-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.36)}
+.tm-card:active,.tm-vtile:active,.wr-card:active,.wr-tile:active,.bs-card:active{transform:translateY(0) scale(.985)}
+
+@media (prefers-reduced-motion:reduce){
+  .epill::after,.gcal-bar::after,.tool-card::after,.rail-card::after,.tcard::after,.dash-tile::after,.hr-card::after,.pl-card::after,.pl-tile::after,.tool-tile::after,.pt-b3::after,.gd-pillar-card::after,.gd-card::after{display:none}
+  .epill.is-ending .edot,.epill.is-new .edot{animation:none}
+  .eh-emblem,.day-btn,.step-box,.hr-card,.pl-card,.pl-tile,.tool-tile,.pt-scard,.gd-card{transition:none}
+}
