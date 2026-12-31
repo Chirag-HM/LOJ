@@ -1,8 +1,32 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  CopyShareButton,
+  DoubleTapBurst,
+  IconChart,
+  IconCheck,
+  IconClock,
+  IconComment,
+  IconFeed,
+  IconFlag,
+  IconFlame,
+  IconGrid,
+  IconHeart,
+  IconLock,
+  IconPlus,
+  IconShield,
+  IconTrash,
+  LayeredReportSurface,
+  LikeBurstButton,
+  PressShineButton,
+  RollingCount,
+  SaveBookmarkButton,
+  SearchExpand
+} from "./reports/ReportMicros";
 import { REPORTS_COPY } from "@/content/copy";
 import {
   computeKdAnalysis,
@@ -160,7 +184,9 @@ function sharedToDisplay(s: SharedReportDTO): FeedDisplayItem {
 }
 
 export function ReportsClient() {
+  const reduced = useReducedMotion();
   const [tab, setTab] = useState<ReportTab>("feed");
+  const [doubleTapMap, setDoubleTapMap] = useState<Record<string, number>>({});
   const [store, setStore] = useState<ReportsStore>(() => emptyStore());
   const [sharedItems, setSharedItems] = useState<SharedReportDTO[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -747,6 +773,13 @@ export function ReportsClient() {
     else if (sharedNow) showToast("Posted to shared Server 248 feed!");
   };
 
+  const handleDoubleTapLike = (it: FeedDisplayItem) => {
+    setDoubleTapMap((prev) => ({ ...prev, [it.id]: (prev[it.id] || 0) + 1 }));
+    if (!it.likedByMe) {
+      void handleToggleLike(it);
+    }
+  };
+
   const stepFeed = (dir: 1 | -1) => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -771,51 +804,97 @@ export function ReportsClient() {
 
   return (
     <div className="rp-wrap">
-      <header className="rp-hero">
-        <div className="rp-row-between">
-          <h1>{REPORTS_COPY.heading}</h1>
-          <div className="rp-row">
-            <Link className="rp-btn alt sm" href="/privacy">Privacy</Link>
-            <Link className="rp-btn alt sm" href="/admin/reports">Mod</Link>
-          </div>
-        </div>
-        <div className="rp-mode-bar" role="tablist" aria-label="Reports sections">
-          <button
-            className="rp-mode-btn"
-            type="button"
-            role="tab"
-            aria-selected={isFeed}
-            onClick={() => selectTab("feed")}
-          >
-            {REPORTS_COPY.modes.feed}
-          </button>
-          <button
-            className="rp-mode-btn"
-            type="button"
-            role="tab"
-            aria-selected={!isFeed}
-            onClick={() => selectTab("overview")}
-          >
-            {REPORTS_COPY.modes.analyzer}
-          </button>
-        </div>
-
-        {!isFeed && (
-          <nav className="rp-subnav" role="tablist" aria-label="Report Analyzer tabs">
-            {ANALYZER_TABS.map((t) => (
+      <motion.header
+        className="rp-hero"
+        initial={reduced ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="rp-head-top">
+          <div className="rp-title-stack">
+            <h1>{REPORTS_COPY.heading}</h1>
+            <div className="rp-mode-pill" role="tablist" aria-label="Reports sections">
               <button
-                key={t}
+                className={`rp-mode-tab ${isFeed ? "is-active" : ""}`}
                 type="button"
                 role="tab"
-                aria-selected={tab === t}
-                onClick={() => selectTab(t)}
+                aria-selected={isFeed}
+                onClick={() => selectTab("feed")}
               >
-                {REPORTS_COPY.tabs[t]}
+                {isFeed && (
+                  <motion.span
+                    layoutId="rp-mode-glide"
+                    className="rp-glide-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="rp-tab-lbl"><IconFeed />{REPORTS_COPY.modes.feed}</span>
               </button>
-            ))}
-          </nav>
-        )}
-      </header>
+              <button
+                className={`rp-mode-tab ${!isFeed ? "is-active" : ""}`}
+                type="button"
+                role="tab"
+                aria-selected={!isFeed}
+                onClick={() => selectTab("overview")}
+              >
+                {!isFeed && (
+                  <motion.span
+                    layoutId="rp-mode-glide"
+                    className="rp-glide-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="rp-tab-lbl"><IconChart />{REPORTS_COPY.modes.analyzer}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="rp-head-actions">
+            <Link className="rp-ghost-link" href="/privacy"><IconShield /><span>Privacy</span></Link>
+            <Link className="rp-ghost-link" href="/admin/reports"><IconLock /><span>Mod</span></Link>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {!isFeed && (
+            <motion.nav
+              className="rp-subnav"
+              role="tablist"
+              aria-label="Report Analyzer tabs"
+              initial={reduced ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+            >
+              {ANALYZER_TABS.map((t) => {
+                const active = tab === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    role="tab"
+                    className={active ? "is-active" : ""}
+                    aria-selected={active}
+                    onClick={() => selectTab(t)}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="rp-sub-glide"
+                        className="rp-sub-glide"
+                        transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="rp-tab-lbl">{REPORTS_COPY.tabs[t]}</span>
+                  </button>
+                );
+              })}
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </motion.header>
 
       <main>
         {sharedStatus === "unavailable" && (
@@ -842,8 +921,9 @@ export function ReportsClient() {
 
         {isFeed && (
           <section>
-            <div className="rp-feed-toolbar">
-              <div className="rp-chip-row">
+            {/* Unified Glass Control Dock */}
+            <div className="rp-dock">
+              <div className="rp-chip-row" role="tablist" aria-label="Report categories">
                 {[
                   ["all", REPORTS_COPY.feed.forYou],
                   ["Battle", "Battle"],
@@ -852,324 +932,459 @@ export function ReportsClient() {
                   ["Scout", "Scout"],
                   ["Alliance", "Alliance"],
                   ["saved", REPORTS_COPY.feed.saved]
-                ].map(([val, lbl]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    className={`rp-chip ${feedCat === val ? "active" : ""}`}
-                    onClick={() => {
-                      setFeedCat(val);
-                      setActiveIdx(0);
-                      if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
-                    }}
-                  >
-                    {lbl}
-                  </button>
-                ))}
+                ].map(([val, lbl]) => {
+                  const active = feedCat === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={`rp-chip ${active ? "active" : ""}`}
+                      onClick={() => {
+                        setFeedCat(val);
+                        setActiveIdx(0);
+                        if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+                      }}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="rp-cat-glide"
+                          className="rp-cat-pill"
+                          transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="rp-tab-lbl">{lbl}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <button className="rp-btn sm" type="button" onClick={() => setPostOpen(true)}>
-                {REPORTS_COPY.feed.postBtn}
-              </button>
-            </div>
 
-            <div className="rp-gv-bar">
-              <input
-                className="rp-gv-search"
-                type="text"
-                value={feedQuery}
-                onChange={(e) => setFeedQuery(e.target.value)}
-                placeholder={REPORTS_COPY.feed.searchPlaceholder}
-              />
-              <div className="rp-row">
-                <button
-                  type="button"
-                  className={`rp-chip ${feedSort === "new" ? "active" : ""}`}
-                  onClick={() => setFeedSort("new")}
-                >
-                  {REPORTS_COPY.feed.sortNew}
-                </button>
-                <button
-                  type="button"
-                  className={`rp-chip ${feedSort === "top" ? "active" : ""}`}
-                  onClick={() => setFeedSort("top")}
-                >
-                  {REPORTS_COPY.feed.sortTop}
-                </button>
-                <button
-                  type="button"
-                  className={`rp-chip ${feedView === "feed" ? "active" : ""}`}
-                  onClick={() => setFeedView("feed")}
-                >
-                  {REPORTS_COPY.feed.viewFeed}
-                </button>
-                <button
-                  type="button"
-                  className={`rp-chip ${feedView === "grid" ? "active" : ""}`}
-                  onClick={() => setFeedView("grid")}
-                >
-                  {REPORTS_COPY.feed.viewGrid}
-                </button>
+              <div className="rp-dock-right">
+                <SearchExpand
+                  value={feedQuery}
+                  onChange={setFeedQuery}
+                  placeholder={REPORTS_COPY.feed.searchPlaceholder}
+                />
+
+                <div className="rp-seg" role="group" aria-label="Sort reports">
+                  <button
+                    type="button"
+                    className={`rp-seg-btn ${feedSort === "new" ? "active" : ""}`}
+                    onClick={() => setFeedSort("new")}
+                    aria-pressed={feedSort === "new"}
+                  >
+                    {feedSort === "new" && (
+                      <motion.span
+                        layoutId="rp-sort-glide"
+                        className="rp-seg-pill"
+                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="rp-tab-lbl"><IconClock />{REPORTS_COPY.feed.sortNew}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`rp-seg-btn ${feedSort === "top" ? "active" : ""}`}
+                    onClick={() => setFeedSort("top")}
+                    aria-pressed={feedSort === "top"}
+                  >
+                    {feedSort === "top" && (
+                      <motion.span
+                        layoutId="rp-sort-glide"
+                        className="rp-seg-pill"
+                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="rp-tab-lbl"><IconFlame />{REPORTS_COPY.feed.sortTop}</span>
+                  </button>
+                </div>
+
+                <div className="rp-seg" role="group" aria-label="Layout view">
+                  <button
+                    type="button"
+                    className={`rp-seg-btn ${feedView === "feed" ? "active" : ""}`}
+                    onClick={() => setFeedView("feed")}
+                    aria-pressed={feedView === "feed"}
+                  >
+                    {feedView === "feed" && (
+                      <motion.span
+                        layoutId="rp-view-glide"
+                        className="rp-seg-pill"
+                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="rp-tab-lbl"><IconFeed />{REPORTS_COPY.feed.viewFeed}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`rp-seg-btn ${feedView === "grid" ? "active" : ""}`}
+                    onClick={() => setFeedView("grid")}
+                    aria-pressed={feedView === "grid"}
+                  >
+                    {feedView === "grid" && (
+                      <motion.span
+                        layoutId="rp-view-glide"
+                        className="rp-seg-pill"
+                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="rp-tab-lbl"><IconGrid />{REPORTS_COPY.feed.viewGrid}</span>
+                  </button>
+                </div>
+
+                <PressShineButton type="button" onClick={() => setPostOpen(true)}>
+                  <IconPlus /><span>{REPORTS_COPY.feed.postBtn}</span>
+                </PressShineButton>
               </div>
             </div>
 
             {sharedStatus === "ok" && (
-              <div className="rp-shared-strip">
-                <span>Shared totals (SAMPLE excluded): <strong>{sharedTotals.count}</strong> posts</span>
-                <span>Kills <strong>{fmtC(sharedTotals.kills)}</strong></span>
-                <span>Losses <strong>{fmtC(sharedTotals.losses)}</strong></span>
+              <div className="rp-live-bar">
+                <span className="rp-live-chip">
+                  <i className="rp-live-dot" aria-hidden="true" />
+                  Live · excluding samples
+                </span>
+                <span className="rp-stat-chip"><strong>{sharedTotals.count}</strong> posts</span>
+                <span className="rp-stat-chip ok"><strong>{fmtC(sharedTotals.kills)}</strong> kills</span>
+                <span className="rp-stat-chip bad"><strong>{fmtC(sharedTotals.losses)}</strong> losses</span>
               </div>
             )}
 
-            {feedView === "grid" ? (
-              <div className="rp-gv-grid">
-                {feedItems.length === 0 ? (
-                  <div className="rp-empty" style={{ gridColumn: "1/-1" }}>
-                    {REPORTS_COPY.feed.emptyTitle}
-                  </div>
-                ) : (
-                  feedItems.map((it) => {
-                    const kd = it.myLoss > 0 ? `${(it.enLoss / it.myLoss).toFixed(2)}x` : "";
-                    const cls = it.outcome === "Win" ? "win" : it.outcome === "Loss" ? "loss" : "";
-                    const cmtCount = store.social[it.id]?.comments.length || 0;
-                    return (
-                      <button
-                        key={it.id}
-                        type="button"
-                        className="rp-gv-tile"
-                        onClick={() => setAnalyzeItem(it)}
-                      >
-                        {it.imgId && imgUrls[it.imgId] ? (
-                          <img className="gv-shot" src={imgUrls[it.imgId]} alt={it.title} />
-                        ) : (
-                          <div className={`rp-gv-poster ${cls}`}>
-                            <strong className="gp-big">
-                              {it.outcome === "Win" ? "VICTORY" : it.outcome === "Loss" ? "DEFEAT" : it.type.toUpperCase()}
-                            </strong>
-                            <small>{kd ? `K/D ${kd}` : it.title}</small>
+            <AnimatePresence mode="wait">
+              {feedView === "grid" ? (
+                <motion.div
+                  key="grid"
+                  className="rp-gv-grid"
+                  initial={reduced ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {feedItems.length === 0 ? (
+                    <div className="rp-empty" style={{ gridColumn: "1/-1" }}>
+                      {REPORTS_COPY.feed.emptyTitle}
+                    </div>
+                  ) : (
+                    feedItems.map((it, i) => {
+                      const kd = it.myLoss > 0 ? `${(it.enLoss / it.myLoss).toFixed(2)}x` : "";
+                      const cls = it.outcome === "Win" ? "win" : it.outcome === "Loss" ? "loss" : "";
+                      const cmtCount = store.social[it.id]?.comments.length || 0;
+                      return (
+                        <motion.button
+                          key={it.id}
+                          type="button"
+                          className={`rp-gv-tile ${cls}`}
+                          initial={reduced ? false : { opacity: 0, y: 14, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{
+                            delay: reduced ? 0 : Math.min(i * 0.035, 0.28),
+                            type: "spring",
+                            stiffness: 360,
+                            damping: 28
+                          }}
+                          whileHover={reduced ? undefined : { y: -4, scale: 1.015 }}
+                          whileTap={reduced ? undefined : { scale: 0.975 }}
+                          onClick={() => setAnalyzeItem(it)}
+                        >
+                          {it.imgId && imgUrls[it.imgId] ? (
+                            <img className="gv-shot" src={imgUrls[it.imgId]} alt={it.title} />
+                          ) : (
+                            <div className={`rp-gv-poster ${cls}`}>
+                              <span className="rp-gv-gridlines" aria-hidden="true" />
+                              <strong className="gp-big">
+                                {it.outcome === "Win" ? "VICTORY" : it.outcome === "Loss" ? "DEFEAT" : it.type.toUpperCase()}
+                              </strong>
+                              <small>{kd ? `K/D ${kd}` : it.title}</small>
+                            </div>
+                          )}
+                          <div className="rp-gv-scrim" />
+                          <div className="rp-gv-top">
+                            <span className={`rp-tk-pill ${cls}`}>
+                              {it.outcome === "Info" ? it.type.toUpperCase() : it.outcome.toUpperCase()}
+                            </span>
+                            {it.sample && <span className="rp-tk-pill sample">{REPORTS_COPY.banners.sampleBadge}</span>}
                           </div>
-                        )}
-                        <div className="rp-gv-scrim" />
-                        <div className="rp-gv-top">
-                          <span className={`rp-tk-pill ${cls}`}>
-                            {it.outcome === "Info" ? it.type.toUpperCase() : it.outcome.toUpperCase()}
-                          </span>
-                          {it.sample && <span className="rp-tk-pill sample">{REPORTS_COPY.banners.sampleBadge}</span>}
-                        </div>
-                        <div className="rp-gv-bot">
-                          <div>
-                            <strong>{it.author}</strong>
-                            <small>{it.date}{kd ? ` · ${kd}` : ""}</small>
+                          <div className="rp-gv-bot">
+                            <div>
+                              <strong>{it.author}</strong>
+                              <small>{it.date}{kd ? ` · ${kd}` : ""}</small>
+                            </div>
+                            <span className="rp-gv-rx">
+                              <span><IconHeart filled={it.likedByMe} />{it.likeCount}</span>
+                              <span><IconComment />{cmtCount}</span>
+                            </span>
                           </div>
-                          <span className="rp-gv-rx">❤{it.likeCount} 💬{cmtCount}</span>
-                        </div>
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            ) : (
-              <>
-                <div className="rp-feed-stage">
-                  <div
-                    className="rp-feed-scroller"
-                    ref={scrollerRef}
-                    onScroll={(e) => {
-                      const el = e.currentTarget;
-                      const idx = Math.round(el.scrollTop / Math.max(1, el.clientHeight));
-                      setActiveIdx(Math.max(0, Math.min(feedItems.length - 1, idx)));
-                    }}
-                  >
-                    {feedItems.length === 0 ? (
-                      <div className="rp-tk-card" style={{ justifyContent: "center", alignItems: "center", textAlign: "center", padding: 28 }}>
-                        <h2 style={{ color: "#fff" }}>{REPORTS_COPY.feed.emptyTitle}</h2>
-                        <p className="rp-note">{REPORTS_COPY.feed.emptySub}</p>
-                        <button className="rp-btn sm" type="button" onClick={() => setPostOpen(true)}>
-                          {REPORTS_COPY.feed.postBtn}
-                        </button>
-                      </div>
-                    ) : (
-                      feedItems.map((it) => {
-                        const kd = it.myLoss > 0 ? `${(it.enLoss / it.myLoss).toFixed(2)}x` : it.enLoss > 0 ? "∞" : "";
-                        const bgCls = it.outcome === "Win" ? "win-bg" : it.outcome === "Loss" ? "loss-bg" : it.type === "Alliance" ? "ev-bg" : "";
-                        const saved = !!store.social[it.id]?.saved;
-                        const cmtCount = store.social[it.id]?.comments.length || 0;
-                        return (
-                          <article
-                            key={it.id}
-                            className={`rp-tk-card ${bgCls}`}
-                            onPointerDown={(e) => {
-                              if ((e.target as HTMLElement).closest("button,a,input,select,textarea")) return;
-                              swipeRef.current = { id: it.id, sx: e.clientX, sy: e.clientY, dx: 0, active: true, horiz: false };
-                            }}
-                            onPointerMove={(e) => {
-                              const sw = swipeRef.current;
-                              if (!sw || !sw.active || sw.id !== it.id) return;
-                              const mx = e.clientX - sw.sx;
-                              const my = e.clientY - sw.sy;
-                              if (!sw.horiz) {
-                                if (Math.abs(my) > 14 && Math.abs(my) > Math.abs(mx)) {
-                                  sw.active = false;
-                                  return;
-                                }
-                                if (Math.abs(mx) > 14) sw.horiz = true;
-                              }
-                              sw.dx = mx;
-                            }}
-                            onPointerUp={() => {
-                              const sw = swipeRef.current;
-                              swipeRef.current = null;
-                              if (!sw || !sw.horiz || sw.id !== it.id) return;
-                              if (sw.dx > 62) setProfileAuthor(it.author);
-                              else if (sw.dx < -62) setAnalyzeItem(it);
-                            }}
-                          >
-                            {it.imgId && imgUrls[it.imgId] ? (
-                              <div className="rp-tk-media">
-                                <img className="tk-bg" src={imgUrls[it.imgId]} alt="" aria-hidden="true" />
-                                <img
-                                  className="tk-fg"
-                                  src={imgUrls[it.imgId]}
-                                  alt={it.title}
-                                  onClick={() => void openImageModal(it.imgId, it.title, `@${it.author} · ${it.caption}`)}
-                                />
-                              </div>
-                            ) : (
-                              <div className="rp-tk-poster">
-                                <div className={`tk-big ${it.outcome === "Win" ? "ok" : it.outcome === "Loss" ? "bad" : "info"}`}>
-                                  {it.outcome === "Win" ? "VICTORY" : it.outcome === "Loss" ? "DEFEAT" : it.type.toUpperCase()}
-                                </div>
-                                {it.opponent && <div className="rp-note">vs {it.opponent}</div>}
-                                {(it.enLoss > 0 || it.myLoss > 0 || kd || it.myPower > 0) && (
-                                  <div className="tk-grid">
-                                    {it.enLoss > 0 && <div className="tk-stat"><b>{fmtC(it.enLoss)}</b><span>Enemy Lost</span></div>}
-                                    {it.myLoss > 0 && <div className="tk-stat"><b>{fmtC(it.myLoss)}</b><span>Your Lost</span></div>}
-                                    {kd && <div className="tk-stat"><b>{kd}</b><span>K/D Ratio</span></div>}
-                                    {it.myPower > 0 && <div className="tk-stat"><b>{fmtC(it.myPower)}</b><span>Power</span></div>}
-                                  </div>
-                                )}
-                              </div>
-                            )}
-
-                            <div className="rp-tk-scrim" />
-
-                            <div className="rp-tk-top">
-                              <button className="rp-tk-author" type="button" onClick={() => setProfileAuthor(it.author)}>
-                                <span className="rp-tk-avatar">{(it.author || "S")[0].toUpperCase()}</span>
-                                <span>
-                                  <div>@{it.author}</div>
-                                  <small>{it.date} · {it.type}</small>
-                                </span>
-                              </button>
-                              <div className="rp-row" style={{ gap: 4 }}>
-                                {it.source === "shared" && <span className="rp-tk-pill shared">SHARED</span>}
-                                {it.sharePending && <span className="rp-tk-pill sample">LOCAL</span>}
-                                {it.sample && <span className="rp-tk-pill sample">{REPORTS_COPY.banners.sampleBadge}</span>}
-                                <span className={`rp-tk-pill ${it.outcome === "Win" ? "win" : it.outcome === "Loss" ? "loss" : ""}`}>
-                                  {it.outcome === "Info" ? it.type.toUpperCase() : it.outcome.toUpperCase()}
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="rp-tk-rail">
-                              <button className={`rp-tk-act ${it.likedByMe ? "liked" : ""}`} type="button" onClick={() => void handleToggleLike(it)} aria-label="Like report">
-                                <span className="ico">{it.likedByMe ? "❤" : "🤍"}</span>
-                                <span>{it.likeCount}</span>
-                              </button>
-                              <button className="rp-tk-act" type="button" onClick={() => setCommentPostId(it.id)} aria-label="Comments">
-                                <span className="ico">💬</span>
-                                <span>{cmtCount}</span>
-                              </button>
-                              <button className={`rp-tk-act ${saved ? "saved" : ""}`} type="button" onClick={() => handleToggleSave(it)} aria-label="Save report">
-                                <span className="ico">🔖</span>
-                                <span>{saved ? "Saved" : "Save"}</span>
-                              </button>
-                              <button className="rp-tk-act" type="button" onClick={() => setAnalyzeItem(it)} aria-label="Analyze report">
-                                <span className="ico">📊</span>
-                                <span>Analyze</span>
-                              </button>
-                              <button
-                                className="rp-tk-act"
-                                type="button"
-                                onClick={async () => {
-                                  const txt = `[Server 248 · ${it.type}] ${it.title} (${it.outcome}) | Kills: ${fmtC(it.enLoss)} | Lost: ${fmtC(it.myLoss)} | K/D: ${kd || "–"}`;
-                                  try {
-                                    await navigator.clipboard.writeText(txt);
-                                    showToast("Report summary copied!");
-                                  } catch {
-                                    showToast("Copy unavailable.");
-                                  }
-                                }}
-                                aria-label="Share summary"
-                              >
-                                <span className="ico">↗</span>
-                                <span>Share</span>
-                              </button>
-                              {it.source === "shared" && (
-                                <button className="rp-tk-act" type="button" onClick={() => void handleFlag(it)} aria-label="Flag report">
-                                  <span className="ico">⚑</span>
-                                  <span>{REPORTS_COPY.feed.flagBtn}</span>
-                                </button>
-                              )}
-                              {it.isMine && (it.source === "shared" || it.source === "feed") && (
-                                <button className="rp-tk-act" type="button" onClick={() => void handleDelete(it)} aria-label="Delete report">
-                                  <span className="ico">🗑</span>
-                                  <span>Del</span>
-                                </button>
-                              )}
-                            </div>
-
-                            <div className="rp-tk-bottom">
-                              <h2 className="rp-tk-title">{it.title}</h2>
-                              {it.caption && <p className="rp-tk-cap">{it.caption}</p>}
-                              <div className="rp-tk-chips">
-                                {it.enLoss > 0 && <span className="rp-tk-chip">Kills {fmtC(it.enLoss)}</span>}
-                                {it.myLoss > 0 && <span className="rp-tk-chip">Lost {fmtC(it.myLoss)}</span>}
-                                {kd && <span className="rp-tk-chip">K/D {kd}</span>}
-                                {it.tags.map((t) => (
-                                  <span className="rp-tk-chip" key={t}>#{t}</span>
-                                ))}
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })
-                    )}
-                  </div>
-
-                  <div className="rp-feed-nav-col">
-                    <button className="rp-feed-nav-btn" type="button" onClick={() => stepFeed(-1)} aria-label="Previous report">▲</button>
-                    <span className="rp-note">{feedItems.length ? `${activeIdx + 1}/${feedItems.length}` : "0/0"}</span>
-                    <button className="rp-feed-nav-btn" type="button" onClick={() => stepFeed(1)} aria-label="Next report">▼</button>
-                  </div>
-                </div>
-
-                <div className="rp-swipe-hint">
-                  <button type="button" onClick={() => feedItems[activeIdx] && setProfileAuthor(feedItems[activeIdx].author)}>
-                    {REPORTS_COPY.feed.hintProfile}
-                  </button>
-                  <button type="button" onClick={() => feedItems[activeIdx] && setAnalyzeItem(feedItems[activeIdx])}>
-                    {REPORTS_COPY.feed.hintAnalyze}
-                  </button>
-                </div>
-
-                {nextCursor && (
-                  <div style={{ textAlign: "center", marginTop: 12 }}>
-                    <button
-                      className="rp-btn alt sm"
-                      type="button"
-                      disabled={loadingMore}
-                      onClick={async () => {
-                        setLoadingMore(true);
-                        await loadSharedFeed(nextCursor);
-                        setLoadingMore(false);
+                        </motion.button>
+                      );
+                    })
+                  )}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="feed"
+                  initial={reduced ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, y: -10 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="rp-feed-stage">
+                    <div
+                      className="rp-feed-scroller"
+                      ref={scrollerRef}
+                      onScroll={(e) => {
+                        const el = e.currentTarget;
+                        const idx = Math.round(el.scrollTop / Math.max(1, el.clientHeight));
+                        setActiveIdx(Math.max(0, Math.min(feedItems.length - 1, idx)));
                       }}
                     >
-                      {loadingMore ? "Loading…" : REPORTS_COPY.feed.loadMore}
+                      {feedItems.length === 0 ? (
+                        <div className="rp-tk-card" style={{ justifyContent: "center", alignItems: "center", textAlign: "center", padding: 28 }}>
+                          <h2 style={{ color: "#fff" }}>{REPORTS_COPY.feed.emptyTitle}</h2>
+                          <p className="rp-note">{REPORTS_COPY.feed.emptySub}</p>
+                          <PressShineButton type="button" onClick={() => setPostOpen(true)}>
+                            <IconPlus /><span>{REPORTS_COPY.feed.postBtn}</span>
+                          </PressShineButton>
+                        </div>
+                      ) : (
+                        feedItems.map((it) => {
+                          const kd = it.myLoss > 0 ? `${(it.enLoss / it.myLoss).toFixed(2)}x` : it.enLoss > 0 ? "∞" : "";
+                          const bgCls = it.outcome === "Win" ? "win-bg" : it.outcome === "Loss" ? "loss-bg" : it.type === "Alliance" ? "ev-bg" : "";
+                          const saved = !!store.social[it.id]?.saved;
+                          const cmtCount = store.social[it.id]?.comments.length || 0;
+                          const wmText = it.outcome === "Win" ? "WIN" : it.outcome === "Loss" ? "LOSS" : it.type.toUpperCase();
+                          return (
+                            <LayeredReportSurface
+                              key={it.id}
+                              className={`rp-tk-card ${bgCls}`}
+                              onDoubleClick={() => handleDoubleTapLike(it)}
+                              onPointerDown={(e) => {
+                                if ((e.target as HTMLElement).closest("button,a,input,select,textarea")) return;
+                                swipeRef.current = { id: it.id, sx: e.clientX, sy: e.clientY, dx: 0, active: true, horiz: false };
+                              }}
+                              onPointerMove={(e) => {
+                                const sw = swipeRef.current;
+                                if (!sw || !sw.active || sw.id !== it.id) return;
+                                const mx = e.clientX - sw.sx;
+                                const my = e.clientY - sw.sy;
+                                if (!sw.horiz) {
+                                  if (Math.abs(my) > 14 && Math.abs(my) > Math.abs(mx)) {
+                                    sw.active = false;
+                                    return;
+                                  }
+                                  if (Math.abs(mx) > 14) sw.horiz = true;
+                                }
+                                sw.dx = mx;
+                              }}
+                              onPointerUp={() => {
+                                const sw = swipeRef.current;
+                                swipeRef.current = null;
+                                if (!sw || !sw.horiz || sw.id !== it.id) return;
+                                if (sw.dx > 62) setProfileAuthor(it.author);
+                                else if (sw.dx < -62) setAnalyzeItem(it);
+                              }}
+                            >
+                              {/* Layer 0: Subtle Tactical Depth Grid */}
+                              <div className="rp-layer-grid" aria-hidden="true" />
+
+                              {/* Layer 1: Giant Ambient Background Watermark */}
+                              <div className="rp-layer-wm" aria-hidden="true">{wmText}</div>
+
+                              {/* Layer 2: Media or Elevated Glass Poster */}
+                              {it.imgId && imgUrls[it.imgId] ? (
+                                <div className="rp-tk-media">
+                                  <img className="tk-bg" src={imgUrls[it.imgId]} alt="" aria-hidden="true" />
+                                  <img
+                                    className="tk-fg"
+                                    src={imgUrls[it.imgId]}
+                                    alt={it.title}
+                                    onClick={() => void openImageModal(it.imgId, it.title, `@${it.author} · ${it.caption}`)}
+                                  />
+                                </div>
+                              ) : (
+                                <div className="rp-tk-poster">
+                                  <div className={`tk-big ${it.outcome === "Win" ? "ok" : it.outcome === "Loss" ? "bad" : "info"}`}>
+                                    {it.outcome === "Win" ? "VICTORY" : it.outcome === "Loss" ? "DEFEAT" : it.type.toUpperCase()}
+                                  </div>
+                                  {it.opponent && <div className="rp-poster-vs">vs {it.opponent}</div>}
+                                  {(it.enLoss > 0 || it.myLoss > 0 || kd || it.myPower > 0) && (
+                                    <div className="tk-grid">
+                                      {it.enLoss > 0 && <div className="tk-stat"><b>{fmtC(it.enLoss)}</b><span>Enemy Lost</span></div>}
+                                      {it.myLoss > 0 && <div className="tk-stat"><b>{fmtC(it.myLoss)}</b><span>Your Lost</span></div>}
+                                      {kd && <div className="tk-stat accent"><b>{kd}</b><span>K/D Ratio</span></div>}
+                                      {it.myPower > 0 && <div className="tk-stat"><b>{fmtC(it.myPower)}</b><span>Power</span></div>}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* Layer 3: Gradient Scrim + Double-Tap Burst */}
+                              <div className="rp-tk-scrim" />
+                              <DoubleTapBurst trigger={doubleTapMap[it.id] || 0} />
+
+                              {/* Layer 4: Foreground Glass Chrome */}
+                              <div className="rp-tk-top">
+                                <button className="rp-tk-author" type="button" onClick={() => setProfileAuthor(it.author)}>
+                                  <span className="rp-tk-avatar">{(it.author || "S")[0].toUpperCase()}</span>
+                                  <span>
+                                    <div>@{it.author}</div>
+                                    <small>{it.date} · {it.type}</small>
+                                  </span>
+                                </button>
+                                <div className="rp-row" style={{ gap: 5 }}>
+                                  {it.source === "shared" && <span className="rp-tk-pill shared">SHARED</span>}
+                                  {it.sharePending && <span className="rp-tk-pill sample">LOCAL</span>}
+                                  {it.sample && <span className="rp-tk-pill sample">{REPORTS_COPY.banners.sampleBadge}</span>}
+                                  <span className={`rp-tk-pill ${it.outcome === "Win" ? "win" : it.outcome === "Loss" ? "loss" : ""}`}>
+                                    {it.outcome === "Info" ? it.type.toUpperCase() : it.outcome.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="rp-tk-rail">
+                                <LikeBurstButton
+                                  liked={it.likedByMe}
+                                  count={it.likeCount}
+                                  onToggle={() => void handleToggleLike(it)}
+                                />
+                                <motion.button
+                                  className="rp-tk-act"
+                                  type="button"
+                                  onClick={() => setCommentPostId(it.id)}
+                                  aria-label="Comments"
+                                  whileTap={reduced ? undefined : { scale: 0.86 }}
+                                >
+                                  <span className="ico"><IconComment /></span>
+                                  <RollingCount value={cmtCount} />
+                                </motion.button>
+                                <SaveBookmarkButton saved={saved} onToggle={() => handleToggleSave(it)} />
+                                <motion.button
+                                  className="rp-tk-act"
+                                  type="button"
+                                  onClick={() => setAnalyzeItem(it)}
+                                  aria-label="Analyze report"
+                                  whileTap={reduced ? undefined : { scale: 0.86 }}
+                                >
+                                  <span className="ico"><IconChart /></span>
+                                  <span>Analyze</span>
+                                </motion.button>
+                                <CopyShareButton
+                                  onCopy={async () => {
+                                    const txt = `[Server 248 · ${it.type}] ${it.title} (${it.outcome}) | Kills: ${fmtC(it.enLoss)} | Lost: ${fmtC(it.myLoss)} | K/D: ${kd || "–"}`;
+                                    try {
+                                      await navigator.clipboard.writeText(txt);
+                                      showToast("Report summary copied!");
+                                      return true;
+                                    } catch {
+                                      showToast("Copy unavailable.");
+                                      return false;
+                                    }
+                                  }}
+                                />
+                                {it.source === "shared" && (
+                                  <motion.button
+                                    className="rp-tk-act"
+                                    type="button"
+                                    onClick={() => void handleFlag(it)}
+                                    aria-label="Flag report"
+                                    whileTap={reduced ? undefined : { scale: 0.86 }}
+                                  >
+                                    <span className="ico"><IconFlag /></span>
+                                    <span>{REPORTS_COPY.feed.flagBtn}</span>
+                                  </motion.button>
+                                )}
+                                {it.isMine && (it.source === "shared" || it.source === "feed") && (
+                                  <motion.button
+                                    className="rp-tk-act"
+                                    type="button"
+                                    onClick={() => void handleDelete(it)}
+                                    aria-label="Delete report"
+                                    whileTap={reduced ? undefined : { scale: 0.86 }}
+                                  >
+                                    <span className="ico"><IconTrash /></span>
+                                    <span>Del</span>
+                                  </motion.button>
+                                )}
+                              </div>
+
+                              <div className="rp-tk-bottom">
+                                <div className="rp-tk-cap-card">
+                                  <h2 className="rp-tk-title">{it.title}</h2>
+                                  {it.caption && <p className="rp-tk-cap">{it.caption}</p>}
+                                  <div className="rp-tk-chips">
+                                    {it.enLoss > 0 && <span className="rp-tk-chip">Kills {fmtC(it.enLoss)}</span>}
+                                    {it.myLoss > 0 && <span className="rp-tk-chip">Lost {fmtC(it.myLoss)}</span>}
+                                    {kd && <span className="rp-tk-chip gold">K/D {kd}</span>}
+                                    {it.tags.map((t) => (
+                                      <span className="rp-tk-chip" key={t}>#{t}</span>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </LayeredReportSurface>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    <div className="rp-feed-nav-col">
+                      <motion.button
+                        className="rp-feed-nav-btn"
+                        type="button"
+                        whileTap={reduced ? undefined : { scale: 0.88 }}
+                        onClick={() => stepFeed(-1)}
+                        aria-label="Previous report"
+                      >
+                        ▲
+                      </motion.button>
+                      <span className="rp-feed-counter">{feedItems.length ? `${activeIdx + 1}/${feedItems.length}` : "0/0"}</span>
+                      <motion.button
+                        className="rp-feed-nav-btn"
+                        type="button"
+                        whileTap={reduced ? undefined : { scale: 0.88 }}
+                        onClick={() => stepFeed(1)}
+                        aria-label="Next report"
+                      >
+                        ▼
+                      </motion.button>
+                    </div>
+                  </div>
+
+                  <div className="rp-swipe-hint">
+                    <button type="button" onClick={() => feedItems[activeIdx] && setProfileAuthor(feedItems[activeIdx].author)}>
+                      {REPORTS_COPY.feed.hintProfile}
+                    </button>
+                    <span className="rp-dtap-hint">Double-tap card to like</span>
+                    <button type="button" onClick={() => feedItems[activeIdx] && setAnalyzeItem(feedItems[activeIdx])}>
+                      {REPORTS_COPY.feed.hintAnalyze}
                     </button>
                   </div>
-                )}
-              </>
-            )}
+
+                  {nextCursor && (
+                    <div style={{ textAlign: "center", marginTop: 14 }}>
+                      <motion.button
+                        className="rp-btn alt sm"
+                        type="button"
+                        whileTap={reduced ? undefined : { scale: 0.96 }}
+                        disabled={loadingMore}
+                        onClick={async () => {
+                          setLoadingMore(true);
+                          await loadSharedFeed(nextCursor);
+                          setLoadingMore(false);
+                        }}
+                      >
+                        {loadingMore ? "Loading…" : REPORTS_COPY.feed.loadMore}
+                      </motion.button>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </section>
         )}
 
@@ -1267,9 +1482,24 @@ export function ReportsClient() {
       </footer>
 
       {/* Post Report Modal */}
-      {postOpen && (
-        <div className="rp-modal" onClick={(e) => e.target === e.currentTarget && setPostOpen(false)}>
-          <div className="rp-modal-inner" style={{ width: "min(540px, 96vw)" }}>
+      <AnimatePresence>
+        {postOpen && (
+          <motion.div
+            className="rp-modal"
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={(e) => e.target === e.currentTarget && setPostOpen(false)}
+          >
+            <motion.div
+              className="rp-modal-inner"
+              style={{ width: "min(540px, 96vw)" }}
+              initial={reduced ? false : { opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, scale: 0.95, y: 14 }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            >
             <div className="rp-row-between" style={{ marginBottom: 10 }}>
               <h2>{REPORTS_COPY.postModal.heading}</h2>
               <button className="rp-btn alt sm" type="button" onClick={() => setPostOpen(false)}>
@@ -1359,19 +1589,36 @@ export function ReportsClient() {
               {REPORTS_COPY.postModal.syncBattleToggle}
             </label>
 
-            <div className="rp-row" style={{ marginTop: 12 }}>
-              <button className="rp-btn" type="button" disabled={fpSubmitting} onClick={() => void handleSubmitPost()}>
-                {fpSubmitting ? "Posting…" : REPORTS_COPY.postModal.submitBtn}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="rp-row" style={{ marginTop: 12 }}>
+                <PressShineButton type="button" disabled={fpSubmitting} onClick={() => void handleSubmitPost()}>
+                  <span>{fpSubmitting ? "Posting…" : REPORTS_COPY.postModal.submitBtn}</span>
+                </PressShineButton>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Quick Analyze Drawer (Swipe Left) */}
-      {analyzeItem && analysis && (
-        <div className="rp-drawer-bg" onClick={(e) => e.target === e.currentTarget && setAnalyzeItem(null)}>
-          <div className="rp-drawer" role="dialog" aria-label="Report Quick Analysis">
+      <AnimatePresence>
+        {analyzeItem && analysis && (
+          <motion.div
+            className="rp-drawer-bg"
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={(e) => e.target === e.currentTarget && setAnalyzeItem(null)}
+          >
+            <motion.div
+              className="rp-drawer"
+              role="dialog"
+              aria-label="Report Quick Analysis"
+              initial={reduced ? false : { x: "100%" }}
+              animate={{ x: 0 }}
+              exit={reduced ? undefined : { x: "100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            >
             <div className="rp-drawer-head">
               <div><strong>Report Analysis</strong><div className="rp-note">Swipe left · K/D breakdown</div></div>
               <button className="rp-btn alt sm" type="button" onClick={() => setAnalyzeItem(null)}>Close</button>
@@ -1422,14 +1669,31 @@ export function ReportsClient() {
                 Open Full Analyzer →
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Author Profile Drawer (Swipe Right) */}
-      {profileAuthor && (
-        <div className="rp-drawer-bg left-side" onClick={(e) => e.target === e.currentTarget && setProfileAuthor(null)}>
-          <div className="rp-drawer" role="dialog" aria-label="Player Profile">
+      <AnimatePresence>
+        {profileAuthor && (
+          <motion.div
+            className="rp-drawer-bg left-side"
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={(e) => e.target === e.currentTarget && setProfileAuthor(null)}
+          >
+            <motion.div
+              className="rp-drawer"
+              role="dialog"
+              aria-label="Player Profile"
+              initial={reduced ? false : { x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={reduced ? undefined : { x: "-100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            >
             <div className="rp-drawer-head">
               <div><strong>@{profileAuthor}</strong><div className="rp-note">Swipe right · Server 248</div></div>
               <button className="rp-btn alt sm" type="button" onClick={() => setProfileAuthor(null)}>Close</button>
@@ -1472,14 +1736,31 @@ export function ReportsClient() {
                 );
               })()}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Local Comments Drawer */}
-      {commentPostId && (
-        <div className="rp-drawer-bg" onClick={(e) => e.target === e.currentTarget && setCommentPostId(null)}>
-          <div className="rp-drawer" role="dialog" aria-label="Comments">
+      <AnimatePresence>
+        {commentPostId && (
+          <motion.div
+            className="rp-drawer-bg"
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={(e) => e.target === e.currentTarget && setCommentPostId(null)}
+          >
+            <motion.div
+              className="rp-drawer"
+              role="dialog"
+              aria-label="Comments"
+              initial={reduced ? false : { x: "100%" }}
+              animate={{ x: 0 }}
+              exit={reduced ? undefined : { x: "100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            >
             <div className="rp-drawer-head">
               <div><strong>Local Comments</strong><div className="rp-note">Saved in this browser only</div></div>
               <button className="rp-btn alt sm" type="button" onClick={() => setCommentPostId(null)}>Close</button>
@@ -1570,29 +1851,56 @@ export function ReportsClient() {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Image Lightbox */}
-      {modalImg && (
-        <div className="rp-modal" onClick={(e) => e.target === e.currentTarget && setModalImg(null)}>
-          <div className="rp-modal-inner">
-            <div className="rp-row-between" style={{ marginBottom: 10 }}>
-              <strong>{modalImg.title}</strong>
-              <button className="rp-btn alt sm" type="button" onClick={() => setModalImg(null)}>Close</button>
-            </div>
-            <img src={modalImg.url} alt={modalImg.title} style={{ maxWidth: "100%", maxHeight: "74vh", display: "block", margin: "0 auto" }} />
-            {modalImg.caption && <p className="rp-note">{modalImg.caption}</p>}
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {modalImg && (
+          <motion.div
+            className="rp-modal"
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={(e) => e.target === e.currentTarget && setModalImg(null)}
+          >
+            <motion.div
+              className="rp-modal-inner"
+              initial={reduced ? false : { opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduced ? undefined : { opacity: 0, scale: 0.94 }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            >
+              <div className="rp-row-between" style={{ marginBottom: 10 }}>
+                <strong>{modalImg.title}</strong>
+                <button className="rp-btn alt sm" type="button" onClick={() => setModalImg(null)}>Close</button>
+              </div>
+              <img src={modalImg.url} alt={modalImg.title} style={{ maxWidth: "100%", maxHeight: "74vh", display: "block", margin: "0 auto" }} />
+              {modalImg.caption && <p className="rp-note">{modalImg.caption}</p>}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {toastMsg && (
-        <div className="rp-toast" role="status" aria-live="polite">
-          {toastMsg}
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMsg && (
+          <motion.div
+            className="rp-toast"
+            role="status"
+            aria-live="polite"
+            initial={reduced ? false : { opacity: 0, y: 18, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, y: 12, scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 460, damping: 30 }}
+          >
+            <IconCheck />
+            <span>{toastMsg}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

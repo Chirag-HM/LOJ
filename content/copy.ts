@@ -692,8 +692,8 @@ export const WAR_ROOM_COPY = {
 export const REPORTS_COPY = {
   heading: "Reports", // TODO-REWRITE
   modes: {
-    feed: "📱 Report Feed", // TODO-REWRITE
-    analyzer: "📊 Report Analyzer" // TODO-REWRITE
+    feed: "Report Feed", // TODO-REWRITE
+    analyzer: "Report Analyzer" // TODO-REWRITE
   },
   tabs: {
     overview: "Overview",
@@ -711,18 +711,18 @@ export const REPORTS_COPY = {
   },
   feed: {
     forYou: "For You",
-    saved: "🔖 Saved",
-    postBtn: "+ Post Report",
+    saved: "Saved",
+    postBtn: "Post Report",
     searchPlaceholder: "Search player, title, or tag…",
     sortNew: "Newest",
-    sortTop: "🔥 Top",
-    viewFeed: "📱 Feed",
-    viewGrid: "🧱 Grid",
+    sortTop: "Top",
+    viewFeed: "Feed",
+    viewGrid: "Grid",
     loadMore: "Load More Reports",
     retryShare: "Retry Share",
     flagBtn: "Flag",
-    hintProfile: "→ Swipe right: @Profile", // TODO-REWRITE
-    hintAnalyze: "Swipe left: Analyze ←", // TODO-REWRITE
+    hintProfile: "Swipe right · Profile", // TODO-REWRITE
+    hintAnalyze: "Swipe left · Analyze", // TODO-REWRITE
     emptyTitle: "No reports in this view", // TODO-REWRITE
     emptySub: "Post a battle report or switch filters to keep browsing." // TODO-REWRITE
   },
