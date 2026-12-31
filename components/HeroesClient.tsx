@@ -129,7 +129,6 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
           <div className="hr-kicker">Server 248 · Hero Database</div>
           <h1>HEROES.</h1>
         </div>
-        <div className="hr-credit">Hero data from NICK #368&apos;s season guides</div>
       </header>
 
       <section className="hr-console" aria-label="Hero filters">
