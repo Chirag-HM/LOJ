@@ -2,13 +2,15 @@ import resultsData from "@/data/server-results.json";
 import storyConfig from "@/data/server-story.json";
 import { ACTIVE_ALLIANCES, GBK_MENTION } from "@/lib/alliances";
 import { StoryClient } from "@/components/story/StoryClient";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, OG_STORY_IMAGE_PATH } from "@/lib/seo";
 import type { ServerResultEntry, ServerStoryData } from "@/lib/story/types";
 
 export const metadata = buildPageMetadata({
-  title: "Our story",
-  description: "Scroll-driven cinematic story for Server 248: alliances (FAP, SIN, KTM), SvS war record, and command deck.",
-  path: "/server-248"
+  title: "Our Story — You Are Not Alone",
+  description: "Three alliances (FAP, SIN, KTM). One server when SvS begins. Scroll through Server 248's cinematic story and campaign record.",
+  path: "/server-248",
+  image: OG_STORY_IMAGE_PATH,
+  imageAlt: "Server 248 — You Are Not Alone. Three alliances, one server."
 });
 
 const combinedData: ServerStoryData = {

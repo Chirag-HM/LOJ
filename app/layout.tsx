@@ -5,6 +5,8 @@ import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
 import { OG_IMAGE_PATH, SITE_NAME, SITE_URL } from "@/lib/seo";
 
+const DEFAULT_OG_URL = new URL(OG_IMAGE_PATH, SITE_URL).toString();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -19,14 +21,24 @@ export const metadata: Metadata = {
       "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub, Our story & Bag Scanner.",
     siteName: SITE_NAME,
     type: "website",
-    images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: SITE_NAME }]
+    url: SITE_URL,
+    images: [
+      {
+        url: DEFAULT_OG_URL,
+        secureUrl: DEFAULT_OG_URL,
+        type: "image/jpeg",
+        width: 1200,
+        height: 630,
+        alt: SITE_NAME
+      }
+    ]
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
     description:
       "Server 248 Command Dashboard — Growth Planner, Heroes, Hero Teams, Guides, Reports, War Room, Server Hub, Our story & Bag Scanner.",
-    images: [OG_IMAGE_PATH]
+    images: [DEFAULT_OG_URL]
   }
 };
 
