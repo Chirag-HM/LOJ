@@ -1,13 +1,58 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { KEYS, readJson, writeJson } from "@/lib/storage";
-import type { Hero } from "@/lib/types";
+import { KEYS, readJson, readString, writeJson, writeString } from "@/lib/storage";
+import type { Hero, HeroOverrides } from "@/lib/types";
 import { HeroCard, getMissingCoreFields, isHeroDataIncomplete } from "@/components/HeroCard";
 import { MagneticButton } from "@/components/ui/MotionPrimitives";
+
+const HeroEditorModal = dynamic(
+  () => import("@/components/heroes/HeroEditorModal").then((m) => m.HeroEditorModal),
+  { ssr: false }
+);
+
+const EMPTY_OVERRIDES: HeroOverrides = { added: [], updated: {}, deletedIds: [] };
+
+function mergeHeroesWithOverrides(base: Hero[], ov: HeroOverrides): Hero[] {
+  const deleted = new Set(ov.deletedIds || []);
+  const out = base
+    .filter((h) => !deleted.has(h.id))
+    .map((h) => (ov.updated?.[h.id] ? ov.updated[h.id] : h));
+  const seen = new Set(out.map((h) => h.id));
+  for (const h of ov.added || []) {
+    if (h?.id && !deleted.has(h.id) && !seen.has(h.id)) {
+      seen.add(h.id);
+      out.push(h);
+    }
+  }
+  return out;
+}
+
+function makeBlankHero(): Hero {
+  return {
+    id: "",
+    name: "",
+    title: "",
+    season: "S8",
+    tier: "SSR",
+    troopType: "Shield",
+    roles: [],
+    reinforcementSpin: false,
+    highlight: null,
+    stats: null,
+    warTroopAtkDefPct: null,
+    skills: { war: [], arrest: [] },
+    exclusiveEquipment: null,
+    shardSources: null,
+    bestWayToObtain: null,
+    note: null,
+    image: ""
+  };
+}
 
 const SEASON_ORDER: Record<string, number> = { S8: 8, S7: 7, S6: 6, S5: 5, S4: 4, S3: 3, S2: 2, S1: 1 };
 const SEASONS = ["all", "S8", "S7", "S6", "S5", "S4", "S3", "S2", "S1", "SSR", "VIP", "SR"];
@@ -52,45 +97,188 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
   const [activeHero, setActiveHero] = useState<Hero | null>(null);
   const [cmpIds, setCmpIds] = useState<string[]>([]);
   const [cmpOpen, setCmpOpen] = useState(false);
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [overrides, setOverrides] = useState<HeroOverrides>(EMPTY_OVERRIDES);
+  const [editorHero, setEditorHero] = useState<Hero | null>(null);
+  const [editorIsNew, setEditorIsNew] = useState(false);
   const [toast, setToast] = useState("");
+
+  const baseIdSet = useMemo(() => new Set(heroes.map((h) => h.id)), [heroes]);
+  const allHeroes = useMemo(() => mergeHeroesWithOverrides(heroes, overrides), [heroes, overrides]);
+  const allIdSet = useMemo(() => new Set(allHeroes.map((h) => h.id)), [allHeroes]);
+  const overrideCount =
+    overrides.added.length + Object.keys(overrides.updated).length + overrides.deletedIds.length;
 
   const searchExpanded = searchFocused || search.length > 0;
   const hasFilters = Boolean(search.trim() || troop !== "all" || season !== "all" || role !== "all" || onlyMine);
 
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(""), 1800);
+    window.setTimeout(() => setToast(""), 2000);
   };
 
   useEffect(() => {
     const saved = readJson<string[]>(KEYS.OWNED_HEROES, []);
     if (Array.isArray(saved)) setOwnedIds(saved);
+    const savedOv = readJson<Partial<HeroOverrides> | null>(KEYS.HEROES_CUSTOM, null);
+    if (savedOv) {
+      setOverrides({
+        added: Array.isArray(savedOv.added) ? savedOv.added : [],
+        updated: savedOv.updated && typeof savedOv.updated === "object" ? savedOv.updated : {},
+        deletedIds: Array.isArray(savedOv.deletedIds) ? savedOv.deletedIds : []
+      });
+    }
     const id = window.requestAnimationFrame(() => setHydrated(true));
     return () => window.cancelAnimationFrame(id);
   }, []);
+
+  const persistOverrides = (next: HeroOverrides) => {
+    setOverrides(next);
+    writeJson(KEYS.HEROES_CUSTOM, next);
+  };
+
+  const handleToggleAdmin = () => {
+    if (adminUnlocked) {
+      setAdminUnlocked(false);
+      setEditorHero(null);
+      showToast("Hero database locked (read-only)");
+      return;
+    }
+    const pin = readString(KEYS.ADMIN_PIN, "");
+    if (!pin) {
+      const np = window.prompt("Set your Owner Admin PIN (unlocks hero & calendar edits on this browser):");
+      if (!np?.trim()) return;
+      writeString(KEYS.ADMIN_PIN, np.trim());
+      setAdminUnlocked(true);
+      showToast("PIN set · Hero Admin Mode unlocked!");
+      return;
+    }
+    const entered = window.prompt("Enter Owner Admin PIN to edit heroes:");
+    if (entered === null) return;
+    if (entered.trim() === pin) {
+      setAdminUnlocked(true);
+      showToast("Hero Admin Mode unlocked!");
+    } else {
+      showToast("Incorrect PIN — heroes stay locked.");
+    }
+  };
+
+  const handleSaveHero = (saved: Hero) => {
+    const next: HeroOverrides = {
+      added: [...overrides.added],
+      updated: { ...overrides.updated },
+      deletedIds: overrides.deletedIds.filter((x) => x !== saved.id)
+    };
+    if (baseIdSet.has(saved.id)) {
+      next.updated[saved.id] = saved;
+    } else {
+      const idx = next.added.findIndex((h) => h.id === saved.id);
+      if (idx >= 0) next.added[idx] = saved;
+      else next.added.push(saved);
+    }
+    persistOverrides(next);
+    setEditorHero(null);
+    if (activeHero?.id === saved.id) setActiveHero(saved);
+    showToast(editorIsNew ? `Added ${saved.name}` : `Saved ${saved.name}`);
+  };
+
+  const handleDeleteHero = (id: string) => {
+    const target = allHeroes.find((h) => h.id === id);
+    if (!window.confirm(`Delete "${target?.name || id}" from your browser's hero list?`)) return;
+    const next: HeroOverrides = {
+      added: overrides.added.filter((h) => h.id !== id),
+      updated: { ...overrides.updated },
+      deletedIds: [...overrides.deletedIds]
+    };
+    delete next.updated[id];
+    if (baseIdSet.has(id) && !next.deletedIds.includes(id)) next.deletedIds.push(id);
+    persistOverrides(next);
+    setEditorHero(null);
+    if (activeHero?.id === id) setActiveHero(null);
+    setCmpIds((prev) => prev.filter((x) => x !== id));
+    showToast(`Deleted ${target?.name || id}`);
+  };
+
+  const handleResetHero = (id: string) => {
+    const base = heroes.find((h) => h.id === id);
+    if (!base) return;
+    const next: HeroOverrides = {
+      ...overrides,
+      updated: { ...overrides.updated }
+    };
+    delete next.updated[id];
+    persistOverrides(next);
+    setEditorHero(null);
+    if (activeHero?.id === id) setActiveHero(base);
+    showToast(`Restored default ${base.name}`);
+  };
+
+  const handleExportHeroes = () => {
+    const payload = {
+      meta: {
+        game: "Lands of Jail",
+        heroesInThisFile: allHeroes.length,
+        exportedAt: new Date().toISOString()
+      },
+      heroes: allHeroes
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "heroes.json";
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Exported ${allHeroes.length} heroes`);
+  };
+
+  const handleImportHeroes = async (file: File) => {
+    try {
+      const parsed = JSON.parse(await file.text()) as { heroes?: Hero[] } | Hero[];
+      const list = Array.isArray(parsed) ? parsed : parsed?.heroes;
+      if (!Array.isArray(list)) throw new Error("Missing heroes array");
+      const baseMap = new Map(heroes.map((h) => [h.id, h]));
+      const next: HeroOverrides = { added: [], updated: {}, deletedIds: [] };
+      const incomingIds = new Set<string>();
+      for (const h of list) {
+        if (!h || typeof h.id !== "string" || !h.name) continue;
+        incomingIds.add(h.id);
+        if (baseMap.has(h.id)) next.updated[h.id] = h;
+        else next.added.push(h);
+      }
+      for (const baseId of baseMap.keys()) {
+        if (!incomingIds.has(baseId)) next.deletedIds.push(baseId);
+      }
+      persistOverrides(next);
+      showToast(`Imported ${incomingIds.size} heroes locally`);
+    } catch {
+      showToast("Invalid heroes.json file");
+    }
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (e.key === "Escape") {
-        if (activeHero) setActiveHero(null);
+        if (editorHero) setEditorHero(null);
+        else if (activeHero) setActiveHero(null);
         else if (cmpOpen) setCmpOpen(false);
         else if (searchFocused) {
           setSearch("");
           searchInputRef.current?.blur();
         }
-      } else if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && !activeHero && !cmpOpen) {
+      } else if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && !activeHero && !cmpOpen && !editorHero) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeHero, cmpOpen, searchFocused]);
+  }, [activeHero, cmpOpen, editorHero, searchFocused]);
 
   const ownedSet = useMemo(() => new Set(ownedIds), [ownedIds]);
 
-  const ssrCount = useMemo(() => heroes.filter((h) => h.tier === "SSR").length, [heroes]);
+  const ssrCount = useMemo(() => allHeroes.filter((h) => h.tier === "SSR").length, [allHeroes]);
 
   const resetFilters = () => {
     setSearch("");
@@ -121,16 +309,23 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
 
   const sortedHeroes = useMemo(
     () =>
-      [...heroes].sort(
+      [...allHeroes].sort(
         (a, b) => (SEASON_ORDER[b.season] || 0) - (SEASON_ORDER[a.season] || 0) || a.name.localeCompare(b.name)
       ),
-    [heroes]
+    [allHeroes]
   );
 
   const rolesList = useMemo(() => {
-    const all = Array.from(new Set(heroes.flatMap((h) => h.roles || [])));
+    const all = Array.from(new Set(allHeroes.flatMap((h) => h.roles || [])));
     return ["all", ...all, "Spin"];
-  }, [heroes]);
+  }, [allHeroes]);
+
+  const seasonList = useMemo(() => {
+    const extras = Array.from(
+      new Set(allHeroes.map((h) => h.season).filter((s) => s && !SEASONS.includes(s)))
+    );
+    return ["all", ...extras, ...SEASONS.slice(1)];
+  }, [allHeroes]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -166,7 +361,7 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
     });
   }, [sortedHeroes, search, troop, season, role, onlyMine, ownedSet]);
 
-  const cmpHeroes = cmpIds.map((id) => heroes.find((h) => h.id === id)).filter((x): x is Hero => Boolean(x));
+  const cmpHeroes = cmpIds.map((id) => allHeroes.find((h) => h.id === id)).filter((x): x is Hero => Boolean(x));
   const passiveSkill = activeHero?.skills?.war?.find((s) => /passive/i.test(s.tag || ""));
 
   return (
@@ -186,7 +381,7 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
         <div className="hr-kpi-row" aria-label="Roster overview">
           <div className="hr-kpi">
             <span>TOTAL</span>
-            <b>{heroes.length}</b>
+            <b>{allHeroes.length}</b>
           </div>
           <div className="hr-kpi">
             <span>SSR</span>
@@ -200,8 +395,72 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
             <span>SHOWING</span>
             <b>{filtered.length}</b>
           </div>
+          <MagneticButton
+            type="button"
+            strength={0.18}
+            className={`lock-btn hr-admin-toggle ${adminUnlocked ? "unlocked" : ""}`}
+            onClick={handleToggleAdmin}
+          >
+            {adminUnlocked ? "🔓 Lock" : "🔒 Admin"}
+          </MagneticButton>
         </div>
       </motion.header>
+
+      <AnimatePresence>
+        {adminUnlocked && (
+          <motion.section
+            className="admin-strip hr-admin-strip"
+            aria-label="Hero admin controls"
+            initial={reduced ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+          >
+            <button
+              type="button"
+              className="sm-link"
+              onClick={() => {
+                setEditorIsNew(true);
+                setEditorHero(makeBlankHero());
+              }}
+            >
+              + Add Hero
+            </button>
+            <button type="button" className="sm-link" onClick={handleExportHeroes}>
+              Export heroes.json
+            </button>
+            <label className="sm-link" style={{ margin: 0, cursor: "pointer" }}>
+              Import JSON
+              <input
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleImportHeroes(f);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {overrideCount > 0 && (
+              <button
+                type="button"
+                className="sm-link"
+                onClick={() => {
+                  if (!window.confirm("Reset all local hero edits back to default data/heroes.json?")) return;
+                  persistOverrides(EMPTY_OVERRIDES);
+                  showToast("Heroes reset to default");
+                }}
+              >
+                Reset Local Edits ({overrideCount})
+              </button>
+            )}
+            <span className="hr-admin-hint">
+              Saved locally in this browser · Export JSON to update <code>data/heroes.json</code> for everyone.
+            </span>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       <section className="hr-console" aria-label="Hero filters">
         <div className="hr-search-row">
@@ -291,7 +550,7 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
         </div>
 
         <div className="hr-pill-row" role="tablist" aria-label="Season and tier filters">
-          {SEASONS.map((s) => {
+          {seasonList.map((s) => {
             const active = season === s;
             return (
               <button
@@ -344,7 +603,7 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
 
         <div className="hr-count-bar">
           <span>
-            Showing <b style={{ color: "var(--gold)" }}>{filtered.length}</b> of {heroes.length} heroes
+            Showing <b style={{ color: "var(--gold)" }}>{filtered.length}</b> of {allHeroes.length} heroes
           </span>
           <div className="hr-cmp-bar">
             {cmpHeroes.length > 0 && (
@@ -475,14 +734,32 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
               exit={reduced ? undefined : { opacity: 0, scale: 0.95, y: 12 }}
               transition={{ type: "spring", stiffness: 340, damping: 28 }}
             >
-              <button
-                type="button"
-                className="hf-close"
-                aria-label="Close hero file"
-                onClick={() => setActiveHero(null)}
-              >
-                ×
-              </button>
+              <div className="hf-sticky-top">
+                <span className="hf-kicker" style={{ margin: 0 }}>HERO FILE</span>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  {adminUnlocked && (
+                    <button
+                      type="button"
+                      className="hr-act-btn on"
+                      style={{ minHeight: 40, padding: "6px 12px" }}
+                      onClick={() => {
+                        setEditorIsNew(false);
+                        setEditorHero(activeHero);
+                      }}
+                    >
+                      ✎ Edit Hero
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="hf-close"
+                    aria-label="Close hero file"
+                    onClick={() => setActiveHero(null)}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
 
               <div className="hf-head">
                 <div className="hf-port">
@@ -503,7 +780,6 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
                 </div>
 
                 <div style={{ flex: 1, minWidth: 200 }}>
-                  <div className="hf-kicker">HERO FILE</div>
                   <h2 className="hf-name">{activeHero.name}</h2>
                   {activeHero.title && <p className="hf-title">{activeHero.title}</p>}
                   <div className="hf-badges">
@@ -615,10 +891,12 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
                   <strong>Ex. Equip</strong>
                   <div>
                     {activeHero.exclusiveEquipment.name ? <b>{activeHero.exclusiveEquipment.name}: </b> : null}
+                    {activeHero.exclusiveEquipment.war?.name ? <em>{activeHero.exclusiveEquipment.war.name} — </em> : null}
                     {activeHero.exclusiveEquipment.war?.effect || "War effect not listed."}
                     {activeHero.exclusiveEquipment.arrest?.effect && (
                       <div style={{ marginTop: 4, opacity: 0.9 }}>
-                        Arrest: {activeHero.exclusiveEquipment.arrest.effect}
+                        Arrest{activeHero.exclusiveEquipment.arrest.name ? ` (${activeHero.exclusiveEquipment.arrest.name})` : ""}:{" "}
+                        {activeHero.exclusiveEquipment.arrest.effect}
                       </div>
                     )}
                   </div>
@@ -636,10 +914,17 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
 
               {activeHero.shardSources?.length ? (
                 <div className="hf-foot-bar">
-                  <strong>Shards</strong>
+                  <strong>Where to Obtain</strong>
                   <div>{activeHero.shardSources.join(" · ")}</div>
                 </div>
               ) : null}
+
+              {activeHero.bestWayToObtain && (
+                <div className="hf-foot-bar hf-best-obtain">
+                  <strong>Best Way</strong>
+                  <div>{activeHero.bestWayToObtain}</div>
+                </div>
+              )}
 
               {activeHero.note && (
                 <div className="hf-foot-bar">
@@ -676,12 +961,14 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
               exit={reduced ? undefined : { opacity: 0, scale: 0.95, y: 12 }}
               transition={{ type: "spring", stiffness: 340, damping: 28 }}
             >
-              <button type="button" className="hf-close" aria-label="Close compare" onClick={() => setCmpOpen(false)}>
-                ×
-              </button>
-              <h2 className="hf-name" style={{ fontSize: "2.1rem", marginBottom: 14 }}>
-                Compare Heroes
-              </h2>
+              <div className="hf-sticky-top">
+                <h2 className="hf-name" style={{ fontSize: "1.9rem" }}>
+                  Compare Heroes
+                </h2>
+                <button type="button" className="hf-close" aria-label="Close compare" onClick={() => setCmpOpen(false)}>
+                  ×
+                </button>
+              </div>
               <div className="hf-cols">
                 {cmpHeroes.map((h) => (
                   <div key={h.id} className="hf-col">
@@ -726,6 +1013,23 @@ export function HeroesClient({ heroes }: { heroes: Hero[] }) {
               </div>
             </motion.div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Lazy-loaded Admin Hero Editor Modal */}
+      <AnimatePresence>
+        {editorHero && (
+          <HeroEditorModal
+            key={editorIsNew ? "new-hero" : editorHero.id}
+            initialHero={editorHero}
+            isNew={editorIsNew}
+            isBuiltInOverridden={Boolean(overrides.updated[editorHero.id])}
+            existingIds={allIdSet}
+            onSave={handleSaveHero}
+            onDelete={handleDeleteHero}
+            onResetHero={baseIdSet.has(editorHero.id) ? handleResetHero : undefined}
+            onClose={() => setEditorHero(null)}
+          />
         )}
       </AnimatePresence>
 

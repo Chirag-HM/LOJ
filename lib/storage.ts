@@ -10,6 +10,7 @@ export const KEYS = {
   OFFICIAL_CAL: "loj-s248-official-cal-v1",
   ADMIN_PIN: "loj-s248-admin-pin",
   OWNED_HEROES: "loj-s248-owned-heroes",
+  HEROES_CUSTOM: "loj-s248-heroes-v1",
   TEAMS: "loj-s248-teams-v1",
   FORTICLAD: "loj-s248-fort-v1",
   PLAN: "loj-plan",

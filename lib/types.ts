@@ -49,8 +49,15 @@ export interface Hero {
     arrest?: { name?: string | null; effect?: string | null } | null;
   } | null;
   shardSources?: string[] | null;
+  bestWayToObtain?: string | null;
   note?: string | null;
   image: string;
+}
+
+export interface HeroOverrides {
+  added: Hero[];
+  updated: Record<string, Hero>;
+  deletedIds: string[];
 }
 
 export const DEFAULT_PROFILE: ProfileData = {
