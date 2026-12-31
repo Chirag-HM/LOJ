@@ -176,7 +176,7 @@ export function StoryClient({ data }: StoryClientProps) {
       bulletFiredRef.current = true;
       setBulletFired(true);
       window.requestAnimationFrame(() => {
-        orbitRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+        (orbitRef.current ?? document.getElementById("orbit"))?.scrollIntoView({ behavior: "auto", block: "start" });
       });
       return () => mq?.removeEventListener?.("change", onMq);
     }
@@ -530,7 +530,10 @@ export function StoryClient({ data }: StoryClientProps) {
       }
     }
     window.history.replaceState(null, "", "#orbit");
-    orbitRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    (orbitRef.current ?? document.getElementById("orbit"))?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start"
+    });
   };
 
   const initialOrbit = computeOrbitPositions(data.alliances, 0, 36);
