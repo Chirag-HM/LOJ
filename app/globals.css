@@ -2810,16 +2810,18 @@ body:not(.mode-arcade){
 .sh-tz-seg button.active{color:#0b0a08}
 .sh-tz-glide{position:absolute;inset:0;border-radius:999px;background:var(--cyan);z-index:0}
 
+.sh-wpw-tags button.sh-tag-pill{position:relative;min-height:38px;min-width:60px;padding:0 18px;border:1px solid rgba(242,235,220,.14);border-radius:999px;background:rgba(16,18,24,.7);color:var(--muted);font:800 .78rem/1 var(--font-mono);cursor:pointer;transition:color .18s}
+.sh-wpw-tags button.sh-tag-pill.active{color:#090b10;background:transparent;border-color:transparent}
 .sh-tag-pill{position:relative;min-height:38px;padding:0 16px;border:1px solid rgba(242,235,220,.14);border-radius:999px;background:rgba(16,18,24,.7);color:var(--muted);font:800 .78rem/1 var(--font-mono);cursor:pointer;transition:color .18s}
-.sh-tag-pill.active{color:#0b0a08;border-color:transparent}
-.sh-tag-glide{position:absolute;inset:0;border-radius:999px;background:linear-gradient(135deg,#f5d78a,#dfa947);z-index:0}
+.sh-tag-pill.active{color:#090b10;border-color:transparent}
+.sh-tag-glide{position:absolute;inset:0;border-radius:999px;background:linear-gradient(135deg,#f5d78a,#dfa947);box-shadow:0 4px 14px rgba(230,190,106,.28);z-index:0}
 
 .sh-next-glow{box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 0 0 1px rgba(230,190,106,.24)}
 .sh-ev-tile{transition:box-shadow .2s,border-color .2s}
 .sh-ev-tile:hover{box-shadow:0 12px 26px rgba(0,0,0,.36)}
 
 @keyframes sh-sweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.sh-radar-sweep{animation:sh-sweep 7s linear infinite}
+.sh-radar-sweep{transform-box:view-box;transform-origin:410px 165px;animation:sh-sweep 7s linear infinite}
 
 .sh-rc-card{background:linear-gradient(160deg,rgba(22,25,34,.95),rgba(13,15,21,.96));border:1px solid rgba(242,235,220,.12);box-shadow:0 10px 26px rgba(0,0,0,.3);transition:border-color .2s,box-shadow .2s}
 .sh-rc-card:hover{border-color:rgba(230,190,106,.45);box-shadow:0 16px 34px rgba(0,0,0,.42)}
@@ -2861,21 +2863,38 @@ body:not(.mode-arcade){
 .sh-reactor-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px}
 .sh-reactor-meta{text-align:center;display:flex;flex-direction:column;gap:3px}
 .sh-reactor-hint{font:500 .66rem/1 var(--font-mono);color:rgba(242,235,220,.48);letter-spacing:.05em}
-.sh-reactor-wrap{position:relative;width:min(320px,100%);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
-.sh-reactor-svg{width:100%;height:100%;display:block;overflow:visible}
-.sh-shockwave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ac);box-shadow:0 0 28px var(--ac-glow);pointer-events:none}
-.sh-orbit-node,.sh-core-btn{cursor:pointer;outline:none}
-.sh-orbit-node:focus-visible circle,.sh-core-btn:focus-visible circle{stroke-width:4}
+.sh-reactor-wrap{position:relative;width:min(320px,100%);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sh-shockwave{position:absolute;inset:4%;border-radius:50%;border:2px solid var(--ac);box-shadow:0 0 28px var(--ac-glow);pointer-events:none;z-index:1}
+
+/* Pure CSS Concentric Telemetry Rings */
+.sh-ring{position:absolute;border-radius:50%;pointer-events:none}
+.sh-ring-outer{inset:2%;border:1.5px dashed color-mix(in srgb,var(--ac) 28%,rgba(242,235,220,.1))}
+.sh-ring-track{inset:13%;border:1.5px solid rgba(242,235,220,.14)}
+.sh-ring-inner{inset:26%;border:1px dashed color-mix(in srgb,var(--ac) 28%,transparent)}
+.sh-lock-reticle{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--ac);filter:drop-shadow(0 0 8px var(--ac-glow));z-index:5;pointer-events:none}
+
+/* Pure HTML Rotating Dial (zero SVG transform-origin drift) */
+.sh-dial{position:absolute;inset:0;transform-origin:50% 50%;z-index:3}
+.sh-spoke{position:absolute;inset:0;transform-origin:50% 50%;pointer-events:none}
+.sh-beam{position:absolute;left:50%;bottom:50%;width:2px;height:37%;margin-left:-1px;transform-origin:bottom center;background:var(--bc);opacity:.55;transition:background .3s,opacity .3s,box-shadow .3s}
+.sh-beam.is-active{width:3px;margin-left:-1.5px;opacity:1;box-shadow:0 0 12px var(--bc)}
+.sh-node-anchor{position:absolute;top:13%;left:50%;width:58px;height:58px;margin:-29px 0 0 -29px;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.sh-orbit-btn{position:relative;width:54px;height:54px;border-radius:50%;border:2px solid var(--nc);background:#0c0f16;color:#f3ecdf;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 8px 20px rgba(0,0,0,.45);transition:box-shadow .25s,border-width .2s}
+.sh-orbit-btn.is-selected{border-width:3px;color:var(--nc);background:#121620;box-shadow:0 0 26px var(--nglow),0 8px 20px rgba(0,0,0,.5)}
+.sh-node-halo{position:absolute;inset:-8px;border-radius:50%;border:1.5px solid var(--nc);opacity:.6;pointer-events:none;animation:sh-node-breathe 2.2s ease-in-out infinite}
+.sh-node-tag{font:900 1.05rem/1 var(--font-display),"Big Shoulders Display",sans-serif;letter-spacing:.06em}
+
+/* Dead-center 248 Reactor Core Sphere */
+.sh-core-sphere{position:relative;z-index:4;width:96px;height:96px;border-radius:50%;border:2.5px solid var(--ac);background:radial-gradient(circle at 50% 38%,var(--ac-soft),#0c0f16 68%,#07080c 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 0 0 6px rgba(0,0,0,.45),0 0 32px var(--ac-glow),inset 0 1px 0 rgba(255,255,255,.1);transition:border-color .35s,box-shadow .35s}
+.sh-core-sub{font:700 .52rem/1 var(--font-mono);letter-spacing:.2em;color:rgba(242,235,220,.65);margin-bottom:2px}
+.sh-core-num{font:900 2.35rem/.88 var(--font-display),"Big Shoulders Display",sans-serif;color:var(--ac);letter-spacing:.02em;text-shadow:0 0 18px var(--ac-glow)}
 
 @keyframes sh-spin-cw{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes sh-spin-ccw{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
-@keyframes sh-dash-flow{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
-@keyframes sh-node-breathe{0%,100%{transform:scale(1);opacity:.65}50%{transform:scale(1.1);opacity:.28}}
+@keyframes sh-node-breathe{0%,100%{transform:scale(1);opacity:.65}50%{transform:scale(1.12);opacity:.25}}
 
 .sh-ring-slow-cw{animation:sh-spin-cw 28s linear infinite}
 .sh-ring-slow-ccw{animation:sh-spin-ccw 40s linear infinite}
-.sh-beam-flow{animation:sh-dash-flow 1.1s linear infinite}
-.sh-node-pulse{transform-origin:0 0;animation:sh-node-breathe 2.2s ease-in-out infinite}
 
 .sh-reactor-pills{display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:rgba(0,0,0,.44);border:1px solid rgba(242,235,220,.12)}
 .sh-rp-pill{position:relative;min-height:36px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:800 .78rem/1 var(--font-mono);letter-spacing:.06em;cursor:pointer;transition:color .2s}
@@ -2922,5 +2941,5 @@ body:not(.mode-arcade){
 .sh-gbk-tag{font:700 .58rem/1 var(--font-mono);letter-spacing:.12em;padding:3px 6px;border-radius:999px;background:rgba(242,235,220,.08);color:rgba(242,235,220,.7)}
 
 @media (prefers-reduced-motion:reduce){
-  .sh-ring-slow-cw,.sh-ring-slow-ccw,.sh-beam-flow,.sh-node-pulse{animation:none}
+  .sh-ring-slow-cw,.sh-ring-slow-ccw,.sh-beam-flow,.sh-node-pulse,.sh-node-halo{animation:none}
 }

@@ -182,10 +182,6 @@ export function AllianceCommandDeck({
     window.setTimeout(() => setSavedFlash(false), 1400);
   };
 
-  const cx = 160;
-  const cy = 160;
-  const orbitR = 112;
-
   return (
     <motion.div
       className="sh-reactor-deck"
@@ -234,186 +230,106 @@ export function AllianceCommandDeck({
               <motion.span
                 key={pulseId}
                 className="sh-shockwave"
-                initial={{ scale: 0.32, opacity: 0.85 }}
-                animate={{ scale: 1.32, opacity: 0 }}
+                initial={{ scale: 0.34, opacity: 0.85 }}
+                animate={{ scale: 1.15, opacity: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                 aria-hidden="true"
               />
             )}
           </AnimatePresence>
 
-          <svg viewBox="0 0 320 320" className="sh-reactor-svg" role="img" aria-label="Interactive orbital alliance ring around Server 248">
-            <defs>
-              <radialGradient id="shCoreGrad" cx="50%" cy="42%" r="55%">
-                <stop offset="0%" stopColor={activePal.hex} stopOpacity="0.28" />
-                <stop offset="65%" stopColor="#0d1016" stopOpacity="0.96" />
-                <stop offset="100%" stopColor="#07080c" stopOpacity="1" />
-              </radialGradient>
-              <filter id="shNodeGlow" x="-40%" y="-40%" width="180%" height="180%">
-                <feGaussianBlur stdDeviation="5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
+          {/* Static & CSS-centered concentric telemetry rings (pixel-exact 50% 50%) */}
+          <div className={`sh-ring sh-ring-outer ${reduced ? "" : "sh-ring-slow-ccw"}`} aria-hidden="true" />
+          <div className="sh-ring sh-ring-track" aria-hidden="true" />
+          <div className={`sh-ring sh-ring-inner ${reduced ? "" : "sh-ring-slow-cw"}`} aria-hidden="true" />
+          <div className="sh-lock-reticle" aria-hidden="true" />
 
-            {/* Outer counter-rotating telemetry ticks */}
-            <g className={reduced ? "" : "sh-ring-slow-ccw"} style={{ transformOrigin: "160px 160px" }}>
-              <circle cx={cx} cy={cy} r={146} fill="none" stroke="rgba(242,235,220,0.09)" strokeWidth={1} strokeDasharray="2 8" />
-              <circle cx={cx} cy={cy} r={138} fill="none" stroke={activePal.hex} strokeOpacity={0.22} strokeWidth={1.5} strokeDasharray="34 86" />
-            </g>
+          {/* Pure HTML Rotating Dial (100% immune to SVG transform-origin bugs) */}
+          <motion.div
+            className="sh-dial"
+            animate={{ rotate: dialAngle }}
+            transition={
+              reduced
+                ? { duration: 0.01 }
+                : { type: "spring", stiffness: 115, damping: 18, mass: 0.9 }
+            }
+          >
+            {alliances.map((al, i) => {
+              const pal = getPalette(i);
+              const angleDeg = i * (360 / count);
+              const selected = i === selIdx;
 
-            {/* Main Orbit Track */}
-            <circle cx={cx} cy={cy} r={orbitR} fill="none" stroke="rgba(242,235,220,0.14)" strokeWidth={1.5} />
-            <g className={reduced ? "" : "sh-ring-slow-cw"} style={{ transformOrigin: "160px 160px" }}>
-              <circle cx={cx} cy={cy} r={80} fill="none" stroke={activePal.hex} strokeOpacity={0.24} strokeWidth={1} strokeDasharray="12 18" />
-            </g>
+              return (
+                <div
+                  key={`${al.tag}-${i}`}
+                  className="sh-spoke"
+                  style={{ transform: `rotate(${angleDeg}deg)` }}
+                >
+                  {/* Radial energy filament from exact center (50%,50%) to node */}
+                  <span
+                    className={`sh-beam ${selected ? "is-active" : ""}`}
+                    style={
+                      {
+                        ["--bc" as string]: selected ? pal.hex : "rgba(242,235,220,0.2)"
+                      } as CSSProperties
+                    }
+                    aria-hidden="true"
+                  />
 
-            {/* 12 o'clock Lock Reticle */}
-            <path d="M153,16 L167,16 L160,26 Z" fill={activePal.hex} opacity={0.9} />
+                  {/* Node anchored at 12 o'clock of its rotated spoke, counter-rotated upright */}
+                  <div className="sh-node-anchor">
+                    <motion.button
+                      type="button"
+                      className={`sh-orbit-btn ${selected ? "is-selected" : ""}`}
+                      style={
+                        {
+                          ["--nc" as string]: pal.hex,
+                          ["--nglow" as string]: pal.glow
+                        } as CSSProperties
+                      }
+                      animate={{
+                        rotate: -(angleDeg + dialAngle),
+                        scale: selected ? 1.14 : 1
+                      }}
+                      whileHover={reduced ? undefined : { scale: selected ? 1.18 : 1.08 }}
+                      whileTap={reduced ? undefined : { scale: 0.94 }}
+                      transition={
+                        reduced
+                          ? { duration: 0.01 }
+                          : { type: "spring", stiffness: 220, damping: 22 }
+                      }
+                      aria-label={`Select ${al.tag} ${al.name}`}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        onSelect(i);
+                        if (!reduced) setPulseId((n) => n + 1);
+                      }}
+                    >
+                      {selected && !reduced && (
+                        <span className="sh-node-halo" aria-hidden="true" />
+                      )}
+                      <span className="sh-node-tag">{al.tag}</span>
+                    </motion.button>
+                  </div>
+                </div>
+              );
+            })}
+          </motion.div>
 
-            {/* Rotating Dial holding Beams + Nodes */}
-            <motion.g
-              style={{ transformOrigin: "160px 160px" }}
-              animate={{ rotate: dialAngle }}
-              transition={
-                reduced
-                  ? { duration: 0.01 }
-                  : { type: "spring", stiffness: 115, damping: 18, mass: 0.9 }
-              }
-            >
-              {alliances.map((al, i) => {
-                const pal = getPalette(i);
-                const angleRad = ((i * (360 / count) - 90) * Math.PI) / 180;
-                const nx = cx + orbitR * Math.cos(angleRad);
-                const ny = cy + orbitR * Math.sin(angleRad);
-                const selected = i === selIdx;
-
-                return (
-                  <g key={`${al.tag}-${i}`}>
-                    {/* Energy Filament connecting node to 248 core */}
-                    <line
-                      x1={cx}
-                      y1={cy}
-                      x2={nx}
-                      y2={ny}
-                      stroke={selected ? pal.hex : "rgba(242,235,220,0.18)"}
-                      strokeWidth={selected ? 3 : 1.25}
-                      strokeDasharray={selected ? "6 5" : "none"}
-                      className={selected && !reduced ? "sh-beam-flow" : ""}
-                    />
-                    {/* Counter-rotate text/node upright as dial spins */}
-                    <g transform={`translate(${nx}, ${ny})`}>
-                      <motion.g
-                        animate={{ rotate: -dialAngle, scale: selected ? 1.18 : 1 }}
-                        transition={
-                          reduced
-                            ? { duration: 0.01 }
-                            : { type: "spring", stiffness: 220, damping: 22 }
-                        }
-                        className="sh-orbit-node"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Select ${al.tag} ${al.name}`}
-                        aria-pressed={selected}
-                        onClick={() => {
-                          onSelect(i);
-                          if (!reduced) setPulseId((n) => n + 1);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            onSelect(i);
-                            if (!reduced) setPulseId((n) => n + 1);
-                          }
-                        }}
-                      >
-                        {selected && (
-                          <circle
-                            cx={0}
-                            cy={0}
-                            r={31}
-                            fill="none"
-                            stroke={pal.hex}
-                            strokeWidth={1.5}
-                            strokeOpacity={0.65}
-                            className={reduced ? "" : "sh-node-pulse"}
-                          />
-                        )}
-                        <circle
-                          cx={0}
-                          cy={0}
-                          r={25}
-                          fill={selected ? "#12151e" : "#0b0d13"}
-                          stroke={pal.hex}
-                          strokeWidth={selected ? 3 : 1.75}
-                          filter={selected ? "url(#shNodeGlow)" : undefined}
-                        />
-                        <text
-                          x={0}
-                          y={5}
-                          textAnchor="middle"
-                          fontFamily="Big Shoulders Display, sans-serif"
-                          fontSize="16"
-                          fontWeight="900"
-                          letterSpacing="0.06em"
-                          fill={selected ? pal.hex : "#f3ecdf"}
-                        >
-                          {al.tag}
-                        </text>
-                      </motion.g>
-                    </g>
-                  </g>
-                );
-              })}
-            </motion.g>
-
-            {/* Interactive Central 248 Reactor Core */}
-            <motion.g
-              className="sh-core-btn"
-              style={{ transformOrigin: "160px 160px" }}
-              whileHover={reduced ? undefined : { scale: 1.07 }}
-              whileTap={reduced ? undefined : { scale: 0.93 }}
-              role="button"
-              tabIndex={0}
-              aria-label="Cycle to next alliance"
-              onClick={triggerCorePulse}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  triggerCorePulse();
-                }
-              }}
-            >
-              <circle cx={cx} cy={cy} r={49} fill="url(#shCoreGrad)" stroke={activePal.hex} strokeWidth={2.5} />
-              <circle cx={cx} cy={cy} r={41} fill="none" stroke="rgba(242,235,220,0.14)" strokeWidth={1} />
-              <text
-                x={cx}
-                y={cy - 13}
-                textAnchor="middle"
-                fontFamily="JetBrains Mono, monospace"
-                fontSize="8"
-                fontWeight="700"
-                letterSpacing="0.2em"
-                fill="rgba(242,235,220,0.62)"
-              >
-                SERVER
-              </text>
-              <text
-                x={cx}
-                y={cy + 18}
-                textAnchor="middle"
-                fontFamily="Big Shoulders Display, sans-serif"
-                fontSize="38"
-                fontWeight="900"
-                fill={activePal.hex}
-              >
-                248
-              </text>
-            </motion.g>
-          </svg>
+          {/* Interactive Central 248 Reactor Core (always dead-center) */}
+          <motion.button
+            type="button"
+            className="sh-core-sphere"
+            whileHover={reduced ? undefined : { scale: 1.06 }}
+            whileTap={reduced ? undefined : { scale: 0.93 }}
+            transition={{ type: "spring", stiffness: 360, damping: 22 }}
+            aria-label="Cycle to next alliance"
+            onClick={triggerCorePulse}
+          >
+            <span className="sh-core-sub">SERVER</span>
+            <span className="sh-core-num">248</span>
+          </motion.button>
         </div>
 
         {/* Magnetic Quick-Switch Pills underneath reactor */}
