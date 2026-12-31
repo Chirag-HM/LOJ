@@ -1,0 +1,25 @@
+{
+  "roles": [
+    "Rally Lead",
+    "Garrison",
+    "Open Field",
+    "Sandsea",
+    "Expedition",
+    "Event Boss"
+  ],
+  "priorities": ["High", "Medium", "Backup"],
+  "presets": [
+    { "id": "rally", "label": "Preset: Rally 50/20/30", "role": "Rally Lead", "sh": 50, "bo": 20, "st": 30 },
+    { "id": "garrison", "label": "Preset: Garrison 60/25/15", "role": "Garrison", "sh": 60, "bo": 25, "st": 15 },
+    { "id": "bear", "label": "Preset: Boss DPS 10/20/70", "role": "Event Boss", "sh": 10, "bo": 20, "st": 70 }
+  ],
+  "checklist": [
+    "Shield / peace bubble check",
+    "Heal wounded before rally starts",
+    "Recall idle gathering marches",
+    "Check buffs (ATK / DEF / March Cap)",
+    "Confirm rally lead & joiner ratio",
+    "Stock speed-ups for emergency heals",
+    "Sync voice / Discord timer with UTC"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "defaultRules": [
+    "Stay on your side of the split line.",
+    "No attacks on prisons in the red and gray zones from 30 minutes before, during, and until 30 minutes after Supreme Prison (UTC server time)."
+  ],
+  "defaultState": {
+    "axis": "h",
+    "side": "b",
+    "ours": "248",
+    "them": "280",
+    "noAtk": true
+  },
+  "turrets": [
+    [0, -188],
+    [-225, 0],
+    [225, 0],
+    [0, 188]
+  ]
+}

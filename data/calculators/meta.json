@@ -1,0 +1,35 @@
+{
+  "categories": [
+    { "id": "all", "label": "All Tools (15)" },
+    { "id": "base", "label": "Buildings & Tech" },
+    { "id": "hero", "label": "Heroes & VIP" },
+    { "id": "gear", "label": "Gear & Collection" },
+    { "id": "util", "label": "Utilities & Plan" }
+  ],
+  "tools": [
+    { "id": "fort", "title": "Forticlad", "tabLabel": "Forticlad", "desc": "Cores for FC 1 to FC 10 buildings", "cat": "base", "catLabel": "Buildings & Tech", "color": "#ff7a29", "icon": "/assets/icons/forticlad.jpg", "bestEvents": ["Prestige Warden", "Alliance Duel"] },
+    { "id": "lab", "title": "FC Lab", "tabLabel": "FC Lab", "desc": "Hyperalloy and resources, tiers 1 to 5", "cat": "base", "catLabel": "Buildings & Tech", "color": "#38d9e8", "icon": "/assets/icons/fc-lab.jpg", "bestEvents": ["Prestige Warden", "Alliance Duel"] },
+    { "id": "sat", "title": "Satellites", "tabLabel": "Satellites", "desc": "Data Disks and Planet Coins", "cat": "gear", "catLabel": "Gear & Tech", "color": "#9775fa", "icon": "/assets/icons/satellite.jpg", "bestEvents": ["Prestige Warden", "Alliance Duel"] },
+    { "id": "col", "title": "Collection", "tabLabel": "Collection", "desc": "Trove coins, Uncommon to Exotic T4", "cat": "gear", "catLabel": "Gear & Collection", "color": "#f06595", "icon": "/assets/icons/collection.jpg", "bestEvents": ["Prestige Warden", "Alliance Duel"] },
+    { "id": "hq", "title": "Hero Equip", "tabLabel": "Hero Equip", "desc": "Levels 100 to 200 (Bolts, Magnets, Coils)", "cat": "hero", "catLabel": "Heroes & VIP", "color": "#ffa94d", "icon": "/assets/icons/hero-equip.jpg", "bestEvents": ["Prestige Warden", "Alliance Duel"] },
+    { "id": "hstar", "title": "Hero Star", "tabLabel": "Hero Star", "desc": "Shards to recruit and reach 5★ (1,075 total)", "cat": "hero", "catLabel": "Heroes & VIP", "color": "#ffd43b", "icon": "/assets/icons/hero-star.jpg", "bestEvents": ["Alliance Duel", "Hero Training Program", "Prestige Warden"] },
+    { "id": "eqp", "title": "Equipment", "tabLabel": "Equipment", "desc": "Gears and Magnets, levels 1 to 20", "cat": "gear", "catLabel": "Gear & Collection", "color": "#74c0fc", "icon": "/assets/icons/equipment.jpg", "bestEvents": ["Prestige Warden", "Alliance Duel"] },
+    { "id": "tom", "title": "Tome", "tabLabel": "Tome", "desc": "Seals of Wisdom and Knowledge", "cat": "gear", "catLabel": "Gear & Collection", "color": "#63e6be", "icon": "/assets/icons/tome.jpg", "bestEvents": ["Prestige Warden", "Alliance Duel"] },
+    { "id": "arm", "title": "Armor", "tabLabel": "Armor", "desc": "Prisoner armor, levels 1 to 100", "cat": "gear", "catLabel": "Gear & Collection", "color": "#51cf66", "icon": "/assets/icons/armor.jpg", "bestEvents": ["Prestige Warden", "Alliance Duel"] },
+    { "id": "vip", "title": "VIP", "tabLabel": "VIP", "desc": "EXP, Diamonds, unlocks and skins, 1 to 12", "cat": "hero", "catLabel": "Heroes & VIP", "color": "#ffd43b", "icon": "/assets/icons/vip.jpg", "bestEvents": ["Gator Stash", "Alliance Duel"] },
+    { "id": "upg", "title": "Upgrade cost", "tabLabel": "Upgrade cost", "desc": "Any upgrade, with your own numbers", "cat": "util", "catLabel": "Utilities", "color": "#ff7a29", "icon": null, "bestEvents": [] },
+    { "id": "spd", "title": "Speed-ups", "tabLabel": "Speed-ups", "desc": "Check your speed-up stash", "cat": "util", "catLabel": "Utilities", "color": "#38d9e8", "icon": null, "bestEvents": [] },
+    { "id": "res", "title": "Resource goal", "tabLabel": "Resource goal", "desc": "How long until you can afford it", "cat": "util", "catLabel": "Utilities", "color": "#51cf66", "icon": null, "bestEvents": [] },
+    { "id": "chk", "title": "Checklist", "tabLabel": "Checklist", "desc": "Daily and weekly tasks", "cat": "util", "catLabel": "Utilities", "color": "#9775fa", "icon": null, "bestEvents": [] },
+    { "id": "plan", "title": "My Plan", "tabLabel": "My Plan", "desc": "Your combined shopping list", "cat": "util", "catLabel": "Plan", "color": "#ff4da6", "icon": null, "bestEvents": [] }
+  ],
+  "fallbackCal": {
+    "startDate": "2026-12-17",
+    "events": [
+      { "name": "Gator Stash", "start": 0, "span": 3 },
+      { "name": "Hero Training Program", "start": 0, "span": 7 },
+      { "name": "Prestige Warden", "start": 4, "span": 3 },
+      { "name": "Alliance Duel", "start": 0, "span": 4 }
+    ]
+  }
+}

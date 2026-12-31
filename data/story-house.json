@@ -1,0 +1,53 @@
+{
+  "desktop": {
+    "width": 2400,
+    "height": 1200,
+    "horizonY": 0.74,
+    "roofPeak": { "x": 0.29, "y": 0.318 },
+    "houseBounds": { "x": 0.215, "y": 0.318, "w": 0.37, "h": 0.45 },
+    "roofIgnition": { "x": 0.474, "y": 0.498 },
+    "chimneyTop": { "x": 0.507, "y": 0.428 },
+    "porchLantern": { "x": 0.382, "y": 0.625 },
+    "wingRidge": { "x1": 0.436, "x2": 0.542, "y": 0.498, "eaveY": 0.578 },
+    "windows": [
+      { "id": "attic-round", "x": 0.278, "y": 0.405, "w": 0.024, "h": 0.048 },
+      { "id": "gable-main", "x": 0.273, "y": 0.472, "w": 0.034, "h": 0.068 },
+      { "id": "ground-left", "x": 0.234, "y": 0.618, "w": 0.036, "h": 0.088 },
+      { "id": "ground-right", "x": 0.296, "y": 0.618, "w": 0.036, "h": 0.088 },
+      { "id": "porch-left", "x": 0.371, "y": 0.632, "w": 0.022, "h": 0.066 },
+      { "id": "porch-right", "x": 0.412, "y": 0.632, "w": 0.022, "h": 0.066 },
+      { "id": "wing-window", "x": 0.47, "y": 0.618, "w": 0.036, "h": 0.078 }
+    ]
+  },
+  "mobile": {
+    "width": 1200,
+    "height": 1500,
+    "horizonY": 0.72,
+    "roofPeak": { "x": 0.33, "y": 0.435 },
+    "houseBounds": { "x": 0.235, "y": 0.435, "w": 0.473, "h": 0.313 },
+    "roofIgnition": { "x": 0.568, "y": 0.56 },
+    "chimneyTop": { "x": 0.612, "y": 0.51 },
+    "porchLantern": { "x": 0.448, "y": 0.642 },
+    "wingRidge": { "x1": 0.52, "x2": 0.655, "y": 0.56, "eaveY": 0.618 },
+    "windows": [
+      { "id": "attic-round", "x": 0.312, "y": 0.495, "w": 0.036, "h": 0.029 },
+      { "id": "gable-main", "x": 0.304, "y": 0.542, "w": 0.052, "h": 0.044 },
+      { "id": "ground-left", "x": 0.252, "y": 0.635, "w": 0.05, "h": 0.058 },
+      { "id": "ground-right", "x": 0.348, "y": 0.635, "w": 0.05, "h": 0.058 },
+      { "id": "porch-left", "x": 0.432, "y": 0.648, "w": 0.03, "h": 0.046 },
+      { "id": "porch-right", "x": 0.488, "y": 0.648, "w": 0.03, "h": 0.046 },
+      { "id": "wing-window", "x": 0.56, "y": 0.638, "w": 0.052, "h": 0.054 }
+    ]
+  },
+  "plates": [
+    "sky",
+    "treeline-and-fog",
+    "field",
+    "house-body",
+    "windows-lit",
+    "windows-blowout",
+    "tree",
+    "fence",
+    "porch-lantern"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "note": "Placeholder sample results — replace with real Server 248 records.",
+  "results": [
+    { "winner": "248", "opponentServer": "991", "type": "war", "date": "2026-01-10" },
+    { "winner": "248", "opponentServer": "991", "type": "prep", "date": "2026-01-09" },
+    { "winner": "248", "opponentServer": "994", "type": "war", "date": "2026-02-07" },
+    { "winner": "994", "opponentServer": "248", "type": "prep", "date": "2026-02-06" },
+    { "winner": "997", "opponentServer": "248", "type": "war", "date": "2026-03-07" },
+    { "winner": "248", "opponentServer": "997", "type": "prep", "date": "2026-03-06" }
+  ]
+}

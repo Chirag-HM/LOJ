@@ -1,0 +1,36 @@
+{
+  "squads": [
+    { "id": "1", "name": "Squad 1", "sub": "Primary push", "col": "#f3c46b" },
+    { "id": "2", "name": "Squad 2", "sub": "Flank / assist", "col": "#ff6b6b" },
+    { "id": "3", "name": "Squad 3", "sub": "Mid lane", "col": "#4dabf7" },
+    { "id": "4", "name": "Squad 4", "sub": "Hold / rotate", "col": "#51cf66" },
+    { "id": "E", "name": "Engineers", "sub": "Crystal mines", "col": "#b17bff" }
+  ],
+  "reserves": { "id": "R", "name": "Reserves", "sub": "Standby", "col": "#8f98ab" },
+  "nodes": [
+    { "id": "prison-nw", "name": "Crystal Prison NW", "short": "PRISON NW", "x": 385, "y": 108, "lock": false, "ico": "💎" },
+    { "id": "refinement", "name": "Refinement", "short": "REFINEMENT", "x": 535, "y": 108, "lock": false, "ico": "⛏️" },
+    { "id": "prison-w", "name": "Crystal Prison W", "short": "PRISON W", "x": 305, "y": 186, "lock": false, "ico": "💎" },
+    { "id": "ironhold-w", "name": "Ironhold W", "short": "IRONHOLD W", "x": 240, "y": 255, "lock": false, "ico": "🏰" },
+    { "id": "energy", "name": "Energy Hub", "short": "ENERGY HUB", "x": 365, "y": 388, "lock": false, "ico": "⚡" },
+    { "id": "pillbox", "name": "Pillbox", "short": "PILLBOX", "x": 460, "y": 175, "lock": true, "ico": "🛡" },
+    { "id": "ironprison", "name": "Ironprison", "short": "IRONPRISON", "x": 460, "y": 255, "lock": true, "ico": "⛓" },
+    { "id": "bomber-cmd", "name": "Bomber Cmd", "short": "BOMBER CMD", "x": 460, "y": 335, "lock": true, "ico": "💣" },
+    { "id": "ironhold-e", "name": "Ironhold E", "short": "IRONHOLD E", "x": 680, "y": 235, "lock": false, "ico": "🏰" },
+    { "id": "prison-e", "name": "Crystal Prison E", "short": "PRISON E", "x": 625, "y": 308, "lock": false, "ico": "💎" },
+    { "id": "prison-se", "name": "Crystal Prison SE", "short": "PRISON SE", "x": 555, "y": 388, "lock": false, "ico": "💎" }
+  ],
+  "defaultState": {
+    "legion": "1",
+    "side": "left",
+    "phase": "early",
+    "active": "1",
+    "assign": {
+      "ironhold-w": ["1"],
+      "prison-w": ["1"],
+      "refinement": ["E"]
+    },
+    "players": ["Alex", "Sarah", "Mike", "Jin", "Kira", "Leo", "Nova", "Vex"],
+    "squads": { "1": [], "2": [], "3": [], "4": [], "E": [], "R": [] }
+  }
+}

@@ -1,0 +1,830 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Server248CinemaIntro } from "@/components/story/Server248CinemaIntro";
+
+const BurningHouseAct = dynamic(
+  () => import("@/components/story/BurningHouseAct").then((m) => m.BurningHouseAct),
+  {
+    loading: () => <section id="frame-7" className="bh-act" style={{ minHeight: "100svh", background: "#050506" }} aria-hidden="true" />
+  }
+);
+const Frame9FrostedGlass = dynamic(
+  () => import("@/components/story/Frame9FrostedGlass").then((m) => m.Frame9FrostedGlass),
+  {
+    loading: () => <section id="frame-9" className="f9-scene" style={{ minHeight: "100svh" }} aria-hidden="true" />
+  }
+);
+import { SERVER_STORY_COPY } from "@/content/copy";
+import { KEYS } from "@/lib/storage";
+import {
+  addSpawnedIcon,
+  computeLoadPercent,
+  computeOrbitPositions,
+  CRACK_SHARDS,
+  ICON_LIFETIME_MS,
+  pruneExpiredIcons,
+  scrollProgressToScene
+} from "@/lib/story/calc";
+import type { ServerStoryData, SpawnedIcon, StorySceneId } from "@/lib/story/types";
+
+const LOADER_KEY = "loj-story-loader-seen";
+const COMPLETED_KEY = KEYS.STORY_DONE;
+const ACTIVE_ALLIANCE_KEY = "loj-story-active-alliance";
+const RING_RADIUS = 30;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+interface StoryClientProps {
+  data: ServerStoryData;
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  r: number;
+  vx: number;
+  vy: number;
+  a: number;
+  seed: number;
+}
+
+export function StoryClient({ data }: StoryClientProps) {
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [loaderOpen, setLoaderOpen] = useState(false);
+  const [loadFlags, setLoadFlags] = useState({ dataReady: true, emblemReady: false, fontsReady: false });
+  const [icons, setIcons] = useState<SpawnedIcon[]>([]);
+  const [poppedCount, setPoppedCount] = useState(0);
+
+  const [activeScene, setActiveScene] = useState<StorySceneId>("frame-2");
+  const [bulletFired, setBulletFired] = useState(false);
+  const [selectedAlliance, setSelectedAlliance] = useState<string | null>(null);
+  const [returningCompleted, setReturningCompleted] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const progressFillRef = useRef<HTMLDivElement | null>(null);
+  const scrollPctRef = useRef(0);
+  const eyeLeftRef = useRef<SVGGElement | null>(null);
+  const eyeRightRef = useRef<SVGGElement | null>(null);
+
+  const frame2Ref = useRef<HTMLElement | null>(null);
+  const frame3Ref = useRef<HTMLElement | null>(null);
+  const frame4Ref = useRef<HTMLElement | null>(null);
+  const frame5Ref = useRef<HTMLElement | null>(null);
+  const orbitRef = useRef<HTMLElement | null>(null);
+  const frame6Ref = useRef<HTMLElement | null>(null);
+  const frame7Ref = useRef<HTMLElement | null>(null);
+  const frame8Ref = useRef<HTMLElement | null>(null);
+  const frame9Ref = useRef<HTMLElement | null>(null);
+  const frame10Ref = useRef<HTMLElement | null>(null);
+  const shardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const wordRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const orbitNodeRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const orbitSvgRef = useRef<SVGSVGElement | null>(null);
+  const orbitLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const iconSeqRef = useRef(0);
+  const loaderClosedRef = useRef(false);
+  const lastSceneRef = useRef<StorySceneId>("frame-2");
+  const bulletFiredRef = useRef(false);
+  const completedRef = useRef(false);
+
+  const loadPercent = computeLoadPercent(loadFlags);
+
+  const markCompleted = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    setReturningCompleted(true);
+    try {
+      window.localStorage.setItem(COMPLETED_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const closeLoader = useCallback(() => {
+    if (loaderClosedRef.current) return;
+    loaderClosedRef.current = true;
+    try {
+      window.sessionStorage.setItem(LOADER_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+    setLoaderOpen(false);
+    setIcons([]);
+  }, []);
+
+  const replayStory = useCallback(() => {
+    try {
+      window.localStorage.removeItem(COMPLETED_KEY);
+      window.sessionStorage.removeItem(LOADER_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    loaderClosedRef.current = false;
+    completedRef.current = false;
+    bulletFiredRef.current = false;
+    setReturningCompleted(false);
+    setBulletFired(false);
+    setIcons([]);
+    setPoppedCount(0);
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (!reducedMotion) {
+      setLoadFlags({ dataReady: true, emblemReady: true, fontsReady: false });
+      setLoaderOpen(true);
+      window.setTimeout(() => setLoadFlags({ dataReady: true, emblemReady: true, fontsReady: true }), 700);
+      window.setTimeout(closeLoader, 1600);
+    }
+  }, [closeLoader, reducedMotion]);
+
+  const spawnAt = useCallback(
+    (x: number, y: number) => {
+      if (reducedMotion || !loaderOpen) return;
+      const nowMs = Date.now();
+      iconSeqRef.current += 1;
+      const id = iconSeqRef.current;
+      setIcons((prev) => addSpawnedIcon(prev, { id, x, y, nowMs }));
+      setPoppedCount((n) => n + 1);
+      window.setTimeout(() => {
+        setIcons((prev) => pruneExpiredIcons(prev, Date.now()));
+      }, ICON_LIFETIME_MS + 40);
+    },
+    [loaderOpen, reducedMotion]
+  );
+
+  // Initial state: admin flag, reduced-motion, localStorage completion, sessionStorage loader, #orbit return
+  useEffect(() => {
+    try {
+      setIsAdmin(new URLSearchParams(window.location.search).get("admin") === "1");
+    } catch {
+      setIsAdmin(false);
+    }
+
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const prefersReduced = Boolean(mq?.matches);
+    setReducedMotion(prefersReduced);
+    const onMq = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq?.addEventListener?.("change", onMq);
+
+    try {
+      const lastTag = window.sessionStorage.getItem(ACTIVE_ALLIANCE_KEY);
+      if (lastTag) setSelectedAlliance(lastTag);
+      if (window.localStorage.getItem(COMPLETED_KEY) === "1") {
+        completedRef.current = true;
+        setReturningCompleted(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (window.location.hash === "#orbit") {
+      loaderClosedRef.current = true;
+      bulletFiredRef.current = true;
+      setBulletFired(true);
+      window.requestAnimationFrame(() => {
+        (orbitRef.current ?? document.getElementById("orbit"))?.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+      return () => mq?.removeEventListener?.("change", onMq);
+    }
+
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem(LOADER_KEY) === "1";
+    } catch {
+      seen = false;
+    }
+
+    if (prefersReduced || seen) {
+      loaderClosedRef.current = true;
+      return () => mq?.removeEventListener?.("change", onMq);
+    }
+
+    setLoaderOpen(true);
+    const maxTimer = window.setTimeout(closeLoader, 3000);
+
+    const img = new window.Image();
+    img.onload = () => setLoadFlags((f) => ({ ...f, emblemReady: true }));
+    img.onerror = () => setLoadFlags((f) => ({ ...f, emblemReady: true }));
+    img.src = data.icons.emblem;
+
+    const fontsP =
+      typeof document !== "undefined" && "fonts" in document
+        ? document.fonts.ready.then(() => setLoadFlags((f) => ({ ...f, fontsReady: true })))
+        : Promise.resolve().then(() => setLoadFlags((f) => ({ ...f, fontsReady: true })));
+
+    void fontsP;
+
+    return () => {
+      window.clearTimeout(maxTimer);
+      mq?.removeEventListener?.("change", onMq);
+    };
+  }, [closeLoader, data.icons.emblem]);
+
+  useEffect(() => {
+    if (!loaderOpen || loadPercent < 100) return;
+    const id = window.setTimeout(closeLoader, 280);
+    return () => window.clearTimeout(id);
+  }, [closeLoader, loaderOpen, loadPercent]);
+
+  // 60 FPS direct DOM/CSS-variable scroll choreography (ZERO React re-renders per scroll frame!)
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    let rafId = 0;
+    let ticking = false;
+
+    const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+    const update = () => {
+      ticking = false;
+      if (document.hidden) return;
+      const vh = window.innerHeight || 1;
+      const vw = window.innerWidth || 1;
+      const docMax = Math.max(1, document.documentElement.scrollHeight - vh);
+      const scrollY = window.scrollY;
+      const pAll = clamp(scrollY / docMax);
+      scrollPctRef.current = pAll;
+
+      if (progressFillRef.current) {
+        progressFillRef.current.style.transform = `scaleX(${pAll.toFixed(4)})`;
+      }
+
+      // Active scene tracking (only calls setState when scene actually changes!)
+      const midY = vh * 0.5;
+      const frameEntries: Array<[StorySceneId, HTMLElement | null]> = [
+        ["frame-2", frame2Ref.current],
+        ["frame-3", frame3Ref.current],
+        ["frame-4", frame4Ref.current],
+        ["frame-5", frame5Ref.current],
+        ["frame-5-1", orbitRef.current],
+        ["frame-6", frame6Ref.current],
+        ["frame-7", frame7Ref.current],
+        ["frame-8", frame8Ref.current],
+        ["frame-9", frame9Ref.current],
+        ["frame-10", frame10Ref.current]
+      ];
+      let detected: StorySceneId = scrollProgressToScene(pAll);
+      for (const [id, el] of frameEntries) {
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= midY && r.bottom >= midY) {
+          detected = id;
+          break;
+        }
+      }
+      if (detected !== lastSceneRef.current) {
+        lastSceneRef.current = detected;
+        setActiveScene(detected);
+      }
+
+      // FRAME 2: Giant 248 zooms toward camera while headline drifts upward smoothly
+      if (frame2Ref.current) {
+        const r2 = frame2Ref.current.getBoundingClientRect();
+        const p2 = clamp(-r2.top / vh);
+        frame2Ref.current.style.setProperty("--p", p2.toFixed(4));
+      }
+
+      // FRAME 3: Fire diagonal bullet when frame enters view (well inside viewport so uncracked state is seen first)
+      if (frame3Ref.current) {
+        const r3 = frame3Ref.current.getBoundingClientRect();
+        const p3 = clamp((vh - r3.top) / (vh * 1.4));
+        frame3Ref.current.style.setProperty("--p", p3.toFixed(4));
+        if (!bulletFiredRef.current && r3.top < vh * 0.14 && r3.bottom > vh * 0.35) {
+          bulletFiredRef.current = true;
+          setBulletFired(true);
+        }
+      }
+
+      // FRAME 4: 3D tumbling fracture plates + glowing crack fissure behind them
+      if (frame4Ref.current) {
+        const r4 = frame4Ref.current.getBoundingClientRect();
+        const total4 = Math.max(1, r4.height - vh * 0.35);
+        const p4 = clamp((vh * 0.18 - r4.top) / total4);
+        const eased = p4 * p4;
+        frame4Ref.current.style.setProperty("--p", p4.toFixed(4));
+        CRACK_SHARDS.forEach((s, i) => {
+          const el = shardRefs.current[i];
+          if (!el) return;
+          const x = s.tx * eased;
+          const y = s.ty * eased;
+          const rz = s.rot * eased;
+          const rx = (i % 2 === 0 ? 1 : -1) * 18 * eased;
+          const ry = (i % 3 === 0 ? -1 : 1) * 22 * eased;
+          const op = clamp(1 - Math.max(0, p4 - 0.64) * 2.8);
+          el.style.transform = `perspective(1100px) translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+          el.style.opacity = op.toFixed(3);
+        });
+      }
+
+      // FRAME 5: Underlined "It is weird!" retreats as words spread EVENLY & [FAP|SIN|KTM] doors rise
+      if (frame5Ref.current) {
+        const r5 = frame5Ref.current.getBoundingClientRect();
+        const total5 = Math.max(1, r5.height - vh);
+        const p5 = clamp(-r5.top / total5);
+        frame5Ref.current.style.setProperty("--p", p5.toFixed(4));
+        const wordCount = SERVER_STORY_COPY.frame5.spreadWords.length;
+        const center = (wordCount - 1) / 2;
+        const spreadFactor = clamp(p5 / 0.65);
+        const stepPx = vw <= 420 ? 4 : vw <= 760 ? 12 : Math.min(34, vw * 0.025);
+        wordRefs.current.forEach((el, i) => {
+          if (!el) return;
+          const dist = i - center;
+          const ox = dist * spreadFactor * stepPx;
+          const oy = Math.max(0, 1 - clamp(p5 / 0.36)) * 16;
+          el.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)`;
+          el.style.opacity = (0.5 + 0.5 * clamp((p5 + 0.18) / 0.38)).toFixed(3);
+        });
+        if (stripRef.current) {
+          const rise = clamp((p5 - 0.24) / 0.42);
+          const easedRise = 1 - Math.pow(1 - rise, 3);
+          stripRef.current.style.opacity = easedRise.toFixed(3);
+          stripRef.current.style.transform = `translate3d(0, ${((1 - easedRise) * 52).toFixed(1)}px, 0)`;
+          stripRef.current.style.pointerEvents = rise > 0.35 ? "auto" : "none";
+        }
+      }
+
+      // FRAME 5.1: Smooth scroll-linked orbit rotation around 248 core
+      if (orbitRef.current) {
+        const ro = orbitRef.current.getBoundingClientRect();
+        const po = clamp((vh - ro.top) / (vh * 2));
+        const rotDeg = po * 56;
+        if (orbitSvgRef.current) {
+          orbitSvgRef.current.style.transform = `rotate(${(rotDeg * 1.4).toFixed(2)}deg)`;
+        }
+        const pos = computeOrbitPositions(data.alliances, rotDeg, 36);
+        pos.forEach((pt, idx) => {
+          const el = orbitNodeRefs.current[idx];
+          if (!el) return;
+          el.style.left = `${pt.xPct}%`;
+          el.style.top = `${pt.yPct}%`;
+        });
+      }
+
+      // FRAME 6: Ghost SVS parallax + expanding crimson tension
+      if (frame6Ref.current) {
+        const r6 = frame6Ref.current.getBoundingClientRect();
+        const p6 = clamp((vh - r6.top) / (vh * 1.8));
+        frame6Ref.current.style.setProperty("--p", p6.toFixed(4));
+      }
+
+      // FRAME 7 & 8 handled at 60 FPS inside <BurningHouseAct />
+
+      // FRAME 9 handled inside <Frame9FrostedGlass /> (offscreen-paused rAF loop)
+
+      // FRAME 10: Eyelids open wide as you scroll in + mark completed
+      if (frame10Ref.current) {
+        const r10 = frame10Ref.current.getBoundingClientRect();
+        const p10 = clamp((vh * 0.9 - r10.top) / (vh * 0.85));
+        frame10Ref.current.style.setProperty("--p", p10.toFixed(4));
+        if (r10.top < vh * 0.65) markCompleted();
+      }
+    };
+
+    const onScroll = () => {
+      if (document.hidden || ticking) return;
+      ticking = true;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    const onVisibility = () => {
+      if (!document.hidden) onScroll();
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [data.alliances, markCompleted, reducedMotion]);
+
+  // Ambient living 2D <canvas> particle layer (dust -> rising embers -> smoke -> crimson ash)
+  useEffect(() => {
+    if (reducedMotion) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    let rafId = 0;
+
+    const count = Math.min(48, Math.max(24, Math.floor((w * h) / 26000)));
+    const particles: Particle[] = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.9 + Math.random() * 2.2,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: -0.18 - Math.random() * 0.55,
+      a: 0.16 + Math.random() * 0.42,
+      seed: i * 1.7
+    }));
+
+    const onResize = () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    };
+
+    const tick = (t: number) => {
+      if (!document.hidden) {
+        const p = scrollPctRef.current;
+        ctx.clearRect(0, 0, w, h);
+
+        // Smooth palette morph across the story: dust -> gold/orange fire embers -> gray smoke -> crimson ash
+        let r = 236, g = 234, b = 228, speedMul = 0.85, sizeMul = 0.9;
+        if (p >= 0.6 && p < 0.88) {
+          // Fire & burning house (Frames 7–8)
+          r = 255; g = 148; b = 52; speedMul = 2.6; sizeMul = 1.25;
+        } else if (p >= 0.88 && p < 0.93) {
+          // Misty silhouette (Frame 9)
+          r = 215; g = 218; b = 224; speedMul = 0.65; sizeMul = 1.9;
+        } else if (p >= 0.93) {
+          // Crimson finale (Frame 10)
+          r = 255; g = 52; b = 92; speedMul = 1.1; sizeMul = 1.2;
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          pt.x += pt.vx + Math.sin(t * 0.0008 + pt.seed) * 0.22;
+          pt.y += pt.vy * speedMul;
+          if (pt.y < -12) {
+            pt.y = h + 10;
+            pt.x = Math.random() * w;
+          }
+          if (pt.x < -12) pt.x = w + 10;
+          if (pt.x > w + 12) pt.x = -10;
+
+          const flicker = 0.72 + 0.28 * Math.sin(t * 0.002 + pt.seed);
+          ctx.fillStyle = `rgba(${r},${g},${b},${(pt.a * flicker).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r * sizeMul, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("resize", onResize, { passive: true });
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [reducedMotion]);
+
+  // Smooth lerp-interpolated independent cursor tracking for Frame 10 eyes
+  useEffect(() => {
+    if (reducedMotion) return;
+    let targetX = 0;
+    let targetY = 0;
+    let hasPointer = false;
+    let curLX = 0, curLY = 0;
+    let curRX = 0, curRY = 0;
+    let rafId = 0;
+
+    const onMove = (e: PointerEvent) => {
+      hasPointer = true;
+      targetX = e.clientX;
+      targetY = e.clientY;
+    };
+
+    const tick = () => {
+      if (!document.hidden && hasPointer) {
+        const updateEye = (el: SVGGElement | null, curX: number, curY: number): [number, number] => {
+          if (!el) return [curX, curY];
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          const vx = targetX - cx;
+          const vy = targetY - cy;
+          const dist = Math.hypot(vx, vy) || 1;
+          const norm = Math.min(1, dist / 260);
+          const goalX = (vx / dist) * norm * 38;
+          const goalY = (vy / dist) * norm * 22;
+          const nx = curX + (goalX - curX) * 0.14;
+          const ny = curY + (goalY - curY) * 0.14;
+          el.style.transform = `translate(${nx.toFixed(1)}px, ${ny.toFixed(1)}px)`;
+          return [nx, ny];
+        };
+        [curLX, curLY] = updateEye(eyeLeftRef.current, curLX, curLY);
+        [curRX, curRY] = updateEye(eyeRightRef.current, curRX, curRY);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [reducedMotion]);
+
+  const jumpToOrbit = (allianceTag?: string) => {
+    markCompleted();
+    if (allianceTag) {
+      setSelectedAlliance(allianceTag);
+      try {
+        window.sessionStorage.setItem(ACTIVE_ALLIANCE_KEY, allianceTag);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    window.history.replaceState(null, "", "#orbit");
+    (orbitRef.current ?? document.getElementById("orbit"))?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start"
+    });
+  };
+
+  const initialOrbit = computeOrbitPositions(data.alliances, 0, 36);
+  const ringOffset = RING_CIRCUMFERENCE * (1 - loadPercent / 100);
+  const sceneLabel = activeScene === "frame-5-1" ? "FRAME 5.1" : activeScene.replace("-", " ").toUpperCase();
+
+  const shardPolygonPoints = (clipPath: string): string => {
+    const inner = clipPath.replace(/^polygon\(/, "").replace(/\)$/, "");
+    return inner
+      .split(",")
+      .map((pair) =>
+        pair
+          .trim()
+          .split(/\s+/)
+          .map((n) => n.replace("%", ""))
+          .join(",")
+      )
+      .join(" ");
+  };
+
+  return (
+    <div ref={rootRef} className={`nf-root ${reducedMotion ? "nf-reduced" : ""}`}>
+      {/* Ambient living canvas particles (dust -> embers -> smoke -> crimson ash) */}
+      {!reducedMotion && <canvas ref={canvasRef} className="nf-ambient-canvas" aria-hidden="true" />}
+
+      {/* Analog monochrome film grain overlay */}
+      <div className="nf-grain" aria-hidden="true" />
+
+      {/* Minimal brutalist hairline HUD */}
+      <div className="nf-hud">
+        <div className="nf-progress-track" aria-hidden="true">
+          <div ref={progressFillRef} className="nf-progress-fill" />
+        </div>
+        <div className="nf-hud-row">
+          {isAdmin ? (
+            <span className="nf-scene-tag">{sceneLabel}</span>
+          ) : (
+            <span className="nf-brand-mark" aria-hidden="true">S·248</span>
+          )}
+          <a
+            href="#orbit"
+            className="nf-skip-link"
+            onClick={(e) => {
+              e.preventDefault();
+              jumpToOrbit();
+            }}
+          >
+            {SERVER_STORY_COPY.skipStoryBtn}
+          </a>
+        </div>
+      </div>
+
+      {/* FRAME 1: CRT horizontal+vertical glitch grid + circular progress ring top-right */}
+      {loaderOpen && (
+        <div
+          className="nf-loader"
+          role="dialog"
+          aria-modal="true"
+          aria-label={SERVER_STORY_COPY.loader.title}
+          tabIndex={0}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("button")) return;
+            spawnAt(e.clientX, e.clientY);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === " " || e.key === "Enter") {
+              if ((e.target as HTMLElement).tagName === "BUTTON") return;
+              e.preventDefault();
+              spawnAt(window.innerWidth / 2, window.innerHeight / 2);
+            } else if (e.key === "Escape") {
+              closeLoader();
+            }
+          }}
+        >
+          {!reducedMotion && (
+            <div className="nf-crt-grid" aria-hidden="true">
+              <span className="gl-v v1" />
+              <span className="gl-v v2" />
+              <span className="gl-v v3" />
+              <span className="gl-v v4" />
+              <span className="gl-h h1" />
+              <span className="gl-h h2" />
+              <span className="gl-h h3" />
+            </div>
+          )}
+
+          <div className="nf-loader-corner">
+            <svg viewBox="0 0 76 76" width="76" height="76" aria-hidden="true">
+              <circle cx="38" cy="38" r={RING_RADIUS} fill="none" stroke="rgba(236,234,228,.16)" strokeWidth="2.5" />
+              <circle
+                cx="38"
+                cy="38"
+                r={RING_RADIUS}
+                fill="none"
+                stroke="#eceae4"
+                strokeWidth="2.5"
+                strokeDasharray={RING_CIRCUMFERENCE}
+                strokeDashoffset={ringOffset}
+                transform="rotate(-90 38 38)"
+              />
+            </svg>
+            <span className="nf-loader-pct">{loadPercent}%</span>
+          </div>
+
+          <div className="nf-loader-bottom">
+            <div role="status" aria-live="polite" className="nf-loader-status">
+              {loadPercent >= 100
+                ? SERVER_STORY_COPY.loader.statusReady
+                : SERVER_STORY_COPY.loader.statusLoading}
+            </div>
+            <div className="nf-loader-meta">
+              <span>{SERVER_STORY_COPY.loader.poppedPrefix} {poppedCount}</span>
+              <button type="button" className="nf-raw-btn" onClick={closeLoader}>
+                {SERVER_STORY_COPY.loader.skipBtn}
+              </button>
+            </div>
+          </div>
+
+          <div className="nf-icon-layer" aria-hidden="true">
+            {icons.map((ic) => (
+              <img
+                key={ic.id}
+                src={ic.kind === "penguin" ? data.icons.penguin : data.icons.lion}
+                alt=""
+                width={ic.size}
+                height={ic.size}
+                className="nf-pop-icon"
+                style={{ left: ic.x - ic.size / 2, top: ic.y - ic.size / 2, width: ic.size, height: ic.size }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      <main>
+        {/* 30-BEAT FRAMER MOTION CINEMATIC INTRO (Acts I-VI, replacing old Frames 2-5) */}
+        <Server248CinemaIntro
+          alliances={data.alliances}
+          gbkMention={data.gbkMention || SERVER_STORY_COPY.frame51.gbkMention}
+          results={data.results}
+          reducedMotion={reducedMotion}
+          onJumpToOrbit={jumpToOrbit}
+        />
+
+        {/* FRAME 6: Ghost SVS parallax + expanding crimson tension */}
+        <section id="frame-6" ref={frame6Ref} className="nf-scene nf-f6" aria-label="Curiosity teaser">
+          <div className="nf-f6-ghost" aria-hidden="true">SVS</div>
+          <div className="nf-frame-chrome" aria-hidden="true" />
+          <div className="nf-f6-inner">
+            <h2 className="nf-f6-q">{SERVER_STORY_COPY.frame6.question}</h2>
+            <p className="nf-f6-a">{SERVER_STORY_COPY.frame6.answer}</p>
+          </div>
+        </section>
+
+        {/* FRAMES 7 -> 8 -> 9 SEAMLESS BURNING HOUSE ACT */}
+        <BurningHouseAct reducedMotion={reducedMotion} />
+
+        {/* FRAME 9: Pale frosted glass + blurred silhouette + pointer-tracking hand + data/server-results.json */}
+        <Frame9FrostedGlass
+          sectionRef={frame9Ref}
+          results={data.results}
+          reducedMotion={reducedMotion}
+        />
+
+        {/* FRAME 10: Wide-set hooded crimson glowing eyes tracking the cursor */}
+        <section id="frame-10" ref={frame10Ref} className="nf-scene nf-f10" aria-label="Join Server 248">
+          <div className="nf-crimson-vignette" aria-hidden="true" />
+          <div className="nf-eyes-backdrop" aria-hidden="true">
+            <svg className="nf-eyes-svg" viewBox="0 0 1280 560" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                {/* Wide smoky crimson bleed around each socket */}
+                <radialGradient id="nfSocketGlow" cx="50%" cy="52%" r="50%">
+                  <stop offset="0%" stopColor="#ff143b" stopOpacity="0.58" />
+                  <stop offset="48%" stopColor="#a80522" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#030204" stopOpacity="0" />
+                </radialGradient>
+                {/* Textured crimson eye glow */}
+                <radialGradient id="nfIrisBase" cx="50%" cy="62%" r="58%">
+                  <stop offset="0%" stopColor="#ff224a" stopOpacity="1" />
+                  <stop offset="55%" stopColor="#c90829" stopOpacity="0.96" />
+                  <stop offset="100%" stopColor="#42010c" stopOpacity="1" />
+                </radialGradient>
+                {/* Deep menacing brow shadow falling across the top */}
+                <linearGradient id="nfHoodShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#030204" stopOpacity="1" />
+                  <stop offset="46%" stopColor="#030204" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="#030204" stopOpacity="0" />
+                </linearGradient>
+                <filter id="nfEyeSmoke" x="-25%" y="-25%" width="150%" height="150%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="9" result="noise" />
+                  <feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.34 0" in="noise" result="redNoise" />
+                  <feComposite operator="atop" in="redNoise" in2="SourceGraphic" />
+                </filter>
+                <filter id="nfBlurSoft" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="20" />
+                </filter>
+                {/* Left wide hooded eye bowl */}
+                <clipPath id="nfBowlL">
+                  <path d="M96,136 C210,148 370,210 478,248 C462,368 358,412 252,396 C158,382 100,286 96,136 Z" />
+                </clipPath>
+                {/* Right wide hooded eye bowl */}
+                <clipPath id="nfBowlR">
+                  <path d="M1184,136 C1070,148 910,210 802,248 C818,368 922,412 1028,396 C1122,382 1180,286 1184,136 Z" />
+                </clipPath>
+              </defs>
+
+              {/* Soft atmospheric red bleed halos */}
+              <ellipse cx="290" cy="278" rx="260" ry="200" fill="url(#nfSocketGlow)" filter="url(#nfBlurSoft)" />
+              <ellipse cx="990" cy="278" rx="260" ry="200" fill="url(#nfSocketGlow)" filter="url(#nfBlurSoft)" />
+
+              {/* LEFT EYE */}
+              <g>
+                <g clipPath="url(#nfBowlL)">
+                  <rect x="60" y="100" width="460" height="340" fill="url(#nfIrisBase)" filter="url(#nfEyeSmoke)" />
+                  {/* Independent cursor-tracking iris & hollow ring */}
+                  <g ref={eyeLeftRef}>
+                    <circle cx="296" cy="236" r="144" fill="none" stroke="#1e0207" strokeWidth="26" opacity="0.9" />
+                    <circle cx="296" cy="236" r="102" fill="#210207" opacity="0.92" />
+                    <circle cx="296" cy="236" r="82" fill="none" stroke="#e61237" strokeWidth="22" opacity="0.88" />
+                    <circle cx="296" cy="236" r="56" fill="#180105" />
+                  </g>
+                  {/* Heavy hooded upper lid shadow */}
+                  <path d="M60,96 L520,218 L520,290 C380,236 220,174 60,156 Z" fill="url(#nfHoodShadow)" />
+                </g>
+                {/* Engraved concentric under-eye sketch arcs */}
+                <g fill="none" stroke="#e81038" strokeLinecap="round" opacity="0.72">
+                  <path d="M108,266 C140,368 206,408 292,408 C382,408 446,356 476,262" strokeWidth="2.4" />
+                  <path d="M118,302 C158,390 220,420 300,420 C386,420 442,374 470,298" strokeWidth="1.6" strokeDasharray="160 18 90 12" />
+                  <path d="M142,340 C186,412 246,436 320,434 C386,432 430,400 456,348" strokeWidth="1.2" strokeDasharray="120 22 60 18" />
+                </g>
+              </g>
+
+              {/* RIGHT EYE */}
+              <g>
+                <g clipPath="url(#nfBowlR)">
+                  <rect x="760" y="100" width="460" height="340" fill="url(#nfIrisBase)" filter="url(#nfEyeSmoke)" />
+                  {/* Independent cursor-tracking iris & hollow ring */}
+                  <g ref={eyeRightRef}>
+                    <circle cx="984" cy="236" r="144" fill="none" stroke="#1e0207" strokeWidth="26" opacity="0.9" />
+                    <circle cx="984" cy="236" r="102" fill="#210207" opacity="0.92" />
+                    <circle cx="984" cy="236" r="82" fill="none" stroke="#e61237" strokeWidth="22" opacity="0.88" />
+                    <circle cx="984" cy="236" r="56" fill="#180105" />
+                  </g>
+                  {/* Heavy hooded upper lid shadow */}
+                  <path d="M1220,96 L760,218 L760,290 C900,236 1060,174 1220,156 Z" fill="url(#nfHoodShadow)" />
+                </g>
+                {/* Engraved concentric under-eye sketch arcs */}
+                <g fill="none" stroke="#e81038" strokeLinecap="round" opacity="0.72">
+                  <path d="M1172,266 C1140,368 1074,408 988,408 C898,408 834,356 804,262" strokeWidth="2.4" />
+                  <path d="M1162,302 C1122,390 1060,420 980,420 C894,420 838,374 810,298" strokeWidth="1.6" strokeDasharray="160 18 90 12" />
+                  <path d="M1138,340 C1094,412 1034,436 960,434 C894,432 850,400 824,348" strokeWidth="1.2" strokeDasharray="120 22 60 18" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <h2 className="nf-f10-title">
+            {SERVER_STORY_COPY.frame10.lines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </h2>
+
+          <nav className="nf-f10-deck" aria-label="Quick command links">
+            {SERVER_STORY_COPY.frame10.links.map((lk) => (
+              <Link key={lk.href} href={lk.href} className="nf-deck-link">
+                {lk.label}
+              </Link>
+            ))}
+          </nav>
+
+          {returningCompleted && (
+            <button type="button" className="nf-raw-btn nf-replay-end" onClick={replayStory}>
+              {SERVER_STORY_COPY.replayStoryBtn}
+            </button>
+          )}
+        </section>
+      </main>
+
+      <footer className="nf-footer">{SERVER_STORY_COPY.disclaimer}</footer>
+    </div>
+  );
+}

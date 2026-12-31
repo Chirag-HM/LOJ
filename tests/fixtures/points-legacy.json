@@ -1,0 +1,4075 @@
+{
+  "eventCases": {
+    "svs": [
+      {
+        "name": "empty",
+        "ev": "svs",
+        "qty": {},
+        "rates": {},
+        "expected": {
+          "total": 0,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "cores_only",
+        "ev": "svs",
+        "qty": {
+          "fc": "100",
+          "afc": "10"
+        },
+        "rates": {},
+        "expected": {
+          "total": 450000,
+          "breakdown": {
+            "fc": {
+              "qty": 100,
+              "rate": 1500,
+              "pts": 150000
+            },
+            "afc": {
+              "qty": 10,
+              "rate": 30000,
+              "pts": 300000
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "hyperalloy_k",
+        "ev": "svs",
+        "qty": {
+          "hyp": "5K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 4500000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 5000,
+              "rate": 900,
+              "pts": 4500000
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "speedups_mixed_units",
+        "ev": "svs",
+        "qty": {
+          "spd_b": "120",
+          "spd_r": "2h",
+          "spd_t": "1d",
+          "spd_u": "1.5d"
+        },
+        "rates": {},
+        "expected": {
+          "total": 153600,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 120,
+              "rate": 40,
+              "pts": 4800
+            },
+            "spd_r": {
+              "qty": 120,
+              "rate": 40,
+              "pts": 4800
+            },
+            "spd_t": {
+              "qty": 1440,
+              "rate": 40,
+              "pts": 57600
+            },
+            "spd_u": {
+              "qty": 2160,
+              "rate": 40,
+              "pts": 86400
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "hero_shards_all",
+        "ev": "svs",
+        "qty": {
+          "sh_r": "150",
+          "sh_e": "40",
+          "sh_l": "25"
+        },
+        "rates": {},
+        "expected": {
+          "total": 267500,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 150,
+              "rate": 500,
+              "pts": 75000
+            },
+            "sh_e": {
+              "qty": 40,
+              "rate": 2000,
+              "pts": 80000
+            },
+            "sh_l": {
+              "qty": 25,
+              "rate": 4500,
+              "pts": 112500
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "gear_and_coils",
+        "ev": "svs",
+        "qty": {
+          "gears": "1,200",
+          "mags": "800",
+          "coils": "20"
+        },
+        "rates": {},
+        "expected": {
+          "total": 3840000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 1200,
+              "rate": 2250,
+              "pts": 2700000
+            },
+            "mags": {
+              "qty": 800,
+              "rate": 1125,
+              "pts": 900000
+            },
+            "coils": {
+              "qty": 20,
+              "rate": 12000,
+              "pts": 240000
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "satellites_and_tomes",
+        "ev": "svs",
+        "qty": {
+          "disks": "2.5K",
+          "pcoins": "100",
+          "wisdom": "1,000",
+          "know": "500"
+        },
+        "rates": {},
+        "expected": {
+          "total": 850000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 2500,
+              "rate": 100,
+              "pts": 250000
+            },
+            "pcoins": {
+              "qty": 100,
+              "rate": 4500,
+              "pts": 450000
+            },
+            "wisdom": {
+              "qty": 1000,
+              "rate": 100,
+              "pts": 100000
+            },
+            "know": {
+              "qty": 500,
+              "rate": 100,
+              "pts": 50000
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "collection_and_armor",
+        "ev": "svs",
+        "qty": {
+          "lcoins": "300",
+          "lcard": "12K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 750000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 300,
+              "rate": 500,
+              "pts": 150000
+            },
+            "lcard": {
+              "qty": 12000,
+              "rate": 50,
+              "pts": 600000
+            }
+          }
+        }
+      },
+      {
+        "name": "decimal_and_m_suffix",
+        "ev": "svs",
+        "qty": {
+          "fc": "1.2K",
+          "lcard": "0.5M",
+          "spd_u": "10h"
+        },
+        "rates": {},
+        "expected": {
+          "total": 26824000,
+          "breakdown": {
+            "fc": {
+              "qty": 1200,
+              "rate": 1500,
+              "pts": 1800000
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 600,
+              "rate": 40,
+              "pts": 24000
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 500000,
+              "rate": 50,
+              "pts": 25000000
+            }
+          }
+        }
+      },
+      {
+        "name": "custom_rate_overrides",
+        "ev": "svs",
+        "qty": {
+          "fc": "50",
+          "afc": "5",
+          "spd_b": "60"
+        },
+        "rates": {
+          "svs:fc": 2000,
+          "duel:afc": 35000,
+          "prestige:spd_b": 55
+        },
+        "expected": {
+          "total": 252400,
+          "breakdown": {
+            "fc": {
+              "qty": 50,
+              "rate": 2000,
+              "pts": 100000
+            },
+            "afc": {
+              "qty": 5,
+              "rate": 30000,
+              "pts": 150000
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 60,
+              "rate": 40,
+              "pts": 2400
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "full_whale_stash",
+        "ev": "svs",
+        "qty": {
+          "fc": "10K",
+          "afc": "1K",
+          "hyp": "50K",
+          "spd_b": "10d",
+          "spd_r": "10d",
+          "spd_t": "5d",
+          "spd_u": "30d",
+          "sh_r": "500",
+          "sh_e": "200",
+          "sh_l": "1.5K",
+          "gears": "3K",
+          "mags": "2K",
+          "coils": "300",
+          "disks": "100K",
+          "pcoins": "2K",
+          "wisdom": "50K",
+          "know": "50K",
+          "lcoins": "1K",
+          "lcard": "100K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 147668000,
+          "breakdown": {
+            "fc": {
+              "qty": 10000,
+              "rate": 1500,
+              "pts": 15000000
+            },
+            "afc": {
+              "qty": 1000,
+              "rate": 30000,
+              "pts": 30000000
+            },
+            "hyp": {
+              "qty": 50000,
+              "rate": 900,
+              "pts": 45000000
+            },
+            "spd_b": {
+              "qty": 14400,
+              "rate": 40,
+              "pts": 576000
+            },
+            "spd_r": {
+              "qty": 14400,
+              "rate": 40,
+              "pts": 576000
+            },
+            "spd_t": {
+              "qty": 7200,
+              "rate": 40,
+              "pts": 288000
+            },
+            "spd_u": {
+              "qty": 43200,
+              "rate": 40,
+              "pts": 1728000
+            },
+            "sh_r": {
+              "qty": 500,
+              "rate": 500,
+              "pts": 250000
+            },
+            "sh_e": {
+              "qty": 200,
+              "rate": 2000,
+              "pts": 400000
+            },
+            "sh_l": {
+              "qty": 1500,
+              "rate": 4500,
+              "pts": 6750000
+            },
+            "gears": {
+              "qty": 3000,
+              "rate": 2250,
+              "pts": 6750000
+            },
+            "mags": {
+              "qty": 2000,
+              "rate": 1125,
+              "pts": 2250000
+            },
+            "coils": {
+              "qty": 300,
+              "rate": 12000,
+              "pts": 3600000
+            },
+            "disks": {
+              "qty": 100000,
+              "rate": 100,
+              "pts": 10000000
+            },
+            "pcoins": {
+              "qty": 2000,
+              "rate": 4500,
+              "pts": 9000000
+            },
+            "wisdom": {
+              "qty": 50000,
+              "rate": 100,
+              "pts": 5000000
+            },
+            "know": {
+              "qty": 50000,
+              "rate": 100,
+              "pts": 5000000
+            },
+            "lcoins": {
+              "qty": 1000,
+              "rate": 500,
+              "pts": 500000
+            },
+            "lcard": {
+              "qty": 100000,
+              "rate": 50,
+              "pts": 5000000
+            }
+          }
+        }
+      },
+      {
+        "name": "zero_and_invalid_strings",
+        "ev": "svs",
+        "qty": {
+          "fc": "0",
+          "afc": "abc",
+          "spd_b": "-5",
+          "disks": ""
+        },
+        "rates": {},
+        "expected": {
+          "total": 0,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      }
+    ],
+    "duel": [
+      {
+        "name": "empty",
+        "ev": "duel",
+        "qty": {},
+        "rates": {},
+        "expected": {
+          "total": 0,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "cores_only",
+        "ev": "duel",
+        "qty": {
+          "fc": "100",
+          "afc": "10"
+        },
+        "rates": {},
+        "expected": {
+          "total": 450000,
+          "breakdown": {
+            "fc": {
+              "qty": 100,
+              "rate": 1500,
+              "pts": 150000
+            },
+            "afc": {
+              "qty": 10,
+              "rate": 30000,
+              "pts": 300000
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "hyperalloy_k",
+        "ev": "duel",
+        "qty": {
+          "hyp": "5K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 4500000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 5000,
+              "rate": 900,
+              "pts": 4500000
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "speedups_mixed_units",
+        "ev": "duel",
+        "qty": {
+          "spd_b": "120",
+          "spd_r": "2h",
+          "spd_t": "1d",
+          "spd_u": "1.5d"
+        },
+        "rates": {},
+        "expected": {
+          "total": 153600,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 120,
+              "rate": 40,
+              "pts": 4800
+            },
+            "spd_r": {
+              "qty": 120,
+              "rate": 40,
+              "pts": 4800
+            },
+            "spd_t": {
+              "qty": 1440,
+              "rate": 40,
+              "pts": 57600
+            },
+            "spd_u": {
+              "qty": 2160,
+              "rate": 40,
+              "pts": 86400
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "hero_shards_all",
+        "ev": "duel",
+        "qty": {
+          "sh_r": "150",
+          "sh_e": "40",
+          "sh_l": "25"
+        },
+        "rates": {},
+        "expected": {
+          "total": 267500,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 150,
+              "rate": 500,
+              "pts": 75000
+            },
+            "sh_e": {
+              "qty": 40,
+              "rate": 2000,
+              "pts": 80000
+            },
+            "sh_l": {
+              "qty": 25,
+              "rate": 4500,
+              "pts": 112500
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "gear_and_coils",
+        "ev": "duel",
+        "qty": {
+          "gears": "1,200",
+          "mags": "800",
+          "coils": "20"
+        },
+        "rates": {},
+        "expected": {
+          "total": 3840000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 1200,
+              "rate": 2250,
+              "pts": 2700000
+            },
+            "mags": {
+              "qty": 800,
+              "rate": 1125,
+              "pts": 900000
+            },
+            "coils": {
+              "qty": 20,
+              "rate": 12000,
+              "pts": 240000
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "satellites_and_tomes",
+        "ev": "duel",
+        "qty": {
+          "disks": "2.5K",
+          "pcoins": "100",
+          "wisdom": "1,000",
+          "know": "500"
+        },
+        "rates": {},
+        "expected": {
+          "total": 850000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 2500,
+              "rate": 100,
+              "pts": 250000
+            },
+            "pcoins": {
+              "qty": 100,
+              "rate": 4500,
+              "pts": 450000
+            },
+            "wisdom": {
+              "qty": 1000,
+              "rate": 100,
+              "pts": 100000
+            },
+            "know": {
+              "qty": 500,
+              "rate": 100,
+              "pts": 50000
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "collection_and_armor",
+        "ev": "duel",
+        "qty": {
+          "lcoins": "300",
+          "lcard": "12K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 750000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 300,
+              "rate": 500,
+              "pts": 150000
+            },
+            "lcard": {
+              "qty": 12000,
+              "rate": 50,
+              "pts": 600000
+            }
+          }
+        }
+      },
+      {
+        "name": "decimal_and_m_suffix",
+        "ev": "duel",
+        "qty": {
+          "fc": "1.2K",
+          "lcard": "0.5M",
+          "spd_u": "10h"
+        },
+        "rates": {},
+        "expected": {
+          "total": 26824000,
+          "breakdown": {
+            "fc": {
+              "qty": 1200,
+              "rate": 1500,
+              "pts": 1800000
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 600,
+              "rate": 40,
+              "pts": 24000
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 500000,
+              "rate": 50,
+              "pts": 25000000
+            }
+          }
+        }
+      },
+      {
+        "name": "custom_rate_overrides",
+        "ev": "duel",
+        "qty": {
+          "fc": "50",
+          "afc": "5",
+          "spd_b": "60"
+        },
+        "rates": {
+          "svs:fc": 2000,
+          "duel:afc": 35000,
+          "prestige:spd_b": 55
+        },
+        "expected": {
+          "total": 252400,
+          "breakdown": {
+            "fc": {
+              "qty": 50,
+              "rate": 1500,
+              "pts": 75000
+            },
+            "afc": {
+              "qty": 5,
+              "rate": 35000,
+              "pts": 175000
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 60,
+              "rate": 40,
+              "pts": 2400
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "full_whale_stash",
+        "ev": "duel",
+        "qty": {
+          "fc": "10K",
+          "afc": "1K",
+          "hyp": "50K",
+          "spd_b": "10d",
+          "spd_r": "10d",
+          "spd_t": "5d",
+          "spd_u": "30d",
+          "sh_r": "500",
+          "sh_e": "200",
+          "sh_l": "1.5K",
+          "gears": "3K",
+          "mags": "2K",
+          "coils": "300",
+          "disks": "100K",
+          "pcoins": "2K",
+          "wisdom": "50K",
+          "know": "50K",
+          "lcoins": "1K",
+          "lcard": "100K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 147668000,
+          "breakdown": {
+            "fc": {
+              "qty": 10000,
+              "rate": 1500,
+              "pts": 15000000
+            },
+            "afc": {
+              "qty": 1000,
+              "rate": 30000,
+              "pts": 30000000
+            },
+            "hyp": {
+              "qty": 50000,
+              "rate": 900,
+              "pts": 45000000
+            },
+            "spd_b": {
+              "qty": 14400,
+              "rate": 40,
+              "pts": 576000
+            },
+            "spd_r": {
+              "qty": 14400,
+              "rate": 40,
+              "pts": 576000
+            },
+            "spd_t": {
+              "qty": 7200,
+              "rate": 40,
+              "pts": 288000
+            },
+            "spd_u": {
+              "qty": 43200,
+              "rate": 40,
+              "pts": 1728000
+            },
+            "sh_r": {
+              "qty": 500,
+              "rate": 500,
+              "pts": 250000
+            },
+            "sh_e": {
+              "qty": 200,
+              "rate": 2000,
+              "pts": 400000
+            },
+            "sh_l": {
+              "qty": 1500,
+              "rate": 4500,
+              "pts": 6750000
+            },
+            "gears": {
+              "qty": 3000,
+              "rate": 2250,
+              "pts": 6750000
+            },
+            "mags": {
+              "qty": 2000,
+              "rate": 1125,
+              "pts": 2250000
+            },
+            "coils": {
+              "qty": 300,
+              "rate": 12000,
+              "pts": 3600000
+            },
+            "disks": {
+              "qty": 100000,
+              "rate": 100,
+              "pts": 10000000
+            },
+            "pcoins": {
+              "qty": 2000,
+              "rate": 4500,
+              "pts": 9000000
+            },
+            "wisdom": {
+              "qty": 50000,
+              "rate": 100,
+              "pts": 5000000
+            },
+            "know": {
+              "qty": 50000,
+              "rate": 100,
+              "pts": 5000000
+            },
+            "lcoins": {
+              "qty": 1000,
+              "rate": 500,
+              "pts": 500000
+            },
+            "lcard": {
+              "qty": 100000,
+              "rate": 50,
+              "pts": 5000000
+            }
+          }
+        }
+      },
+      {
+        "name": "zero_and_invalid_strings",
+        "ev": "duel",
+        "qty": {
+          "fc": "0",
+          "afc": "abc",
+          "spd_b": "-5",
+          "disks": ""
+        },
+        "rates": {},
+        "expected": {
+          "total": 0,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      }
+    ],
+    "prestige": [
+      {
+        "name": "empty",
+        "ev": "prestige",
+        "qty": {},
+        "rates": {},
+        "expected": {
+          "total": 0,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "cores_only",
+        "ev": "prestige",
+        "qty": {
+          "fc": "100",
+          "afc": "10"
+        },
+        "rates": {},
+        "expected": {
+          "total": 450000,
+          "breakdown": {
+            "fc": {
+              "qty": 100,
+              "rate": 1500,
+              "pts": 150000
+            },
+            "afc": {
+              "qty": 10,
+              "rate": 30000,
+              "pts": 300000
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "hyperalloy_k",
+        "ev": "prestige",
+        "qty": {
+          "hyp": "5K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 4500000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 5000,
+              "rate": 900,
+              "pts": 4500000
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "speedups_mixed_units",
+        "ev": "prestige",
+        "qty": {
+          "spd_b": "120",
+          "spd_r": "2h",
+          "spd_t": "1d",
+          "spd_u": "1.5d"
+        },
+        "rates": {},
+        "expected": {
+          "total": 153600,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 120,
+              "rate": 40,
+              "pts": 4800
+            },
+            "spd_r": {
+              "qty": 120,
+              "rate": 40,
+              "pts": 4800
+            },
+            "spd_t": {
+              "qty": 1440,
+              "rate": 40,
+              "pts": 57600
+            },
+            "spd_u": {
+              "qty": 2160,
+              "rate": 40,
+              "pts": 86400
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "hero_shards_all",
+        "ev": "prestige",
+        "qty": {
+          "sh_r": "150",
+          "sh_e": "40",
+          "sh_l": "25"
+        },
+        "rates": {},
+        "expected": {
+          "total": 267500,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 150,
+              "rate": 500,
+              "pts": 75000
+            },
+            "sh_e": {
+              "qty": 40,
+              "rate": 2000,
+              "pts": 80000
+            },
+            "sh_l": {
+              "qty": 25,
+              "rate": 4500,
+              "pts": 112500
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "gear_and_coils",
+        "ev": "prestige",
+        "qty": {
+          "gears": "1,200",
+          "mags": "800",
+          "coils": "20"
+        },
+        "rates": {},
+        "expected": {
+          "total": 3840000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 1200,
+              "rate": 2250,
+              "pts": 2700000
+            },
+            "mags": {
+              "qty": 800,
+              "rate": 1125,
+              "pts": 900000
+            },
+            "coils": {
+              "qty": 20,
+              "rate": 12000,
+              "pts": 240000
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "satellites_and_tomes",
+        "ev": "prestige",
+        "qty": {
+          "disks": "2.5K",
+          "pcoins": "100",
+          "wisdom": "1,000",
+          "know": "500"
+        },
+        "rates": {},
+        "expected": {
+          "total": 850000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 2500,
+              "rate": 100,
+              "pts": 250000
+            },
+            "pcoins": {
+              "qty": 100,
+              "rate": 4500,
+              "pts": 450000
+            },
+            "wisdom": {
+              "qty": 1000,
+              "rate": 100,
+              "pts": 100000
+            },
+            "know": {
+              "qty": 500,
+              "rate": 100,
+              "pts": 50000
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "collection_and_armor",
+        "ev": "prestige",
+        "qty": {
+          "lcoins": "300",
+          "lcard": "12K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 750000,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 300,
+              "rate": 500,
+              "pts": 150000
+            },
+            "lcard": {
+              "qty": 12000,
+              "rate": 50,
+              "pts": 600000
+            }
+          }
+        }
+      },
+      {
+        "name": "decimal_and_m_suffix",
+        "ev": "prestige",
+        "qty": {
+          "fc": "1.2K",
+          "lcard": "0.5M",
+          "spd_u": "10h"
+        },
+        "rates": {},
+        "expected": {
+          "total": 26824000,
+          "breakdown": {
+            "fc": {
+              "qty": 1200,
+              "rate": 1500,
+              "pts": 1800000
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 600,
+              "rate": 40,
+              "pts": 24000
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 500000,
+              "rate": 50,
+              "pts": 25000000
+            }
+          }
+        }
+      },
+      {
+        "name": "custom_rate_overrides",
+        "ev": "prestige",
+        "qty": {
+          "fc": "50",
+          "afc": "5",
+          "spd_b": "60"
+        },
+        "rates": {
+          "svs:fc": 2000,
+          "duel:afc": 35000,
+          "prestige:spd_b": 55
+        },
+        "expected": {
+          "total": 228300,
+          "breakdown": {
+            "fc": {
+              "qty": 50,
+              "rate": 1500,
+              "pts": 75000
+            },
+            "afc": {
+              "qty": 5,
+              "rate": 30000,
+              "pts": 150000
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 60,
+              "rate": 55,
+              "pts": 3300
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "full_whale_stash",
+        "ev": "prestige",
+        "qty": {
+          "fc": "10K",
+          "afc": "1K",
+          "hyp": "50K",
+          "spd_b": "10d",
+          "spd_r": "10d",
+          "spd_t": "5d",
+          "spd_u": "30d",
+          "sh_r": "500",
+          "sh_e": "200",
+          "sh_l": "1.5K",
+          "gears": "3K",
+          "mags": "2K",
+          "coils": "300",
+          "disks": "100K",
+          "pcoins": "2K",
+          "wisdom": "50K",
+          "know": "50K",
+          "lcoins": "1K",
+          "lcard": "100K"
+        },
+        "rates": {},
+        "expected": {
+          "total": 147668000,
+          "breakdown": {
+            "fc": {
+              "qty": 10000,
+              "rate": 1500,
+              "pts": 15000000
+            },
+            "afc": {
+              "qty": 1000,
+              "rate": 30000,
+              "pts": 30000000
+            },
+            "hyp": {
+              "qty": 50000,
+              "rate": 900,
+              "pts": 45000000
+            },
+            "spd_b": {
+              "qty": 14400,
+              "rate": 40,
+              "pts": 576000
+            },
+            "spd_r": {
+              "qty": 14400,
+              "rate": 40,
+              "pts": 576000
+            },
+            "spd_t": {
+              "qty": 7200,
+              "rate": 40,
+              "pts": 288000
+            },
+            "spd_u": {
+              "qty": 43200,
+              "rate": 40,
+              "pts": 1728000
+            },
+            "sh_r": {
+              "qty": 500,
+              "rate": 500,
+              "pts": 250000
+            },
+            "sh_e": {
+              "qty": 200,
+              "rate": 2000,
+              "pts": 400000
+            },
+            "sh_l": {
+              "qty": 1500,
+              "rate": 4500,
+              "pts": 6750000
+            },
+            "gears": {
+              "qty": 3000,
+              "rate": 2250,
+              "pts": 6750000
+            },
+            "mags": {
+              "qty": 2000,
+              "rate": 1125,
+              "pts": 2250000
+            },
+            "coils": {
+              "qty": 300,
+              "rate": 12000,
+              "pts": 3600000
+            },
+            "disks": {
+              "qty": 100000,
+              "rate": 100,
+              "pts": 10000000
+            },
+            "pcoins": {
+              "qty": 2000,
+              "rate": 4500,
+              "pts": 9000000
+            },
+            "wisdom": {
+              "qty": 50000,
+              "rate": 100,
+              "pts": 5000000
+            },
+            "know": {
+              "qty": 50000,
+              "rate": 100,
+              "pts": 5000000
+            },
+            "lcoins": {
+              "qty": 1000,
+              "rate": 500,
+              "pts": 500000
+            },
+            "lcard": {
+              "qty": 100000,
+              "rate": 50,
+              "pts": 5000000
+            }
+          }
+        }
+      },
+      {
+        "name": "zero_and_invalid_strings",
+        "ev": "prestige",
+        "qty": {
+          "fc": "0",
+          "afc": "abc",
+          "spd_b": "-5",
+          "disks": ""
+        },
+        "rates": {},
+        "expected": {
+          "total": 0,
+          "breakdown": {
+            "fc": {
+              "qty": 0,
+              "rate": 1500,
+              "pts": 0
+            },
+            "afc": {
+              "qty": 0,
+              "rate": 30000,
+              "pts": 0
+            },
+            "hyp": {
+              "qty": 0,
+              "rate": 900,
+              "pts": 0
+            },
+            "spd_b": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_r": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_t": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "spd_u": {
+              "qty": 0,
+              "rate": 40,
+              "pts": 0
+            },
+            "sh_r": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "sh_e": {
+              "qty": 0,
+              "rate": 2000,
+              "pts": 0
+            },
+            "sh_l": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "gears": {
+              "qty": 0,
+              "rate": 2250,
+              "pts": 0
+            },
+            "mags": {
+              "qty": 0,
+              "rate": 1125,
+              "pts": 0
+            },
+            "coils": {
+              "qty": 0,
+              "rate": 12000,
+              "pts": 0
+            },
+            "disks": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "pcoins": {
+              "qty": 0,
+              "rate": 4500,
+              "pts": 0
+            },
+            "wisdom": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "know": {
+              "qty": 0,
+              "rate": 100,
+              "pts": 0
+            },
+            "lcoins": {
+              "qty": 0,
+              "rate": 500,
+              "pts": 0
+            },
+            "lcard": {
+              "qty": 0,
+              "rate": 50,
+              "pts": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "scoreCases": [
+    {
+      "mode": "svs",
+      "entries": [
+        {
+          "date": "2026-12-01",
+          "pts": 1200000
+        },
+        {
+          "date": "2026-12-02",
+          "pts": 3500000
+        },
+        {
+          "date": "2026-12-03",
+          "pts": 2100000
+        }
+      ],
+      "min": 2000000,
+      "expected": {
+        "best": 3500000,
+        "last": 2100000,
+        "days": 3,
+        "avg": 2266666.6666666665,
+        "metCount": 2
+      }
+    },
+    {
+      "mode": "gorilla",
+      "entries": [
+        {
+          "date": "2026-12-10",
+          "pts": 500000
+        },
+        {
+          "date": "2026-12-12",
+          "pts": 800000
+        }
+      ],
+      "min": 600000,
+      "expected": {
+        "best": 800000,
+        "last": 800000,
+        "days": 2,
+        "avg": 650000,
+        "metCount": 1
+      }
+    },
+    {
+      "mode": "cage",
+      "entries": [],
+      "min": 0,
+      "expected": {
+        "best": 0,
+        "last": 0,
+        "days": 0,
+        "avg": 0,
+        "metCount": 0
+      }
+    }
+  ]
+}

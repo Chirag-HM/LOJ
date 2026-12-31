@@ -1,0 +1,91 @@
+{
+  "boardDefaults": {
+    "maxTurn": 12,
+    "ap": 12,
+    "maxAp": 16,
+    "turnApGain": 4,
+    "rallyApCost": 2,
+    "reinforceApCost": 1,
+    "reinforceGain": 12,
+    "defaultSelected": 17
+  },
+  "tileMeta": {
+    "citadel": { "i": "🏛", "n": "Citadel", "p": 10 },
+    "fort": { "i": "🏰", "n": "Fort", "p": 5 },
+    "oasis": { "i": "💧", "n": "Oasis", "p": 3 },
+    "outpost": { "i": "⛺", "n": "Outpost", "p": 2 },
+    "dune": { "i": "🏜", "n": "Dunes", "p": 1 }
+  },
+  "boardLayout": [
+    ["outpost", "blue", 10], ["dune", "neutral", 0], ["oasis", "neutral", 0], ["fort", "neutral", 20], ["oasis", "neutral", 0], ["dune", "neutral", 0], ["outpost", "red", 10],
+    ["dune", "blue", 0], ["oasis", "blue", 8], ["dune", "neutral", 0], ["dune", "neutral", 0], ["dune", "neutral", 0], ["oasis", "red", 8], ["dune", "red", 0],
+    ["fort", "neutral", 22], ["dune", "neutral", 0], ["oasis", "neutral", 10], ["citadel", "neutral", 45], ["oasis", "neutral", 10], ["dune", "neutral", 0], ["fort", "neutral", 22],
+    ["dune", "blue", 0], ["oasis", "blue", 8], ["dune", "neutral", 0], ["dune", "neutral", 0], ["dune", "neutral", 0], ["oasis", "red", 8], ["dune", "red", 0],
+    ["outpost", "blue", 10], ["dune", "neutral", 0], ["oasis", "neutral", 0], ["fort", "neutral", 20], ["oasis", "neutral", 0], ["dune", "neutral", 0], ["outpost", "red", 10]
+  ],
+  "drills": [
+    {
+      "id": 1,
+      "title": "First Capture",
+      "sub": "Take the 3 ships",
+      "sit": "Match just opened. Three unguarded Vessel Stations (Ship A, Ship B, Ship C) sit directly outside spawn. Where do you send your 3 marches?",
+      "opts": ["Ship A", "Ship B", "Ship C", "Wait at Spawn", "Enemy Citadel"],
+      "best": ["Ship A", "Ship B", "Ship C"],
+      "why": "Splitting all 3 marches across the 3 closest open Vessel Stations locks in maximum early point ticks immediately — never leave marches idle at spawn."
+    },
+    {
+      "id": 2,
+      "title": "Crowded Queue",
+      "sub": "Don't wait in line. Take free buildings.",
+      "sit": "Ally rallies already hold the queue on B10. Two empty side buildings (B12, B14) are unguarded right beside you.",
+      "opts": ["Queue on B10", "Open B12", "Open B14", "Recall home"],
+      "best": ["Open B12", "Open B14", "Open B12"],
+      "why": "Never stack extra marches waiting in a crowded rally queue when free buildings give immediate territory and score ticks."
+    },
+    {
+      "id": 3,
+      "title": "Strong Ally Fighting",
+      "sub": "Go where your help is needed.",
+      "sit": "Your top rally lead is holding a contested Fort (F1) against 2 enemy waves. Weak outpost (O3) is safe and uncontested.",
+      "opts": ["Reinforce F1", "Flank Enemy B7", "Hold safe O3", "Sit idle"],
+      "best": ["Reinforce F1", "Reinforce F1", "Flank Enemy B7"],
+      "why": "Reinforcing a winning lead at F1 prevents a wipe and holds high-value points, while your 3rd march can pressure B7 to split enemy attention."
+    },
+    {
+      "id": 4,
+      "title": "Weak March in the Rotation",
+      "sub": "Don't let your weak march die.",
+      "sit": "Frontline Citadel (S100) is under heavy T11 attack. Backline Support (A4) is empty and Vessel Station (V2) needs a lookout.",
+      "opts": ["S100 (Heavy Fight)", "Backline A4", "Vessel V2", "Solo Enemy Whale"],
+      "best": ["S100 (Heavy Fight)", "Vessel V2", "Backline A4"],
+      "why": "Put your Strongest march into the S100 fight, 2nd on your key Vessel Station, and keep your Weakest march safe capturing uncontested A4."
+    },
+    {
+      "id": 5,
+      "title": "Raid",
+      "sub": "Get out of the line and take B16.",
+      "sit": "The enemy left rear building B16 open while pushing the main lane. Your Strongest can break B16 fast.",
+      "opts": ["Raid B16", "Wait in Mid Queue", "Hold Spawn", "Defend Safe Node"],
+      "best": ["Raid B16", "Defend Safe Node", "Defend Safe Node"],
+      "why": "Step out of the congested mid line and send your Strongest march straight to B16 while keeping backup marches on defense."
+    },
+    {
+      "id": 6,
+      "title": "Defend",
+      "sub": "Keep B23.",
+      "sit": "Enemy scout spotted marching on your high-point building B23 with 40 seconds remaining. Neighboring A22 is quiet.",
+      "opts": ["Reinforce B23", "Ignore B23", "Attack Far Node", "Recall"],
+      "best": ["Reinforce B23", "Reinforce B23", "Attack Far Node"],
+      "why": "Double-anchoring B23 secures your defense before the enemy lands, while your 3rd march threatens their flank to force them off."
+    },
+    {
+      "id": 7,
+      "title": "Several Options",
+      "sub": "Take more buildings than the enemy.",
+      "sit": "Final 4 minutes! You are tied by 1 building. Enemy is piling on Citadel S100 while C12, C14, and LH are lightly guarded.",
+      "opts": ["Flip C12", "Flip C14", "Take LH", "Overstack S100"],
+      "best": ["Flip C12", "Flip C14", "Take LH"],
+      "why": "Late-game Sandsea matches are won by total building control. Splitting across 3 soft targets outscores overstacking a single brawl on S100."
+    }
+  ]
+}
