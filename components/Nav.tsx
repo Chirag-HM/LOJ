@@ -40,7 +40,7 @@ const SECTOR_INDEX = [
   { num: "06", word: "GUIDES", tag: "F2P, Avg, Whale & 10 Events", href: "/guides" },
   { num: "07", word: "REPORTS", tag: "Feed, grid & K/D analyzer", href: "/reports" },
   { num: "08", word: "WAR ROOM", tag: "Tactical maps, Sandsea & rallies", href: "/war-room" },
-  { num: "09", word: "SERVER HUB", tag: "Alliance wheel, events & town", href: "/server-hub" },
+  { num: "09", word: "SERVER HUB", tag: "Alliance wheel, events & recruiting", href: "/server-hub" },
   { num: "10", word: "OUR STORY", tag: SERVER_STORY_COPY.navTag, href: "/server-248" },
   { num: "11", word: "BAG SCAN", tag: "OCR stash & gap check", href: "/bag-scan" }
 ];

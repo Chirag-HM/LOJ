@@ -367,10 +367,9 @@ export const GUIDES_COPY = {
 export const SERVER_HUB_COPY = {
   heading: "Server 248 Hub", // TODO-REWRITE
   tabs: {
-    events: "📅 Events Calendar", // TODO-REWRITE
-    server: "🌐 Server 248", // TODO-REWRITE
-    recruiting: "📣 Recruiting", // TODO-REWRITE
-    town: "🏗 Town Layout" // TODO-REWRITE
+    events: "Events Calendar", // TODO-REWRITE
+    server: "Server 248", // TODO-REWRITE
+    recruiting: "Recruiting" // TODO-REWRITE
   },
   localOnlyBanner:
     "Edits to alliance names, tags, rules, milestones, recruitment cards, and match results are saved in this browser only.", // TODO-REWRITE

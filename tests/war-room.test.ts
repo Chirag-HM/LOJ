@@ -342,7 +342,7 @@ describe("War Room #plan= hash isolation across all pages", () => {
       bagScan: ["scan", "gaps", "history"],
       guides: ["f2p", "average", "whale", "events", "compare", "matrix", "notes"],
       points: ["points", "scores"],
-      serverHub: ["events", "server", "recruiting", "town"],
+      serverHub: ["events", "server", "recruiting"],
       warRoom: ["maps", "sandsea", "formations", "warroom", "graveyard"],
       today: ["hub"],
       reports: ["feed", "analyze"]
