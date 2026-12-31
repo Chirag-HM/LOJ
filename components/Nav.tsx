@@ -184,7 +184,7 @@ export function Nav() {
               );
             })}
           </nav>
-          <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
+          <div className="tb-actions">
             <MagneticButton
               className="tb-cta"
               type="button"

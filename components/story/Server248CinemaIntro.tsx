@@ -19,7 +19,6 @@ import {
   MagneticButton,
   MorphingShapeSvg,
   STORY_CHAPTERS,
-  TelemetryClockBadge,
   useSoundPulse,
   type CmdEntry
 } from "@/components/story/CinemaFx";
@@ -627,9 +626,6 @@ export function Server248CinemaIntro({
           aria-hidden="true"
           style={reducedMotion ? undefined : { y: heroGridY }}
         />
-
-        {/* Live futuristic tactical telemetry HUD bar */}
-        <TelemetryClockBadge onScan={triggerRadarScan} onOpenCmd={() => setCmdOpen(true)} />
 
         <div className="sc-left-tag" aria-hidden="true">
           <span className="sc-micro">SERVER</span>

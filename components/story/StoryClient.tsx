@@ -574,29 +574,15 @@ export function StoryClient({ data }: StoryClientProps) {
       {/* Analog monochrome film grain overlay */}
       <div className="nf-grain" aria-hidden="true" />
 
-      {/* Minimal brutalist hairline HUD */}
-      <div className="nf-hud">
-        <div className="nf-progress-track" aria-hidden="true">
-          <div ref={progressFillRef} className="nf-progress-fill" />
-        </div>
-        <div className="nf-hud-row">
-          {isAdmin ? (
-            <span className="nf-scene-tag">{sceneLabel}</span>
-          ) : (
-            <span className="nf-brand-mark" aria-hidden="true">S·248</span>
-          )}
-          <a
-            href="#orbit"
-            className="nf-skip-link"
-            onClick={(e) => {
-              e.preventDefault();
-              jumpToOrbit();
-            }}
-          >
-            {SERVER_STORY_COPY.skipStoryBtn}
-          </a>
-        </div>
+      {/* Minimal 2px top scroll progress hairline (no extra HUD strip) */}
+      <div className="nf-progress-track nf-progress-solo" aria-hidden="true">
+        <div ref={progressFillRef} className="nf-progress-fill" />
       </div>
+      {isAdmin && (
+        <div className="nf-admin-scene-pill" aria-hidden="true">
+          {sceneLabel}
+        </div>
+      )}
 
       {/* FRAME 1: CRT horizontal+vertical glitch grid + circular progress ring top-right */}
       {loaderOpen && (
