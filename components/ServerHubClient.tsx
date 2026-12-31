@@ -1,7 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import {
+  AllianceCommandDeck,
+  SpotlightKpi
+} from "@/components/hub/AllianceCommandDeck";
 import {
   IconCheck,
   IconClock,
@@ -18,7 +23,6 @@ import {
   HUB_GBK_MENTION,
   HUB_SAMPLE_EVENTS,
   HUB_SAMPLE_SVS,
-  HUB_SLICE_COLORS,
   formatCountdownMs,
   getNextScheduledRun,
   getScheduleForAlliance,
@@ -156,6 +160,7 @@ function CopyMorphButton({
 }
 
 export function ServerHubClient() {
+  const router = useRouter();
   const reduced = useReducedMotion();
   const [tab, setTab] = useState<HubTab>("events");
   const [store, setStore] = useState<HubStore>(DEFAULT_HUB);
@@ -177,7 +182,6 @@ export function ServerHubClient() {
   // Alliance inline editor
   const [alTagDraft, setAlTagDraft] = useState(HUB_DEFAULT_ALLIANCES[0].tag);
   const [alNameDraft, setAlNameDraft] = useState(HUB_DEFAULT_ALLIANCES[0].name);
-  const [hoveredSlice, setHoveredSlice] = useState<number | null>(null);
 
   // SvS match inline editor
   const [svsFormOpen, setSvsFormOpen] = useState(false);
@@ -336,39 +340,6 @@ export function ServerHubClient() {
       timeZone: localTz,
       showZone: false
     });
-
-  // Alliance Wheel SVG geometry
-  const sliceCount = Math.max(1, extras.alliances.length);
-  const sliceDeg = 360 / sliceCount;
-  const wheelSlices = extras.alliances.map((al, i) => {
-    const cx = 120;
-    const cy = 120;
-    const rOut = 108;
-    const rIn = 50;
-    const a0 = ((i * sliceDeg - 90 - sliceDeg / 2) * Math.PI) / 180;
-    const a1 = (((i + 1) * sliceDeg - 90 - sliceDeg / 2) * Math.PI) / 180;
-    const x0 = cx + rOut * Math.cos(a0);
-    const y0 = cy + rOut * Math.sin(a0);
-    const x1 = cx + rOut * Math.cos(a1);
-    const y1 = cy + rOut * Math.sin(a1);
-    const ix1 = cx + rIn * Math.cos(a1);
-    const iy1 = cy + rIn * Math.sin(a1);
-    const ix0 = cx + rIn * Math.cos(a0);
-    const iy0 = cy + rIn * Math.sin(a0);
-    const am = (a0 + a1) / 2;
-    const tx = cx + 79 * Math.cos(am);
-    const ty = cy + 79 * Math.sin(am);
-    const largeArc = sliceDeg > 180 ? 1 : 0;
-    return {
-      i,
-      al,
-      d: `M${x0},${y0} A${rOut},${rOut} 0 ${largeArc} 1 ${x1},${y1} L${ix1},${iy1} A${rIn},${rIn} 0 ${largeArc} 0 ${ix0},${iy0} Z`,
-      tx,
-      ty,
-      fill: HUB_SLICE_COLORS[i] || "#3a6fa8",
-      selected: extras.selTag === i
-    };
-  });
 
   // SvS Radar summary & layout
   const wWar = extras.svs.filter((x) => x.war === "W").length;
@@ -742,157 +713,65 @@ export function ServerHubClient() {
             exit={reduced ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="sh-kpis">
-              {[
-                { cls: "", lbl: SERVER_HUB_COPY.kpis.server, val: "S248", hint: SERVER_HUB_COPY.kpis.serverHint },
-                { cls: "acc", lbl: SERVER_HUB_COPY.kpis.reports, val: String(kpiCounts.reports), hint: `${kpiCounts.battles} battle records` },
-                { cls: "ok", lbl: SERVER_HUB_COPY.kpis.alliances, val: String(store.recruits.length), hint: SERVER_HUB_COPY.kpis.alliancesHint },
-                { cls: "violet", lbl: SERVER_HUB_COPY.kpis.formations, val: String(kpiCounts.formations), hint: SERVER_HUB_COPY.kpis.formationsHint }
-              ].map((k, idx) => (
-                <motion.div
-                  key={k.lbl}
-                  className={`sh-kpi sh-kpi-layered ${k.cls}`}
-                  initial={reduced ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: reduced ? 0 : idx * 0.04, duration: 0.24 }}
-                  whileHover={reduced ? undefined : { y: -3 }}
-                >
-                  <div className="lbl">{k.lbl}</div>
-                  <div className="val">{k.val}</div>
-                  <div className="hint">{k.hint}</div>
-                </motion.div>
-              ))}
+            <div className="sh-skpi-grid">
+              <SpotlightKpi
+                label={SERVER_HUB_COPY.kpis.server}
+                value="S248"
+                hint={SERVER_HUB_COPY.kpis.serverHint}
+                accent="#38d9e8"
+                delay={0}
+              />
+              <SpotlightKpi
+                label={SERVER_HUB_COPY.kpis.reports}
+                value={String(kpiCounts.reports)}
+                hint={`${kpiCounts.battles} battle records`}
+                accent="#f3c46b"
+                delay={0.04}
+                onClick={() => router.push("/reports")}
+              />
+              <SpotlightKpi
+                label={SERVER_HUB_COPY.kpis.alliances}
+                value={String(store.recruits.length)}
+                hint={SERVER_HUB_COPY.kpis.alliancesHint}
+                accent="#51cf66"
+                delay={0.08}
+                onClick={() => switchTab("recruiting")}
+              />
+              <SpotlightKpi
+                label={SERVER_HUB_COPY.kpis.formations}
+                value={String(kpiCounts.formations)}
+                hint={SERVER_HUB_COPY.kpis.formationsHint}
+                accent="#b197fc"
+                delay={0.12}
+                onClick={() => router.push("/war-room")}
+              />
             </div>
 
-            {/* Alliance Wheel */}
-            <div className="sh-nap-hero sh-panel-glass">
-              <div className="sh-wheel-wrap">
-                <svg viewBox="0 0 240 240" aria-label="Server 248 alliance wheel">
-                  <circle cx={120} cy={120} r={114} fill="none" stroke="rgba(230,190,106,.18)" strokeWidth={1.5} strokeDasharray="4 6" />
-                  {wheelSlices.map((sl) => {
-                    const isHov = hoveredSlice === sl.i;
-                    return (
-                      <motion.g
-                        key={sl.i}
-                        className="sh-nap-slice"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`${sl.al.tag} ${sl.al.name}`}
-                        style={{ transformOrigin: "120px 120px" }}
-                        animate={
-                          reduced
-                            ? undefined
-                            : { scale: sl.selected ? 1.045 : isHov ? 1.03 : 1 }
-                        }
-                        transition={{ type: "spring", stiffness: 380, damping: 24 }}
-                        onMouseEnter={() => setHoveredSlice(sl.i)}
-                        onMouseLeave={() => setHoveredSlice(null)}
-                        onClick={() => selectAlliance(sl.i)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            selectAlliance(sl.i);
-                          }
-                        }}
-                      >
-                        <path
-                          d={sl.d}
-                          fill={sl.fill}
-                          fillOpacity={sl.selected ? 1 : isHov ? 0.92 : 0.78}
-                          stroke={sl.selected ? "#f3c46b" : "#0b0d12"}
-                          strokeWidth={sl.selected ? 3.5 : 2}
-                        />
-                        <text
-                          x={sl.tx}
-                          y={sl.ty + 4}
-                          textAnchor="middle"
-                          fontFamily="JetBrains Mono, monospace"
-                          fontSize="11"
-                          fontWeight="800"
-                          fill="#fff"
-                        >
-                          {sl.al.tag}
-                        </text>
-                      </motion.g>
-                    );
-                  })}
-                  <circle cx={120} cy={120} r={48} fill="#0c0f15" stroke="#f3c46b" strokeWidth={2.5} />
-                  <text
-                    x={120}
-                    y={131}
-                    textAnchor="middle"
-                    fontFamily="Big Shoulders Display, sans-serif"
-                    fontSize="34"
-                    fontWeight="900"
-                    fill="#f3c46b"
-                  >
-                    248
-                  </text>
-                </svg>
-              </div>
-
-              <div>
-                <div className="sh-kicker">{SERVER_HUB_COPY.wheel.kicker}</div>
-                <h2 className="sh-nap-h">{SERVER_HUB_COPY.wheel.heading}</h2>
-                {SERVER_HUB_COPY.wheel.rules.map((r) => (
-                  <div key={r.num} className="sh-nap-rule sh-rule-hover">
-                    <span className="num">{r.num}</span>
-                    <span>
-                      <strong>{r.title}</strong>
-                      <small>{r.note}</small>
-                    </span>
-                  </div>
-                ))}
-                {/* Merged alliance shown strictly as plain text, never clickable */}
-                <p className="sh-note" style={{ marginTop: 10 }}>
-                  Merged alliance: {HUB_GBK_MENTION}
-                </p>
-
-                <div className="sh-inline-edit">
-                  <div className="sh-edit-lbl">{SERVER_HUB_COPY.wheel.editTitle}</div>
-                  <div className="sh-grid">
-                    <div>
-                      <label htmlFor="sh-al-tag">{SERVER_HUB_COPY.wheel.tagLabel}</label>
-                      <input
-                        id="sh-al-tag"
-                        type="text"
-                        maxLength={6}
-                        value={alTagDraft}
-                        onChange={(e) => setAlTagDraft(e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="sh-al-name">{SERVER_HUB_COPY.wheel.nameLabel}</label>
-                      <input
-                        id="sh-al-name"
-                        type="text"
-                        value={alNameDraft}
-                        onChange={(e) => setAlNameDraft(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="sh-row" style={{ marginTop: 8 }}>
-                    <PressShineButton
-                      type="button"
-                      onClick={() => {
-                        const nextTag = alTagDraft.trim().toUpperCase().slice(0, 6) || extras.alliances[extras.selTag].tag;
-                        const nextName = alNameDraft.trim() || extras.alliances[extras.selTag].name;
-                        const nextAlliances = extras.alliances.map((a, i) =>
-                          i === extras.selTag ? { tag: nextTag, name: nextName } : a
-                        );
-                        setAlTagDraft(nextTag);
-                        setAlNameDraft(nextName);
-                        persistExtras({ ...extras, alliances: nextAlliances });
-                        showToast(SERVER_HUB_COPY.toasts.allianceUpdated);
-                      }}
-                    >
-                      <span>{SERVER_HUB_COPY.wheel.saveBtn}</span>
-                    </PressShineButton>
-                    <span className="sh-note">{SERVER_HUB_COPY.wheel.localNote}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* Orbital Alliance Command Reactor */}
+            <AllianceCommandDeck
+              alliances={extras.alliances}
+              selIdx={extras.selTag}
+              onSelect={selectAlliance}
+              schedule={activeSchedule}
+              nextRun={nextRun}
+              formatTime={formatTime}
+              tzLabel={extras.tz === "utc" ? "ST" : localTz}
+              alTagDraft={alTagDraft}
+              alNameDraft={alNameDraft}
+              onChangeTag={setAlTagDraft}
+              onChangeName={setAlNameDraft}
+              onSaveAlliance={() => {
+                const nextTag = alTagDraft.trim().toUpperCase().slice(0, 6) || extras.alliances[extras.selTag].tag;
+                const nextName = alNameDraft.trim() || extras.alliances[extras.selTag].name;
+                const nextAlliances = extras.alliances.map((a, i) =>
+                  i === extras.selTag ? { tag: nextTag, name: nextName } : a
+                );
+                setAlTagDraft(nextTag);
+                setAlNameDraft(nextName);
+                persistExtras({ ...extras, alliances: nextAlliances });
+                showToast(SERVER_HUB_COPY.toasts.allianceUpdated);
+              }}
+            />
 
             {/* Recurring Schedule */}
             <div className="sh-wpw-card sh-panel-glass">
