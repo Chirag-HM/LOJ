@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { KEYS, readJson, readString, writeJson, writeString } from "@/lib/storage";
 import type { CalEvent, ScheduleData } from "@/lib/types";
 import { Modal } from "@/components/Modal";
+import { NewsMagazine } from "@/components/today/NewsMagazine";
 import { DashboardSkeleton, MagneticButton } from "@/components/ui/MotionPrimitives";
 import {
   CLOCK_MODE_EVENT,
@@ -744,6 +745,8 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
           )}
         </details>
       </section>
+
+      <NewsMagazine onToast={showToast} />
 
       <div className="up-grid">
         {[
