@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   ALL_BAG_KEYS,
   BAG_GROUPS,
-  extractBagMatches,
   fmtC,
   fmtN,
   normalizeImportedBag,
@@ -14,6 +13,13 @@ import {
   type BagStore,
   type PlanItem
 } from "@/lib/bag";
+import {
+  extractBagMatchesWithConfidence,
+  isLowConfidence,
+  LOW_CONF_THRESHOLD,
+  sanityCheckValue,
+  type OcrFieldReading
+} from "@/lib/bag-ocr";
 import { KEYS, readJson, writeJson } from "@/lib/storage";
 
 type TabId = "scan" | "gaps" | "history";
@@ -46,6 +52,7 @@ export function BagScannerClient() {
   const [ocrStatus, setOcrStatus] = useState("");
   const [ocrText, setOcrText] = useState("");
   const [ocrDraft, setOcrDraft] = useState<Record<string, string>>({});
+  const [ocrMeta, setOcrMeta] = useState<Record<string, OcrFieldReading>>({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -126,9 +133,52 @@ export function BagScannerClient() {
     setOcrOpen(false);
     setOcrText("");
     setOcrDraft({});
+    setOcrMeta({});
     setOcrProgress(0);
     setOcrStatus("");
     showToast("Screenshot loaded — enter values or tap Run OCR Scan");
+  };
+
+  const applyMatchesToState = (matches: Record<string, OcrFieldReading>) => {
+    const draft: Record<string, string> = {};
+    const meta: Record<string, OcrFieldReading> = {};
+    for (const [k, reading] of Object.entries(matches)) {
+      const sanity = sanityCheckValue(k, reading.value, store.inv[k]);
+      draft[k] = String(reading.value);
+      meta[k] = { ...reading, warning: sanity.ok ? undefined : sanity.warning };
+    }
+    setOcrDraft(draft);
+    setOcrMeta(meta);
+    return { count: Object.keys(draft).length, meta };
+  };
+
+  const cropBottomDrawer = async (srcFile: File): Promise<Blob | null> => {
+    if (typeof document === "undefined") return null;
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(srcFile);
+      const img = new window.Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return resolve(null);
+        const top = Math.round(h * 0.8);
+        const ch = h - top;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = ch;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(null);
+        ctx.filter = "grayscale(1) contrast(1.45)";
+        ctx.drawImage(img, 0, top, w, ch, 0, 0, w, ch);
+        canvas.toBlob((b) => resolve(b), "image/png", 0.92);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      };
+      img.src = url;
+    });
   };
 
   const handleRunOcr = async () => {
@@ -136,11 +186,14 @@ export function BagScannerClient() {
     setOcrOpen(true);
     setOcrRunning(true);
     setOcrProgress(0);
-    setOcrStatus("Shrinking screenshot locally…");
+    setOcrStatus("Preparing screenshot locally…");
 
-    let worker: { recognize: (img: Blob) => Promise<{ data: { text: string } }>; terminate: () => Promise<unknown> } | null =
-      null;
+    let worker: {
+      recognize: (img: Blob) => Promise<{ data: { text: string; confidence?: number } }>;
+      terminate: () => Promise<unknown>;
+    } | null = null;
     try {
+      const drawerBlob = await cropBottomDrawer(file);
       const shrunk = await shrinkImageForOcr(file, 1600);
       setOcrStatus("Loading local OCR engine (tesseract.js)…");
       const { createWorker } = await import("tesseract.js");
@@ -160,21 +213,38 @@ export function BagScannerClient() {
         }
       });
 
-      const res = await worker.recognize(shrunk);
-      const text = res.data.text || "";
-      setOcrText(text);
-      const matches = extractBagMatches(text);
-      const draft: Record<string, string> = {};
-      for (const [k, v] of Object.entries(matches)) {
-        draft[k] = String(v);
+      let text = "";
+      let conf = 0;
+      let matches: Record<string, OcrFieldReading> = {};
+
+      // Fast, high-accuracy pass on the bottom detail drawer first
+      if (drawerBlob) {
+        setOcrStatus("Reading item detail panel…");
+        const dRes = await worker.recognize(drawerBlob);
+        text = dRes.data.text || "";
+        conf = Math.round(dRes.data.confidence || 0);
+        matches = extractBagMatchesWithConfidence(text, conf);
       }
-      setOcrDraft(draft);
+
+      // Fall back to full screenshot text only if drawer had no match
+      if (!Object.keys(matches).length) {
+        setOcrStatus("Checking full screenshot…");
+        const res = await worker.recognize(shrunk);
+        text = res.data.text || text;
+        conf = Math.round(res.data.confidence || 0);
+        matches = extractBagMatchesWithConfidence(text, conf);
+      }
+
+      setOcrText(text);
+      const { count, meta } = applyMatchesToState(matches);
+      const flagged = Object.values(meta).filter((m) => isLowConfidence(m.confidence, m.warning)).length;
       setOcrProgress(100);
-      const count = Object.keys(draft).length;
       setOcrStatus(
         count
-          ? `Done! Found ${count} matching resource${count === 1 ? "" : "s"}. Review and correct numbers below before applying.`
-          : "Done! Review text below or type values directly into the bag fields."
+          ? flagged
+            ? `Found ${count} item${count === 1 ? "" : "s"} (${flagged} flagged below ${LOW_CONF_THRESHOLD}% or unusual — review before applying).`
+            : `Found ${count} item${count === 1 ? "" : "s"}. Review below before applying.`
+          : "Could not read any matching bag items from this screenshot — enter values manually below instead of guessing."
       );
     } catch {
       setOcrStatus("OCR could not complete — you can always enter values manually below.");
@@ -191,21 +261,23 @@ export function BagScannerClient() {
   };
 
   const handleReparseText = () => {
-    const matches = extractBagMatches(ocrText);
-    const draft: Record<string, string> = {};
-    for (const [k, v] of Object.entries(matches)) {
-      draft[k] = String(v);
-    }
-    setOcrDraft(draft);
-    const count = Object.keys(draft).length;
+    const matches = extractBagMatchesWithConfidence(ocrText, 80);
+    const { count } = applyMatchesToState(matches);
     showToast(count ? `Matched ${count} label${count === 1 ? "" : "s"} — review before applying` : "No exact labels matched.");
   };
 
-  const handleApplyDraft = () => {
+  const handleApplyDraft = (includeLowConfidence: boolean) => {
     const nextInv = { ...store.inv };
     let applied = 0;
+    let skipped = 0;
     for (const [k, rawVal] of Object.entries(ocrDraft)) {
       if (!ALL_BAG_KEYS.includes(k)) continue;
+      const meta = ocrMeta[k];
+      const flagged = meta ? isLowConfidence(meta.confidence, meta.warning) : false;
+      if (flagged && !includeLowConfidence) {
+        skipped++;
+        continue;
+      }
       const val = parseAmt(rawVal);
       if (val > 0) {
         nextInv[k] = val;
@@ -213,12 +285,20 @@ export function BagScannerClient() {
       }
     }
     if (!applied) {
-      showToast("No positive numbers to apply.");
+      showToast(
+        skipped
+          ? `Skipped ${skipped} low-confidence item${skipped === 1 ? "" : "s"} — review and apply explicitly.`
+          : "No positive numbers to apply."
+      );
       return;
     }
     persistStore({ ...store, inv: nextInv });
     setInputs(invToInputs(nextInv));
-    showToast(`Applied ${applied} reviewed item${applied === 1 ? "" : "s"} to your bag!`);
+    showToast(
+      skipped
+        ? `Applied ${applied} verified item${applied === 1 ? "" : "s"} (skipped ${skipped} flagged).`
+        : `Applied ${applied} reviewed item${applied === 1 ? "" : "s"} to your bag!`
+    );
   };
 
   const handleSaveSnapshot = () => {
@@ -448,35 +528,86 @@ export function BagScannerClient() {
                   </button>
                 </div>
 
-                {Object.keys(ocrDraft).length > 0 && (
-                  <div className="bs-review-box">
-                    <h3>Review &amp; correct detected numbers before saving</h3>
-                    <div className="bs-grid">
-                      {Object.entries(ocrDraft).map(([k, val]) => (
-                        <div key={k}>
-                          <label htmlFor={`rev-${k}`}>{k}</label>
-                          <input
-                            id={`rev-${k}`}
-                            type="text"
-                            inputMode="decimal"
-                            value={val}
-                            onChange={(e) =>
-                              setOcrDraft((prev) => ({ ...prev, [k]: e.target.value }))
-                            }
-                          />
-                        </div>
-                      ))}
+                {Object.keys(ocrDraft).length > 0 && (() => {
+                  const entries = Object.entries(ocrDraft);
+                  const flaggedCount = entries.filter(([k]) => {
+                    const m = ocrMeta[k];
+                    return m ? isLowConfidence(m.confidence, m.warning) : false;
+                  }).length;
+                  const verifiedCount = entries.length - flaggedCount;
+                  return (
+                    <div className="bs-review-box">
+                      <h3>Review &amp; correct detected numbers before saving</h3>
+                      <div className="bs-grid">
+                        {entries.map(([k, val]) => {
+                          const m = ocrMeta[k];
+                          const conf = m?.confidence ?? 0;
+                          const low = m ? isLowConfidence(conf, m.warning) : true;
+                          return (
+                            <div key={k} className={`bs-rev-item ${low ? "is-low" : "is-ok"}`}>
+                              <div className="bs-rev-head">
+                                <label htmlFor={`rev-${k}`} style={{ margin: 0 }}>{k}</label>
+                                <span className={`bs-conf-badge ${low ? "is-low" : "is-ok"}`}>
+                                  {conf}%
+                                </span>
+                              </div>
+                              <input
+                                id={`rev-${k}`}
+                                type="text"
+                                inputMode="decimal"
+                                value={val}
+                                onChange={(e) => {
+                                  const nextVal = e.target.value;
+                                  setOcrDraft((prev) => ({ ...prev, [k]: nextVal }));
+                                  const parsed = parseAmt(nextVal);
+                                  const sanity = sanityCheckValue(k, parsed, store.inv[k]);
+                                  setOcrMeta((prev) => ({
+                                    ...prev,
+                                    [k]: {
+                                      value: parsed,
+                                      confidence: prev[k]?.confidence ?? 100,
+                                      source: prev[k]?.source ?? "text",
+                                      warning: sanity.ok ? undefined : sanity.warning
+                                    }
+                                  }));
+                                }}
+                              />
+                              {m?.warning ? (
+                                <small className="bs-rev-warn">{m.warning}</small>
+                              ) : conf < LOW_CONF_THRESHOLD ? (
+                                <small className="bs-rev-warn">
+                                  Low confidence (&lt; {LOW_CONF_THRESHOLD}%) — verify before applying
+                                </small>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="bs-row" style={{ marginTop: 10 }}>
+                        {verifiedCount > 0 && (
+                          <button type="button" className="bs-btn ok" onClick={() => handleApplyDraft(false)}>
+                            Apply verified ({verifiedCount})
+                          </button>
+                        )}
+                        {flaggedCount > 0 && (
+                          <button type="button" className="bs-btn alt" onClick={() => handleApplyDraft(true)}>
+                            Apply all after review ({entries.length})
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="bs-btn alt"
+                          onClick={() => {
+                            setOcrDraft({});
+                            setOcrMeta({});
+                          }}
+                        >
+                          Discard draft
+                        </button>
+                      </div>
                     </div>
-                    <div className="bs-row" style={{ marginTop: 10 }}>
-                      <button type="button" className="bs-btn ok" onClick={handleApplyDraft}>
-                        Apply reviewed numbers to bag
-                      </button>
-                      <button type="button" className="bs-btn alt" onClick={() => setOcrDraft({})}>
-                        Discard draft
-                      </button>
-                    </div>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
             )}
           </div>

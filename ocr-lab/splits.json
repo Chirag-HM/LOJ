@@ -1,0 +1,29 @@
+{
+  "train": [
+    "1 diamond x 5550.jpg",
+    "1000 Diamonds x 18.jpg",
+    "1min Universal speedup.jpg",
+    "3 hours Universal speedup.jpg",
+    "5 min Building speedups.jpg",
+    "5min Research speedups.jpg",
+    "5mins healing speedups.jpg",
+    "Advance Forticlad core.jpg",
+    "Blue box or power module.jpg",
+    "common trove.jpg",
+    "Forticlad Core.jpg",
+    "planet coin.jpg",
+    "Rare trove.jpg"
+  ],
+  "val": [
+    "50k Hero Exp.jpg",
+    "5mins Training speedups.jpg",
+    "green lighting box or advanced power module.jpg",
+    "precious trove.jpg"
+  ],
+  "test": [
+    "100 Bolts.jpg",
+    "Hyperalloy.jpg",
+    "Legendary trove.jpg",
+    "Stamina.jpg"
+  ]
+}

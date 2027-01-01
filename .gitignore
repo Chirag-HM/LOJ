@@ -22,6 +22,15 @@ covers-src/
 # Local verification screenshots
 screenshots/
 
+# Local Bag Scanner OCR lab (never commit real screenshots, crops or local icon refs)
+ocr-lab/samples/
+ocr-lab/out/
+ocr-lab/refs/
+ocr-lab/**/*.png
+ocr-lab/**/*.jpg
+ocr-lab/**/*.jpeg
+ocr-lab/**/*.webp
+
 # Original root HTML files (backups live in legacy/)
 /index.html
 /Lands of Jail Bag Scanner.html
