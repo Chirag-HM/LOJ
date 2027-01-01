@@ -10,6 +10,10 @@ import { Modal } from "@/components/Modal";
 import { NewsMagazine } from "@/components/today/NewsMagazine";
 import { DashboardSkeleton, MagneticButton } from "@/components/ui/MotionPrimitives";
 import {
+  sanitizeCalendarConfig,
+  type CalendarHistoryEntry
+} from "@/lib/calendar/config-schema";
+import {
   CLOCK_MODE_EVENT,
   getLocalTimeZone,
   getNextServerResetCountdown,
@@ -73,6 +77,11 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
   const [setupHidden, setSetupHidden] = useState(false);
   const [setupDone, setSetupDone] = useState({ hero: false, bag: false, plan: false, rep: false });
   const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminSecret, setAdminSecret] = useState("");
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [calSource, setCalSource] = useState<"default" | "db">("default");
+  const [calConfigured, setCalConfigured] = useState<boolean | null>(null);
+  const [calHistory, setCalHistory] = useState<CalendarHistoryEntry[]>([]);
   const [editEv, setEditEv] = useState<CalEvent | null>(null);
   const [evModalOpen, setEvModalOpen] = useState(false);
   const [secModalOpen, setSecModalOpen] = useState(false);
@@ -84,8 +93,29 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
 
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(""), 2000);
+    window.setTimeout(() => setToast(""), 2400);
   };
+
+  const lockCalAdmin = (msg?: string) => {
+    setAdminUnlocked(false);
+    setAdminSecret("");
+    setCalHistory([]);
+    if (msg) showToast(msg);
+  };
+
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden) lockCalAdmin();
+    };
+    const onHide = () => lockCalAdmin();
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", onHide);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setHiScore(parseInt(readString(KEYS.ARCADE_HI, "0"), 10) || 0);
@@ -107,6 +137,26 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
     if (savedCal && savedCal.startDate && Array.isArray(savedCal.events)) {
       setGcal(savedCal);
     }
+
+    // Fetch live shared calendar from Neon (updates every phone/device automatically)
+    fetch("/api/calendar/config")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("bad status"))))
+      .then((data: { calendar?: unknown; source?: "db" | "default"; configured?: boolean }) => {
+        if (typeof data?.configured === "boolean") setCalConfigured(data.configured);
+        if (data?.source === "db" && data.calendar) {
+          const checked = sanitizeCalendarConfig(data.calendar);
+          if (checked.valid && checked.config) {
+            setGcal(checked.config);
+            setCalSource("db");
+            writeJson(KEYS.OFFICIAL_CAL, checked.config);
+            return;
+          }
+        }
+        setCalSource("default");
+      })
+      .catch(() => {
+        setCalSource("default");
+      });
 
     const h = readJson<string[]>(KEYS.OWNED_HEROES, []);
     const b = readJson<{ inv?: Record<string, number> } | null>(KEYS.BAG, null);
@@ -172,9 +222,110 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
 
   const sections = useMemo(() => getScheduleSections(gcal), [gcal]);
 
+  const publishCalLive = async (next: ScheduleData, secretOverride?: string) => {
+    const sec = secretOverride ?? adminSecret;
+    if (!sec) return false;
+    setAdminBusy(true);
+    try {
+      const payload = {
+        startDate: next.startDate,
+        sections: Array.isArray(next.sections) && next.sections.length ? next.sections : sections,
+        events: next.events.map((e) => ({
+          id: e.id,
+          group: e.group,
+          name: e.name,
+          start: Math.max(0, Math.min(6, Math.round(Number(e.start) || 0))),
+          span: Math.max(1, Math.min(7, Math.round(Number(e.span) || 1))),
+          color: e.color || "gold",
+          ...(e.guide && e.guide.startsWith("/") && !e.guide.startsWith("//") ? { guide: e.guide } : {})
+        }))
+      };
+      const res = await fetch("/api/calendar/config", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sec}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        calendar?: unknown;
+        history?: CalendarHistoryEntry[];
+      };
+      if (!res.ok) {
+        if (res.status === 401) lockCalAdmin();
+        showToast(data.error || "Saved locally (could not publish live).");
+        return false;
+      }
+      const checked = sanitizeCalendarConfig(data.calendar ?? payload);
+      if (checked.valid && checked.config) {
+        setGcal(checked.config);
+        setCalSource("db");
+        writeJson(KEYS.OFFICIAL_CAL, checked.config);
+      }
+      if (Array.isArray(data.history)) setCalHistory(data.history);
+      return true;
+    } catch {
+      showToast("Saved locally (network error publishing live).");
+      return false;
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+
   const saveCal = (next: ScheduleData) => {
     setGcal(next);
     writeJson(KEYS.OFFICIAL_CAL, next);
+    if (adminUnlocked && adminSecret) {
+      void publishCalLive(next).then((ok) => {
+        if (ok) showToast("Calendar published live to all players!");
+      });
+    }
+  };
+
+  const handleRestoreCalendar = async () => {
+    if (!adminSecret) return;
+    if (!window.confirm("Restore the previous published calendar for ALL players?")) return;
+    setAdminBusy(true);
+    try {
+      const res = await fetch("/api/calendar/config", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminSecret}`
+        },
+        body: JSON.stringify({ action: "restore" })
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        calendar?: unknown;
+        history?: CalendarHistoryEntry[];
+      };
+      if (!res.ok) {
+        if (res.status === 401) lockCalAdmin();
+        showToast(data.error || "No previous calendar found.");
+        return;
+      }
+      if (data.calendar) {
+        const checked = sanitizeCalendarConfig(data.calendar);
+        if (checked.valid && checked.config) {
+          setGcal(checked.config);
+          setCalSource("db");
+          writeJson(KEYS.OFFICIAL_CAL, checked.config);
+        }
+      } else {
+        setGcal(defaultSchedule);
+        setCalSource("default");
+        writeJson(KEYS.OFFICIAL_CAL, defaultSchedule);
+      }
+      if (Array.isArray(data.history)) setCalHistory(data.history);
+      showToast("Restored previous calendar live!");
+    } catch {
+      showToast("Network error restoring calendar.");
+    } finally {
+      setAdminBusy(false);
+    }
   };
 
   const addSection = (rawName: string) => {
@@ -238,30 +389,45 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
     showToast(`Deleted "${name}"`);
   };
 
-  const handleToggleLock = () => {
+  const handleToggleLock = async () => {
     if (adminUnlocked) {
-      setAdminUnlocked(false);
-      showToast("Calendar locked (read-only)");
+      lockCalAdmin("Calendar locked (read-only)");
       return;
     }
-    const pin = readString(KEYS.ADMIN_PIN, "");
-    if (!pin) {
-      const np = window.prompt("Set your Owner Admin PIN (unlocks calendar edits on this browser):");
-      if (!np?.trim()) return;
-      writeString(KEYS.ADMIN_PIN, np.trim());
+    const entered = window.prompt(
+      "Enter your server ADMIN_SECRET to update the calendar for ALL players (kept in memory only):"
+    );
+    if (!entered?.trim()) return;
+    const sec = entered.trim();
+    setAdminBusy(true);
+    try {
+      const res = await fetch("/api/calendar/config", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sec}`
+        },
+        body: JSON.stringify({ action: "history" })
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        configured?: boolean;
+        history?: CalendarHistoryEntry[];
+      };
+      if (!res.ok) {
+        showToast(data.error || "Invalid ADMIN_SECRET — calendar stays locked.");
+        return;
+      }
+      setAdminSecret(sec);
       setAdminUnlocked(true);
       setDetailsOpen(true);
-      showToast("PIN set · Admin Edit Mode unlocked!");
-      return;
-    }
-    const entered = window.prompt("Enter Owner Admin PIN to update the 7-day calendar:");
-    if (entered === null) return;
-    if (entered.trim() === pin) {
-      setAdminUnlocked(true);
-      setDetailsOpen(true);
-      showToast("Admin Edit Mode unlocked!");
-    } else {
-      showToast("Incorrect PIN — calendar stays locked.");
+      if (typeof data.configured === "boolean") setCalConfigured(data.configured);
+      if (Array.isArray(data.history)) setCalHistory(data.history);
+      showToast("Admin unlocked · Calendar edits now publish live to all phones!");
+    } catch {
+      showToast("Could not verify ADMIN_SECRET right now.");
+    } finally {
+      setAdminBusy(false);
     }
   };
 
@@ -445,14 +611,20 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
               <div className="tval">{timer}</div>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              {calSource === "db" && (
+                <span className="tm-vtile-badge" style={{ color: "var(--ok)", borderColor: "rgba(81,207,102,.45)" }}>
+                  ● LIVE
+                </span>
+              )}
               <span className="mono" style={{ fontSize: ".62rem", color: "var(--muted)" }}>
                 {adminUnlocked ? "UNLOCKED" : "READ-ONLY"}
               </span>
               <MagneticButton
                 className={`lock-btn ${adminUnlocked ? "unlocked" : ""}`}
                 type="button"
+                disabled={adminBusy}
                 strength={0.18}
-                onClick={handleToggleLock}
+                onClick={() => void handleToggleLock()}
               >
                 {adminUnlocked ? "🔓 Lock Calendar" : "🔒 Admin Update"}
               </MagneticButton>
@@ -653,6 +825,19 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
           </div>
           {adminUnlocked && (
             <div className="admin-strip">
+              <button
+                className="sm-link"
+                type="button"
+                disabled={adminBusy}
+                style={{ borderColor: "var(--gold)", color: "var(--gold)" }}
+                onClick={() => {
+                  void publishCalLive(gcal).then((ok) => {
+                    if (ok) showToast("Current calendar published live to all players!");
+                  });
+                }}
+              >
+                {adminBusy ? "Publishing…" : "↑ Publish Current Calendar Live"}
+              </button>
               <button className="sm-link" type="button" onClick={() => openEvModal(null)}>
                 + Add Event
               </button>
@@ -729,18 +914,21 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
               >
                 Reset Dec 17–23
               </button>
-              <button
-                className="sm-link"
-                type="button"
-                onClick={() => {
-                  const np = window.prompt("Enter new Owner Admin PIN:");
-                  if (!np?.trim()) return;
-                  writeString(KEYS.ADMIN_PIN, np.trim());
-                  showToast("Admin PIN updated");
-                }}
-              >
-                Change PIN
-              </button>
+              {calHistory.length > 0 && (
+                <button
+                  className="sm-link"
+                  type="button"
+                  disabled={adminBusy}
+                  onClick={() => void handleRestoreCalendar()}
+                >
+                  ↺ Restore previous ({calHistory.length})
+                </button>
+              )}
+              <span className="hr-admin-hint">
+                {calConfigured === false
+                  ? "Add DATABASE_URL in Vercel & run npm run db:migrate."
+                  : "LIVE · Secret stays in memory only (cleared when tab hides)."}
+              </span>
             </div>
           )}
         </details>
@@ -909,7 +1097,7 @@ export function TodayDashboard({ defaultSchedule }: { defaultSchedule: ScheduleD
         title="Manage Event Sections"
       >
         <p style={{ margin: "0 0 12px", fontSize: ".82rem", color: "var(--muted)" }}>
-          Rename, reorder, add, or delete schedule sections (like Gator Stash, Special Offers, Regular Events). Saved locally in this browser.
+          Rename, reorder, add, or delete schedule sections (like Gator Stash, Special Offers, Regular Events). Changes publish live to every player&apos;s device.
         </p>
         <div className="sec-mgr-list">
           {sections.map((sec, idx) => {
