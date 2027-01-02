@@ -21,7 +21,8 @@ export const BAG_MULTI_PACK_KEYS = new Set<string>([
   "Steel",
   "Gasoline",
   "Gold Card",
-  "Bolts"
+  "Bolts",
+  "Stamina"
 ]);
 
 export const CAPPED_COUNT_WARNING = "Capped display (999,999+) — actual total is higher.";
@@ -55,6 +56,7 @@ export const BAG_ALIASES: BagAliasEntry[] = [
   { key: "Bolts", patterns: [/equipment\s*part/i, /bolts?/i] },
   { key: "Diamonds", patterns: [/diamonds?/i] },
   { key: "Gold Card", patterns: [/gold\s*cards?/i] },
+  { key: "Stamina", patterns: [/stamina/i] },
   { key: "Gasoline", patterns: [/gasoline/i] },
   { key: "Steel", patterns: [/steel/i] },
   { key: "Wood", patterns: [/wood/i] },
@@ -512,7 +514,8 @@ const MAX_FIELD_RANGE: Record<string, number> = {
   Wood: 50_000_000_000,
   Steel: 50_000_000_000,
   Gasoline: 50_000_000_000,
-  "Gold Card": 100_000_000
+  "Gold Card": 100_000_000,
+  Stamina: 5_000_000
 };
 
 export interface SanityResult {

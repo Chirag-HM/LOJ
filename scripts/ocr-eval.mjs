@@ -35,7 +35,7 @@ const ALL_BAG_KEYS = [
   "Data Disks", "Planet Coins", "Gears", "Magnets", "Bolts", "Potential Coils",
   "Common coins", "Rare coins", "Precious coins", "Legendary coins",
   "Seal of Wisdom", "Seal of Knowledge", "Lightning Card", "Blue Battery", "Green Battery",
-  "Food", "Wood", "Steel", "Gasoline", "Gold Card"
+  "Food", "Wood", "Steel", "Gasoline", "Gold Card", "Stamina"
 ];
 
 const BAG_ALIASES = [
@@ -56,11 +56,12 @@ const BAG_ALIASES = [
   { key: "Potential Coils", patterns: [/potential\s*coils?/i] },
   { key: "VIP Points", patterns: [/vip\s*points?/i] },
   { key: "Bolts", patterns: [/equipment\s*part/i, /bolts?/i] },
+  { key: "Stamina", patterns: [/stamina/i] },
   { key: "Diamonds", patterns: [/diamonds?/i] }
 ];
 
 const MULTI_PACK_KEYS = new Set([
-  "Diamonds", "VIP Points", "Bolts", "Food", "Wood", "Steel", "Gasoline", "Gold Card"
+  "Diamonds", "VIP Points", "Bolts", "Food", "Wood", "Steel", "Gasoline", "Gold Card", "Stamina"
 ]);
 
 function detectTopPillScreen(text) {

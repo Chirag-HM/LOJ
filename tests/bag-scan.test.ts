@@ -46,10 +46,12 @@ describe("Bag Scanner ↔ New Growth Planner alignment", () => {
     }
   });
 
-  it("matches every one of the 26 bag field names to a real planner field", () => {
-    expect(ALL_BAG_KEYS).toHaveLength(26);
+  it("matches every one of the 26 planner bag fields verbatim plus standalone Stamina", () => {
+    expect(ALL_BAG_KEYS).toHaveLength(27);
+    expect(ALL_BAG_KEYS).toContain("Stamina");
     const plannerFields = collectNewPlannerResourceNames();
-    const unmatched = ALL_BAG_KEYS.filter((key) => !plannerFields.has(key));
+    const standalone = new Set(["Stamina"]);
+    const unmatched = ALL_BAG_KEYS.filter((key) => !standalone.has(key) && !plannerFields.has(key));
     expect(unmatched).toEqual([]);
   });
 

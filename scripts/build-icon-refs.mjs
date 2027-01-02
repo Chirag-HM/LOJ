@@ -38,7 +38,8 @@ const MULTI_PACK_KEYS = new Set([
   "Steel",
   "Gasoline",
   "Gold Card",
-  "Bolts"
+  "Bolts",
+  "Stamina"
 ]);
 
 // Canonical train-split cell positions (strictly verified in train split only).
@@ -54,6 +55,7 @@ const TRAIN_TEMPLATES = [
       { row: 1, col: 1, key: "Advanced Cores", mult: 1 },
       { row: 1, col: 2, key: "Hyperalloy", mult: 1 },
       { row: 1, col: 3, key: "Forticlad Cores", mult: 1 },
+      { row: 3, col: 0, key: "Stamina", mult: 10 },
       { row: 4, col: 2, key: "Food", mult: 1000 },
       { row: 4, col: 3, key: "Food", mult: 10000 },
       { row: 5, col: 0, key: "Wood", mult: 1000 },

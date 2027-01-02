@@ -55,7 +55,8 @@ export const GRID_MULTI_PACK_KEYS = new Set<string>([
   "Steel",
   "Gasoline",
   "Gold Card",
-  "Bolts"
+  "Bolts",
+  "Stamina"
 ]);
 
 /** Pure deterministic box-area downsampler over raw RGB/RGBA pixels (identical in Node & Chrome). */

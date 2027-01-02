@@ -46,7 +46,7 @@ export const BAG_GROUPS: BagGroup[] = [
       "Green Battery"
     ]
   },
-  { title: "Base Resources", items: ["Food", "Wood", "Steel", "Gasoline", "Gold Card"] }
+  { title: "Base Resources", items: ["Food", "Wood", "Steel", "Gasoline", "Gold Card", "Stamina"] }
 ];
 
 export const ALL_BAG_KEYS: string[] = BAG_GROUPS.flatMap((g) => g.items);
