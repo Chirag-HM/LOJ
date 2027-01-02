@@ -61,3 +61,24 @@ Every existing `localStorage` / `IndexedDB` key name is kept unchanged:
 8. `feat/page-war-room` — War Room, Tactical Maps & Sandsea Academy (`/war-room`)
 9. `feat/page-server-hub` — Server Hub, NAP Wheel & SvS Radar (`/server-hub`)
 10. `feat/page-bag-scan` — Bag Scanner (`/bag-scan`)
+
+## Regenerating Bag Scanner Icon Fingerprints
+
+The Bag Scanner matches inventory icons locally using compact binary numeric vectors in `public/ocr/icon-refs.v1.bin` (`ICNR` v1, 16×16 RGB + 20×10 badge, ~29.6 KB gzipped — no screenshots, no player names, no UI text).
+
+When the game adds new items or denomination tiers:
+
+1. Place local screenshots into `ocr-lab/samples/` (gitignored — never committed).
+2. Add the screenshot filename to the `"train"` array in `ocr-lab/splits.json` and its exact numeric totals to `ocr-lab/truth.json`.
+3. Add the new tile `(row, col, key, mult)` entry to `TRAIN_TEMPLATES` in `scripts/build-icon-refs.mjs` using a canonical name from `ALL_BAG_KEYS`.
+4. Regenerate and verify:
+
+```bash
+npm run ocr:refs
+npm run ocr:eval -- --mode=improved
+npm run test
+npm run ocr:check
+```
+
+`ocr-lab/samples/`, `ocr-lab/fresh/`, `ocr-lab/out/`, and `ocr-lab/refs/` are gitignored and checked by `npm run ocr:check`.
+

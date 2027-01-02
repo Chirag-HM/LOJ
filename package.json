@@ -11,6 +11,8 @@
     "covers": "node scripts/build-covers.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
     "ocr:eval": "node scripts/ocr-eval.mjs",
+    "ocr:refs": "node scripts/build-icon-refs.mjs --size=16 --badge=20x10 --out=public/ocr/icon-refs.v1.bin",
+    "ocr:parity": "node scripts/ocr-parity.mjs",
     "ocr:bootstrap": "node scripts/ocr-bootstrap.mjs",
     "ocr:blur": "node scripts/ocr-blur.mjs",
     "ocr:check": "node scripts/check-ocr-privacy.mjs"

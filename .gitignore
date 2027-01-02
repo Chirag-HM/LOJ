@@ -24,6 +24,7 @@ screenshots/
 
 # Local Bag Scanner OCR lab (never commit real screenshots, crops or local icon refs)
 ocr-lab/samples/
+ocr-lab/fresh/
 ocr-lab/out/
 ocr-lab/refs/
 ocr-lab/**/*.png

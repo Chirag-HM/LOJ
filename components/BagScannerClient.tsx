@@ -14,17 +14,13 @@ import {
   type PlanItem
 } from "@/lib/bag";
 import {
-  detectTopPillScreen,
-  DIGIT_WHITELIST_WITH_PLUS,
   extractBagMatchesWithConfidence,
-  getTopPillTitleRect,
-  getTopPillValueRect,
   isLowConfidence,
   LOW_CONF_THRESHOLD,
-  parseCountDetail,
   sanityCheckValue,
   type OcrFieldReading
 } from "@/lib/bag-ocr";
+import type { UnrecognisedGridItem } from "@/lib/bag-scan-browser";
 import { KEYS, readJson, writeJson } from "@/lib/storage";
 
 type TabId = "scan" | "gaps" | "history";
@@ -58,6 +54,7 @@ export function BagScannerClient() {
   const [ocrText, setOcrText] = useState("");
   const [ocrDraft, setOcrDraft] = useState<Record<string, string>>({});
   const [ocrMeta, setOcrMeta] = useState<Record<string, OcrFieldReading>>({});
+  const [ocrUnrec, setOcrUnrec] = useState<UnrecognisedGridItem[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -139,6 +136,7 @@ export function BagScannerClient() {
     setOcrText("");
     setOcrDraft({});
     setOcrMeta({});
+    setOcrUnrec([]);
     setOcrProgress(0);
     setOcrStatus("");
     showToast("Screenshot loaded — enter values or tap Run OCR Scan");
@@ -157,65 +155,25 @@ export function BagScannerClient() {
     return { count: Object.keys(draft).length, meta };
   };
 
-  const cropRectFromFile = async (
-    srcFile: File,
-    rectFn: (w: number, h: number) => { left: number; top: number; width: number; height: number },
-    scale = 1,
-    filter = "grayscale(1) contrast(1.45)"
-  ): Promise<Blob | null> => {
-    if (typeof document === "undefined") return null;
-    return new Promise((resolve) => {
-      const url = URL.createObjectURL(srcFile);
-      const img = new window.Image();
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        if (!w || !h) return resolve(null);
-        const r = rectFn(w, h);
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(r.width * scale));
-        canvas.height = Math.max(1, Math.round(r.height * scale));
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return resolve(null);
-        ctx.filter = filter;
-        ctx.drawImage(img, r.left, r.top, r.width, r.height, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob((b) => resolve(b), "image/png", 0.92);
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve(null);
-      };
-      img.src = url;
-    });
-  };
-
-  const cropBottomDrawer = async (srcFile: File): Promise<Blob | null> =>
-    cropRectFromFile(srcFile, (w, h) => ({
-      left: 0,
-      top: Math.round(h * 0.8),
-      width: w,
-      height: h - Math.round(h * 0.8)
-    }));
-
   const handleRunOcr = async () => {
     if (!file || ocrRunning) return;
     setOcrOpen(true);
     setOcrRunning(true);
     setOcrProgress(0);
-    setOcrStatus("Preparing screenshot locally…");
+    setOcrUnrec([]);
+    setOcrStatus("Preparing local icon scanner…");
 
     let worker: {
-      recognize: (img: Blob) => Promise<{ data: { text: string; confidence?: number } }>;
+      recognize: (img: Blob | HTMLCanvasElement | string) => Promise<{ data: { text: string; confidence?: number } }>;
       setParameters?: (params: Record<string, string>) => Promise<unknown>;
       terminate: () => Promise<unknown>;
     } | null = null;
     try {
-      const titleBlob = await cropRectFromFile(file, getTopPillTitleRect, 2, "grayscale(1) contrast(1.5)");
-      const drawerBlob = await cropBottomDrawer(file);
-      const shrunk = await shrinkImageForOcr(file, 1600);
+      const [{ createWorker }, { scanScreenshotInBrowser }] = await Promise.all([
+        import("tesseract.js"),
+        import("@/lib/bag-scan-browser")
+      ]);
       setOcrStatus("Loading local OCR engine (tesseract.js)…");
-      const { createWorker } = await import("tesseract.js");
       worker = await createWorker("eng", 1, {
         workerPath: "/tesseract/worker.min.js",
         corePath: "/tesseract",
@@ -232,69 +190,20 @@ export function BagScannerClient() {
         }
       });
 
-      let text = "";
-      let conf = 0;
-      let matches: Record<string, OcrFieldReading> = {};
-
-      // Check non-inventory top-pill screens first (Satellite List -> Data Disks, Power Armor Hangar -> Lightning Card)
-      if (titleBlob) {
-        const tRes = await worker.recognize(titleBlob);
-        const tText = tRes.data.text || "";
-        const pillKey = detectTopPillScreen(tText);
-        if (pillKey) {
-          setOcrStatus(`Reading ${pillKey} balance…`);
-          const pillBlob = await cropRectFromFile(file, getTopPillValueRect, 3, "grayscale(1) contrast(1.8) invert(1)");
-          if (pillBlob) {
-            await worker.setParameters?.({
-              tessedit_char_whitelist: DIGIT_WHITELIST_WITH_PLUS,
-              tessedit_pageseg_mode: "7"
-            });
-            const pRes = await worker.recognize(pillBlob);
-            const pText = (pRes.data.text || "").trim();
-            const parsed = parseCountDetail(pText);
-            text = `${tText.trim()} | ${pText}`;
-            conf = Math.round(pRes.data.confidence || 0);
-            if (parsed.value !== null) {
-              matches[pillKey] = {
-                value: parsed.value,
-                confidence: conf,
-                source: "drawer",
-                warning: parsed.capped ? "Capped display (999,999+) — actual total is higher." : undefined
-              };
-            }
-          }
-        }
-      }
-
-      // Fast, high-accuracy pass on the bottom detail drawer
-      if (!Object.keys(matches).length && drawerBlob) {
-        await worker.setParameters?.({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" });
-        setOcrStatus("Reading item detail panel…");
-        const dRes = await worker.recognize(drawerBlob);
-        text = dRes.data.text || "";
-        conf = Math.round(dRes.data.confidence || 0);
-        matches = extractBagMatchesWithConfidence(text, conf);
-      }
-
-      // Fall back to full screenshot text only if drawer had no match
-      if (!Object.keys(matches).length) {
-        await worker.setParameters?.({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" });
-        setOcrStatus("Checking full screenshot…");
-        const res = await worker.recognize(shrunk);
-        text = res.data.text || text;
-        conf = Math.round(res.data.confidence || 0);
-        matches = extractBagMatchesWithConfidence(text, conf);
-      }
-
-      setOcrText(text);
-      const { count, meta } = applyMatchesToState(matches);
+      const scan = await scanScreenshotInBrowser(file, worker, setOcrStatus);
+      setOcrText(scan.rawText);
+      setOcrUnrec(scan.unrecognised);
+      const { count, meta } = applyMatchesToState(scan.matches);
       const flagged = Object.values(meta).filter((m) => isLowConfidence(m.confidence, m.warning)).length;
+      const unrecNote = scan.unrecognised.length
+        ? `, ${scan.unrecognised.length} unrecognised`
+        : "";
       setOcrProgress(100);
       setOcrStatus(
-        count
-          ? flagged
-            ? `Found ${count} item${count === 1 ? "" : "s"} (${flagged} flagged below ${LOW_CONF_THRESHOLD}% or unusual — review before applying).`
-            : `Found ${count} item${count === 1 ? "" : "s"}. Review below before applying.`
+        count || scan.unrecognised.length
+          ? flagged || scan.unrecognised.length
+            ? `Found ${count} item${count === 1 ? "" : "s"} (${flagged} flagged below ${LOW_CONF_THRESHOLD}%${unrecNote}) in ${(scan.elapsedMs / 1000).toFixed(1)}s — review before applying.`
+            : `Found ${count} item${count === 1 ? "" : "s"} in ${(scan.elapsedMs / 1000).toFixed(1)}s. Review below before applying.`
           : "Could not read any matching bag items from this screenshot — enter values manually below instead of guessing."
       );
     } catch {
@@ -651,6 +560,7 @@ export function BagScannerClient() {
                           onClick={() => {
                             setOcrDraft({});
                             setOcrMeta({});
+                            setOcrUnrec([]);
                           }}
                         >
                           Discard draft
@@ -659,6 +569,88 @@ export function BagScannerClient() {
                     </div>
                   );
                 })()}
+
+                {ocrUnrec.length > 0 && (
+                  <div className="bs-review-box bs-unrec-box">
+                    <h3>Unrecognised items — assign manually (never auto-saved)</h3>
+                    <div className="bs-grid">
+                      {ocrUnrec.map((item) => (
+                        <div key={item.id} className="bs-rev-item is-low">
+                          <div className="bs-unrec-row">
+                            {item.thumbUrl && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={item.thumbUrl} alt="Unrecognised item crop" className="bs-unrec-thumb" />
+                            )}
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div className="bs-rev-head">
+                                <strong className="bs-unrec-label">
+                                  {item.reason === "ambiguous_badge" ? "Ambiguous badge" : "Unrecognised item"}
+                                </strong>
+                                <span className="bs-conf-badge is-low">{item.confidence}%</span>
+                              </div>
+                              <select
+                                aria-label="Choose matching bag field"
+                                value={item.selectedKey}
+                                onChange={(e) => {
+                                  const nextKey = e.target.value;
+                                  setOcrUnrec((prev) =>
+                                    prev.map((x) => (x.id === item.id ? { ...x, selectedKey: nextKey } : x))
+                                  );
+                                }}
+                              >
+                                <option value="">— Pick bag field —</option>
+                                {ALL_BAG_KEYS.map((k) => (
+                                  <option key={k} value={k}>
+                                    {k}
+                                  </option>
+                                ))}
+                              </select>
+                              <div className="bs-row" style={{ marginTop: 6 }}>
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  aria-label="Detected count"
+                                  value={item.count}
+                                  style={{ flex: 1, minWidth: 70 }}
+                                  onChange={(e) => {
+                                    const nextCount = e.target.value;
+                                    setOcrUnrec((prev) =>
+                                      prev.map((x) => (x.id === item.id ? { ...x, count: nextCount } : x))
+                                    );
+                                  }}
+                                />
+                                <button
+                                  type="button"
+                                  className="bs-btn alt"
+                                  disabled={!item.selectedKey || parseAmt(item.count) <= 0}
+                                  onClick={() => {
+                                    const key = item.selectedKey;
+                                    const val = parseAmt(item.count);
+                                    if (!key || val <= 0) return;
+                                    const sanity = sanityCheckValue(key, val, store.inv[key]);
+                                    setOcrDraft((prev) => ({ ...prev, [key]: String(val) }));
+                                    setOcrMeta((prev) => ({
+                                      ...prev,
+                                      [key]: {
+                                        value: val,
+                                        confidence: item.confidence,
+                                        source: "grid",
+                                        warning: sanity.ok ? "Manually assigned — verify multiplier." : sanity.warning
+                                      }
+                                    }));
+                                    setOcrUnrec((prev) => prev.filter((x) => x.id !== item.id));
+                                  }}
+                                >
+                                  Add
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
