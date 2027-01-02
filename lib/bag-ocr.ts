@@ -289,8 +289,31 @@ export function detectGridCellsFromRgba(
   channels = 4
 ): GridCell[] {
   if (!w || !h || w < 100 || h < 100) return [];
-  const yStart = Math.round(h * 0.16);
-  const yEnd = Math.round(h * 0.84);
+  // Detect the full-width bright white/grey tab underline (handles phone & tablet aspect ratios)
+  let yStart = Math.round(h * 0.16);
+  const tabScanEnd = Math.round(h * 0.28);
+  const tabXMin = Math.round(w * 0.08);
+  const tabXMax = Math.round(w * 0.92);
+  let lastTabLineY = -1;
+  for (let y = Math.round(h * 0.1); y < tabScanEnd; y++) {
+    let white = 0;
+    let samples = 0;
+    for (let x = tabXMin; x < tabXMax; x += 3) {
+      const idx = (y * w + x) * channels;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      if (minC > 195 && maxC - minC < 28) white++;
+      samples++;
+    }
+    if (samples > 0 && white / samples > 0.82) lastTabLineY = y;
+  }
+  if (lastTabLineY > 0) yStart = lastTabLineY + 4;
+
+  // Scan down to 0.99h so full-grid screenshots without a bottom detail drawer never clip row N
+  const yEnd = Math.round(h * 0.99);
   const rowActive = new Uint8Array(h);
 
   for (let y = yStart; y < yEnd; y++) {
@@ -312,7 +335,7 @@ export function detectGridCellsFromRgba(
   }
 
   const minBandH = Math.round(w * 0.145);
-  const maxBandH = Math.round(w * 0.28);
+  const maxBandH = Math.round(w * 0.24);
   const rawBands: Array<[number, number]> = [];
   let inBand = false;
   let b0 = 0;
@@ -344,11 +367,10 @@ export function detectGridCellsFromRgba(
     if (medianPitch > 0) {
       bands = [rawBands[0]];
       for (let i = 1; i < rawBands.length; i++) {
-        if (rawBands[i][0] - rawBands[i - 1][0] <= medianPitch * 1.12) {
-          bands.push(rawBands[i]);
-        } else {
+        if (i >= 2 && rawBands[i][0] - rawBands[i - 1][0] > medianPitch * 1.12) {
           break;
         }
+        bands.push(rawBands[i]);
       }
     }
   }

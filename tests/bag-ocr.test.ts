@@ -277,4 +277,51 @@ describe("Bag Scanner OCR helpers (synthetic images)", () => {
     expect(cells.filter((c) => c.row === 3)).toHaveLength(1);
     expect(cells.some((c) => c.row === 4)).toBe(false);
   });
+
+  it("detectGridCellsFromRgba skips bright tab bar and keeps bottom row on wider 953x1599 no-drawer screens", () => {
+    const w = 953;
+    const h = 1599;
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      data[i * 4] = 42;
+      data[i * 4 + 1] = 42;
+      data[i * 4 + 2] = 42;
+      data[i * 4 + 3] = 255;
+    }
+
+    // Active white tab bar & full-width underline ending at y=330
+    for (let y = 255; y <= 330; y++) {
+      for (let x = 20; x < w - 20; x++) {
+        const idx = (y * w + x) * 4;
+        data[idx] = 235;
+        data[idx + 1] = 235;
+        data[idx + 2] = 235;
+      }
+    }
+
+    // 6 full rows of tiles extending down past 0.84h (no bottom drawer)
+    const colW = 172;
+    const rowH = 172;
+    const gapX = 39;
+    const pitchY = 211;
+    const startX = 68;
+    const startY = 348;
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 4; c++) {
+        const x0 = startX + c * (colW + gapX);
+        const y0 = startY + r * pitchY;
+        for (let y = y0; y < Math.min(h, y0 + rowH); y++) {
+          for (let x = x0; x < x0 + colW; x++) {
+            const idx = (y * w + x) * 4;
+            data[idx] = 240;
+            data[idx + 1] = 145;
+            data[idx + 2] = 48;
+          }
+        }
+      }
+    }
+
+    const cells = detectGridCellsFromRgba(data, w, h, 4);
+    expect(cells).toHaveLength(24);
+  });
 });
