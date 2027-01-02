@@ -14,9 +14,14 @@ import {
   type PlanItem
 } from "@/lib/bag";
 import {
+  detectTopPillScreen,
+  DIGIT_WHITELIST_WITH_PLUS,
   extractBagMatchesWithConfidence,
+  getTopPillTitleRect,
+  getTopPillValueRect,
   isLowConfidence,
   LOW_CONF_THRESHOLD,
+  parseCountDetail,
   sanityCheckValue,
   type OcrFieldReading
 } from "@/lib/bag-ocr";
@@ -145,14 +150,19 @@ export function BagScannerClient() {
     for (const [k, reading] of Object.entries(matches)) {
       const sanity = sanityCheckValue(k, reading.value, store.inv[k]);
       draft[k] = String(reading.value);
-      meta[k] = { ...reading, warning: sanity.ok ? undefined : sanity.warning };
+      meta[k] = { ...reading, warning: reading.warning ?? (sanity.ok ? undefined : sanity.warning) };
     }
     setOcrDraft(draft);
     setOcrMeta(meta);
     return { count: Object.keys(draft).length, meta };
   };
 
-  const cropBottomDrawer = async (srcFile: File): Promise<Blob | null> => {
+  const cropRectFromFile = async (
+    srcFile: File,
+    rectFn: (w: number, h: number) => { left: number; top: number; width: number; height: number },
+    scale = 1,
+    filter = "grayscale(1) contrast(1.45)"
+  ): Promise<Blob | null> => {
     if (typeof document === "undefined") return null;
     return new Promise((resolve) => {
       const url = URL.createObjectURL(srcFile);
@@ -162,15 +172,14 @@ export function BagScannerClient() {
         const w = img.naturalWidth || img.width;
         const h = img.naturalHeight || img.height;
         if (!w || !h) return resolve(null);
-        const top = Math.round(h * 0.8);
-        const ch = h - top;
+        const r = rectFn(w, h);
         const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = ch;
+        canvas.width = Math.max(1, Math.round(r.width * scale));
+        canvas.height = Math.max(1, Math.round(r.height * scale));
         const ctx = canvas.getContext("2d");
         if (!ctx) return resolve(null);
-        ctx.filter = "grayscale(1) contrast(1.45)";
-        ctx.drawImage(img, 0, top, w, ch, 0, 0, w, ch);
+        ctx.filter = filter;
+        ctx.drawImage(img, r.left, r.top, r.width, r.height, 0, 0, canvas.width, canvas.height);
         canvas.toBlob((b) => resolve(b), "image/png", 0.92);
       };
       img.onerror = () => {
@@ -181,6 +190,14 @@ export function BagScannerClient() {
     });
   };
 
+  const cropBottomDrawer = async (srcFile: File): Promise<Blob | null> =>
+    cropRectFromFile(srcFile, (w, h) => ({
+      left: 0,
+      top: Math.round(h * 0.8),
+      width: w,
+      height: h - Math.round(h * 0.8)
+    }));
+
   const handleRunOcr = async () => {
     if (!file || ocrRunning) return;
     setOcrOpen(true);
@@ -190,9 +207,11 @@ export function BagScannerClient() {
 
     let worker: {
       recognize: (img: Blob) => Promise<{ data: { text: string; confidence?: number } }>;
+      setParameters?: (params: Record<string, string>) => Promise<unknown>;
       terminate: () => Promise<unknown>;
     } | null = null;
     try {
+      const titleBlob = await cropRectFromFile(file, getTopPillTitleRect, 2, "grayscale(1) contrast(1.5)");
       const drawerBlob = await cropBottomDrawer(file);
       const shrunk = await shrinkImageForOcr(file, 1600);
       setOcrStatus("Loading local OCR engine (tesseract.js)…");
@@ -217,8 +236,39 @@ export function BagScannerClient() {
       let conf = 0;
       let matches: Record<string, OcrFieldReading> = {};
 
-      // Fast, high-accuracy pass on the bottom detail drawer first
-      if (drawerBlob) {
+      // Check non-inventory top-pill screens first (Satellite List -> Data Disks, Power Armor Hangar -> Lightning Card)
+      if (titleBlob) {
+        const tRes = await worker.recognize(titleBlob);
+        const tText = tRes.data.text || "";
+        const pillKey = detectTopPillScreen(tText);
+        if (pillKey) {
+          setOcrStatus(`Reading ${pillKey} balance…`);
+          const pillBlob = await cropRectFromFile(file, getTopPillValueRect, 3, "grayscale(1) contrast(1.8) invert(1)");
+          if (pillBlob) {
+            await worker.setParameters?.({
+              tessedit_char_whitelist: DIGIT_WHITELIST_WITH_PLUS,
+              tessedit_pageseg_mode: "7"
+            });
+            const pRes = await worker.recognize(pillBlob);
+            const pText = (pRes.data.text || "").trim();
+            const parsed = parseCountDetail(pText);
+            text = `${tText.trim()} | ${pText}`;
+            conf = Math.round(pRes.data.confidence || 0);
+            if (parsed.value !== null) {
+              matches[pillKey] = {
+                value: parsed.value,
+                confidence: conf,
+                source: "drawer",
+                warning: parsed.capped ? "Capped display (999,999+) — actual total is higher." : undefined
+              };
+            }
+          }
+        }
+      }
+
+      // Fast, high-accuracy pass on the bottom detail drawer
+      if (!Object.keys(matches).length && drawerBlob) {
+        await worker.setParameters?.({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" });
         setOcrStatus("Reading item detail panel…");
         const dRes = await worker.recognize(drawerBlob);
         text = dRes.data.text || "";
@@ -228,6 +278,7 @@ export function BagScannerClient() {
 
       // Fall back to full screenshot text only if drawer had no match
       if (!Object.keys(matches).length) {
+        await worker.setParameters?.({ tessedit_char_whitelist: "", tessedit_pageseg_mode: "3" });
         setOcrStatus("Checking full screenshot…");
         const res = await worker.recognize(shrunk);
         text = res.data.text || text;

@@ -34,6 +34,37 @@ const TRAIN_TEMPLATES = [
     ]
   },
   {
+    file: "359e36d5-696d-4745-a31f-3c4e801af3df.jpg",
+    items: [
+      { row: 4, col: 2, key: "Food", mult: 100000 },
+      { row: 4, col: 3, key: "Food", mult: 1000000 }
+    ]
+  },
+  {
+    file: "6294dad2-b772-4361-b266-4a28a80e12ea.jpg",
+    items: [
+      { row: 1, col: 2, key: "Steel", mult: 100 },
+      { row: 1, col: 3, key: "Steel", mult: 1000 },
+      { row: 2, col: 0, key: "Steel", mult: 10000 },
+      { row: 2, col: 1, key: "Gasoline", mult: 100 },
+      { row: 2, col: 2, key: "Gasoline", mult: 1000 },
+      { row: 2, col: 3, key: "Gasoline", mult: 10000 },
+      { row: 3, col: 0, key: "Gasoline", mult: 100000 },
+      { row: 3, col: 1, key: "Gasoline", mult: 1000000 },
+      { row: 3, col: 2, key: "VIP Points", mult: 10 },
+      { row: 3, col: 3, key: "Bolts", mult: 10 },
+      { row: 4, col: 0, key: "Bolts", mult: 100 }
+    ]
+  },
+  {
+    file: "Gear.jpg",
+    items: [
+      { row: 0, col: 1, key: "Gears", mult: 1 },
+      { row: 0, col: 2, key: "Magnets", mult: 1 },
+      { row: 0, col: 3, key: "Potential Coils", mult: 1 }
+    ]
+  },
+  {
     file: "planet coin.jpg",
     items: [
       { row: 0, col: 2, key: "Blue Battery", mult: 1 },
@@ -44,10 +75,17 @@ const TRAIN_TEMPLATES = [
   {
     file: "common trove.jpg",
     items: [
-      { row: 2, col: 3, key: "Common coins", mult: 1 },
-      { row: 3, col: 0, key: "Rare coins", mult: 1 },
-      { row: 3, col: 1, key: "Precious coins", mult: 1 },
-      { row: 3, col: 2, key: "Legendary coins", mult: 1 }
+      { row: 1, col: 3, key: "Common coins", mult: 1 },
+      { row: 2, col: 0, key: "Rare coins", mult: 1 },
+      { row: 2, col: 1, key: "Precious coins", mult: 1 },
+      { row: 2, col: 2, key: "Legendary coins", mult: 1 }
+    ]
+  },
+  {
+    file: "Wisdom Tome.jpg",
+    items: [
+      { row: 2, col: 3, key: "Seal of Knowledge", mult: 1 },
+      { row: 3, col: 0, key: "Seal of Wisdom", mult: 1 }
     ]
   }
 ];
@@ -63,28 +101,46 @@ async function detectGridCells(buf) {
 
   for (let y = yStart; y < yEnd; y++) {
     let bright = 0;
+    let samples = 0;
     for (let x = Math.round(w * 0.06); x < Math.round(w * 0.94); x += 3) {
       const idx = (y * w + x) * ch;
       const maxC = Math.max(data[idx], data[idx + 1], data[idx + 2]);
       const minC = Math.min(data[idx], data[idx + 1], data[idx + 2]);
       if (maxC > 95 || maxC - minC > 25) bright++;
+      samples++;
     }
-    const samples = Math.floor((w * 0.88) / 3);
-    if (bright / Math.max(1, samples) > 0.25) rowActive[y] = 1;
+    if (samples > 0 && bright / samples > 0.14) rowActive[y] = 1;
   }
 
-  const bands = [];
+  const minBandH = Math.round(w * 0.145);
+  const maxBandH = Math.round(w * 0.28);
+  const rawBands = [];
   let inBand = false;
   let b0 = 0;
   for (let y = yStart; y < yEnd; y++) {
     if (rowActive[y] && !inBand) { inBand = true; b0 = y; }
     else if (!rowActive[y] && inBand) {
       inBand = false;
-      if (y - b0 >= Math.round(w * 0.12) && y - b0 <= Math.round(w * 0.28)) bands.push([b0, y]);
+      if (y - b0 >= minBandH && y - b0 <= maxBandH) rawBands.push([b0, y]);
     }
   }
-  if (inBand && yEnd - b0 >= Math.round(w * 0.12) && yEnd - b0 <= Math.round(w * 0.28)) bands.push([b0, yEnd]);
-  if (!bands.length) return [];
+  if (inBand && yEnd - b0 >= minBandH && yEnd - b0 <= maxBandH) rawBands.push([b0, yEnd]);
+  if (!rawBands.length) return [];
+
+  let bands = rawBands;
+  if (rawBands.length >= 3) {
+    const pitches = [];
+    for (let i = 1; i < rawBands.length; i++) pitches.push(rawBands[i][0] - rawBands[i - 1][0]);
+    const sorted = [...pitches].sort((a, b) => a - b);
+    const medianPitch = sorted[Math.floor(sorted.length / 2)];
+    if (medianPitch > 0) {
+      bands = [rawBands[0]];
+      for (let i = 1; i < rawBands.length; i++) {
+        if (rawBands[i][0] - rawBands[i - 1][0] <= medianPitch * 1.12) bands.push(rawBands[i]);
+        else break;
+      }
+    }
+  }
 
   const colCount = new Float32Array(w);
   for (const [ry0, ry1] of bands) {
@@ -122,6 +178,10 @@ async function detectGridCells(buf) {
   return cells;
 }
 
+const MULTI_PACK_KEYS = new Set([
+  "Diamonds", "VIP Points", "Bolts", "Food", "Wood", "Steel", "Gasoline", "Gold Card"
+]);
+
 async function extractCellVector(buf, cell) {
   const insetX = Math.round(cell.w * 0.12);
   const topY = Math.round(cell.h * 0.18);
@@ -140,6 +200,21 @@ async function extractCellVector(buf, cell) {
   return Array.from(raw);
 }
 
+/** Center-top denomination badge fingerprint (immune to top-right red notification dots). */
+async function extractBadgeVector(buf, cell) {
+  const left = Math.max(0, Math.round(cell.x + cell.w * 0.2));
+  const top = Math.max(0, Math.round(cell.y + cell.h * 0.015));
+  const width = Math.max(8, Math.round(cell.w * 0.6));
+  const height = Math.max(8, Math.round(cell.h * 0.165));
+  const raw = await sharp(buf)
+    .extract({ left, top, width, height })
+    .resize(28, 12, { fit: "fill" })
+    .grayscale()
+    .raw()
+    .toBuffer();
+  return Array.from(raw);
+}
+
 async function main() {
   const splits = JSON.parse(fs.readFileSync(SPLITS_PATH, "utf8"));
   const trainSet = new Set(splits.train || []);
@@ -152,7 +227,7 @@ async function main() {
     }
     const buf = fs.readFileSync(path.join(SAMPLES_DIR, tpl.file));
     const cells = await detectGridCells(buf);
-    console.log(`${tpl.file}: detected ${cells.length} grid slots`);
+    console.log(`${tpl.file}: detected ${cells.length} grid slots (${Math.round(cells.length / 4)} rows)`);
     for (const item of tpl.items) {
       const cell = cells.find((c) => c.row === item.row && c.col === item.col);
       if (!cell) {
@@ -160,7 +235,14 @@ async function main() {
         continue;
       }
       const vec = await extractCellVector(buf, cell);
-      refs.push({ key: item.key, mult: item.mult, label: `${item.key}×${item.mult}`, vec });
+      const badgeVec = MULTI_PACK_KEYS.has(item.key) ? await extractBadgeVector(buf, cell) : undefined;
+      refs.push({
+        key: item.key,
+        mult: item.mult,
+        label: `${item.key}×${item.mult}`,
+        vec,
+        ...(badgeVec ? { badgeVec } : {})
+      });
     }
   }
 

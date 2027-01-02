@@ -1,4 +1,5 @@
 {
+  "0098db29-ebc5-451d-ba44-5f8ce89ced0c.jpg": {},
   "1 diamond x 5550.jpg": {
     "Diamonds": 44280,
     "Advanced Cores": 407,
@@ -23,6 +24,38 @@
   },
   "1min Universal speedup.jpg": {},
   "3 hours Universal speedup.jpg": {},
+  "359e36d5-696d-4745-a31f-3c4e801af3df.jpg": {
+    "Diamonds": 2502010,
+    "Advanced Cores": 2959,
+    "Hyperalloy": 14884,
+    "Forticlad Cores": 22681,
+    "Food": 5166402000
+  },
+  "3c757c3f-071c-4c5d-8d23-3e6c9e357881.jpg": {},
+  "3c859dbf-43ec-478b-bad7-10402693bf7b.jpg": {
+    "Blue Battery": 589,
+    "Green Battery": 52
+  },
+  "3ca7bb58-a9b4-4e11-abb3-6dd1fc51e5f6.jpg": {},
+  "410fb9c4-0b21-4ce2-940d-8aca6fd9193f.jpg": {
+    "Blue Battery": 1240,
+    "Green Battery": 56,
+    "Planet Coins": 1938
+  },
+  "47bf55a1-a563-4dec-9854-ef7f7521583c.jpg": {
+    "Gears": 18662,
+    "Magnets": 20333,
+    "Potential Coils": 300
+  },
+  "49c5e3b8-8b56-4523-99eb-aa84184feafd.jpg": {
+    "Wood": 13887752000,
+    "Steel": 3365278700,
+    "Gasoline": 4575658900,
+    "Gold Card": 1634000,
+    "VIP Points": 27400,
+    "Bolts": 8690
+  },
+  "4e86751f-1b87-41ae-829d-12fd8e3a2769.jpg": {},
   "5 min Building speedups.jpg": {},
   "50k Hero Exp.jpg": {
     "Diamonds": 44280,
@@ -34,35 +67,105 @@
   "5min Research speedups.jpg": {},
   "5mins healing speedups.jpg": {},
   "5mins Training speedups.jpg": {},
+  "6294dad2-b772-4361-b266-4a28a80e12ea.jpg": {
+    "Food": 263366000,
+    "Wood": 275182000,
+    "Steel": 51616600,
+    "Gasoline": 159967800,
+    "VIP Points": 400,
+    "Bolts": 440
+  },
+  "648e5eef-e24c-4fd0-be38-8abba9632b38.jpg": {
+    "Blue Battery": 589,
+    "Green Battery": 52
+  },
+  "8e4a8f7e-796c-48bb-a951-3962f01cb27a.jpg": {},
+  "94b2d730-fe36-4cfd-a9fc-0f2337dfad1d.jpg": {
+    "Blue Battery": 589,
+    "Green Battery": 52
+  },
+  "9a263390-a34e-4009-a860-0208f9ab316d.jpg": {},
+  "9b412b0b-8546-4e68-965f-cc84f222bde5.jpg": {
+    "Planet Coins": 962
+  },
+  "a172f394-fe43-4e63-9b9e-af4bf4f40e36.jpg": {},
+  "aaa57564-918f-47fe-ae7e-04af131f4cf9.jpg": {
+    "Common coins": 999999,
+    "Rare coins": 11715,
+    "Precious coins": 5110,
+    "Legendary coins": 98,
+    "Seal of Knowledge": 3530,
+    "Seal of Wisdom": 2781
+  },
   "Advance Forticlad core.jpg": {
     "Diamonds": 44280,
     "Advanced Cores": 407,
     "Hyperalloy": 3649,
     "Forticlad Cores": 20317,
     "Food": 221518000,
-    "Wood": 227922000
+    "Wood": 227922000,
+    "Steel": 1600
+  },
+  "ae2eb9cb-cb79-4e3f-9807-7af0ee24591a.jpg": {},
+  "b59334bf-d2ef-4024-9946-b916691ccc47.jpg": {
+    "Food": 261026000,
+    "Wood": 259674000,
+    "Steel": 51272600,
+    "Gasoline": 159747800,
+    "VIP Points": 400,
+    "Bolts": 350
   },
   "Blue box or power module.jpg": {
     "Blue Battery": 589,
     "Green Battery": 52
   },
+  "c6b7aaf2-a7de-4e58-bd52-ec36373fddb8.jpg": {},
+  "ca66b45f-7e03-4ef4-9384-d72206e6e159.jpg": {},
+  "cabdc203-be88-45b7-8660-7a81d784101f.jpg": {},
+  "cbed2718-a32b-451d-b117-6ca1d28c2405.jpg": {},
   "common trove.jpg": {
     "Common coins": 888804,
     "Rare coins": 7612,
     "Precious coins": 5366,
-    "Legendary coins": 65
+    "Legendary coins": 65,
+    "Seal of Knowledge": 1901,
+    "Seal of Wisdom": 2257
   },
+  "d25ebd9f-8c33-475b-94b4-9bf98d41fff3.jpg": {},
+  "d28771b5-fc8d-4af2-9e2e-65382129f84e.jpg": {},
+  "data disk (79879).jpg": {
+    "Data Disks": 79879
+  },
+  "e2d64199-82a3-4402-b806-571f2cff8fd5.jpg": {},
+  "ec627394-a174-401f-bd28-f42b1914a0f2.jpg": {},
+  "f777eba4-bbae-44b0-84a2-da81fd89ca2a.jpg": {},
   "Forticlad Core.jpg": {
     "Diamonds": 44280,
     "Advanced Cores": 407,
     "Hyperalloy": 3649,
     "Forticlad Cores": 20317,
     "Food": 221518000,
-    "Wood": 227922000
+    "Wood": 227922000,
+    "Steel": 1600
+  },
+  "Gear.jpg": {
+    "Gears": 7880,
+    "Magnets": 12154,
+    "Potential Coils": 68
+  },
+  "Gilided collection card.jpg": {
+    "Gears": 7880,
+    "Magnets": 12154,
+    "Potential Coils": 68
   },
   "green lighting box or advanced power module.jpg": {
     "Blue Battery": 589,
     "Green Battery": 52
+  },
+  "Heaven Island Universel part.jpg": {
+    "Gears": 7880,
+    "Magnets": 12154,
+    "Potential Coils": 68
   },
   "Hyperalloy.jpg": {
     "Diamonds": 44280,
@@ -70,30 +173,58 @@
     "Hyperalloy": 3649,
     "Forticlad Cores": 20317,
     "Food": 221518000,
-    "Wood": 227922000
+    "Wood": 227922000,
+    "Steel": 1600
+  },
+  "Knowledge tome.jpg": {
+    "Common coins": 895000,
+    "Rare coins": 7924,
+    "Precious coins": 5368,
+    "Legendary coins": 65,
+    "Seal of Knowledge": 1905,
+    "Seal of Wisdom": 2257
   },
   "Legendary trove.jpg": {
     "Common coins": 888804,
     "Rare coins": 7612,
     "Precious coins": 5366,
-    "Legendary coins": 65
+    "Legendary coins": 65,
+    "Seal of Knowledge": 1901,
+    "Seal of Wisdom": 2257
+  },
+  "lighting chip (37 947).jpg": {
+    "Lightning Card": 37947
+  },
+  "Magnets.jpg": {
+    "Gears": 7880,
+    "Magnets": 12154,
+    "Potential Coils": 68
   },
   "planet coin.jpg": {
     "Blue Battery": 589,
     "Green Battery": 52,
     "Planet Coins": 958
   },
+  "Potential coil.jpg": {
+    "Gears": 7880,
+    "Magnets": 12154,
+    "Potential Coils": 68
+  },
   "precious trove.jpg": {
     "Common coins": 888804,
     "Rare coins": 7612,
     "Precious coins": 5366,
-    "Legendary coins": 65
+    "Legendary coins": 65,
+    "Seal of Knowledge": 1901,
+    "Seal of Wisdom": 2257
   },
   "Rare trove.jpg": {
     "Common coins": 888804,
     "Rare coins": 7612,
     "Precious coins": 5366,
-    "Legendary coins": 65
+    "Legendary coins": 65,
+    "Seal of Knowledge": 1901,
+    "Seal of Wisdom": 2257
   },
   "Stamina.jpg": {
     "Diamonds": 44280,
@@ -101,5 +232,18 @@
     "Hyperalloy": 3649,
     "Forticlad Cores": 20317,
     "Food": 221518000
+  },
+  "Wealth.jpg": {
+    "Gears": 7880,
+    "Magnets": 12154,
+    "Potential Coils": 68
+  },
+  "Wisdom Tome.jpg": {
+    "Common coins": 895000,
+    "Rare coins": 7924,
+    "Precious coins": 5368,
+    "Legendary coins": 65,
+    "Seal of Knowledge": 1905,
+    "Seal of Wisdom": 2257
   }
 }

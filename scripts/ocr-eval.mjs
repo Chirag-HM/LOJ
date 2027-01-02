@@ -41,9 +41,26 @@ const BAG_ALIASES = [
   { key: "Rare coins", patterns: [/rare\s*trove\s*souvenir\s*coin/i, /rare\s*coins?/i] },
   { key: "Precious coins", patterns: [/precious\s*trove\s*souvenir\s*coin/i, /precious\s*coins?/i] },
   { key: "Legendary coins", patterns: [/legendary\s*trove\s*souvenir\s*coin/i, /legendary\s*coins?/i] },
+  { key: "Seal of Wisdom", patterns: [/seal\s*of\s*wisdom/i] },
+  { key: "Seal of Knowledge", patterns: [/seal\s*of\s*knowledge/i] },
+  { key: "Gears", patterns: [/precision\s*gears?/i, /gears?/i] },
+  { key: "Magnets", patterns: [/magnets?/i] },
+  { key: "Potential Coils", patterns: [/potential\s*coils?/i] },
+  { key: "VIP Points", patterns: [/vip\s*points?/i] },
   { key: "Bolts", patterns: [/equipment\s*part/i, /bolts?/i] },
   { key: "Diamonds", patterns: [/diamonds?/i] }
 ];
+
+const MULTI_PACK_KEYS = new Set([
+  "Diamonds", "VIP Points", "Bolts", "Food", "Wood", "Steel", "Gasoline", "Gold Card"
+]);
+
+function detectTopPillScreen(text) {
+  if (!text) return null;
+  if (/satellite\s*list/i.test(text)) return "Data Disks";
+  if (/power\s*armor\s*hangar/i.test(text)) return "Lightning Card";
+  return null;
+}
 
 function parseAmt(s) {
   const m = String(s ?? "")
@@ -123,6 +140,7 @@ function computeNcc(a, b) {
 function parseCellCount(raw) {
   const cleaned = String(raw || "")
     .toUpperCase()
+    .replace(/\+/g, "")
     .replace(/[^0-9,KM.]/g, "")
     .replace(/\.{2,}/g, ".")
     .replace(/,+/g, ",");
@@ -153,6 +171,7 @@ async function detectGridCells(buf) {
 
   for (let y = yStart; y < yEnd; y++) {
     let bright = 0;
+    let samples = 0;
     for (let x = Math.round(w * 0.06); x < Math.round(w * 0.94); x += 3) {
       const idx = (y * w + x) * ch;
       const r = data[idx], g = data[idx + 1], b = data[idx + 2];
@@ -160,26 +179,45 @@ async function detectGridCells(buf) {
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
       if (maxC > 95 || (maxC - minC) > 25) bright++;
+      samples++;
     }
-    const samples = Math.floor((w * 0.88) / 3);
-    if (bright / Math.max(1, samples) > 0.25) rowActive[y] = 1;
+    if (samples > 0 && bright / samples > 0.14) rowActive[y] = 1;
   }
 
-  // Group contiguous active row bands into tile rows
-  const bands = [];
+  // Group contiguous active row bands into full tile rows (skip cropped top partial row)
+  const minBandH = Math.round(w * 0.145);
+  const maxBandH = Math.round(w * 0.28);
+  const rawBands = [];
   let inBand = false;
   let b0 = 0;
   for (let y = yStart; y < yEnd; y++) {
     if (rowActive[y] && !inBand) { inBand = true; b0 = y; }
     else if (!rowActive[y] && inBand) {
       inBand = false;
-      if (y - b0 >= Math.round(w * 0.12) && y - b0 <= Math.round(w * 0.28)) {
-        bands.push([b0, y]);
+      if (y - b0 >= minBandH && y - b0 <= maxBandH) {
+        rawBands.push([b0, y]);
       }
     }
   }
-  if (inBand && yEnd - b0 >= Math.round(w * 0.12) && yEnd - b0 <= Math.round(w * 0.28)) {
-    bands.push([b0, yEnd]);
+  if (inBand && yEnd - b0 >= minBandH && yEnd - b0 <= maxBandH) {
+    rawBands.push([b0, yEnd]);
+  }
+  if (!rawBands.length) return [];
+
+  // Drop trailing bottom-drawer preview icon when vertical pitch jumps above regular grid spacing
+  let bands = rawBands;
+  if (rawBands.length >= 3) {
+    const pitches = [];
+    for (let i = 1; i < rawBands.length; i++) pitches.push(rawBands[i][0] - rawBands[i - 1][0]);
+    const sorted = [...pitches].sort((a, b) => a - b);
+    const medianPitch = sorted[Math.floor(sorted.length / 2)];
+    if (medianPitch > 0) {
+      bands = [rawBands[0]];
+      for (let i = 1; i < rawBands.length; i++) {
+        if (rawBands[i][0] - rawBands[i - 1][0] <= medianPitch * 1.12) bands.push(rawBands[i]);
+        else break;
+      }
+    }
   }
 
   // Detect 4 horizontal column spans using vertical active profile across detected bands
@@ -260,6 +298,60 @@ async function extractCellVector(buf, cell) {
   return Array.from(raw);
 }
 
+/** Center-top denomination badge fingerprint (separates 10K vs 100K, 10 vs 50; skips red dots). */
+async function extractBadgeVector(buf, cell) {
+  const left = Math.max(0, Math.round(cell.x + cell.w * 0.2));
+  const top = Math.max(0, Math.round(cell.y + cell.h * 0.015));
+  const width = Math.max(8, Math.round(cell.w * 0.6));
+  const height = Math.max(8, Math.round(cell.h * 0.165));
+  const raw = await sharp(buf)
+    .extract({ left, top, width, height })
+    .resize(28, 12, { fit: "fill" })
+    .grayscale()
+    .raw()
+    .toBuffer();
+  return Array.from(raw);
+}
+
+/**
+ * Strips stray left-side icon glints (lightning arcs, glowing lids, sparks) from a
+ * binarized count image by keeping the rightmost connected ink cluster separated by
+ * a wide blank vertical gap (much wider than digit/comma spacing).
+ */
+function trimToRightmostTextCluster(out, iw, ih) {
+  const colInk = new Uint16Array(iw);
+  let lastInkX = -1;
+  for (let x = 0; x < iw; x++) {
+    let cnt = 0;
+    for (let y = 0; y < ih; y++) {
+      if (out[y * iw + x] === 0) cnt++;
+    }
+    colInk[x] = cnt;
+    if (cnt > 0) lastInkX = x;
+  }
+  if (lastInkX < 0) return;
+  const maxGap = Math.max(18, Math.round(iw * 0.085));
+  let gap = 0;
+  let cutX = 0;
+  for (let x = lastInkX; x >= 0; x--) {
+    if (colInk[x] === 0) {
+      gap++;
+      if (gap >= maxGap) {
+        cutX = x + gap;
+        break;
+      }
+    } else {
+      gap = 0;
+    }
+  }
+  if (cutX > 0) {
+    for (let y = 0; y < ih; y++) {
+      const rowOff = y * iw;
+      for (let x = 0; x < cutX; x++) out[rowOff + x] = 255;
+    }
+  }
+}
+
 /**
  * Preprocesses a cell's bottom-right count region specifically for bold white
  * outlined game digits: crops tightly, isolates bright white ink (optionally
@@ -327,6 +419,8 @@ async function preprocessCountCrop(buf, cell, variant = "outlined_white") {
     }
   }
 
+  trimToRightmostTextCluster(out, iw, ih);
+
   return sharp(out, { raw: { width: iw, height: ih, channels: 1 } })
     .extend({ top: 18, bottom: 18, left: 22, right: 22, background: { r: 255, g: 255, b: 255 } })
     .withMetadata({ density: 300 })
@@ -345,7 +439,7 @@ async function readDigitCrop(digitWorker, buf, cell) {
   ];
   for (const att of attempts) {
     await digitWorker.setParameters({
-      tessedit_char_whitelist: "0123456789,KM.",
+      tessedit_char_whitelist: "0123456789,KM.+",
       tessedit_pageseg_mode: att.psm
     });
     const crop = await preprocessCountCrop(buf, cell, att.variant);
@@ -371,6 +465,55 @@ async function runImproved(textWorker, digitWorker, iconRefs, filePath) {
   const pred = {};
   const conf = {};
 
+  // 0. Non-inventory top-pill screens (Satellite List -> Data Disks, Power Armor Hangar -> Lightning Card)
+  const titleCrop = await sharp(buf)
+    .extract({
+      left: Math.max(0, Math.round(w * 0.11)),
+      top: Math.max(0, Math.round(h * 0.045)),
+      width: Math.max(20, Math.round(w * 0.56)),
+      height: Math.max(16, Math.round(h * 0.065))
+    })
+    .resize(Math.round(w * 0.56) * 2, Math.round(h * 0.065) * 2, { kernel: "lanczos3" })
+    .grayscale()
+    .normalise()
+    .png()
+    .toBuffer();
+  const titleRes = await textWorker.recognize(titleCrop);
+  const pillKey = detectTopPillScreen(titleRes.data.text || "");
+  if (pillKey) {
+    const pLeft = Math.max(0, Math.round(w * 0.72));
+    const pTop = Math.max(0, Math.round(h * 0.056));
+    const pW = Math.max(20, Math.round(w * 0.19));
+    const pH = Math.max(16, Math.round(h * 0.038));
+    const { data, info } = await sharp(buf)
+      .extract({ left: pLeft, top: pTop, width: pW, height: pH })
+      .resize(pW * 3, pH * 3, { kernel: "lanczos3" })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const out = Buffer.alloc(info.width * info.height, 255);
+    for (let i = 0; i < info.width * info.height; i++) {
+      const r = data[i * info.channels], g = data[i * info.channels + 1], b = data[i * info.channels + 2];
+      const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+      out[i] = minC > 190 && maxC - minC < 40 ? 0 : 255;
+    }
+    const pillPng = await sharp(out, { raw: { width: info.width, height: info.height, channels: 1 } })
+      .extend({ top: 18, bottom: 18, left: 22, right: 22, background: { r: 255, g: 255, b: 255 } })
+      .withMetadata({ density: 300 })
+      .png()
+      .toBuffer();
+    await digitWorker.setParameters({
+      tessedit_char_whitelist: "0123456789,KM.+",
+      tessedit_pageseg_mode: "7"
+    });
+    const pRes = await digitWorker.recognize(pillPng);
+    const val = parseCellCount(pRes.data.text || "");
+    if (val !== null) {
+      pred[pillKey] = val;
+      conf[pillKey] = Math.round(pRes.data.confidence || 0);
+    }
+    return { pred, conf, ms: Date.now() - t0 };
+  }
+
   // 1. Grid cells + icon matching + digit-only OCR
   if (iconRefs.length > 0) {
     const cells = await detectGridCells(buf);
@@ -378,12 +521,21 @@ async function runImproved(textWorker, digitWorker, iconRefs, filePath) {
     const minConf = {};
     for (const cell of cells) {
       const vec = await extractCellVector(buf, cell);
+      let badgeVec = null;
       let bestRef = null;
       let bestSim = -1;
       for (const ref of iconRefs) {
-        const sim = computeNcc(vec, ref.vec);
-        if (sim > bestSim) {
-          bestSim = sim;
+        const iconSim = computeNcc(vec, ref.vec);
+        if (iconSim < 0.87) continue;
+        let score = iconSim;
+        if (ref.badgeVec) {
+          if (!badgeVec) badgeVec = await extractBadgeVector(buf, cell);
+          const badgeSim = computeNcc(badgeVec, ref.badgeVec);
+          if (badgeSim < 0.7) continue;
+          score = iconSim * 0.65 + badgeSim * 0.35;
+        }
+        if (score > bestSim) {
+          bestSim = score;
           bestRef = ref;
         }
       }
@@ -417,8 +569,8 @@ async function runImproved(textWorker, digitWorker, iconRefs, filePath) {
     const ownedVal = parseAmt(ownedM[1]);
     for (const alias of BAG_ALIASES) {
       if (alias.patterns.some((p) => p.test(dText))) {
-        // Don't overwrite a multi-pack total (Diamonds, Bolts) with a single stack count
-        if (!(alias.key in pred) && !["Diamonds", "Bolts", "Food", "Wood", "Steel", "Gasoline", "Gold Card"].includes(alias.key)) {
+        // Don't overwrite a multi-pack total (Diamonds, VIP Points, Bolts, etc.) with a single stack count
+        if (!(alias.key in pred) && !MULTI_PACK_KEYS.has(alias.key)) {
           pred[alias.key] = ownedVal;
           conf[alias.key] = Math.round(dRes.data.confidence || 0);
         }

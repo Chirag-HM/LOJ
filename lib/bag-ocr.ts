@@ -15,6 +15,7 @@ export const LOW_CONF_THRESHOLD = 85;
 /** Resources displayed as multiple denomination tiles in the bag grid (must be summed). */
 export const BAG_MULTI_PACK_KEYS = new Set<string>([
   "Diamonds",
+  "VIP Points",
   "Food",
   "Wood",
   "Steel",
@@ -22,6 +23,8 @@ export const BAG_MULTI_PACK_KEYS = new Set<string>([
   "Gold Card",
   "Bolts"
 ]);
+
+export const CAPPED_COUNT_WARNING = "Capped display (999,999+) — actual total is higher.";
 
 export interface BagAliasEntry {
   key: string;
@@ -44,7 +47,7 @@ export const BAG_ALIASES: BagAliasEntry[] = [
   { key: "Seal of Knowledge", patterns: [/seal\s*of\s*knowledge/i] },
   { key: "Lightning Card", patterns: [/lightning\s*card/i] },
   { key: "Data Disks", patterns: [/data\s*disks?/i] },
-  { key: "Gears", patterns: [/gears?/i] },
+  { key: "Gears", patterns: [/precision\s*gears?/i, /gears?/i] },
   { key: "Magnets", patterns: [/magnets?/i] },
   { key: "Potential Coils", patterns: [/potential\s*coils?/i] },
   { key: "VIP Points", patterns: [/vip\s*points?/i] },
@@ -92,14 +95,19 @@ export const OCR_ATTEMPTS: ReadonlyArray<{ variant: PreprocessVariant; psm: "7" 
   { variant: "white_soft", psm: "13" }
 ];
 
-/** Permissive digit-only OCR parser with thousands separator & K/M/B suffix support. */
-export function parseCountWithSuffix(raw: string): number | null {
+export interface ParsedCountDetail {
+  value: number | null;
+  capped: boolean;
+}
+
+/** Parses a digit count string, also flagging capped displays such as `999,999+`. */
+export function parseCountDetail(raw: string): ParsedCountDetail {
   const base = String(raw ?? "").trim().toUpperCase();
-  // Never invent numbers out of pure letter strings (e.g. "no digits")
-  if (!/\d/.test(base)) return null;
+  if (!/\d/.test(base)) return { value: null, capped: false };
+  const capped = /\+\s*$/.test(base);
 
   const cleaned = base
-    // Repair common single-character OCR lookalikes only when real digits are present
+    .replace(/\+/g, "")
     .replace(/[OQ]/g, "0")
     .replace(/[IL|]/g, "1")
     .replace(/\$/g, "5")
@@ -109,22 +117,55 @@ export function parseCountWithSuffix(raw: string): number | null {
 
   const m = cleaned.match(/^(\d[\d,]*)(?:\.(\d+))?([KMB])?$/);
   if (!m) {
-    // Try extracting the first valid numeric run inside noisy text
     const inner = cleaned.match(/(\d[\d,]*)(?:\.(\d+))?([KMB])?/);
-    if (!inner) return null;
+    if (!inner) return { value: null, capped: false };
     const val = parseFloat(inner[1].replace(/,/g, "") + (inner[2] ? `.${inner[2]}` : ""));
-    if (!Number.isFinite(val) || val <= 0) return null;
+    if (!Number.isFinite(val) || val <= 0) return { value: null, capped: false };
     const mult = inner[3] === "K" ? 1e3 : inner[3] === "M" ? 1e6 : inner[3] === "B" ? 1e9 : 1;
-    return Math.round(val * mult);
+    return { value: Math.round(val * mult), capped };
   }
   const val = parseFloat(m[1].replace(/,/g, "") + (m[2] ? `.${m[2]}` : ""));
-  if (!Number.isFinite(val) || val <= 0) return null;
+  if (!Number.isFinite(val) || val <= 0) return { value: null, capped: false };
   const mult = m[3] === "K" ? 1e3 : m[3] === "M" ? 1e6 : m[3] === "B" ? 1e9 : 1;
-  return Math.round(val * mult);
+  return { value: Math.round(val * mult), capped };
+}
+
+/** Permissive digit-only OCR parser with thousands separator, K/M/B suffix, and trailing `+`. */
+export function parseCountWithSuffix(raw: string): number | null {
+  return parseCountDetail(raw).value;
 }
 
 /** Keeps only allowed characters for Tesseract's digit-only whitelist. */
 export const DIGIT_WHITELIST = "0123456789,KM.";
+export const DIGIT_WHITELIST_WITH_PLUS = "0123456789,KM.+";
+
+/** Detects non-inventory game screens whose balance lives in the top-right currency pill. */
+export function detectTopPillScreen(text: string): "Data Disks" | "Lightning Card" | null {
+  if (!text) return null;
+  if (/satellite\s*list/i.test(text)) return "Data Disks";
+  if (/power\s*armor\s*hangar/i.test(text)) return "Lightning Card";
+  return null;
+}
+
+/** Crop rectangle for the top header screen title (left of currency pill). */
+export function getTopPillTitleRect(w: number, h: number) {
+  return {
+    left: Math.max(0, Math.round(w * 0.11)),
+    top: Math.max(0, Math.round(h * 0.045)),
+    width: Math.max(20, Math.round(w * 0.56)),
+    height: Math.max(16, Math.round(h * 0.065))
+  };
+}
+
+/** Crop rectangle for the top-right currency pill numeric value (stops left of green `+`). */
+export function getTopPillValueRect(w: number, h: number) {
+  return {
+    left: Math.max(0, Math.round(w * 0.72)),
+    top: Math.max(0, Math.round(h * 0.056)),
+    width: Math.max(20, Math.round(w * 0.19)),
+    height: Math.max(16, Math.round(h * 0.038))
+  };
+}
 
 export function applyDigitWhitelist(raw: string): string {
   return String(raw ?? "")
@@ -265,10 +306,12 @@ export function detectGridCellsFromRgba(
       if (maxC > 95 || maxC - minC > 25) bright++;
       samples++;
     }
-    if (samples > 0 && bright / samples > 0.25) rowActive[y] = 1;
+    if (samples > 0 && bright / samples > 0.14) rowActive[y] = 1;
   }
 
-  const bands: Array<[number, number]> = [];
+  const minBandH = Math.round(w * 0.145);
+  const maxBandH = Math.round(w * 0.28);
+  const rawBands: Array<[number, number]> = [];
   let inBand = false;
   let b0 = 0;
   for (let y = yStart; y < yEnd; y++) {
@@ -277,15 +320,36 @@ export function detectGridCellsFromRgba(
       b0 = y;
     } else if (!rowActive[y] && inBand) {
       inBand = false;
-      if (y - b0 >= Math.round(w * 0.12) && y - b0 <= Math.round(w * 0.28)) {
-        bands.push([b0, y]);
+      if (y - b0 >= minBandH && y - b0 <= maxBandH) {
+        rawBands.push([b0, y]);
       }
     }
   }
-  if (inBand && yEnd - b0 >= Math.round(w * 0.12) && yEnd - b0 <= Math.round(w * 0.28)) {
-    bands.push([b0, yEnd]);
+  if (inBand && yEnd - b0 >= minBandH && yEnd - b0 <= maxBandH) {
+    rawBands.push([b0, yEnd]);
   }
-  if (!bands.length) return [];
+  if (!rawBands.length) return [];
+
+  // Drop trailing bottom-drawer preview icon when row pitch jumps noticeably above regular grid spacing
+  let bands = rawBands;
+  if (rawBands.length >= 3) {
+    const pitches: number[] = [];
+    for (let i = 1; i < rawBands.length; i++) {
+      pitches.push(rawBands[i][0] - rawBands[i - 1][0]);
+    }
+    const sorted = [...pitches].sort((a, b) => a - b);
+    const medianPitch = sorted[Math.floor(sorted.length / 2)];
+    if (medianPitch > 0) {
+      bands = [rawBands[0]];
+      for (let i = 1; i < rawBands.length; i++) {
+        if (rawBands[i][0] - rawBands[i - 1][0] <= medianPitch * 1.12) {
+          bands.push(rawBands[i]);
+        } else {
+          break;
+        }
+      }
+    }
+  }
 
   const colCount = new Float32Array(w);
   for (const [ry0, ry1] of bands) {

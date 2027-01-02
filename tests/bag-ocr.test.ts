@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
   applyDigitWhitelist,
+  BAG_MULTI_PACK_KEYS,
   binarizeCountRgba,
   computeNcc,
   detectGridCellsFromRgba,
+  detectTopPillScreen,
   DIGIT_WHITELIST,
+  DIGIT_WHITELIST_WITH_PLUS,
   extractBagMatchesWithConfidence,
   extractDrawerMatch,
   getCountCropRect,
+  getTopPillTitleRect,
+  getTopPillValueRect,
   isLowConfidence,
   LOW_CONF_THRESHOLD,
   matchIconVector,
   OCR_ATTEMPTS,
+  parseCountDetail,
   parseCountWithSuffix,
   sanityCheckValue
 } from "@/lib/bag-ocr";
@@ -181,5 +187,94 @@ describe("Bag Scanner OCR helpers (synthetic images)", () => {
     expect(isLowConfidence(84)).toBe(true);
     expect(isLowConfidence(85)).toBe(false);
     expect(isLowConfidence(95, "Over 25× higher than saved")).toBe(true);
+  });
+
+  it("handles capped 999,999+ counts, 1M packs, Precision Gear, and VIP Points multi-pack", () => {
+    expect(DIGIT_WHITELIST_WITH_PLUS).toBe("0123456789,KM.+");
+    expect(parseCountDetail("999,999+")).toEqual({ value: 999999, capped: true });
+    expect(parseCountDetail("1,482")).toEqual({ value: 1482, capped: false });
+    expect(parseCountWithSuffix("999,999+")).toBe(999999);
+    expect(parseCountWithSuffix("1M")).toBe(1_000_000);
+
+    expect(extractDrawerMatch("Precision Gear Owned: 7880")).toEqual({
+      key: "Gears",
+      value: 7880,
+      isMultiPack: false
+    });
+    expect(extractDrawerMatch("Seal of Wisdom Tome Owned: 2257")).toEqual({
+      key: "Seal of Wisdom",
+      value: 2257,
+      isMultiPack: false
+    });
+    expect(extractDrawerMatch("Seal of Knowledge Tome Owned: 1905")).toEqual({
+      key: "Seal of Knowledge",
+      value: 1905,
+      isMultiPack: false
+    });
+    expect(BAG_MULTI_PACK_KEYS.has("VIP Points")).toBe(true);
+    expect(extractDrawerMatch("10 VIP Points Owned: 40")?.isMultiPack).toBe(true);
+    expect(extractBagMatchesWithConfidence("10 VIP Points Owned: 40", 94)["VIP Points"]).toBeUndefined();
+  });
+
+  it("detectTopPillScreen identifies Satellite List and Power Armor Hangar with bounded crops", () => {
+    expect(detectTopPillScreen("Satellite List")).toBe("Data Disks");
+    expect(detectTopPillScreen("Power Armor Hangar")).toBe("Lightning Card");
+    expect(detectTopPillScreen("Inventory")).toBeNull();
+
+    const titleRect = getTopPillTitleRect(726, 1600);
+    const valRect = getTopPillValueRect(726, 1600);
+    expect(titleRect.left + titleRect.width).toBeLessThanOrEqual(valRect.left);
+    expect(valRect.left + valRect.width).toBeLessThan(726);
+    expect(valRect.top + valRect.height).toBeLessThan(200);
+  });
+
+  it("detectGridCellsFromRgba keeps 1-item trailing row on 645x1398 and drops pitch-jumped drawer icon", () => {
+    const w = 645;
+    const h = 1398;
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      data[i * 4] = 42;
+      data[i * 4 + 1] = 42;
+      data[i * 4 + 2] = 42;
+      data[i * 4 + 3] = 255;
+    }
+
+    const colW = 122;
+    const rowH = 115;
+    const gapX = 20;
+    const pitchY = 143;
+    const startX = 48;
+    const startY = 269;
+
+    const paintTile = (x0: number, y0: number, r = 240, g = 145, b = 48) => {
+      for (let y = y0; y < y0 + rowH; y++) {
+        for (let x = x0; x < x0 + colW; x++) {
+          const idx = (y * w + x) * 4;
+          data[idx] = r;
+          data[idx + 1] = g;
+          data[idx + 2] = b;
+          data[idx + 3] = 255;
+        }
+      }
+    };
+
+    // 3 full rows + red dot on row 0 col 1
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        paintTile(startX + c * (colW + gapX), startY + r * pitchY);
+      }
+    }
+    paintTile(startX + (colW + gapX) + colW - 14, startY, 230, 40, 40);
+
+    // 1-item trailing row (e.g., 100 Bolts) at regular pitch
+    paintTile(startX, startY + 3 * pitchY);
+
+    // Drawer preview icon further down (pitch jump > 1.12x)
+    paintTile(startX, startY + 3 * pitchY + 195);
+
+    const cells = detectGridCellsFromRgba(data, w, h, 4);
+    expect(cells).toHaveLength(13); // 12 full + 1 trailing; drawer icon dropped!
+    expect(cells.filter((c) => c.row === 3)).toHaveLength(1);
+    expect(cells.some((c) => c.row === 4)).toBe(false);
   });
 });
