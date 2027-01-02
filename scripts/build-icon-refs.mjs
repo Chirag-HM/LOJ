@@ -99,6 +99,7 @@ const TRAIN_TEMPLATES = [
     items: [
       { row: 0, col: 2, key: "Blue Battery", mult: 1 },
       { row: 0, col: 3, key: "Green Battery", mult: 1 },
+      { row: 3, col: 1, key: "Hero Shards", mult: 1 },
       { row: 3, col: 2, key: "Planet Coins", mult: 1 }
     ]
   },

@@ -161,6 +161,13 @@ function loadBinaryRefs(filePath) {
   return { version, vecSize, badgeW, badgeH, items, refs };
 }
 
+function rgbToGray(rgb) {
+  const n = Math.floor(rgb.length / 3);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = 0.299 * rgb[i * 3] + 0.587 * rgb[i * 3 + 1] + 0.114 * rgb[i * 3 + 2];
+  return out;
+}
+
 function ncc(a, b) {
   const n = Math.min(a.length, b.length);
   if (!n) return 0;
@@ -513,12 +520,14 @@ export async function runImprovedBuffer(textWorker, digitWorker, refSet, buf) {
         { left: Math.max(0, cell.x + insetX), top: Math.max(0, cell.y + topY), width: Math.max(8, cell.w - insetX * 2), height: Math.max(8, botH) },
         refSet.vecSize, refSet.vecSize, false
       );
+      const vecGray = rgbToGray(vec);
       let badgeVec = null;
       let bestRef = null;
       let bestScore = -1;
       for (const ref of refSet.refs) {
         const iconSim = ncc(vec, ref.vec);
         if (iconSim < 0.87) continue;
+        if (ncc(vecGray, rgbToGray(ref.vec)) < 0.72) continue;
         let score = iconSim;
         if (ref.badgeVec) {
           if (!badgeVec) {

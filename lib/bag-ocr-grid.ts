@@ -10,6 +10,7 @@
 export const ICON_REFS_MAGIC = "ICNR";
 export const ICON_REFS_VERSION = 1;
 export const ICON_REF_MIN_SIM = 0.87;
+export const ICON_GRAY_MIN_SIM = 0.72;
 export const BADGE_MIN_SIM = 0.7;
 export const BADGE_AMBIGUOUS_GAP = 0.04;
 export const UNRECOGNISED_COUNT_MIN_INK = 18;
@@ -218,9 +219,19 @@ export interface CellMatchResult {
   ambiguousBadge: boolean;
 }
 
+function rgbToGray(rgb: Uint8Array): Float32Array {
+  const n = Math.floor(rgb.length / 3);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    out[i] = 0.299 * rgb[i * 3] + 0.587 * rgb[i * 3 + 1] + 0.114 * rgb[i * 3 + 2];
+  }
+  return out;
+}
+
 /**
  * Matches a single grid cell against compact binary icon refs.
- * Flags ambiguous multi-pack badge denominations rather than guessing.
+ * Enforces grayscale shape NCC (>= 0.72) so flat same-color tiles (e.g. gold coins/tickets)
+ * never masquerade as another orange icon (e.g. Hero Shards), and flags ambiguous badges.
  */
 export function matchCellAgainstRefs(
   vec: Uint8Array,
@@ -235,10 +246,13 @@ export function matchCellAgainstRefs(
   let bestBadgeSim = 1;
   let secondSameKeyScore = -1;
   let secondSameKeyMult = -1;
+  const vecGray = rgbToGray(vec);
 
   for (const ref of refs) {
     const iconSim = nccScore(vec, ref.vec);
     if (iconSim < iconMinSim) continue;
+    const graySim = nccScore(vecGray, rgbToGray(ref.vec));
+    if (graySim < ICON_GRAY_MIN_SIM) continue;
     let score = iconSim;
     let bSim = 1;
     if (ref.badgeVec && badgeVec) {

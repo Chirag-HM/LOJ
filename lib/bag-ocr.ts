@@ -52,7 +52,7 @@ export const BAG_ALIASES: BagAliasEntry[] = [
   { key: "Magnets", patterns: [/magnets?/i] },
   { key: "Potential Coils", patterns: [/potential\s*coils?/i] },
   { key: "VIP Points", patterns: [/vip\s*points?/i] },
-  { key: "Hero Shards", patterns: [/hero\s*shards?/i] },
+  { key: "Hero Shards", patterns: [/legendary\s*hero\s*shards?/i, /hero\s*shards?/i] },
   { key: "Bolts", patterns: [/equipment\s*part/i, /bolts?/i] },
   { key: "Diamonds", patterns: [/diamonds?/i] },
   { key: "Gold Card", patterns: [/gold\s*cards?/i] },
